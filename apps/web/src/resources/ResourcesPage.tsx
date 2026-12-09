@@ -23,7 +23,8 @@ export function ResourcesPage() {
   const { projectId = "", section = "" } = useParams();
   const { project, missing } = useOpenProject(projectId);
   const { t } = useI18n();
-  if (!isResourceTab(section)) return <Navigate to={`/p/${projectId}/resources/variables`} replace />;
+  if (!isResourceTab(section))
+    return <Navigate to={`/p/${projectId}/resources/variables`} replace />;
   if (missing) return <div className="page">{t("project.notFound")}</div>;
   if (!project) return <div className="page muted">{t("common.loading")}</div>;
   const Section = SECTIONS[section];
