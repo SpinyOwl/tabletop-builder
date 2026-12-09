@@ -1,0 +1,33 @@
+.res-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.res-row {
+  display: grid;
+  grid-template-columns: minmax(8em, 12em) 7em 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.res-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.res-value {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 10em;
+}
+
+.res-value input:not([type="color"]) {
+  width: 100%;
+}

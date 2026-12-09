@@ -15,6 +15,7 @@ import "./styles/editor.css";
 import "./styles/canvas.css";
 import "./styles/panels.css";
 import "./styles/inspector.css";
+import "./styles/resources.css";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("#root not found");
