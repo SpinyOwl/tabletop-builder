@@ -32,6 +32,8 @@ Variable lookup for `{{x}}`: this card's override → row column → project var
 
 `CURRENT_SCHEMA_VERSION` in `project.ts`. Any schema change bumps it and adds an entry to `MIGRATIONS` (keyed by the version it upgrades from) plus a test with an old document. `parseProject` migrates, then validates. A document from a newer app throws `ProjectVersionError`.
 
-## Files
+## Storage
 
-`.ttb` file: zip with `project.json` and `assets/<sha256>`. Import of a project whose id already exists creates a copy.
+- Web: IndexedDB database `tabletop-builder`, stores `projects` (full docs), `summaries` (library list), `assets` (bytes by SHA-256). Autosave ~0.4 s after each change; `navigator.storage.persist()` from the footer.
+- `.ttb` file: zip with `project.json` and `assets/<sha256>`. Import of a project whose id already exists creates a copy.
+- Platform-specific code lives behind `Platform` (`packages/platform`); the desktop implementation comes with the Tauri stage.
