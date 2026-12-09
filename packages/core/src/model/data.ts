@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { BindingSchema } from "./binding";
-import { ColorSchema, IdSchema, LocalizedSchema, ScalarSchema } from "./common";
+import { ColorSchema, IdSchema, LocalizedSchema } from "./common";
 import { NodePatchSchema } from "./node";
 import { RunStyleSchema } from "./richtext";
 
@@ -8,16 +8,17 @@ export const ColumnTypeSchema = z.enum(["text", "number", "image", "color", "row
 
 export const ColumnSchema = z.object({
   id: IdSchema,
-  /** "Name" or, for a translation of the "Name" column, "Name@ru". */
   name: z.string(),
   type: ColumnTypeSchema.default("text"),
+  /** Cells hold one value per language: { "en": "Fireball", "ru": "Огненный шар" }. */
+  translatable: z.boolean().default(false),
 });
 export type Column = z.infer<typeof ColumnSchema>;
 
 export const RowSchema = z.object({
   id: IdSchema,
-  /** Column id → value. */
-  cells: z.record(z.string(), ScalarSchema),
+  /** Column id → value; per-language object in translatable columns. */
+  cells: z.record(z.string(), LocalizedSchema),
 });
 export type Row = z.infer<typeof RowSchema>;
 
