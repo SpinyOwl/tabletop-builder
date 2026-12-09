@@ -1,5 +1,5 @@
 import { webCrypto } from "../crypto";
-import { CARD_SIZES, PAPER_SIZES } from "../presets";
+import { CARD_SIZES, PAPER_SIZES } from "../presets/sizes";
 import type { Component, ComponentKind } from "./component";
 import type { Deck, Table } from "./data";
 import type { GroupNode, Node, NodeType } from "./node";

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { effectiveDpi, mmToPt, mmToPx, ptToMm, pxToMm } from "./units";
-import { CARD_SIZES, findPreset } from "./presets";
+import { CARD_SIZES, findPreset } from "./presets/sizes";
 
 describe("units", () => {
   it("converts an inch both ways", () => {
