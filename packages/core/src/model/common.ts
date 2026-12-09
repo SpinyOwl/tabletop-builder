@@ -3,6 +3,9 @@ import { z } from "zod";
 export const IdSchema = z.string().min(1);
 export type Id = z.infer<typeof IdSchema>;
 
+/** Optional link from a resource to its folder in the project tree. */
+export const FolderIdSchema = IdSchema.optional();
+
 /** Millimetres. Every length in the document uses this unit. */
 export const MmSchema = z.number().finite();
 

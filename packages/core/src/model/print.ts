@@ -1,7 +1,9 @@
 import { z } from "zod";
-import { IdSchema, LocaleSchema, MmSchema, SizeSchema } from "./common";
+import { IdSchema, LocaleSchema, MmSchema, SizeSchema, FolderIdSchema } from "./common";
 
 export const PrintProfileSchema = z.object({
+  /** User folder in the project tree; absent = category root. */
+  folder: FolderIdSchema,
   id: IdSchema,
   name: z.string(),
   paper: SizeSchema.default({ width: 210, height: 297 }),

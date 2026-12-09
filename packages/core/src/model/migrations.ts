@@ -7,7 +7,10 @@ export type Migration = (doc: Record<string, unknown>) => Record<string, unknown
  * Migrations keyed by the version they upgrade FROM. Every schema change adds
  * one entry here and a test with a document of the old version.
  */
-export const MIGRATIONS: Record<number, Migration> = {};
+export const MIGRATIONS: Record<number, Migration> = {
+  /** v2: user folders in the project tree. */
+  1: (doc) => ({ ...doc, folders: [] }),
+};
 
 export class ProjectVersionError extends Error {
   constructor(readonly version: number) {

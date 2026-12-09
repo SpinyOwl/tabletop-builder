@@ -1,17 +1,4 @@
-import type { Project } from "../model/project";
-
-/** Fixed top-level groups of the project tree, in display order. */
-export const RESOURCE_CATEGORIES = [
-  "decks",
-  "components",
-  "tables",
-  "variables",
-  "icons",
-  "keywords",
-  "assets",
-  "printProfiles",
-] as const;
-export type ResourceCategory = (typeof RESOURCE_CATEGORIES)[number];
+import { RESOURCE_CATEGORIES, type Project, type ResourceCategory } from "../model/project";
 
 export type ResourceKind =
   "deck" | "component" | "table" | "variable" | "icon" | "keyword" | "asset" | "printProfile";
