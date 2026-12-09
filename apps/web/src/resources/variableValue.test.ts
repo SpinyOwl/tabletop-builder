@@ -5,6 +5,7 @@ import {
   isNewVariableName,
   variableInput,
   withInput,
+  withLocaleValue,
   withType,
 } from "./variableValue";
 
@@ -51,5 +52,14 @@ describe("variable values", () => {
     expect(withType({ type: "text", value: { en: "7", ru: "семь" } }, "number", project())).toEqual(
       { type: "number", value: 7 },
     );
+  });
+
+  it("sets one language of a localized value", () => {
+    expect(withLocaleValue(undefined, "Fast", "en", project())).toEqual({ en: "Fast" });
+    expect(withLocaleValue({ en: "Fast" }, "Быстро", "ru", project())).toEqual({
+      en: "Fast",
+      ru: "Быстро",
+    });
+    expect(withLocaleValue({ en: "Fast" }, "Quick", "en", project(["en"]))).toBe("Quick");
   });
 });

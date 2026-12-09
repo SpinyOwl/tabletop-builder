@@ -2,12 +2,12 @@ import { useStore } from "zustand";
 import type { Project, Variable } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
 import { useProjectStore } from "../state/context";
+import { LocaleInputs } from "./LocaleInputs";
 import { NewNameForm } from "./NewNameForm";
 import {
   inputLocales,
   isNewVariableName,
   VARIABLE_TYPES,
-  variableInput,
   withInput,
   withType,
 } from "./variableValue";
@@ -42,7 +42,13 @@ export function VariablesSection({ project }: { project: Project }) {
                 </option>
               ))}
             </select>
-            <VariableInputs name={name} variable={v} project={project} onChange={setVariable} />
+            <LocaleInputs
+              label={name}
+              locales={inputLocales(v, project)}
+              value={v.value}
+              type={v.type === "color" ? "color" : "text"}
+              onChange={(locale, raw) => setVariable(name, withInput(v, raw, locale, project))}
+            />
             <button type="button" className="btn small danger" onClick={() => remove(name)}>
               {t("common.delete")}
             </button>
@@ -57,31 +63,5 @@ export function VariablesSection({ project }: { project: Project }) {
         onAdd={(name) => setVariable(name, { type: "text", value: "" })}
       />
     </section>
-  );
-}
-
-interface InputsProps {
-  name: string;
-  variable: Variable;
-  project: Project;
-  onChange: SetVariable;
-}
-
-function VariableInputs({ name, variable, project, onChange }: InputsProps) {
-  const locales = inputLocales(variable, project);
-  return (
-    <div className="res-values">
-      {locales.map((locale) => (
-        <label key={locale} className="res-value">
-          {locales.length > 1 && <span className="mono muted">{locale}</span>}
-          <input
-            aria-label={locales.length > 1 ? `${name} ${locale}` : name}
-            type={variable.type === "color" ? "color" : "text"}
-            value={variableInput(variable.value, locale)}
-            onChange={(e) => onChange(name, withInput(variable, e.target.value, locale, project))}
-          />
-        </label>
-      ))}
-    </div>
   );
 }

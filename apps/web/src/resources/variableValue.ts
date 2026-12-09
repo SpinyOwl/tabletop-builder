@@ -29,6 +29,23 @@ function parseInput(type: VariableType, raw: string): Scalar {
   return type === "number" && numeric ? Number(raw) : raw;
 }
 
+/** A localized value with one language set; stays plain while the project has one language. */
+export function withLocaleValue(
+  current: Localized | undefined,
+  value: Scalar,
+  locale: string,
+  project: Project,
+): Localized {
+  if (project.locales.length < 2) return value;
+  const perLocale =
+    current !== null && typeof current === "object"
+      ? current
+      : current === undefined
+        ? {}
+        : { [project.defaultLocale]: current };
+  return { ...perLocale, [locale]: value };
+}
+
 /** The variable with one language's input applied. */
 export function withInput(
   variable: Variable,
@@ -38,12 +55,7 @@ export function withInput(
 ): Variable {
   const value = parseInput(variable.type, raw);
   if (inputLocales(variable, project).length < 2) return { ...variable, value };
-  const current = variable.value;
-  const perLocale =
-    current !== null && typeof current === "object"
-      ? current
-      : { [project.defaultLocale]: current };
-  return { ...variable, value: { ...perLocale, [locale]: value } };
+  return { ...variable, value: withLocaleValue(variable.value, value, locale, project) };
 }
 
 /** The variable as another type, keeping its default-language value. */
