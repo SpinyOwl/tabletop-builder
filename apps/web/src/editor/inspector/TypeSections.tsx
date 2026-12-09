@@ -13,6 +13,7 @@ export function SizeFields({ node, set }: { node: Node; set: Setter }) {
       <div className="f-pair">
         <NumberField
           label="W"
+          short="W"
           unit="mm"
           value={node.w}
           min={0.1}
@@ -20,6 +21,7 @@ export function SizeFields({ node, set }: { node: Node; set: Setter }) {
         />
         <NumberField
           label="H"
+          short="H"
           unit="mm"
           value={node.h}
           min={0.1}
@@ -33,6 +35,7 @@ export function SizeFields({ node, set }: { node: Node; set: Setter }) {
       <div className="f-pair">
         <NumberField
           label="W"
+          short="W"
           unit="mm"
           value={node.box.w}
           min={0.1}
@@ -40,6 +43,7 @@ export function SizeFields({ node, set }: { node: Node; set: Setter }) {
         />
         <NumberField
           label="H"
+          short="H"
           unit="mm"
           value={node.box.h}
           min={0.1}

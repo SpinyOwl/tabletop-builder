@@ -1,5 +1,9 @@
 import { useState, type ReactNode } from "react";
+import { ChevronDown, ChevronRight, X } from "lucide-react";
+import { useI18n } from "../i18n/useI18n";
 import { useProjectStore } from "../state/context";
+import { Icon } from "../ui/Icon";
+import { useScrub } from "./useScrub";
 
 /** Groups typing in one field into a single undo step. */
 function useEditGroup() {
@@ -28,6 +32,8 @@ interface NumberProps {
   max?: number;
   unit?: string;
   placeholder?: string;
+  /** One- or two-character label shown inside the field; drag it to scrub. */
+  short?: string;
 }
 
 export function NumberField({
@@ -39,38 +45,52 @@ export function NumberField({
   max,
   unit,
   placeholder,
+  short,
 }: NumberProps) {
   const group = useEditGroup();
+  const scrub = useScrub({
+    value,
+    step,
+    min,
+    max,
+    onChange,
+    onStart: group.onFocus,
+    onEnd: group.onBlur,
+  });
   // While typing, keep the raw text ("1." or "-"); otherwise show the document value.
   const [draft, setDraft] = useState<string | null>(null);
   const text = draft ?? (value === undefined ? "" : String(round(value)));
-  return (
-    <Row label={label}>
-      <span className="f-num">
-        <input
-          type="number"
-          aria-label={label}
-          inputMode="decimal"
-          value={text}
-          step={step}
-          min={min}
-          max={max}
-          placeholder={placeholder}
-          onFocus={group.onFocus}
-          onBlur={() => {
-            setDraft(null);
-            group.onBlur();
-          }}
-          onChange={(e) => {
-            setDraft(e.target.value);
-            const v = Number.parseFloat(e.target.value);
-            if (Number.isFinite(v)) onChange(v);
-          }}
-        />
-        {unit && <span className="f-unit">{unit}</span>}
-      </span>
-    </Row>
+  const field = (
+    <span className={`f-num${short ? " compact" : ""}`} title={short ? label : undefined}>
+      {short && (
+        <span className="f-lab" aria-hidden {...scrub}>
+          {short}
+        </span>
+      )}
+      <input
+        type="number"
+        aria-label={label}
+        inputMode="decimal"
+        value={text}
+        step={step}
+        min={min}
+        max={max}
+        placeholder={placeholder}
+        onFocus={group.onFocus}
+        onBlur={() => {
+          setDraft(null);
+          group.onBlur();
+        }}
+        onChange={(e) => {
+          setDraft(e.target.value);
+          const v = Number.parseFloat(e.target.value);
+          if (Number.isFinite(v)) onChange(v);
+        }}
+      />
+      {unit && <span className="f-unit">{unit}</span>}
+    </span>
   );
+  return short ? field : <Row label={label}>{field}</Row>;
 }
 
 function round(v: number) {
@@ -102,6 +122,7 @@ export function TextField({
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
+/** Colour by picker or text; an empty value is shown as an explicit "none". */
 export function ColorField({
   label,
   value,
@@ -112,9 +133,10 @@ export function ColorField({
   onChange(v: string | undefined): void;
 }) {
   const group = useEditGroup();
+  const { t } = useI18n();
   return (
     <Row label={label}>
-      <span className="f-color">
+      <span className={`f-color${value ? "" : " none"}`}>
         <input
           type="color"
           aria-label={label}
@@ -124,10 +146,23 @@ export function ColorField({
         />
         <input
           value={value ?? ""}
-          placeholder="none"
+          placeholder={t("common.none")}
           {...group}
           onChange={(e) => onChange(e.target.value.trim() || undefined)}
         />
+        {value && (
+          <button
+            type="button"
+            className="icon-btn"
+            title={t("editor.clearColor")}
+            onClick={(e) => {
+              e.preventDefault();
+              onChange(undefined);
+            }}
+          >
+            <Icon of={X} size={12} />
+          </button>
+        )}
       </span>
     </Row>
   );
@@ -174,11 +209,31 @@ export function CheckField({
   );
 }
 
-export function Section({ title, children }: { title: string; children: ReactNode }) {
+interface SectionProps {
+  title: string;
+  children: ReactNode;
+  /** Shown next to the title while the section is collapsed. */
+  summary?: string;
+  defaultOpen?: boolean;
+}
+
+export function Section({ title, children, summary, defaultOpen = true }: SectionProps) {
+  const [open, setOpen] = useState(defaultOpen);
   return (
     <section className="i-section">
-      <h3 className="label">{title}</h3>
-      {children}
+      <h3 className="label">
+        <button
+          type="button"
+          className="i-toggle"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
+          <Icon of={open ? ChevronDown : ChevronRight} size={12} />
+          {title}
+        </button>
+        {!open && summary && <span className="i-summary">{summary}</span>}
+      </h3>
+      {open && children}
     </section>
   );
 }

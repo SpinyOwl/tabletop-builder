@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { createProject } from "@ttb/core";
 import { createMemoryPlatform } from "@ttb/platform";
+import { I18nProvider } from "../i18n/I18nProvider";
 import { ProjectStoreContext } from "../state/context";
 import { createProjectStore } from "../state/projectStore";
 import { CheckField, ColorField, NumberField, Section, SelectField, TextField } from "./fields";
@@ -14,7 +15,11 @@ function renderWithStore(ui: ReactNode) {
   store.getState().open(createProject("Fields"));
   const begin = vi.spyOn(store.getState(), "begin");
   const commit = vi.spyOn(store.getState(), "commit");
-  render(<ProjectStoreContext value={store}>{ui}</ProjectStoreContext>);
+  render(
+    <I18nProvider>
+      <ProjectStoreContext value={store}>{ui}</ProjectStoreContext>
+    </I18nProvider>,
+  );
   return { begin, commit };
 }
 
@@ -57,6 +62,44 @@ describe("inspector fields", () => {
     expect((screen.getByLabelText("Fill") as HTMLInputElement).value).toBe("#000000");
     fireEvent.change(screen.getByDisplayValue("red"), { target: { value: " " } });
     expect(onChange).toHaveBeenLastCalledWith(undefined);
+    fireEvent.click(screen.getByTitle("Убрать цвет"));
+    expect(onChange).toHaveBeenCalledTimes(2);
+  });
+
+  it("shows a missing colour as an explicit none", () => {
+    renderWithStore(<ColorField label="Stroke" value={undefined} onChange={vi.fn()} />);
+    expect(screen.getByPlaceholderText("нет")).toBeTruthy();
+    expect(screen.queryByTitle("Убрать цвет")).toBeNull();
+  });
+
+  it("scrubs a compact number by dragging its inside label as one edit", () => {
+    const onChange = vi.fn();
+    const { begin, commit } = renderWithStore(
+      <NumberField label="Rotation" short="∠" value={10} step={1} max={12} onChange={onChange} />,
+    );
+    const lab = screen.getByText("∠");
+    lab.setPointerCapture = vi.fn();
+    fireEvent.pointerDown(lab, { button: 0, clientX: 100, pointerId: 1 });
+    fireEvent.pointerMove(lab, { clientX: 102 });
+    fireEvent.pointerMove(lab, { clientX: 120 });
+    fireEvent.pointerUp(lab);
+    expect(onChange.mock.calls).toEqual([[11], [12]]);
+    expect(begin).toHaveBeenCalledOnce();
+    expect(commit).toHaveBeenCalledOnce();
+    expect(screen.getByLabelText("Rotation")).toBeTruthy();
+  });
+
+  it("collapses a section to its summary", () => {
+    renderWithStore(
+      <Section title="Export" summary="print" defaultOpen={false}>
+        <span>body</span>
+      </Section>,
+    );
+    expect(screen.queryByText("body")).toBeNull();
+    expect(screen.getByText("print")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Export" }));
+    expect(screen.getByText("body")).toBeTruthy();
+    expect(screen.queryByText("print")).toBeNull();
   });
 
   it("selects options and toggles checks", () => {
