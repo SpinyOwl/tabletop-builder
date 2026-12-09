@@ -52,3 +52,9 @@
   padding: 10px 20px;
   border-top: 1px solid var(--line);
 }
+
+.storage {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
