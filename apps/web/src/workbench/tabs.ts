@@ -1,7 +1,8 @@
 import type { Project } from "@ttb/core";
 import type { MessageKey } from "../i18n/messages";
+import { resourceTabAt } from "../resources/resourceTabs";
 
-/** An open editor: its path inside the project ("" is the overview, "c/<id>", "resources"). */
+/** An open editor: its path inside the project ("" is the overview, "c/<id>", "resources/icons"). */
 export interface Tab {
   path: string;
   /** A preview tab is replaced by the next resource opened with a single click. */
@@ -44,7 +45,8 @@ type Translate = (key: MessageKey) => string;
 /** Title of the editor at a project path, or undefined when it no longer exists. */
 export function tabTitle(project: Project, path: string, t: Translate): string | undefined {
   if (path === "") return t("workbench.overview");
-  if (path === "resources") return t("project.resources");
+  const resources = resourceTabAt(path);
+  if (resources) return t(`tree.${resources}`);
   const id = /^c\/(.+)$/.exec(path)?.[1];
   return project.components.find((c) => c.id === id)?.name;
 }

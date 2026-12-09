@@ -47,6 +47,16 @@ describe("workbench", () => {
     expect(router.state.location.pathname).toBe(`/p/${project.id}`);
   });
 
+  it("opens a resource category's tab from the tree", async () => {
+    const { sidebar, router, project } = await openWorkbench();
+    const icons = within(sidebar).getByRole("treeitem", { name: /^Иконки/ });
+    fireEvent.click(icons);
+    expect(router.state.location.pathname).toBe(`/p/${project.id}/resources/icons`);
+    expect(await screen.findByRole("heading", { name: "Иконки" })).toBeTruthy();
+    expect(icons.getAttribute("aria-selected")).toBe("true");
+    expect(screen.getByRole("tab", { name: /^Иконки/ })).toBeTruthy();
+  });
+
   it("expands categories with the keyboard and remembers them", async () => {
     const { sidebar, platform, project } = await openWorkbench();
     const tree = within(sidebar).getByRole("tree");

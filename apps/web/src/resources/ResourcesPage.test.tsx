@@ -6,15 +6,18 @@ import { renderApp } from "../test/renderApp";
 
 afterEach(cleanup);
 
+const HEADINGS = { variables: "Переменные", icons: "Иконки", keywords: "Ключевые слова" };
+
 async function openResources(
+  tab: keyof typeof HEADINGS,
   prepare?: (project: Project) => void,
   platform = createMemoryPlatform(),
 ) {
   const project = createProject("Ashes");
   prepare?.(project);
   await platform.projects.save(project);
-  renderApp(`/p/${project.id}/resources`, platform);
-  await screen.findByRole("heading", { name: "Ресурсы" });
+  renderApp(`/p/${project.id}/resources/${tab}`, platform);
+  await screen.findByRole("heading", { name: HEADINGS[tab] });
   const saved = async () => (await platform.projects.load(project.id)) as Project;
   return { saved };
 }
@@ -33,7 +36,7 @@ describe("resources page", () => {
     const platform = createMemoryPlatform();
     const svg = new TextEncoder().encode("<svg xmlns='http://www.w3.org/2000/svg'/>");
     platform.files.pick = async () => [{ name: "Fire Bolt.svg", type: "image/svg+xml", data: svg }];
-    const { saved } = await openResources(undefined, platform);
+    const { saved } = await openResources("icons", undefined, platform);
     expect(screen.getByText(":fire:")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "+ Загрузить SVG/PNG" }));
     const code = await screen.findByLabelText("Код");
@@ -46,7 +49,7 @@ describe("resources page", () => {
   });
 
   it("adds, styles, explains and deletes a keyword", async () => {
-    const { saved } = await openResources((p) => {
+    const { saved } = await openResources("keywords", (p) => {
       p.locales = ["ru", "en"];
       p.defaultLocale = "ru";
     });
@@ -73,13 +76,22 @@ describe("resources page", () => {
     await waitFor(async () => expect((await saved()).keywords).toEqual([]));
   });
 
+  it("sends the old resources link to the variables tab", async () => {
+    const platform = createMemoryPlatform();
+    const project = createProject("Ashes");
+    await platform.projects.save(project);
+    const { router } = renderApp(`/p/${project.id}/resources`, platform);
+    expect(await screen.findByRole("heading", { name: "Переменные" })).toBeTruthy();
+    expect(router.state.location.pathname).toBe(`/p/${project.id}/resources/variables`);
+  });
+
   it("reports an unknown project", async () => {
-    renderApp("/p/p_missing/resources");
+    renderApp("/p/p_missing/resources/icons");
     expect(await screen.findByText("Проект не найден.")).toBeTruthy();
   });
 
   it("adds, edits, retypes and deletes a variable", async () => {
-    const { saved } = await openResources();
+    const { saved } = await openResources("variables");
     const add = screen.getByRole("button", { name: "+ Переменная" });
     fireEvent.change(screen.getByLabelText("Имя новой переменной"), { target: { value: "2x" } });
     expect(add).toHaveProperty("disabled", true);
@@ -95,7 +107,7 @@ describe("resources page", () => {
   });
 
   it("keeps text per language in multi-language projects", async () => {
-    const { saved } = await openResources((p) => {
+    const { saved } = await openResources("variables", (p) => {
       p.locales = ["ru", "en"];
       p.defaultLocale = "ru";
       p.variables.game = { type: "text", value: "Пепел" };
