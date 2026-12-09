@@ -3,15 +3,15 @@
 }
 
 /* A quiet button: no frame until hovered. */
-.insert > summary {
-  list-style: none;
+.insert > .btn {
   gap: var(--sp-1);
   border-color: transparent;
   background-color: transparent;
 }
 
-.insert > summary::-webkit-details-marker {
-  display: none;
+.insert.compact .insert-list {
+  left: auto;
+  right: 0;
 }
 
 .insert-list {
@@ -54,6 +54,29 @@
 .layers-head .label {
   flex: 1;
   margin: 0;
+}
+
+.layers-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  margin-left: -6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--fg);
+  cursor: pointer;
+}
+
+.layers-toggle .icon {
+  color: var(--fg-muted);
+}
+
+/* Collapsed, the outline shrinks to its header and gives the room back to the tree. */
+.wb-outline:has(.layers.collapsed) {
+  flex: none;
+  min-height: 0;
 }
 
 .layers-list {
@@ -99,8 +122,9 @@
   color: inherit;
 }
 
+/* The binding chip follows the name; eye and lock keep to the right edge. */
 .layer-name {
-  flex: 1;
+  flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -120,6 +144,7 @@
 
 .layer-acts {
   display: flex;
+  margin-left: auto;
   gap: 2px;
   color: var(--fg-faint);
 }

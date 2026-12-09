@@ -1,7 +1,9 @@
+import { useRef, useState } from "react";
 import { createNode, parseRichText, type Node } from "@ttb/core";
 import { ChevronDown, Plus, Spline, type LucideIcon } from "lucide-react";
 import { useI18n } from "../i18n/useI18n";
 import { Icon } from "../ui/Icon";
+import { useDismiss } from "../ui/useDismiss";
 import { NODE_ICONS } from "./nodeIcons";
 
 const AT = { x: 5, y: 5, rotate: 0, scaleX: 1, scaleY: 1 };
@@ -97,27 +99,57 @@ function textOnArc(): Node[] {
   return [arc, label];
 }
 
-export function InsertMenu({ onInsert }: { onInsert(nodes: Node[]): void }) {
+interface InsertMenuProps {
+  onInsert(nodes: Node[]): void;
+  /** A bare "+" icon instead of the labelled button, e.g. in a panel header. */
+  compact?: boolean;
+}
+
+/** Pop-up list of ready-made nodes; closes after a pick, on Escape or a click outside. */
+export function InsertMenu({ onInsert, compact = false }: InsertMenuProps) {
   const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const close = () => setOpen(false);
+  useDismiss(root, open, close);
+  const label = t("editor.insert");
   return (
-    <details className="insert">
-      <summary className="btn small">
+    <div ref={root} className={compact ? "insert compact" : "insert"}>
+      <button
+        type="button"
+        className={compact ? "icon-btn" : "btn small"}
+        title={compact ? label : undefined}
+        aria-label={compact ? label : undefined}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
         <Icon of={Plus} size={14} />
-        {t("editor.insert")}
-        <Icon of={ChevronDown} size={12} />
-      </summary>
-      <div className="insert-list">
-        {INSERTABLE.map((item) => (
-          <button
-            key={item.label}
-            type="button"
-            className="btn small"
-            onClick={() => onInsert(item.make())}
-          >
-            <Icon of={item.icon} /> {t(item.label)}
-          </button>
-        ))}
-      </div>
-    </details>
+        {!compact && (
+          <>
+            {label}
+            <Icon of={ChevronDown} size={12} />
+          </>
+        )}
+      </button>
+      {open && (
+        <div className="insert-list" role="menu" aria-label={label}>
+          {INSERTABLE.map((item) => (
+            <button
+              key={item.label}
+              type="button"
+              role="menuitem"
+              className="btn small"
+              onClick={() => {
+                onInsert(item.make());
+                close();
+              }}
+            >
+              <Icon of={item.icon} /> {t(item.label)}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
