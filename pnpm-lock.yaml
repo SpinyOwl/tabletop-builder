@@ -53,6 +53,9 @@ importers:
       '@ttb/platform':
         specifier: workspace:*
         version: link:../../packages/platform
+      '@ttb/render-svg':
+        specifier: workspace:*
+        version: link:../../packages/render-svg
       immer:
         specifier: ^11.2.14
         version: 11.2.14
