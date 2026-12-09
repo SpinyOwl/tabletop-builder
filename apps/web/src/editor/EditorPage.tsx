@@ -72,9 +72,11 @@ function Editor({ componentId }: { componentId: string }) {
         <LayersPanel componentId={componentId} />
       </Slot>
       <section className="stage">
-        <div className="stage-tools">
+        <div className="etool">
           <ToolPalette onPlaceImage={() => void placeImage()} />
           <InsertMenu onInsert={insert} />
+          <span className="grow" />
+          <SideSwitch component={component} />
         </div>
         <Canvas
           componentId={componentId}
@@ -82,9 +84,6 @@ function Editor({ componentId }: { componentId: string }) {
           onPlaceImage={(p) => void placeImage(p)}
           onCursor={setCursor}
         />
-        <div className="stage-sides">
-          <SideSwitch component={component} />
-        </div>
         <StatusBar component={component} cursor={cursor} />
       </section>
       <Slot name="properties">
