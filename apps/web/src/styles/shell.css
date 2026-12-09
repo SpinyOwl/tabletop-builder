@@ -4,23 +4,122 @@
   flex-direction: column;
 }
 
-.topbar {
+/* One 40 px bar for the whole app; an open project fills the middle slot. */
+.titlebar {
+  flex: none;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 16px;
-  padding: 10px 20px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
+  gap: var(--sp-3);
+  height: var(--titlebar);
+  padding: 0 var(--sp-3);
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border);
+  font: var(--text-md);
+}
+
+.titlebar .switches .menu-button {
+  height: var(--ctl-sm);
+  border-color: transparent;
+  background: none;
+}
+
+.titlebar-slot {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
 }
 
 .brand {
+  flex: none;
   color: inherit;
   text-decoration: none;
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-weight: 650;
+  gap: var(--sp-2);
+  font-weight: var(--w-strong);
+}
+
+/* Inside a project the path names the place; the logo alone links home. */
+.titlebar:has(.tb-crumbs) .brand span {
+  display: none;
+}
+
+.tb-crumbs {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  white-space: nowrap;
+}
+
+.tb-crumbs a {
+  color: var(--fg-muted);
+  text-decoration: none;
+}
+
+.tb-crumbs a:hover {
+  color: var(--fg);
+}
+
+.tb-project {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  height: var(--ctl-sm);
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--fg);
+  font: var(--w-strong) var(--text-md);
+  cursor: pointer;
+}
+
+.tb-project:hover,
+.tb-project[aria-expanded="true"] {
+  background: var(--bg-hover);
+}
+
+.tb-menu {
+  left: 0;
+  right: auto;
+}
+
+.tb-save {
+  color: var(--fg-faint);
+  font: var(--text-xs);
+}
+
+.tb-search {
+  flex: 0 1 360px;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  height: var(--ctl-md);
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--bg-content);
+  color: var(--fg-faint);
+  font: var(--text-md);
+  text-align: left;
+  cursor: pointer;
+}
+
+.tb-search:hover {
+  border-color: var(--border-strong);
+}
+
+.tb-search kbd {
+  font: var(--text-xs);
+}
+
+.tb-crumbs + .tb-search + .toolbar {
+  flex: 1;
+  justify-content: flex-end;
 }
 
 .seg {
