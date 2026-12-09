@@ -1,0 +1,225 @@
+import { findNode, snap, type GroupNode, type Project } from "@ttb/core";
+import { getComponent, globalBounds, sideRoot } from "../commands";
+import type { EditorState, Tool } from "../editorStore";
+import {
+  applySize,
+  boxesIntersect,
+  makeNode,
+  normBox,
+  resizeBox,
+  sizeOf,
+  snapBox,
+  type Box,
+  type Handle,
+  type Pt,
+} from "./geometry";
+
+export type Drag =
+  | { kind: "move"; start: Pt; orig: Map<string, Pt>; moved: boolean }
+  | { kind: "resize"; id: string; handle: Handle; box: Box; origin: Pt }
+  | { kind: "create"; tool: Tool; start: Pt; current: Pt }
+  | { kind: "marquee"; start: Pt; current: Pt; additive: boolean }
+  | { kind: "pan"; startScreen: Pt; pan: Pt };
+
+/** Everything the pointer gestures read or change. */
+export interface PointerContext {
+  root: GroupNode;
+  componentId: string;
+  editor: EditorState;
+  spaceHeld: boolean;
+  drag: Drag | null;
+  setDrag(d: Drag | null): void;
+  update(recipe: (draft: Project) => void): void;
+  begin(): void;
+  commit(): void;
+  onPlaceImage(at: Pt): void;
+}
+
+export interface PointerInput {
+  /** Pointer position in mm. */
+  p: Pt;
+  clientX: number;
+  clientY: number;
+  button: number;
+  detail: number;
+  shiftKey: boolean;
+  altKey: boolean;
+  target: EventTarget | null;
+}
+
+/** Below this many screen pixels a drag counts as a click. */
+const DRAG_THRESHOLD_PX = 3;
+const CLICK_BOX_PX = 4;
+const DEFAULT_SIZE = { w: 20, h: 12, textH: 8 };
+
+/** Chain of node ids from the hit element up to the side root (deepest first). */
+function hitChain(target: EventTarget | null): string[] {
+  const chain: string[] = [];
+  let el = target instanceof Element ? target.closest("[data-node-id]") : null;
+  while (el) {
+    chain.push(el.getAttribute("data-node-id")!);
+    el = el.parentElement?.closest("[data-node-id]") ?? null;
+  }
+  return chain;
+}
+
+/** Outermost (or with `deep`, innermost) unlocked node under the pointer. */
+function pickTarget(root: GroupNode, chain: string[], deep: boolean): string | undefined {
+  const inRoot = chain.filter((id) => id !== root.id);
+  // Locked nodes (or nodes inside locked ones) are not selectable on the canvas.
+  if (inRoot.some((x) => findNode(root, x)?.locked)) return undefined;
+  return deep ? inRoot[0] : inRoot[inRoot.length - 1];
+}
+
+function withRoot(ctx: PointerContext, d: Project): GroupNode {
+  return sideRoot(getComponent(d, ctx.componentId)!, ctx.editor.side)!;
+}
+
+function startResize(ctx: PointerContext, handle: Handle, p: Pt): void {
+  const id = ctx.editor.selection[0];
+  const n = id === undefined ? undefined : findNode(ctx.root, id);
+  const size = n && sizeOf(n);
+  if (!n || !size || n.locked) return;
+  ctx.begin();
+  const box = { x: n.transform.x, y: n.transform.y, ...size };
+  ctx.setDrag({ kind: "resize", id: n.id, handle, box, origin: p });
+}
+
+function startSelect(ctx: PointerContext, e: PointerInput): void {
+  const { editor, root } = ctx;
+  const target = pickTarget(root, hitChain(e.target), e.detail >= 2);
+  if (!target) {
+    ctx.setDrag({ kind: "marquee", start: e.p, current: e.p, additive: e.shiftKey });
+    if (!e.shiftKey) editor.select([]);
+    return;
+  }
+  if (e.shiftKey) {
+    editor.toggle(target);
+    return;
+  }
+  const ids = editor.selection.includes(target) ? editor.selection : [target];
+  if (ids !== editor.selection) editor.select(ids);
+  const orig = new Map<string, Pt>();
+  for (const id of ids) {
+    const n = findNode(root, id);
+    if (n && !n.locked) orig.set(id, { x: n.transform.x, y: n.transform.y });
+  }
+  ctx.begin();
+  ctx.setDrag({ kind: "move", start: e.p, orig, moved: false });
+}
+
+export function pointerDown(ctx: PointerContext, e: PointerInput): void {
+  const { tool, pan } = ctx.editor;
+  if (e.button === 1 || tool === "hand" || ctx.spaceHeld) {
+    ctx.setDrag({ kind: "pan", startScreen: { x: e.clientX, y: e.clientY }, pan });
+    return;
+  }
+  if (e.button !== 0) return;
+  const handle = e.target instanceof Element ? e.target.getAttribute("data-handle") : null;
+  if (handle && ctx.editor.selection.length === 1) startResize(ctx, handle as Handle, e.p);
+  else if (handle) return;
+  else if (tool === "image") ctx.onPlaceImage(e.p);
+  else if (tool !== "select") ctx.setDrag({ kind: "create", tool, start: e.p, current: e.p });
+  else startSelect(ctx, e);
+}
+
+function snapper(ctx: PointerContext, free: boolean) {
+  return (v: number) => (free ? v : snap(v, ctx.editor.snap));
+}
+
+function dragMove(ctx: PointerContext, drag: Extract<Drag, { kind: "move" }>, e: PointerInput) {
+  const dx = e.p.x - drag.start.x;
+  const dy = e.p.y - drag.start.y;
+  if (!drag.moved && Math.hypot(dx, dy) * ctx.editor.zoom < DRAG_THRESHOLD_PX) return;
+  if (!drag.moved) ctx.setDrag({ ...drag, moved: true });
+  const s = snapper(ctx, e.altKey);
+  ctx.update((d) => {
+    const r = withRoot(ctx, d);
+    for (const [id, o] of drag.orig) {
+      const n = findNode(r, id);
+      if (!n) continue;
+      n.transform.x = s(o.x + dx);
+      n.transform.y = s(o.y + dy);
+    }
+  });
+}
+
+function dragResize(ctx: PointerContext, drag: Extract<Drag, { kind: "resize" }>, e: PointerInput) {
+  const b = resizeBox(drag.box, drag.handle, e.p.x - drag.origin.x, e.p.y - drag.origin.y);
+  const s = snapper(ctx, e.altKey);
+  ctx.update((d) => {
+    const n = findNode(withRoot(ctx, d), drag.id);
+    if (!n) return;
+    n.transform.x = s(b.x);
+    n.transform.y = s(b.y);
+    applySize(n, Math.max(0.5, s(b.w)), Math.max(0.5, s(b.h)));
+  });
+}
+
+export function pointerMove(ctx: PointerContext, e: PointerInput): void {
+  const { drag } = ctx;
+  const { zoom } = ctx.editor;
+  switch (drag?.kind) {
+    case "pan":
+      ctx.editor.setView(zoom, {
+        x: drag.pan.x - (e.clientX - drag.startScreen.x) / zoom,
+        y: drag.pan.y - (e.clientY - drag.startScreen.y) / zoom,
+      });
+      break;
+    case "move":
+      dragMove(ctx, drag, e);
+      break;
+    case "resize":
+      dragResize(ctx, drag, e);
+      break;
+    case "create":
+    case "marquee":
+      ctx.setDrag({ ...drag, current: e.p });
+      break;
+    default:
+      break;
+  }
+}
+
+function finishCreate(ctx: PointerContext, drag: Extract<Drag, { kind: "create" }>) {
+  const { zoom, snap: step, side } = ctx.editor;
+  const b = normBox(drag.start, drag.current);
+  const clicked = b.w * zoom < CLICK_BOX_PX && b.h * zoom < CLICK_BOX_PX;
+  const h = drag.tool === "text" ? DEFAULT_SIZE.textH : DEFAULT_SIZE.h;
+  const box = clicked
+    ? { x: snap(b.x, step), y: snap(b.y, step), w: DEFAULT_SIZE.w, h }
+    : snapBox(b, step);
+  const node = makeNode(drag.tool, box);
+  if (!node) return;
+  ctx.update((d) => {
+    const c = getComponent(d, ctx.componentId)!;
+    if (side === "back" && !c.back) return;
+    sideRoot(c, side)!.children.push(node);
+  });
+  ctx.editor.select([node.id]);
+  ctx.editor.setTool("select");
+}
+
+function finishMarquee(ctx: PointerContext, drag: Extract<Drag, { kind: "marquee" }>) {
+  const m = normBox(drag.start, drag.current);
+  if (m.w <= 0.5 && m.h <= 0.5) return;
+  const { root, editor } = ctx;
+  const hits = root.children
+    .filter((n) => n.visible && !n.locked && boxesIntersect(globalBounds(root, n.id)!, m))
+    .map((n) => n.id);
+  editor.select(drag.additive ? [...new Set([...editor.selection, ...hits])] : hits);
+}
+
+export function pointerUp(ctx: PointerContext): void {
+  const { drag } = ctx;
+  if (drag?.kind === "move" || drag?.kind === "resize") ctx.commit();
+  if (drag?.kind === "create") finishCreate(ctx, drag);
+  if (drag?.kind === "marquee") finishMarquee(ctx, drag);
+  ctx.setDrag(null);
+}
+
+export function cursorFor(drag: Drag | null, tool: Tool, spaceHeld: boolean): string {
+  if (drag?.kind === "pan") return "grabbing";
+  if (tool === "hand" || spaceHeld) return "grab";
+  return tool === "select" ? "default" : "crosshair";
+}

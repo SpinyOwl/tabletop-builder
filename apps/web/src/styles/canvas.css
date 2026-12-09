@@ -1,0 +1,111 @@
+.tools {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tool {
+  font: 500 1rem/1 var(--font);
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  height: 32px;
+  cursor: pointer;
+}
+
+.tool[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.canvas-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+
+.canvas {
+  display: block;
+  touch-action: none;
+  user-select: none;
+}
+
+.canvas .paper {
+  fill: #fff;
+}
+
+.canvas .pasteboard {
+  fill: var(--surface-2);
+  opacity: 0.82;
+}
+
+.canvas .guides rect {
+  fill: none;
+}
+
+.canvas .bleed {
+  stroke: var(--bad);
+}
+
+.canvas .trim {
+  stroke: var(--muted);
+}
+
+.canvas .safe {
+  stroke: var(--accent);
+}
+
+.canvas .selection rect {
+  fill: none;
+  stroke: var(--accent);
+}
+
+.canvas .selection .handle {
+  fill: var(--surface);
+  stroke: var(--accent);
+}
+
+.canvas .h-nw,
+.canvas .h-se {
+  cursor: nwse-resize;
+}
+
+.canvas .h-ne,
+.canvas .h-sw {
+  cursor: nesw-resize;
+}
+
+.canvas .h-n,
+.canvas .h-s {
+  cursor: ns-resize;
+}
+
+.canvas .h-e,
+.canvas .h-w {
+  cursor: ew-resize;
+}
+
+.canvas .marquee {
+  stroke-dasharray: 2 2;
+  fill: var(--accent-soft) !important;
+  fill-opacity: 0.3;
+}
+
+.canvas [data-overflow="true"] {
+  stroke: var(--bad);
+  stroke-width: 0.3;
+  stroke-dasharray: 1 0.6;
+}
