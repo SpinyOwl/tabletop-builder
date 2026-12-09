@@ -1,6 +1,5 @@
 import { useMemo, useState, type KeyboardEvent } from "react";
-import { NavLink, useLocation, useNavigate } from "react-router";
-import { ChevronsDownUp, LayoutDashboard } from "lucide-react";
+import { useLocation, useNavigate } from "react-router";
 import {
   buildResourceTree,
   findUsages,
@@ -13,6 +12,7 @@ import { RESOURCE_TABS, resourceTabAt } from "../resources/resourceTabs";
 import { Icon } from "../ui/Icon";
 import { Toast } from "../ui/Toast";
 import { Tree } from "../ui/Tree";
+import { TreeHeader } from "./TreeHeader";
 import { TreeMenu, type MenuCommands } from "./TreeMenu";
 import { useResourceActions } from "./useResourceActions";
 import { categoriesByKey, useTreeDrag } from "./useTreeDrag";
@@ -166,36 +166,6 @@ export function ResourceTree({ project }: { project: Project }) {
         />
       )}
     </>
-  );
-}
-
-/** Project name with Overview and Collapse all. */
-function TreeHeader({ project, onCollapseAll }: { project: Project; onCollapseAll(): void }) {
-  const { t } = useI18n();
-  return (
-    <div className="wb-section-head">
-      <h2 className="label tree-title" title={project.name}>
-        {project.name}
-      </h2>
-      <NavLink
-        to={`/p/${project.id}`}
-        end
-        className="icon-btn"
-        aria-label={t("workbench.overview")}
-        title={t("workbench.overview")}
-      >
-        <Icon of={LayoutDashboard} />
-      </NavLink>
-      <button
-        type="button"
-        className="icon-btn"
-        aria-label={t("tree.collapseAll")}
-        title={t("tree.collapseAll")}
-        onClick={onCollapseAll}
-      >
-        <Icon of={ChevronsDownUp} />
-      </button>
-    </div>
   );
 }
 
