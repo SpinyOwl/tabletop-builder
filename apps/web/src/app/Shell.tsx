@@ -2,6 +2,7 @@ import { Link, Outlet } from "react-router";
 import { useI18n } from "../i18n/useI18n";
 import { usePlatform } from "../platform/context";
 import { LanguageMenu, ThemeMenu } from "./SettingsMenus";
+import { StorageIndicator } from "./StorageIndicator";
 
 export function Shell() {
   const { t } = useI18n();
@@ -26,6 +27,7 @@ export function Shell() {
         <span>
           {t("footer.version")} {__APP_VERSION__} · {__COMMIT__} · {platform.kind}
         </span>
+        <StorageIndicator />
       </footer>
     </div>
   );
