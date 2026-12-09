@@ -29,6 +29,9 @@ export const inspectorMessages = defineMessages(
     "overflow.none": "Обрезать",
     "overflow.shrink": "Автоподгон",
     "overflow.grow": "Расти",
+    "inspector.insertIcon": "Вставить иконку",
+    "inspector.onPath": "Текст по контуру",
+    "inspector.pathShape": "Контур",
   },
   {
     "effect.glow": "Glow",
@@ -58,5 +61,8 @@ export const inspectorMessages = defineMessages(
     "overflow.none": "Clip",
     "overflow.shrink": "Auto-fit",
     "overflow.grow": "Grow",
+    "inspector.insertIcon": "Insert icon",
+    "inspector.onPath": "Text on path",
+    "inspector.pathShape": "Path",
   },
 );
