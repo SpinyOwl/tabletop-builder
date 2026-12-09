@@ -34,7 +34,7 @@
   min-height: 0;
   position: relative;
   overflow: hidden;
-  background: var(--surface-2);
+  background: var(--mat);
 }
 
 .canvas {
@@ -47,35 +47,61 @@
   fill: #fff;
 }
 
+/* Slightly see-through, so content spilling past the bleed stays visible. */
 .canvas .pasteboard {
-  fill: var(--surface-2);
-  opacity: 0.82;
+  opacity: 0.88;
 }
 
-.canvas .guides rect {
+.canvas .mat {
+  fill: var(--mat);
+}
+
+.canvas .mat-grid,
+.canvas .mat-grid-major {
   fill: none;
 }
 
-.canvas .bleed {
-  stroke: var(--bad);
+.canvas .mat-grid {
+  stroke: var(--mat-grid);
 }
 
-.canvas .trim {
-  stroke: var(--muted);
+.canvas .mat-grid-major {
+  stroke: var(--mat-grid-major);
+}
+
+.canvas .bleed-hatch {
+  stroke: var(--bleed-hatch);
+}
+
+.canvas .crop-marks {
+  stroke: var(--crop-mark);
 }
 
 .canvas .safe {
-  stroke: var(--accent);
+  fill: none;
+  stroke: var(--safe-line);
 }
 
 .canvas .selection rect {
   fill: none;
-  stroke: var(--accent);
+  stroke: var(--selection);
 }
 
 .canvas .selection .handle {
-  fill: var(--surface);
-  stroke: var(--accent);
+  fill: var(--bg-content);
+  stroke: var(--selection);
+}
+
+.canvas .size-label rect {
+  fill: var(--selection);
+  stroke: none;
+}
+
+.canvas .size-label text {
+  fill: var(--fg-on-accent);
+  font-family: var(--font);
+  text-anchor: middle;
+  font-variant-numeric: tabular-nums;
 }
 
 .canvas .h-nw,
@@ -101,6 +127,7 @@
 .canvas .marquee {
   stroke-dasharray: 2 2;
   fill: var(--accent-soft) !important;
+  stroke: var(--selection) !important;
   fill-opacity: 0.3;
 }
 
