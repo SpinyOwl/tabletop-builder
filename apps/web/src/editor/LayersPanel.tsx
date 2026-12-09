@@ -1,22 +1,12 @@
 import { walk, type Node } from "@ttb/core";
 import { useStore } from "zustand";
+import { Eye, EyeOff, Link, Lock, LockOpen } from "lucide-react";
 import { useI18n } from "../i18n/useI18n";
 import { useProjectStore } from "../state/context";
 import { getComponent, reorder, sideRoot } from "./commands";
 import { useEditor } from "./editorStore";
-
-const ICON: Record<Node["type"], string> = {
-  group: "▾",
-  rect: "▭",
-  ellipse: "◯",
-  path: "✎",
-  text: "T",
-  image: "▣",
-  gear: "⚙",
-  grid: "#",
-  repeat: "⁂",
-  dieline: "✂",
-};
+import { NODE_ICONS } from "./nodeIcons";
+import { Icon } from "../ui/Icon";
 
 function isBound(n: Node): boolean {
   if (Object.keys(n.bind).length) return true;
@@ -92,12 +82,12 @@ export function LayersPanel({ componentId }: { componentId: string }) {
             }
           >
             <span className="layer-icon" aria-hidden>
-              {ICON[node.type]}
+              <Icon of={NODE_ICONS[node.type]} />
             </span>
             <span className="layer-name">{node.name || t(`node.${node.type}`)}</span>
             {isBound(node) && (
               <span className="layer-bound" title={t("editor.bound")}>
-                ⛓
+                <Icon of={Link} size={14} />
               </span>
             )}
             <button
@@ -110,7 +100,7 @@ export function LayersPanel({ componentId }: { componentId: string }) {
                 update((n) => void (n.visible = !n.visible), node.id);
               }}
             >
-              {node.visible ? "◉" : "○"}
+              <Icon of={node.visible ? Eye : EyeOff} size={14} />
             </button>
             <button
               type="button"
@@ -122,7 +112,7 @@ export function LayersPanel({ componentId }: { componentId: string }) {
                 update((n) => void (n.locked = !n.locked), node.id);
               }}
             >
-              {node.locked ? "🔒" : "🔓"}
+              <Icon of={node.locked ? Lock : LockOpen} size={14} />
             </button>
           </li>
         ))}

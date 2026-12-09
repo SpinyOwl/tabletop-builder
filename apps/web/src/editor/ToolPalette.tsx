@@ -1,4 +1,5 @@
 import { useI18n } from "../i18n/useI18n";
+import { Icon } from "../ui/Icon";
 import { useEditor } from "./editorStore";
 import { TOOLS } from "./tools";
 
@@ -18,7 +19,7 @@ export function ToolPalette({ onPlaceImage }: { onPlaceImage(): void }) {
           aria-label={t(`tool.${x.tool}`)}
           onClick={() => (x.tool === "image" ? onPlaceImage() : setTool(x.tool))}
         >
-          {x.icon}
+          <Icon of={x.icon} />
         </button>
       ))}
     </div>

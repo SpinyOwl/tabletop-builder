@@ -44,14 +44,14 @@ describe("editor tools", () => {
 
   it("inserts ready-made nodes and selects them", async () => {
     const { layerCount, initial } = await openEditor();
-    fireEvent.click(screen.getByRole("button", { name: "⚙ Шестерня" }));
+    fireEvent.click(screen.getByRole("button", { name: "Шестерня" }));
     expect(useEditor.getState().selection).toHaveLength(1);
     await waitFor(async () => expect(await layerCount()).toBe(initial + 1));
   });
 
   it("inserts text laid on a guide arc", async () => {
     const { layers, layerCount, initial } = await openEditor();
-    fireEvent.click(screen.getByRole("button", { name: "⌒ Текст по дуге" }));
+    fireEvent.click(screen.getByRole("button", { name: "Текст по дуге" }));
     expect(useEditor.getState().selection).toHaveLength(2);
     await waitFor(async () => expect(await layerCount()).toBe(initial + 2));
     const arc = (await layers()).find((n) => n.type === "path")!;

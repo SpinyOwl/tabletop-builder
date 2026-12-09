@@ -1,0 +1,28 @@
+import type { Node } from "@ttb/core";
+import {
+  Circle,
+  Cog,
+  Group,
+  Hexagon,
+  Image,
+  PenTool,
+  Repeat2,
+  Scissors,
+  Square,
+  Type,
+  type LucideIcon,
+} from "lucide-react";
+
+/** The icon that stands for a node type in layers, menus and the tool bar. */
+export const NODE_ICONS: Record<Node["type"], LucideIcon> = {
+  group: Group,
+  rect: Square,
+  ellipse: Circle,
+  path: PenTool,
+  text: Type,
+  image: Image,
+  gear: Cog,
+  grid: Hexagon,
+  repeat: Repeat2,
+  dieline: Scissors,
+};

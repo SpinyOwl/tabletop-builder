@@ -1,17 +1,20 @@
 import { createNode, parseRichText, type Node } from "@ttb/core";
+import { Spline, type LucideIcon } from "lucide-react";
 import { useI18n } from "../i18n/useI18n";
+import { Icon } from "../ui/Icon";
+import { NODE_ICONS } from "./nodeIcons";
 
 const AT = { x: 5, y: 5, rotate: 0, scaleX: 1, scaleY: 1 };
 
 /** Ready-made special nodes offered in the Insert menu. */
 const INSERTABLE: {
   label: "node.gear" | "node.grid" | "node.repeat" | "node.textOnArc";
-  icon: string;
+  icon: LucideIcon;
   make(): Node[];
 }[] = [
   {
     label: "node.gear",
-    icon: "⚙",
+    icon: NODE_ICONS.gear,
     make: () => [
       createNode({
         type: "gear",
@@ -26,7 +29,7 @@ const INSERTABLE: {
   },
   {
     label: "node.grid",
-    icon: "#",
+    icon: NODE_ICONS.grid,
     make: () => [
       createNode({
         type: "grid",
@@ -42,7 +45,7 @@ const INSERTABLE: {
   },
   {
     label: "node.repeat",
-    icon: "⁂",
+    icon: NODE_ICONS.repeat,
     make: () => [
       createNode({
         type: "repeat",
@@ -56,7 +59,7 @@ const INSERTABLE: {
   },
   {
     label: "node.textOnArc",
-    icon: "⌒",
+    icon: Spline,
     make: textOnArc,
   },
 ];
@@ -107,7 +110,7 @@ export function InsertMenu({ onInsert }: { onInsert(nodes: Node[]): void }) {
             className="btn small"
             onClick={() => onInsert(item.make())}
           >
-            {item.icon} {t(item.label)}
+            <Icon of={item.icon} /> {t(item.label)}
           </button>
         ))}
       </div>
