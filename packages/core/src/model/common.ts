@@ -13,6 +13,10 @@ export const ColorSchema = z.string().min(1);
 export const ScalarSchema = z.union([z.string(), z.number(), z.boolean(), z.null()]);
 export type Scalar = z.infer<typeof ScalarSchema>;
 
+/** Language code: "en", "ru", "pt-BR". */
+export const LocaleSchema = z.string().regex(/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/);
+export type Locale = z.infer<typeof LocaleSchema>;
+
 /** A value that may differ per locale: "Ashes" or { ru: "Пепел", en: "Ashes" }. */
 export const LocalizedSchema = z.union([ScalarSchema, z.record(z.string(), ScalarSchema)]);
 export type Localized = z.infer<typeof LocalizedSchema>;

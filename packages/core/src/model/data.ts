@@ -8,6 +8,7 @@ export const ColumnTypeSchema = z.enum(["text", "number", "image", "color", "row
 
 export const ColumnSchema = z.object({
   id: IdSchema,
+  /** "Name" or, for a translation of the "Name" column, "Name@ru". */
   name: z.string(),
   type: ColumnTypeSchema.default("text"),
 });
@@ -38,7 +39,10 @@ export const TableSchema = z.object({
   name: z.string(),
   columns: z.array(ColumnSchema),
   rows: z.array(RowSchema),
-  /** Set for lookup tables: the column whose value is the key ("fire" → image, colour). */
+  /**
+   * Lookup and translation tables: the column whose value is the key
+   * ("fire" → image, colour; "ui.attack" → one column per locale).
+   */
   key: IdSchema.optional(),
   source: TableSourceSchema.default({ kind: "local" }),
   /** Deleted rows, restorable. */
