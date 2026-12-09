@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { createProject } from "@ttb/core";
 import { createMemoryPlatform } from "@ttb/platform";
 import { renderApp } from "../test/renderApp";
@@ -45,11 +45,31 @@ describe("project page", () => {
     expect(screen.getByText(/строк: \d+ · шаблон/)).toBeTruthy();
   });
 
-  it("adds and deletes a component", async () => {
-    await openSaved();
-    fireEvent.click(screen.getByRole("button", { name: "+ Жетон" }));
+  it("adds a blank component and deletes it", async () => {
+    const { router, project } = await openSaved();
+    fireEvent.click(screen.getByRole("button", { name: "+ Компонент" }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "+ Жетон" }));
+    await waitFor(() => expect(router.state.location.pathname).toMatch(/\/c\/c_/));
+    void router.navigate(`/p/${project.id}`);
     expect(await screen.findByRole("link", { name: "Жетон" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Удалить" }));
     await waitFor(() => expect(screen.queryByRole("link", { name: "Жетон" })).toBeNull());
+  });
+
+  it("adds a component from a starter template", async () => {
+    const { platform, project } = await openSaved();
+    fireEvent.click(screen.getByRole("button", { name: "+ Компонент" }));
+    fireEvent.click(screen.getByRole("button", { name: /Заклинание/ }));
+    await waitFor(async () => {
+      const saved = await platform.projects.load(project.id);
+      expect(saved?.components.map((c) => c.name)).toHaveLength(1);
+    });
+  });
+
+  it("closes the template dialog with Escape", async () => {
+    await openSaved();
+    fireEvent.click(screen.getByRole("button", { name: "+ Компонент" }));
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 });
