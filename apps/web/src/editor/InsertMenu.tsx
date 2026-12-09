@@ -1,5 +1,5 @@
 import { createNode, parseRichText, type Node } from "@ttb/core";
-import { Spline, type LucideIcon } from "lucide-react";
+import { ChevronDown, Plus, Spline, type LucideIcon } from "lucide-react";
 import { useI18n } from "../i18n/useI18n";
 import { Icon } from "../ui/Icon";
 import { NODE_ICONS } from "./nodeIcons";
@@ -101,7 +101,11 @@ export function InsertMenu({ onInsert }: { onInsert(nodes: Node[]): void }) {
   const { t } = useI18n();
   return (
     <details className="insert">
-      <summary>+ {t("editor.insert")}</summary>
+      <summary className="btn small">
+        <Icon of={Plus} size={14} />
+        {t("editor.insert")}
+        <Icon of={ChevronDown} size={12} />
+      </summary>
       <div className="insert-list">
         {INSERTABLE.map((item) => (
           <button

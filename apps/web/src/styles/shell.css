@@ -122,28 +122,6 @@
   justify-content: flex-end;
 }
 
-.seg {
-  display: inline-flex;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  overflow: hidden;
-  background: var(--surface);
-}
-
-.seg button {
-  font: 500 0.75rem/1 var(--mono);
-  color: var(--muted);
-  background: none;
-  border: 0;
-  padding: 7px 10px;
-  cursor: pointer;
-}
-
-.seg button[aria-pressed="true"] {
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
 .footer {
   display: flex;
   justify-content: space-between;
