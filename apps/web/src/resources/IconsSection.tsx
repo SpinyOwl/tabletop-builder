@@ -1,9 +1,12 @@
 import { BUILTIN_ICONS, type Icon, type Project } from "@ttb/core";
+import { Upload, X } from "lucide-react";
 import { useI18n } from "../i18n/useI18n";
 import { usePlatform } from "../platform/context";
 import { useProjectStore } from "../state/context";
 import { pickImages } from "../editor/images";
 import { useAssetHrefs } from "../editor/useAssetHrefs";
+import { Icon as UiIcon } from "../ui/Icon";
+import { ResourceTabLayout } from "./ResourceTabLayout";
 import { cleanIconCode, iconCodeFor } from "./iconCodes";
 
 const PREVIEW = 32;
@@ -23,20 +26,23 @@ export function IconsSection({ project }: { project: Project }) {
     });
   };
   return (
-    <section className="panel">
-      <h2>{t("res.icons")}</h2>
-      <p className="muted small">{t("res.iconsHint")}</p>
+    <ResourceTabLayout
+      title={t("res.icons")}
+      hint={t("res.iconsHint")}
+      count={project.icons.length}
+    >
       <ul className="icon-grid">
         {project.icons.map((icon, i) => (
           <ProjectIcon key={icon.code} project={project} icon={icon} index={i} />
         ))}
-        <li>
-          <button type="button" className="btn small" onClick={upload}>
-            + {t("res.uploadIcons")}
+        <li className="upload-tile">
+          <button type="button" onClick={upload}>
+            <UiIcon of={Upload} size={20} />
+            {t("res.uploadIcons")}
           </button>
         </li>
       </ul>
-      <h3 className="label">{t("res.builtinIcons")}</h3>
+      <h2 className="label">{t("res.builtinIcons")}</h2>
       <ul className="icon-grid">
         {BUILTIN_ICONS.map((icon) => (
           <li key={icon.code} title={icon.label}>
@@ -47,7 +53,7 @@ export function IconsSection({ project }: { project: Project }) {
           </li>
         ))}
       </ul>
-    </section>
+    </ResourceTabLayout>
   );
 }
 
@@ -73,8 +79,14 @@ function ProjectIcon({ project, icon, index }: { project: Project; icon: Icon; i
         value={icon.code}
         onChange={(e) => rename(e.target.value)}
       />
-      <button type="button" className="icon-btn" title={t("common.delete")} onClick={remove}>
-        ✕
+      <button
+        type="button"
+        className="icon-btn"
+        title={t("common.delete")}
+        aria-label={t("common.delete")}
+        onClick={remove}
+      >
+        <UiIcon of={X} size={12} />
       </button>
     </li>
   );

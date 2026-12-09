@@ -1,9 +1,12 @@
 import { useStore } from "zustand";
+import { Braces, Trash2 } from "lucide-react";
 import type { Project, Variable } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
 import { useProjectStore } from "../state/context";
+import { Icon } from "../ui/Icon";
 import { LocaleInputs } from "./LocaleInputs";
 import { NewNameForm } from "./NewNameForm";
+import { ResourceEmpty, ResourceTabLayout } from "./ResourceTabLayout";
 import {
   inputLocales,
   isNewVariableName,
@@ -21,12 +24,16 @@ export function VariablesSection({ project }: { project: Project }) {
   const { t } = useI18n();
   const setVariable: SetVariable = (name, v) => update((d) => void (d.variables[name] = v));
   const remove = (name: string) => update((d) => void Reflect.deleteProperty(d.variables, name));
+  const entries = Object.entries(project.variables);
   return (
-    <section className="panel">
-      <h2>{t("res.variables")}</h2>
-      <p className="muted small">{t("res.variablesHint")}</p>
+    <ResourceTabLayout
+      title={t("res.variables")}
+      hint={t("res.variablesHint")}
+      count={entries.length}
+    >
+      {entries.length === 0 && <ResourceEmpty icon={Braces} text={t("res.noVariables")} />}
       <ul className="res-list">
-        {Object.entries(project.variables).map(([name, v]) => (
+        {entries.map(([name, v]) => (
           <li key={name} className="res-row">
             <code>{`{{${name}}}`}</code>
             <select
@@ -49,8 +56,14 @@ export function VariablesSection({ project }: { project: Project }) {
               type={v.type === "color" ? "color" : "text"}
               onChange={(locale, raw) => setVariable(name, withInput(v, raw, locale, project))}
             />
-            <button type="button" className="btn small danger" onClick={() => remove(name)}>
-              {t("common.delete")}
+            <button
+              type="button"
+              className="icon-btn"
+              title={t("common.delete")}
+              aria-label={t("common.delete")}
+              onClick={() => remove(name)}
+            >
+              <Icon of={Trash2} size={14} />
             </button>
           </li>
         ))}
@@ -62,6 +75,6 @@ export function VariablesSection({ project }: { project: Project }) {
         accepts={(name) => isNewVariableName(project, name)}
         onAdd={(name) => setVariable(name, { type: "text", value: "" })}
       />
-    </section>
+    </ResourceTabLayout>
   );
 }
