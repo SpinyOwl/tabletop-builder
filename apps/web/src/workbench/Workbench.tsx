@@ -1,9 +1,10 @@
 import { useCallback, useState } from "react";
 import { Link, Outlet, useParams } from "react-router";
 import type { Project } from "@ttb/core";
-import { StorageIndicator } from "../app/StorageIndicator";
+import { TriangleAlert } from "lucide-react";
 import { useI18n } from "../i18n/useI18n";
 import { useOpenProject } from "../state/useOpenProject";
+import { Icon } from "../ui/Icon";
 import { CommandPalette } from "./CommandPalette";
 import { ProblemsPanel } from "./ProblemsPanel";
 import { useProblems } from "./problemText";
@@ -40,13 +41,14 @@ function WorkbenchLayout({ project }: { project: Project }) {
   const { t } = useI18n();
   const [outline, setOutline] = useState<HTMLElement | null>(null);
   const [properties, setProperties] = useState<HTMLElement | null>(null);
+  const [status, setStatus] = useState<HTMLElement | null>(null);
   const [problemsOpen, toggleProblems] = useStoredFlag(PROBLEMS_KEY, false);
   const [explorerOpen, toggleExplorer] = useStoredFlag(EXPLORER_KEY, true);
   const hasProblems = useProblems(project).length > 0;
   const showProblems = useCallback(() => toggleProblems(true), [toggleProblems]);
   const palette = usePalette(project, showProblems);
   return (
-    <SlotsContext value={{ outline, properties }}>
+    <SlotsContext value={{ outline, properties, status }}>
       <div className="workbench">
         <TitleBarContent project={project} onSearch={palette.show} />
         <div className="wb-body">
@@ -78,13 +80,24 @@ function WorkbenchLayout({ project }: { project: Project }) {
           </Sidebar>
         </div>
         {palette.open && <CommandPalette items={palette.items} onClose={palette.close} />}
-        <WorkbenchStatus project={project} onProblems={() => toggleProblems(!problemsOpen)} />
+        <WorkbenchStatus
+          project={project}
+          onProblems={() => toggleProblems(!problemsOpen)}
+          slotRef={setStatus}
+        />
       </div>
     </SlotsContext>
   );
 }
 
-function WorkbenchStatus({ project, onProblems }: { project: Project; onProblems(): void }) {
+interface StatusProps {
+  project: Project;
+  onProblems(): void;
+  slotRef(el: HTMLElement | null): void;
+}
+
+/** One status bar: the problem count, then whatever the open tab puts in its slot. */
+function WorkbenchStatus({ project, onProblems, slotRef }: StatusProps) {
   const { t } = useI18n();
   const count = useProblems(project).length;
   return (
@@ -92,11 +105,14 @@ function WorkbenchStatus({ project, onProblems }: { project: Project; onProblems
       <button
         type="button"
         className={count ? "wb-problems-toggle has-problems" : "wb-problems-toggle"}
+        aria-label={t("problems.count", { count })}
+        title={t("problems.count", { count })}
         onClick={onProblems}
       >
-        {t("problems.count", { count })}
+        <Icon of={TriangleAlert} size={14} />
+        {count}
       </button>
-      <StorageIndicator />
+      <div className="wb-status-slot" ref={slotRef} />
     </footer>
   );
 }

@@ -87,10 +87,12 @@ function Editor({ componentId }: { componentId: string }) {
         <div className="stage-sides">
           <SideSwitch component={component} />
         </div>
-        <StatusBar component={component} cursor={cursor} />
       </section>
       <Slot name="properties">
         <Inspector componentId={componentId} />
+      </Slot>
+      <Slot name="status">
+        <StatusBar component={component} cursor={cursor} />
       </Slot>
     </div>
   );

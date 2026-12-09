@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
+import { Lock } from "lucide-react";
 import type { StorageUsage } from "@ttb/platform";
 import { usePlatform } from "../platform/context";
 import { useI18n } from "../i18n/useI18n";
 import { formatBytes } from "../ui/format";
+import { Icon } from "../ui/Icon";
 
 export function StorageIndicator() {
   const platform = usePlatform();
@@ -26,7 +28,11 @@ export function StorageIndicator() {
         </span>
       )}
       {persisted ? (
-        usage && <span title={t("storage.persisted")}>🔒</span>
+        usage && (
+          <span title={t("storage.persisted")} aria-label={t("storage.persisted")}>
+            <Icon of={Lock} size={12} />
+          </span>
+        )
       ) : (
         <button
           type="button"
