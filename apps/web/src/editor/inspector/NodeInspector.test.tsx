@@ -64,4 +64,18 @@ describe("node inspector", () => {
     fireEvent.click(screen.getByRole("button", { name: /Тень/ }));
     expect(screen.getAllByText("Тень").length).toBeGreaterThan(before);
   });
+
+  it("appends an icon to text and links it to a path", async () => {
+    const { savedFace } = await openEditor();
+    fireEvent.click(screen.getByRole("button", { name: "⌒ Текст по дуге" }));
+    fireEvent.click(layers()[0]!);
+    const [id] = useEditor.getState().selection;
+    fireEvent.change(screen.getByLabelText("Контур"), { target: { value: "" } });
+    fireEvent.change(screen.getByLabelText("Вставить иконку"), { target: { value: "fire" } });
+    await waitFor(async () => {
+      const node = findNode(await savedFace(), id!);
+      expect(node?.type === "text" && node.content.at(-1)).toEqual({ t: "icon", code: "fire" });
+      expect(node?.type === "text" && node.onPath).toBeFalsy();
+    });
+  });
 });

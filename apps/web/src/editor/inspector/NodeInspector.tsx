@@ -2,6 +2,7 @@ import { findParent, type GroupNode, type Node } from "@ttb/core";
 import { useI18n } from "../../i18n/useI18n";
 import { getPath } from "../commands";
 import { CheckField, ColorField, NumberField, Section, SelectField, TextField } from "../fields";
+import { TextPathSection } from "./TextLinkFields";
 import { EffectsSection, SizeFields, TypeSections } from "./TypeSections";
 import type { Setter } from "./types";
 
@@ -173,11 +174,15 @@ export function NodeInspector({ root, nodes, set }: Props) {
   const single = nodes.length === 1;
   const common = commonOf(nodes);
   const siblings = findParent(root, n.id)?.parent.children.filter((s) => s.id !== n.id) ?? [];
+  const paths = siblings.filter((s) => s.type === "path");
   return (
     <div className="inspector">
       <TransformSection nodes={nodes} common={common} set={set} />
       {nodes.every((x) => "style" in x) && <StyleSection nodes={nodes} common={common} set={set} />}
       {single && <TypeSections node={n} set={set} />}
+      {single && n.type === "text" && paths.length > 0 && (
+        <TextPathSection node={n} paths={paths} set={set} />
+      )}
       {single && siblings.length > 0 && <MaskSection node={n} siblings={siblings} set={set} />}
       {single && <EffectsSection node={n} set={set} />}
       <ExportSection common={common} set={set} />
