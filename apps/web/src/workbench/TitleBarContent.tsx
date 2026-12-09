@@ -25,7 +25,7 @@ export function TitleBarContent({ project, onSearch }: { project: Project; onSea
         <Link to="/">{t("workbench.projects")}</Link>
         <span aria-hidden>/</span>
         <ProjectMenu project={project} />
-        <span className="tb-save" aria-live="polite">
+        <span className="tb-save" data-status={status} aria-live="polite">
           {t(`save.${status}`)}
         </span>
       </nav>

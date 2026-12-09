@@ -49,6 +49,13 @@ export function EditorPage() {
   return <Editor componentId={componentId} />;
 }
 
+/** What the mat's marks mean; shown with the guides. */
+function MatLegend() {
+  const { t } = useI18n();
+  const show = useEditor((s) => s.showGuides);
+  return show ? <p className="mat-legend">{t("editor.matLegend")}</p> : null;
+}
+
 function Editor({ componentId }: { componentId: string }) {
   const store = useProjectStore();
   const project = useStore(store, (s) => s.project)!;
@@ -84,6 +91,7 @@ function Editor({ componentId }: { componentId: string }) {
           onPlaceImage={(p) => void placeImage(p)}
           onCursor={setCursor}
         />
+        <MatLegend />
       </section>
       <Slot name="properties">
         <Inspector componentId={componentId} />

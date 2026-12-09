@@ -89,8 +89,28 @@
 }
 
 .tb-save {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: var(--fg-faint);
   font: var(--text-xs);
+}
+
+/* A status dot: green once saved, amber while saving, red on failure. */
+.tb-save:not(:empty)::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--warn);
+}
+
+.tb-save[data-status="saved"]::before {
+  background: var(--ok);
+}
+
+.tb-save[data-status="error"]::before {
+  background: var(--bad);
 }
 
 .tb-search {

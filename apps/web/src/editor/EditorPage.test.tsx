@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
-import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { createNode, createProject, parseRichText, type Project } from "@ttb/core";
 import { createMemoryPlatform } from "@ttb/platform";
 import { stubLayoutApis } from "../test/layout";
@@ -39,6 +39,14 @@ describe("editor page", () => {
     expect(status.querySelector(".statusbar")).toBeTruthy();
     expect(status.textContent).toContain("63 × 88 мм");
     expect(status.querySelector(".storage")).toBeNull();
+  });
+
+  it("explains the mat while guides are on", async () => {
+    await openEditor();
+    await screen.findByRole("button", { name: "Отменить" });
+    expect(screen.getByText(/Сетка 10 мм/)).toBeTruthy();
+    act(() => useEditor.getState().setShowGuides(false));
+    expect(screen.queryByText(/Сетка 10 мм/)).toBeNull();
   });
 
   it("adds a back side when switching to it", async () => {
