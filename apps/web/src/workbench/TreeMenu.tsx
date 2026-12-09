@@ -42,10 +42,15 @@ export function TreeMenu({ node, at, commands, onClose }: Props) {
     command();
     onClose();
   };
-  const item = (label: string, command: Command, hint?: string) =>
+  const item = (label: string, command: Command, hint?: string, danger = false) =>
     command && (
       <li role="none" key={label}>
-        <button type="button" role="menuitem" className="menu-item" onClick={run(command)}>
+        <button
+          type="button"
+          role="menuitem"
+          className={danger ? "menu-item danger" : "menu-item"}
+          onClick={run(command)}
+        >
           {label}
           {hint && <kbd className="menu-hint">{hint}</kbd>}
         </button>
@@ -78,7 +83,8 @@ export function TreeMenu({ node, at, commands, onClose }: Props) {
           </li>
         ),
         item(t("tree.copyReference"), commands.copyReference),
-        item(t("common.delete"), commands.remove, "Del"),
+        commands.remove && <li role="separator" key="sep" className="menu-sep" />,
+        item(t("common.delete"), commands.remove, "Del", true),
       ];
 
   return (
