@@ -32,6 +32,7 @@ Variable lookup for `{{x}}`: this card's override → row column → project var
 - `PrintProfile.locales` picks the export languages (default, all or a list); `{{$locale}}` goes into file names.
 - `packages/core/src/locale` resolves values (`cellValue`, `translate`, `resolveLocalized`) with a `missing` flag. `projectDiagnostics` lists untranslated cells and variable/column name clashes for the warnings panel, the export dialog and the CLI; text overflow and missing assets join it in the stages that detect them.
 - The preview language is editor state, not part of the document.
+- Languages are edited in «⋯ → Языки…» (`addLocale`, `removeLocale`, `setDefaultLocale`, `setFallbackFont` in `packages/core/src/locale/projectLocales.ts`). Removing a language keeps the values already written in it.
 
 ## Versions and migrations
 
