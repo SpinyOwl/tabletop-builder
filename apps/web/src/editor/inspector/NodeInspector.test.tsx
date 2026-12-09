@@ -56,6 +56,7 @@ describe("node inspector", () => {
   it("adds an effect to the selected node", async () => {
     await openEditor();
     fireEvent.click(layers()[0]!);
+    fireEvent.click(screen.getByRole("button", { name: "Эффекты" }));
     const before = screen.queryAllByText("Тень").length;
     fireEvent.click(screen.getByRole("button", { name: /Тень/ }));
     expect(screen.getAllByText("Тень").length).toBeGreaterThan(before);
