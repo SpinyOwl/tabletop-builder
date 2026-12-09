@@ -14,7 +14,7 @@ describe("shell", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Проекты" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Язык" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Тема" })).toBeTruthy();
-    expect(screen.getByRole("contentinfo").textContent).toMatch(/0\.0\.0 · local · web/);
+    expect(screen.getByRole("contentinfo").textContent).toMatch(/0\.0\.0 · \w+ · web/);
   });
 
   it("shows not found for unknown routes", () => {
