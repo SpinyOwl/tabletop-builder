@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { translate, type Project } from "@ttb/core";
+import { projectVariable, translate, type Project, type Resolved } from "@ttb/core";
 import { createContext } from "@ttb/render-svg";
 import { canvasMeasure } from "./measure";
 import { useAssetHrefs } from "./useAssetHrefs";
@@ -13,11 +13,17 @@ function useFontsLoaded(): number {
   return generation;
 }
 
-/** {{t:key}} in the default language until the preview language switch arrives. */
-function translatedText(project: Project, key: string): string | undefined {
+function textOf(resolved: Resolved | undefined): string | undefined {
+  return resolved && resolved.value !== null ? String(resolved.value) : undefined;
+}
+
+/** Field and {{t:key}} lookups in the default language until the preview language switch arrives. */
+function lookups(project: Project) {
   const req = { locale: project.defaultLocale, fallback: project.defaultLocale };
-  const { value } = translate(project, key, req);
-  return value === null ? undefined : String(value);
+  return {
+    resolveField: (name: string) => textOf(projectVariable(project, name, req)),
+    translate: (key: string) => textOf(translate(project, key, req)),
+  };
 }
 
 /** Render context for the editor canvas. */
@@ -41,10 +47,10 @@ export function useRenderContext(project: Project) {
         keywords,
         measure: canvasMeasure,
         idPrefix: `e${fontsLoaded}_`,
-        translate: (key) => translatedText(project, key),
+        ...lookups(project),
       }),
     // assetHref changes identity on every render; asset loading bumps project anyway.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [icons, keywords, fontsLoaded, project.assets, project.tables],
+    [icons, keywords, fontsLoaded, project.assets, project.tables, project.variables],
   );
 }
