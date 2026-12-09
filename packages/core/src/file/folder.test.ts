@@ -1,0 +1,87 @@
+import { strFromU8, strToU8 } from "fflate";
+import { describe, expect, it } from "vitest";
+import { createComponent, createProject } from "../model/factory";
+import { CURRENT_SCHEMA_VERSION } from "../model/project";
+import { readProjectFolder, writeProjectFolder, type ProjectFiles } from "./folder";
+
+const generator = { name: "Tabletop Builder", version: "0.1.0" };
+
+function projectWithAsset() {
+  const p = createProject("Spells", "deck");
+  p.assets.push({ id: "h1", name: "art.png", mime: "image/png", size: 3, kind: "image" });
+  return { project: p, assets: new Map([["h1", new Uint8Array([1, 2, 3])]]) };
+}
+
+const json = (files: ProjectFiles, path: string) => JSON.parse(strFromU8(files.get(path)!));
+
+describe("project folder", () => {
+  it("round-trips a project with assets", () => {
+    const { project, assets } = projectWithAsset();
+    const back = readProjectFolder(writeProjectFolder(project, assets, generator));
+    expect(back.project).toEqual(project);
+    expect(back.assets).toEqual(assets);
+    expect(back.missing).toEqual([]);
+    expect(back.generator).toEqual(generator);
+  });
+
+  it("lays out one file per resource, named by resource name", () => {
+    const { project, assets } = projectWithAsset();
+    const files = writeProjectFolder(project, assets, generator);
+    const deck = project.decks[0]!;
+    const table = project.tables[0]!;
+    expect([...files.keys()].sort()).toEqual(
+      [
+        "project.json",
+        `components/${project.components[0]!.name}.json`,
+        `decks/${deck.name}.json`,
+        `tables/${table.name}.json`,
+        `tables/${table.name}.csv`,
+        `print-profiles/${project.printProfiles[0]!.name}.json`,
+        "variables.json",
+        "icons.json",
+        "keywords.json",
+        "fonts.json",
+        "assets.json",
+        "assets/art.png",
+      ].sort(),
+    );
+    const manifest = json(files, "project.json");
+    expect(manifest).toMatchObject({ schemaVersion: CURRENT_SCHEMA_VERSION, generator });
+    expect(manifest.components).toBeUndefined();
+    expect(json(files, `tables/${table.name}.json`).rows).toBeUndefined();
+    expect(json(files, "assets.json")[0]).toMatchObject({ id: "h1", file: "art.png" });
+  });
+
+  it("numbers files of resources with the same name", () => {
+    const p = createProject("X");
+    p.components.push(createComponent("card", { name: "Hero" }));
+    p.components.push(createComponent("card", { name: "hero" }));
+    const files = writeProjectFolder(p, new Map(), generator);
+    expect(files.has("components/Hero.json")).toBe(true);
+    expect(files.has("components/hero (2).json")).toBe(true);
+    expect(readProjectFolder(files).project.components).toHaveLength(2);
+  });
+
+  it("reports missing assets", () => {
+    const { project } = projectWithAsset();
+    expect(readProjectFolder(writeProjectFolder(project, new Map(), generator)).missing).toEqual([
+      "h1",
+    ]);
+  });
+
+  it("takes rows edited in the CSV", () => {
+    const { project, assets } = projectWithAsset();
+    const files = writeProjectFolder(project, assets, generator);
+    const table = project.tables[0]!;
+    const path = `tables/${table.name}.csv`;
+    const [header] = strFromU8(files.get(path)!).split("\r\n");
+    files.set(path, strToU8(`${header}\r\n,Extra card,1,Text,2\r\n`));
+    const rows = readProjectFolder(files, () => "r_new").project.tables[0]!.rows;
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.id).toBe("r_new");
+  });
+
+  it("rejects a folder without project.json", () => {
+    expect(() => readProjectFolder(new Map())).toThrow(/project.json/);
+  });
+});
