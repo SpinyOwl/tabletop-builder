@@ -12,9 +12,9 @@ body,
 
 body {
   margin: 0;
-  background: var(--bg);
+  background: var(--bg-app);
   color: var(--fg);
-  font: 400 15px/1.6 var(--font);
+  font: var(--w-regular) var(--text-lg);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -22,11 +22,11 @@ h1,
 h2 {
   margin: 0;
   line-height: 1.25;
-  font-weight: 650;
+  font-weight: var(--w-strong);
 }
 
 .muted {
-  color: var(--muted);
+  color: var(--fg-muted);
 }
 
 .mono {
@@ -34,14 +34,14 @@ h2 {
   font-size: 0.8125rem;
 }
 
+/* Section heading inside panels and cards: sentence case, not shouted. */
 .label {
-  font: 500 0.75rem/1 var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
+  font: var(--w-strong) var(--text-md);
+  color: var(--fg-muted);
 }
 
-button:focus-visible {
+/* One focus ring for everything a keyboard can reach. */
+:where(button, a, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -54,20 +54,38 @@ a {
 input,
 select,
 textarea {
-  font: inherit;
+  font: var(--text-md);
   color: inherit;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 7px 10px;
+  background: var(--bg-content);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+  min-height: var(--ctl-md);
+  padding: 3px 8px;
+}
+
+input:hover,
+select:hover,
+textarea:hover {
+  border-color: var(--fg-faint);
 }
 
 input:focus-visible,
 select:focus-visible,
-textarea:focus-visible,
-a:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
+textarea:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  min-height: 0;
+  accent-color: var(--accent);
+}
+
+:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .main {
@@ -106,37 +124,51 @@ a:focus-visible {
 }
 
 .btn {
-  font: 500 0.875rem/1 var(--font);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  height: var(--ctl-lg);
+  padding: 0 var(--sp-3);
+  font: var(--w-medium) var(--text-md);
   color: var(--fg);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 9px 14px;
+  background: var(--bg-content);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
   cursor: pointer;
   white-space: nowrap;
-}
-
-a.btn {
-  display: inline-block;
   text-decoration: none;
+  transition: background-color var(--dur-fast) var(--ease);
 }
 
-.btn:hover {
-  border-color: var(--accent);
+/* Hover tint layered over the button's own fill, so it works on any surface. */
+.btn:hover:not(:disabled) {
+  background-image: linear-gradient(var(--bg-hover), var(--bg-hover));
+}
+
+.btn:active:not(:disabled) {
+  background-image: linear-gradient(var(--bg-pressed), var(--bg-pressed));
 }
 
 .btn.primary {
-  background: var(--accent);
+  background-color: var(--accent);
   border-color: var(--accent);
   color: var(--fg-on-accent);
 }
 
-.btn.small {
-  padding: 6px 10px;
-  font-size: 0.8125rem;
+.btn.primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
 }
 
-.btn.danger:hover {
+.btn.small {
+  height: var(--ctl-md);
+  padding: 0 10px;
+  font: var(--w-medium) var(--text-sm);
+}
+
+.btn.danger:hover:not(:disabled) {
+  background: var(--bad-soft);
   border-color: var(--bad);
   color: var(--bad);
 }
@@ -153,12 +185,12 @@ a.btn {
 }
 
 .empty {
-  border: 1px dashed var(--line);
-  border-radius: var(--r);
-  padding: 32px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--r-md);
+  padding: var(--sp-8);
   text-align: center;
-  color: var(--muted);
-  background: var(--surface);
+  color: var(--fg-muted);
+  background: var(--bg-content);
   display: flex;
   flex-direction: column;
   gap: 20px;

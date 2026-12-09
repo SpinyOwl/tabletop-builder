@@ -254,13 +254,14 @@
 
 .menu-hint {
   margin-left: auto;
-  color: var(--muted);
-  font: 0.75rem var(--mono);
+  padding-left: var(--sp-4);
+  color: var(--fg-faint);
+  font: var(--text-xs);
 }
 
 .menu-note {
-  padding: 7px 8px;
-  font-size: 0.8125rem;
+  padding: 6px var(--sp-2);
+  font: var(--text-sm);
 }
 
 .tree-rename {

@@ -8,24 +8,26 @@
 }
 
 .icon-btn {
-  font: 500 0.875rem/1 var(--font);
-  color: var(--muted);
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--ctl-sm);
+  height: var(--ctl-sm);
+  padding: 0 var(--sp-1);
+  font: var(--w-medium) var(--text-md);
+  color: var(--fg-muted);
   background: none;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  min-width: 26px;
-  height: 26px;
+  border: 0;
+  border-radius: var(--r-sm);
   cursor: pointer;
 }
 
 .icon-btn:hover:not(:disabled) {
   color: var(--fg);
-  border-color: var(--line);
+  background: var(--bg-hover);
 }
 
-.icon-btn:disabled {
-  opacity: 0.4;
-  cursor: default;
+.icon-btn:active:not(:disabled) {
+  background: var(--bg-pressed);
 }
 
 .editor {
