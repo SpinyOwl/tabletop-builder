@@ -5,24 +5,12 @@ import { createMemoryPlatform } from "@ttb/platform";
 import { createContext } from "@ttb/render-svg";
 import { createProjectStore } from "../state/projectStore";
 import { ProjectStoreContext } from "../state/context";
+import { stubLayoutApis } from "../test/layout";
 import { Canvas } from "./Canvas";
 import { sideRoot } from "./commands";
 import { useEditor } from "./editorStore";
 
-beforeAll(() => {
-  globalThis.ResizeObserver ??= class {
-    observe() {
-      /* jsdom has no layout */
-    }
-    unobserve() {
-      /* jsdom has no layout */
-    }
-    disconnect() {
-      /* jsdom has no layout */
-    }
-  } as unknown as typeof ResizeObserver;
-  Element.prototype.setPointerCapture ??= () => undefined;
-});
+beforeAll(stubLayoutApis);
 
 afterEach(() => {
   cleanup();
