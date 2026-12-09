@@ -17,6 +17,10 @@ Source of truth: zod schemas in `packages/core/src/model`. Types come from them;
 
 Variable lookup for `{{x}}`: this card's override → row column → project variable. System variables start with `$` (`$index`, `$copy`, `$total`, `$date`). `{{row.x}}` and `{{project.x}}` are explicit.
 
+## Table edits
+
+`packages/core/src/data` holds table edits as functions that mutate a `Table`, so the web store runs them inside its immer recipe and undo keeps working: add, rename and move rows and columns, `setCell` (one language of a translatable cell), `deleteRows` to `trash` and `restoreRows`, `setColumnType` (converts the values: `"3,5"` → `3.5`, `"да"` → `true`, unreadable → `null`) and `setTranslatable` (plain value ↔ default-language text; turning it off keeps the default language, else the first filled one).
+
 ## Content languages
 
 - `Project.locales` lists the content languages; `defaultLocale` is the fallback.
