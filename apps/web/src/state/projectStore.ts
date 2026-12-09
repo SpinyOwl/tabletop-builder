@@ -10,7 +10,8 @@ interface ProjectState {
   status: SaveStatus;
   error: string | null;
   open(project: Project): void;
-  close(): void;
+  /** Flushes a pending save and unloads the document. */
+  close(): Promise<void>;
   /** Applies a mutation (immer recipe) and schedules an autosave. */
   update(recipe: (draft: Project) => void): void;
 }
@@ -46,10 +47,10 @@ export function createProjectStore(platform: Platform) {
       open(project) {
         set({ project, status: "idle", error: null });
       },
-      close() {
+      async close() {
         if (timer) {
           clearTimeout(timer);
-          void flush();
+          await flush();
         }
         set({ project: null, status: "idle" });
       },
