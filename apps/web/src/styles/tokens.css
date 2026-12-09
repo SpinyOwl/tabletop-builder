@@ -1,0 +1,60 @@
+/* Design tokens. Colours only come from here. Light and dark follow the
+   system unless the user picks one (data-theme on <html>). */
+:root {
+  --bg: #f6f6f8;
+  --surface: #ffffff;
+  --surface-2: #efeff2;
+  --line: #e0e0e6;
+  --fg: #1b1b1f;
+  --muted: #5c5c66;
+  --accent: #34588c;
+  --accent-soft: #e5ebf4;
+  --ok: #2b7a4b;
+  --ok-soft: #e2f1e7;
+  --warn: #8f6200;
+  --warn-soft: #f6eed6;
+  --bad: #b03636;
+  --bad-soft: #f7e2e2;
+  --font: "Noto Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "Noto Sans Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --r: 10px;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141416;
+    --surface: #1c1c1f;
+    --surface-2: #25252a;
+    --line: #33333a;
+    --fg: #e8e8ec;
+    --muted: #a2a2ad;
+    --accent: #93b2e2;
+    --accent-soft: #1f2d42;
+    --ok: #74c796;
+    --ok-soft: #1b3125;
+    --warn: #e3b75a;
+    --warn-soft: #362c14;
+    --bad: #f08f8f;
+    --bad-soft: #3b1f1f;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #141416;
+  --surface: #1c1c1f;
+  --surface-2: #25252a;
+  --line: #33333a;
+  --fg: #e8e8ec;
+  --muted: #a2a2ad;
+  --accent: #93b2e2;
+  --accent-soft: #1f2d42;
+  --ok: #74c796;
+  --ok-soft: #1b3125;
+  --warn: #e3b75a;
+  --warn-soft: #362c14;
+  --bad: #f08f8f;
+  --bad-soft: #3b1f1f;
+  color-scheme: dark;
+}
