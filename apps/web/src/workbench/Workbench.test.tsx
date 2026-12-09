@@ -30,13 +30,38 @@ describe("workbench", () => {
     expect(within(sidebar).getByRole("link", { name: "Обзор" }).className).toContain("active");
   });
 
-  it("opens project views from the sidebar", async () => {
-    const { sidebar, router } = await openWorkbench();
-    fireEvent.click(within(sidebar).getByRole("link", { name: "Ресурсы" }));
-    expect(router.state.location.pathname).toMatch(/\/resources$/);
-    fireEvent.click(within(sidebar).getByRole("link", { name: "Deck template" }));
+  it("opens resources from the project tree and marks the open one", async () => {
+    const { sidebar, router, project } = await openWorkbench();
+    const tree = within(sidebar).getByRole("tree", { name: "Проект" });
+    const row = (name: string | RegExp) => within(tree).getByRole("treeitem", { name });
+    expect(row(/^Компоненты/).getAttribute("aria-expanded")).toBe("true");
+    fireEvent.click(row(/^Компоненты/));
+    expect(row(/^Компоненты/).getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(row(/^Компоненты/));
+    const items = within(tree).getAllByRole("treeitem", { name: "Deck template" });
+    fireEvent.click(items.at(-1)!);
     expect(router.state.location.pathname).toMatch(/\/c\/c_/);
     expect(await screen.findByRole("button", { name: "Отменить" })).toBeTruthy();
+    expect(items.at(-1)!.getAttribute("aria-selected")).toBe("true");
+    fireEvent.click(within(sidebar).getByRole("link", { name: "Обзор" }));
+    expect(router.state.location.pathname).toBe(`/p/${project.id}`);
+  });
+
+  it("expands categories with the keyboard and remembers them", async () => {
+    const { sidebar, platform, project } = await openWorkbench();
+    const tree = within(sidebar).getByRole("tree");
+    const variables = within(tree).getByRole("treeitem", { name: /^Переменные/ });
+    expect(variables.getAttribute("aria-expanded")).toBeNull();
+    const decks = within(tree).getByRole("treeitem", { name: /^Колоды/ });
+    fireEvent.keyDown(decks, { key: "ArrowLeft" });
+    expect(decks.getAttribute("aria-expanded")).toBe("false");
+    cleanup();
+    renderApp(`/p/${project.id}`, platform);
+    const decksAgain = await screen.findByRole("treeitem", { name: /^Колоды/ });
+    expect(decksAgain.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.keyDown(decksAgain, { key: "ArrowRight" });
+    fireEvent.keyDown(decksAgain, { key: "ArrowRight" });
+    expect(document.activeElement?.getAttribute("aria-level")).toBe("2");
   });
 
   it("reports an unknown project", async () => {

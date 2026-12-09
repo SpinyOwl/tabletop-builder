@@ -1,0 +1,75 @@
+import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { treeKeyMove, visibleRows, type TreeLike } from "./treeNav";
+
+interface Props<T extends TreeLike<T>> {
+  label: string;
+  nodes: readonly T[];
+  expanded: ReadonlySet<string>;
+  onToggle(key: string, open: boolean): void;
+  /** Row of the resource shown in the work area. */
+  activeKey?: string | undefined;
+  onOpen(node: T): void;
+  renderRow(node: T): ReactNode;
+}
+
+/** An ARIA tree with one tab stop; arrows move and expand, Enter opens. */
+export function Tree<T extends TreeLike<T>>(props: Props<T>) {
+  const { label, nodes, expanded, onToggle, activeKey, onOpen, renderRow } = props;
+  const rows = visibleRows(nodes, expanded);
+  const [focused, setFocused] = useState<string | undefined>();
+  const tabStop = rows.some((r) => r.node.key === focused) ? focused : rows[0]?.node.key;
+  const items = useRef(new Map<string, HTMLLIElement>());
+
+  const focus = (key: string) => {
+    setFocused(key);
+    items.current.get(key)?.focus();
+  };
+
+  const onKey = (e: KeyboardEvent, node: T) => {
+    if (e.key === "Enter") return onOpen(node);
+    const move = treeKeyMove(rows, node.key, e.key, expanded);
+    if (!move) return;
+    e.preventDefault();
+    if (move.kind === "focus") focus(move.key);
+    else onToggle(move.key, move.kind === "expand");
+  };
+
+  return (
+    <ul role="tree" aria-label={label} className="tree">
+      {rows.map(({ node, level }) => {
+        const branch = node.children.length > 0;
+        const open = expanded.has(node.key);
+        return (
+          <li
+            key={node.key}
+            ref={(el) =>
+              void (el ? items.current.set(node.key, el) : items.current.delete(node.key))
+            }
+            role="treeitem"
+            aria-level={level}
+            aria-expanded={branch ? open : undefined}
+            aria-selected={node.key === activeKey}
+            tabIndex={node.key === tabStop ? 0 : -1}
+            className="tree-row"
+            style={{ paddingLeft: level * 12 }}
+            onFocus={() => setFocused(node.key)}
+            onKeyDown={(e) => onKey(e, node)}
+            onClick={() => onOpen(node)}
+          >
+            <span
+              className="tree-twisty"
+              aria-hidden
+              onClick={(e) => {
+                e.stopPropagation();
+                if (branch) onToggle(node.key, !open);
+              }}
+            >
+              {branch ? (open ? "▾" : "▸") : ""}
+            </span>
+            {renderRow(node)}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

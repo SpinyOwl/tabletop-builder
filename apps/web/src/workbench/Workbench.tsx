@@ -5,6 +5,7 @@ import { StorageIndicator } from "../app/StorageIndicator";
 import { useI18n } from "../i18n/useI18n";
 import { useProjectStore } from "../state/context";
 import { useOpenProject } from "../state/useOpenProject";
+import { ResourceTree } from "./ResourceTree";
 import { Sidebar } from "./Sidebar";
 
 /** The open project's window: top bar, project sidebar, the active view, status bar. */
@@ -26,7 +27,13 @@ export function Workbench() {
       <WorkbenchBar project={project} />
       <div className="wb-body">
         <Sidebar id="explorer" side="left" label={t("workbench.explorer")}>
-          <ProjectNav project={project} />
+          <div className="wb-section-head">
+            <h2 className="label">{t("workbench.explorer")}</h2>
+            <NavLink to={`/p/${project.id}`} end className="linklike">
+              {t("workbench.overview")}
+            </NavLink>
+          </div>
+          <ResourceTree project={project} />
         </Sidebar>
         <section className="wb-centre" aria-label={t("workbench.view")}>
           <Outlet />
@@ -47,26 +54,6 @@ function WorkbenchBar({ project }: { project: Project }) {
         <strong>{project.name}</strong>
       </nav>
     </header>
-  );
-}
-
-/** Project views; the resource tree replaces this list. */
-function ProjectNav({ project }: { project: Project }) {
-  const { t } = useI18n();
-  const base = `/p/${project.id}`;
-  return (
-    <nav className="wb-nav">
-      <h2 className="label pad">{t("workbench.explorer")}</h2>
-      <NavLink to={base} end>
-        {t("workbench.overview")}
-      </NavLink>
-      {project.components.map((c) => (
-        <NavLink key={c.id} to={`${base}/c/${c.id}`}>
-          {c.name}
-        </NavLink>
-      ))}
-      <NavLink to={`${base}/resources`}>{t("project.resources")}</NavLink>
-    </nav>
   );
 }
 

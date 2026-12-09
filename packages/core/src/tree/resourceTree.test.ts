@@ -1,0 +1,35 @@
+import { describe, expect, it } from "vitest";
+import { createProject } from "../model/factory";
+import { buildResourceTree, RESOURCE_CATEGORIES } from "./resourceTree";
+
+describe("buildResourceTree", () => {
+  it("lists every category in a fixed order, empty ones too", () => {
+    const tree = buildResourceTree(createProject("Empty"));
+    expect(tree.map((n) => n.category)).toEqual([...RESOURCE_CATEGORIES]);
+    const filled = tree.filter((n) => n.children.length > 0).map((n) => n.category);
+    expect(filled).toEqual(["printProfiles"]);
+  });
+
+  it("shows a deck with links to its template and table", () => {
+    const project = createProject("Spells", "deck");
+    const [decks, components, tables] = buildResourceTree(project);
+    const deck = decks!.children[0]!;
+    expect(deck.ref).toEqual({ kind: "deck", id: project.decks[0]!.id });
+    expect(deck.children.map((c) => c.ref?.kind)).toEqual(["component", "table"]);
+    expect(deck.children[0]!.key).not.toBe(components!.children[0]!.key);
+    expect(tables!.children[0]!.label).toBe(project.tables[0]!.name);
+  });
+
+  it("names variables, icons and keywords as they are written in text", () => {
+    const project = createProject("Refs");
+    project.variables.game = { type: "text", value: "Ashes" };
+    project.icons.push({ code: "fire", asset: "a1" });
+    project.keywords.push({ name: "Haste", style: { bold: true } });
+    const tree = buildResourceTree(project);
+    const labels = (category: string) =>
+      tree.find((n) => n.category === category)!.children.map((c) => c.label);
+    expect(labels("variables")).toEqual(["game"]);
+    expect(labels("icons")).toEqual([":fire:"]);
+    expect(labels("keywords")).toEqual(["Haste"]);
+  });
+});
