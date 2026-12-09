@@ -1,5 +1,6 @@
 import { useState, type KeyboardEvent } from "react";
 import { useI18n } from "../i18n/useI18n";
+import { Icon } from "../ui/Icon";
 import { filterItems, type PaletteItem } from "./paletteItems";
 
 const LIMIT = 50;
@@ -51,7 +52,14 @@ export function CommandPalette({ items, onClose }: { items: PaletteItem[]; onClo
           onKeyDown={onKey}
         />
         <ul id="palette-list" role="listbox" className="palette-list">
-          {found.map((item, i) => (
+          {found.flatMap((item, i) => [
+            ...(item.group !== found[i - 1]?.group
+              ? [
+                  <li key={item.group} role="presentation" className="palette-group">
+                    {t(`palette.${item.group}`)}
+                  </li>,
+                ]
+              : []),
             <li
               key={item.key}
               id={`palette-${i}`}
@@ -61,10 +69,11 @@ export function CommandPalette({ items, onClose }: { items: PaletteItem[]; onClo
               onMouseEnter={() => setActive(i)}
               onClick={() => run(item)}
             >
+              <Icon of={item.icon} size={14} />
               <span className="palette-label">{item.label}</span>
-              <span className="palette-hint muted">{item.hint}</span>
-            </li>
-          ))}
+              {item.hint && <span className="palette-hint">{item.hint}</span>}
+            </li>,
+          ])}
           {found.length === 0 && <li className="palette-empty muted">{t("palette.nothing")}</li>}
         </ul>
       </div>
