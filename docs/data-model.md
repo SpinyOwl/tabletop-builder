@@ -35,3 +35,9 @@ Variable lookup for `{{x}}`: this card's override → row column → project var
 ## Files
 
 `.ttb` file: zip with `project.json` and `assets/<sha256>`. Import of a project whose id already exists creates a copy.
+
+## Storage
+
+- Web: IndexedDB database `tabletop-builder`, stores `projects` (full docs), `summaries` (library list), `assets` (bytes by SHA-256). Autosave ~0.4 s after each change; `navigator.storage.persist()` from the footer.
+- `.ttb` file: zip with `project.json` and `assets/<sha256>`. Import of a project whose id already exists creates a copy.
+- Platform-specific code lives behind `Platform` (`packages/platform`); the desktop implementation comes with the Tauri stage.
