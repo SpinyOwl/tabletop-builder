@@ -26,8 +26,11 @@ function lookups(project: Project) {
   };
 }
 
-/** Render context for the editor canvas. */
-export function useRenderContext(project: Project) {
+/**
+ * Render context for the editor canvas. Several renders on one page (e.g.
+ * library thumbnails) need distinct `idPrefix`es so their defs don't clash.
+ */
+export function useRenderContext(project: Project, idPrefix = "e") {
   const assetHref = useAssetHrefs(project);
   const fontsLoaded = useFontsLoaded();
   const icons = useMemo(
@@ -46,11 +49,11 @@ export function useRenderContext(project: Project) {
         icons,
         keywords,
         measure: canvasMeasure,
-        idPrefix: `e${fontsLoaded}_`,
+        idPrefix: `${idPrefix}${fontsLoaded}_`,
         ...lookups(project),
       }),
     // assetHref changes identity on every render; asset loading bumps project anyway.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [icons, keywords, fontsLoaded, project.assets, project.tables, project.variables],
+    [icons, keywords, fontsLoaded, idPrefix, project.assets, project.tables, project.variables],
   );
 }
