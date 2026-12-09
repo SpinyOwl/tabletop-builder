@@ -17,13 +17,51 @@
 .i-section {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--line);
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3) var(--sp-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.i-section:has(.i-toggle[aria-expanded="false"]) {
+  padding-bottom: var(--sp-2);
 }
 
 .i-section h3 {
-  margin: 0 0 2px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.i-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  height: var(--ctl-sm);
+  margin-left: calc(-1 * var(--sp-1));
+  padding: 0 var(--sp-1);
+  font: inherit;
+  color: var(--fg);
+  background: none;
+  border: 0;
+  border-radius: var(--r-xs);
+  cursor: pointer;
+}
+
+.i-toggle svg {
+  color: var(--fg-faint);
+}
+
+.i-summary {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
+  font: var(--text-sm);
+  color: var(--fg-faint);
 }
 
 .f-row {
@@ -67,6 +105,46 @@
   padding-right: 34px;
 }
 
+/* Compact number: the label sits inside the field and scrubs the value when dragged. */
+.f-num.compact {
+  min-width: 0;
+}
+
+.f-num.compact input {
+  width: 100%;
+  min-width: 0;
+  padding-block: 5px;
+  padding-left: 26px;
+  font-size: 0.8125rem;
+  background: var(--bg-sunken);
+  border-color: transparent;
+  font-variant-numeric: tabular-nums;
+}
+
+.f-num.compact input:focus {
+  background: var(--bg-content);
+  border-color: var(--accent);
+}
+
+.f-lab {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 24px;
+  display: grid;
+  place-items: center;
+  color: var(--fg-faint);
+  font: var(--text-sm);
+  cursor: ew-resize;
+  user-select: none;
+  touch-action: none;
+}
+
+.f-lab:hover {
+  color: var(--fg);
+}
+
 .f-unit {
   position: absolute;
   right: 8px;
@@ -79,13 +157,27 @@
 
 .f-color {
   display: grid;
-  grid-template-columns: 34px 1fr;
+  grid-template-columns: 34px 1fr 22px;
+  align-items: center;
   gap: 6px;
 }
 
 .f-color input[type="color"] {
   padding: 2px;
   height: 30px;
+}
+
+/* No colour: a hatched swatch instead of a misleading black. */
+.f-color.none input[type="color"] {
+  background: repeating-linear-gradient(45deg, transparent 0 3px, var(--border-strong) 3px 4px);
+}
+
+.f-color.none input[type="color"]::-webkit-color-swatch {
+  opacity: 0;
+}
+
+.f-color.none input[type="color"]::-moz-color-swatch {
+  opacity: 0;
 }
 
 .f-check {

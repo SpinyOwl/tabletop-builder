@@ -10,6 +10,14 @@ afterEach(() => {
 });
 
 describe("library", () => {
+  it("draws the first component of each project as its thumbnail", async () => {
+    const platform = createMemoryPlatform();
+    await platform.projects.save(createProject("Spells", "deck"));
+    const { container } = renderApp("/", platform);
+    expect(await screen.findByText("Spells")).toBeTruthy();
+    await waitFor(() => expect(container.querySelector(".thumb svg")).toBeTruthy());
+  });
+
   it("offers presets when empty and creates a deck project", async () => {
     const { router, platform } = renderApp();
     expect(await screen.findByRole("heading", { level: 1, name: "Проекты" })).toBeTruthy();
@@ -35,7 +43,8 @@ describe("library", () => {
     await platform.projects.save(createProject("Alpha"));
     renderApp("/", platform);
     expect(await screen.findByText("Alpha")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Удалить" }));
+    fireEvent.click(screen.getByRole("button", { name: "Действия с «Alpha»" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Удалить" }));
     await waitFor(() => expect(screen.queryByText("Alpha")).toBeNull());
     expect(await platform.projects.list()).toEqual([]);
   });

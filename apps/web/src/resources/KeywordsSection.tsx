@@ -1,9 +1,12 @@
 import { useStore } from "zustand";
+import { Tag, Trash2 } from "lucide-react";
 import type { Keyword, Project } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
 import { useProjectStore } from "../state/context";
+import { Icon } from "../ui/Icon";
 import { LocaleInputs } from "./LocaleInputs";
 import { NewNameForm } from "./NewNameForm";
+import { ResourceEmpty, ResourceTabLayout } from "./ResourceTabLayout";
 import { withLocaleValue } from "./variableValue";
 
 const DEFAULT_COLOR = "#1b1b1f";
@@ -19,9 +22,12 @@ export function KeywordsSection({ project }: { project: Project }) {
   const isNew = (name: string) =>
     name.trim() !== "" && !project.keywords.some((k) => k.name === name.trim());
   return (
-    <section className="panel">
-      <h2>{t("res.keywords")}</h2>
-      <p className="muted small">{t("res.keywordsHint")}</p>
+    <ResourceTabLayout
+      title={t("res.keywords")}
+      hint={t("res.keywordsHint")}
+      count={project.keywords.length}
+    >
+      {project.keywords.length === 0 && <ResourceEmpty icon={Tag} text={t("res.noKeywords")} />}
       <ul className="res-list">
         {project.keywords.map((k, i) => (
           <KeywordRow key={k.name} project={project} keyword={k} index={i} edit={edit} />
@@ -36,7 +42,7 @@ export function KeywordsSection({ project }: { project: Project }) {
           update((d) => void d.keywords.push({ name: name.trim(), style: { bold: true } }))
         }
       />
-    </section>
+    </ResourceTabLayout>
   );
 }
 
@@ -86,8 +92,14 @@ function KeywordRow({ project, keyword: k, index, edit }: RowProps) {
           edit(index, (d) => void (d.reminder = withLocaleValue(d.reminder, raw, locale, project)))
         }
       />
-      <button type="button" className="btn small danger" onClick={remove}>
-        {t("common.delete")}
+      <button
+        type="button"
+        className="icon-btn"
+        title={t("common.delete")}
+        aria-label={t("common.delete")}
+        onClick={remove}
+      >
+        <Icon of={Trash2} size={14} />
       </button>
     </li>
   );

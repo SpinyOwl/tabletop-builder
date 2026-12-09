@@ -41,12 +41,14 @@ function TransformSection({ nodes, common, set }: SectionProps) {
       <div className="f-pair">
         <NumberField
           label="X"
+          short="X"
           unit="mm"
           value={common("transform.x") as number | undefined}
           onChange={(v) => set("transform.x", v)}
         />
         <NumberField
           label="Y"
+          short="Y"
           unit="mm"
           value={common("transform.y") as number | undefined}
           onChange={(v) => set("transform.y", v)}
@@ -56,6 +58,7 @@ function TransformSection({ nodes, common, set }: SectionProps) {
       <div className="f-pair">
         <NumberField
           label={t("editor.rotate")}
+          short="∠"
           unit="°"
           step={1}
           value={common("transform.rotate") as number | undefined}
@@ -63,7 +66,7 @@ function TransformSection({ nodes, common, set }: SectionProps) {
         />
         <NumberField
           label={t("editor.opacity")}
-          unit="%"
+          short="%"
           step={5}
           min={0}
           max={100}
@@ -119,8 +122,13 @@ function StyleSection({ nodes, common, set }: SectionProps) {
 
 function MaskSection({ node: n, siblings, set }: { node: Node; siblings: Node[]; set: Setter }) {
   const { t } = useI18n();
+  const shape = siblings.find((s) => s.id === n.mask);
   return (
-    <Section title={t("editor.mask")}>
+    <Section
+      title={t("editor.mask")}
+      defaultOpen={!!shape}
+      summary={shape ? shape.name || t(`node.${shape.type}`) : t("common.none")}
+    >
       <SelectField
         label={t("editor.maskShape")}
         value={n.mask ?? ""}
@@ -147,8 +155,13 @@ function MaskSection({ node: n, siblings, set }: { node: Node; siblings: Node[];
 
 function ExportSection({ common, set }: Omit<SectionProps, "nodes">) {
   const { t } = useI18n();
+  const on = EXPORT_FLAGS.filter((k) => common(`export.${k}`));
   return (
-    <Section title={t("editor.export")}>
+    <Section
+      title={t("editor.export")}
+      defaultOpen={false}
+      summary={on.length ? on.map((k) => t(`flag.${k}`)).join(", ") : t("common.none")}
+    >
       <div className="f-checks">
         {EXPORT_FLAGS.map((k) => (
           <CheckField

@@ -4,6 +4,10 @@ export const resourcesMessages = defineMessages(
   {
     "res.manage": "Открыть ресурсы",
     "res.variables": "Переменные",
+    "res.noVariables":
+      "Переменных пока нет. Добавь имя игры или год — их можно вставлять в текст любой карты.",
+    "res.noKeywords":
+      "Ключевых слов пока нет. Добавь термин правил, и он будет выглядеть одинаково на всех картах.",
     "res.variablesHint":
       "Общие значения для всех карт: название игры, версия, год. В тексте пиши {{имя}} или {{project.имя}}.",
     "res.type": "Тип",
@@ -31,6 +35,9 @@ export const resourcesMessages = defineMessages(
   {
     "res.manage": "Open resources",
     "res.variables": "Variables",
+    "res.noVariables":
+      "No variables yet. Add the game name or a year to reuse it in any card text.",
+    "res.noKeywords": "No keywords yet. Add a rules term to style it the same on every card.",
     "res.variablesHint":
       "Values shared by every card: game name, version, year. Use {{name}} or {{project.name}} in text.",
     "res.type": "Type",
