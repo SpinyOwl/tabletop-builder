@@ -1,14 +1,11 @@
 import { Link, Outlet } from "react-router";
 import { useI18n } from "../i18n/useI18n";
-import { LOCALES } from "../i18n/messages";
 import { usePlatform } from "../platform/context";
-import { Segmented } from "./Segmented";
+import { LanguageMenu, ThemeMenu } from "./SettingsMenus";
 import { StorageIndicator } from "./StorageIndicator";
-import { THEME_MODES, useTheme } from "./theme";
 
 export function Shell() {
-  const { t, locale, setLocale } = useI18n();
-  const { theme, setTheme } = useTheme();
+  const { t } = useI18n();
   const platform = usePlatform();
 
   return (
@@ -19,18 +16,8 @@ export function Shell() {
           <span>{t("app.title")}</span>
         </Link>
         <div className="switches">
-          <Segmented
-            label={t("lang.label")}
-            value={locale}
-            options={LOCALES.map((l) => ({ value: l, label: l.toUpperCase() }))}
-            onChange={setLocale}
-          />
-          <Segmented
-            label={t("theme.label")}
-            value={theme}
-            options={THEME_MODES.map((m) => ({ value: m, label: t(`theme.${m}`) }))}
-            onChange={setTheme}
-          />
+          <LanguageMenu />
+          <ThemeMenu />
         </div>
       </header>
       <main className="main">
