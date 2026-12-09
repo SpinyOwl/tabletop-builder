@@ -1,11 +1,17 @@
 import { useCallback, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import {
+  createFolder,
+  deleteFolder,
   deleteResource,
   duplicateResource,
   referenceText,
+  moveFolder,
+  moveToFolder,
+  renameFolder,
   renameResource,
   type Project,
+  type ResourceCategory,
   type ResourceRef,
 } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
@@ -24,10 +30,8 @@ export function acceptedName(project: Project, ref: ResourceRef, raw: string): s
   if (!name) return undefined;
   if (ref.kind === "variable") return isNewVariableName(project, name) ? name : undefined;
   if (ref.kind === "icon") return project.icons.some((i) => i.code === name) ? undefined : name;
-  if (ref.kind === "keyword") {
-    return project.keywords.some((k) => k.name === name) ? undefined : name;
-  }
-  return name;
+  const taken = ref.kind === "keyword" && project.keywords.some((k) => k.name === name);
+  return taken ? undefined : name;
 }
 
 /** Rename, duplicate, delete (with undo) and copy-reference for tree rows. */
@@ -52,8 +56,37 @@ export function useResourceActions(project: Project) {
     if (ref.kind === "component" && pathname.endsWith(`/c/${ref.id}`)) {
       void navigate(`/p/${project.id}`);
     }
+    notifyRemoved(label);
+  };
+
+  const notifyRemoved = (label: string) => {
     const undo = { label: t("editor.undo"), run: () => store.getState().undo() };
     setNotice({ message: t("tree.deleted", { name: label }), action: undo });
+  };
+
+  /** Adds a folder named "New folder" and returns its id, for renaming in place. */
+  const addFolder = (category: ResourceCategory, parent?: string) => {
+    let id = "";
+    update((d) => void (id = createFolder(d, category, t("tree.newFolder"), parent).id));
+    return id;
+  };
+
+  const folders = {
+    add: addFolder,
+    rename: (id: string, raw: string) => {
+      const name = raw.trim();
+      if (name) update((d) => renameFolder(d, id, name));
+    },
+    remove: (id: string, label: string) => {
+      update((d) => deleteFolder(d, id));
+      notifyRemoved(label);
+    },
+    /** Puts a resource or folder into a folder, or at the category root. */
+    move: (item: { ref?: ResourceRef | undefined; folder?: string | undefined }, into?: string) =>
+      update((d) => {
+        if (item.folder) moveFolder(d, item.folder, into);
+        else if (item.ref) moveToFolder(d, item.ref, into);
+      }),
   };
 
   const copyReference = (ref: ResourceRef) => {
@@ -62,5 +95,5 @@ export function useResourceActions(project: Project) {
     setNotice({ message: t("tree.copied", { text }) });
   };
 
-  return { rename, duplicate, remove, copyReference, notice, clearNotice };
+  return { rename, duplicate, remove, folders, copyReference, notice, clearNotice };
 }
