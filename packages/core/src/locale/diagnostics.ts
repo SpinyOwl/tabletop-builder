@@ -1,5 +1,6 @@
 import type { Table } from "../model/data";
 import type { Project } from "../model/project";
+import { brokenReferences, type BrokenReference } from "../tree/references";
 import { isBlank } from "./localize";
 
 /**
@@ -8,7 +9,8 @@ import { isBlank } from "./localize";
  */
 export type Diagnostic =
   | { kind: "untranslated"; table: string; row: string; column: string; locale: string }
-  | { kind: "nameClash"; name: string; table: string };
+  | { kind: "nameClash"; name: string; table: string }
+  | BrokenReference;
 
 function untranslatedIn(table: Table, locales: string[]): Diagnostic[] {
   const out: Diagnostic[] = [];
@@ -40,5 +42,5 @@ export function nameClashes(project: Project): Diagnostic[] {
 }
 
 export function projectDiagnostics(project: Project): Diagnostic[] {
-  return [...untranslatedCells(project), ...nameClashes(project)];
+  return [...brokenReferences(project), ...untranslatedCells(project), ...nameClashes(project)];
 }
