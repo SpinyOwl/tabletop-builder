@@ -57,7 +57,7 @@ One renderer, `packages/render-svg`, turns a component face into SVG whose user 
 
 ## UI
 
-- Routes (`apps/web/src/app/routes.tsx`): `/` library, `/p/:projectId` workbench with the project overview, `/p/:projectId/c/:componentId` component editor, `/p/:projectId/t/:tableId` table (a virtual grid on TanStack Virtual; spreadsheet keys, column menu, edits through the project store so undo works), `/p/:projectId/resources/:section` resources. Each workbench tab keeps its own URL.
+- Routes (`apps/web/src/app/routes.tsx`): `/` library, `/p/:projectId` workbench with the project overview, `/p/:projectId/c/:componentId` component editor, `/p/:projectId/t/:tableId` table (a virtual grid on TanStack Virtual; spreadsheet keys, column menu, row trash, TSV paste and fill down; edits go through the project store via `useTableActions`, so undo works), `/p/:projectId/resources/:section` resources. Each workbench tab keeps its own URL.
 - The workbench is an IDE-like layout: resource tree with fixed categories and user folders (`RESOURCE_CATEGORIES`, `Project.folders`), outline (layers), tabs with preview/pinned mode, problems panel, command palette.
 - UI strings are in Russian and English (`apps/web/src/i18n/messages`, `defineMessages(ru, en)`); this is separate from the project's content languages.
 - Styles: plain CSS files with design tokens in `apps/web/src/styles/tokens.css`; light and dark themes; Noto fonts bundled with the app.
