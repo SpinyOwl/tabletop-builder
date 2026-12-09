@@ -1,25 +1,3 @@
-.tools {
-  display: flex;
-  gap: 4px;
-}
-
-.tool {
-  width: 32px;
-  font: 500 1rem/1 var(--font);
-  color: var(--fg);
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  height: 32px;
-  cursor: pointer;
-}
-
-.tool[aria-pressed="true"] {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
 .stage {
   position: relative;
   flex: 1;

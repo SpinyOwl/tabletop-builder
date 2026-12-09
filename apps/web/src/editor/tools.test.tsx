@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
-import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { createProject, type Project } from "@ttb/core";
 import { createMemoryPlatform } from "@ttb/platform";
 import { stubLayoutApis } from "../test/layout";
@@ -32,6 +32,15 @@ const key = (k: string, init: KeyboardEventInit = {}) =>
   fireEvent.keyDown(window, { key: k, ...init });
 
 describe("editor tools", () => {
+  it("docks the tool groups, Insert and the side switch in one bar", async () => {
+    await openEditor();
+    const bar = screen.getByRole("toolbar", { name: "Инструменты" }).parentElement!;
+    expect(bar.className).toBe("etool");
+    expect(bar.querySelectorAll(".tools > .seg")).toHaveLength(2);
+    expect(within(bar).getByRole("group", { name: "Сторона" })).toBeTruthy();
+    expect(within(bar).getByText("Вставить")).toBeTruthy();
+  });
+
   it("picks tools from the palette and by key", async () => {
     await openEditor();
     fireEvent.click(screen.getByRole("button", { name: "Прямоугольник" }));
