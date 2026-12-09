@@ -12,6 +12,12 @@ export const resourcesMessages = defineMessages(
     "vartype.text": "текст",
     "vartype.number": "число",
     "vartype.color": "цвет",
+    "res.icons": "Иконки",
+    "res.iconsHint":
+      "Пиши :код: в тексте карты, и на его месте появится иконка. Встроенные иконки рисуются вектором цветом текста.",
+    "res.builtinIcons": "Встроенный набор",
+    "res.code": "Код",
+    "res.uploadIcons": "Загрузить SVG/PNG",
   },
   {
     "res.manage": "Open resources",
@@ -24,5 +30,11 @@ export const resourcesMessages = defineMessages(
     "vartype.text": "text",
     "vartype.number": "number",
     "vartype.color": "colour",
+    "res.icons": "Icons",
+    "res.iconsHint":
+      "Write :code: in card text to place an icon. Built-in icons are vector paths in the text colour.",
+    "res.builtinIcons": "Built-in set",
+    "res.code": "Code",
+    "res.uploadIcons": "Upload SVG/PNG",
   },
 );

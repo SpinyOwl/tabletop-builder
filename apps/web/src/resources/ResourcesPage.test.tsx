@@ -6,8 +6,10 @@ import { renderApp } from "../test/renderApp";
 
 afterEach(cleanup);
 
-async function openResources(prepare?: (project: Project) => void) {
-  const platform = createMemoryPlatform();
+async function openResources(
+  prepare?: (project: Project) => void,
+  platform = createMemoryPlatform(),
+) {
   const project = createProject("Ashes");
   prepare?.(project);
   await platform.projects.save(project);
@@ -18,6 +20,31 @@ async function openResources(prepare?: (project: Project) => void) {
 }
 
 describe("resources page", () => {
+  it("is reached from the project page", async () => {
+    const platform = createMemoryPlatform();
+    const project = createProject("Ashes");
+    await platform.projects.save(project);
+    renderApp(`/p/${project.id}`, platform);
+    fireEvent.click(await screen.findByRole("link", { name: "Открыть ресурсы" }));
+    expect(await screen.findByRole("heading", { name: "Переменные" })).toBeTruthy();
+  });
+
+  it("uploads icons with codes from file names, renames and deletes them", async () => {
+    const platform = createMemoryPlatform();
+    const svg = new TextEncoder().encode("<svg xmlns='http://www.w3.org/2000/svg'/>");
+    platform.files.pick = async () => [{ name: "Fire Bolt.svg", type: "image/svg+xml", data: svg }];
+    const { saved } = await openResources(undefined, platform);
+    expect(screen.getByText(":fire:")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "+ Загрузить SVG/PNG" }));
+    const code = await screen.findByLabelText("Код");
+    expect(code).toHaveProperty("value", "fire_bolt");
+    fireEvent.change(code, { target: { value: "bolt!" } });
+    await waitFor(async () => expect((await saved()).icons[0]?.code).toBe("bolt"));
+    expect((await saved()).assets).toHaveLength(1);
+    fireEvent.click(screen.getByTitle("Удалить"));
+    await waitFor(async () => expect((await saved()).icons).toEqual([]));
+  });
+
   it("reports an unknown project", async () => {
     renderApp("/p/p_missing/resources");
     expect(await screen.findByText("Проект не найден.")).toBeTruthy();
