@@ -77,6 +77,8 @@ export const editorMessages = defineMessages(
     "editor.maskShape": "Форма",
     "editor.numbering": "Нумерация",
     "editor.opacity": "Прозрачность",
+    "editor.opacityUnit": "непрозр.",
+    "editor.matLegend": "Сетка 10 мм · крестики обрезки · штриховка — вылет",
     "editor.overflow": "Переполнение",
     "editor.rotate": "Поворот",
     "editor.rows": "Строки",
@@ -88,6 +90,7 @@ export const editorMessages = defineMessages(
     "editor.teeth": "Зубцы",
     "editor.valign": "По вертикали",
     "editor.weight": "Насыщенность",
+    "unit.mm": "мм",
   },
   {
     "editor.componentNotFound": "Component not found.",
@@ -165,6 +168,8 @@ export const editorMessages = defineMessages(
     "editor.maskShape": "Shape",
     "editor.numbering": "Numbering",
     "editor.opacity": "Opacity",
+    "editor.opacityUnit": "opaque",
+    "editor.matLegend": "10 mm grid · crop marks · hatching = bleed",
     "editor.overflow": "Overflow",
     "editor.rotate": "Rotate",
     "editor.rows": "Rows",
@@ -176,5 +181,6 @@ export const editorMessages = defineMessages(
     "editor.teeth": "Teeth",
     "editor.valign": "Vertical",
     "editor.weight": "Weight",
+    "unit.mm": "mm",
   },
 );

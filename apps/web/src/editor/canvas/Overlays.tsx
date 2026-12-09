@@ -1,4 +1,6 @@
 import type { Component } from "@ttb/core";
+import { useI18n } from "../../i18n/useI18n";
+import { formatSizeMm } from "../units";
 import { HANDLES, handlePoint, type Box } from "./geometry";
 import { HATCH_FILL } from "./Mat";
 
@@ -57,7 +59,8 @@ export function Guides({ component, px }: { component: Component; px: number }) 
 
 /** "W × H mm" tag under a single selection, so size reads without the inspector. */
 function SizeLabel({ box, px }: { box: Box; px: number }) {
-  const text = `${+box.w.toFixed(1)} × ${+box.h.toFixed(1)} mm`;
+  const { t } = useI18n();
+  const text = formatSizeMm(+box.w.toFixed(1), +box.h.toFixed(1), t);
   const w = (text.length * LABEL_PX.charWidth + 12) * px;
   const h = LABEL_PX.height * px;
   const x = box.x + box.w / 2 - w / 2;

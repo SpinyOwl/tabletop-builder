@@ -41,6 +41,15 @@ describe("node inspector", () => {
     }
   });
 
+  it("puts stroke colour and width on one row, opacity with its caption", async () => {
+    await openEditor();
+    const rect = layers().find((l) => l.textContent?.includes("Frame")) ?? layers()[0]!;
+    fireEvent.click(rect);
+    const width = screen.getByLabelText("Толщина");
+    expect(width.closest(".f-pair")?.querySelector('input[aria-label="Обводка"]')).toBeTruthy();
+    expect(screen.getByText("непрозр.")).toBeTruthy();
+  });
+
   it("moves the selected node and saves it", async () => {
     const { savedFace } = await openEditor();
     fireEvent.click(layers()[0]!);

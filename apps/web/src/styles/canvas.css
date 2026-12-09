@@ -123,3 +123,14 @@
   stroke-width: 0.3;
   stroke-dasharray: 1 0.6;
 }
+
+/* Explains the mat's marks; quiet, out of the way of the card. */
+.mat-legend {
+  position: absolute;
+  left: var(--sp-3);
+  bottom: var(--sp-2);
+  margin: 0;
+  color: var(--fg-faint);
+  font: var(--text-xs);
+  pointer-events: none;
+}
