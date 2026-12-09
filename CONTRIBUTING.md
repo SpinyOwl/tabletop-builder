@@ -19,6 +19,12 @@ Limits enforced by ESLint: cyclomatic complexity ≤ 15, nesting depth ≤ 4, pa
 
 ## Checks before deploy
 
+## Pull request size
+
+A pull request changes at most 5 large or 10 small implementation files (small = up to 100 lines; a large file counts as two small ones). Tests, docs, lockfiles and images are not counted. The `PR size` CI job enforces this with `scripts/check-pr-size.mjs`; run `node scripts/check-pr-size.mjs origin/main` locally before pushing.
+
+## Checks
+
 `pnpm check` runs the same gates as CI: Prettier, ESLint (typescript-eslint strict + stylistic), type check, unit tests with coverage floors, build and bundle size budget. CI adds e2e tests, a dependency audit, CodeQL (results checked in the job: any error or warning fails it) and Rust `fmt`/`clippy` for the desktop shell. Deploy runs only when all of them pass.
 
 ## Git
