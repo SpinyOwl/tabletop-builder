@@ -14,16 +14,19 @@ function parse(raw: string | null): string[] | null {
 export function useStoredSet(
   key: string,
   initial: readonly string[],
-): [ReadonlySet<string>, (item: string, present: boolean) => void] {
+): [ReadonlySet<string>, (item: string, present: boolean) => void, () => void] {
   const [items, setItems] = useState<ReadonlySet<string>>(
     () => new Set(parse(readSetting(key)) ?? initial),
   );
+  const save = (next: ReadonlySet<string>) => {
+    setItems(next);
+    writeSetting(key, JSON.stringify([...next]));
+  };
   const toggle = (item: string, present: boolean) => {
     const next = new Set(items);
     if (present) next.add(item);
     else next.delete(item);
-    setItems(next);
-    writeSetting(key, JSON.stringify([...next]));
+    save(next);
   };
-  return [items, toggle];
+  return [items, toggle, () => save(new Set())];
 }

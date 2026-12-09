@@ -1,0 +1,38 @@
+import type { ResourceCategory, ResourceKind } from "@ttb/core";
+import {
+  Braces,
+  Folder,
+  Images,
+  Layers,
+  Printer,
+  RectangleVertical,
+  Shapes,
+  Table2,
+  Tag,
+  type LucideIcon,
+} from "lucide-react";
+
+/** One icon per kind of resource; a category shows the icon of what it holds. */
+export const RESOURCE_ICONS: Record<ResourceKind, LucideIcon> = {
+  deck: Layers,
+  component: RectangleVertical,
+  table: Table2,
+  variable: Braces,
+  icon: Shapes,
+  keyword: Tag,
+  asset: Images,
+  printProfile: Printer,
+};
+
+export const CATEGORY_ICONS: Record<ResourceCategory, LucideIcon> = {
+  decks: RESOURCE_ICONS.deck,
+  components: RESOURCE_ICONS.component,
+  tables: RESOURCE_ICONS.table,
+  variables: RESOURCE_ICONS.variable,
+  icons: RESOURCE_ICONS.icon,
+  keywords: RESOURCE_ICONS.keyword,
+  assets: RESOURCE_ICONS.asset,
+  printProfiles: RESOURCE_ICONS.printProfile,
+};
+
+export const FOLDER_ICON = Folder;

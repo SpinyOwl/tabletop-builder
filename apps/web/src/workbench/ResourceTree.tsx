@@ -1,5 +1,6 @@
 import { useMemo, useState, type KeyboardEvent } from "react";
-import { useLocation, useNavigate } from "react-router";
+import { NavLink, useLocation, useNavigate } from "react-router";
+import { ChevronsDownUp, LayoutDashboard } from "lucide-react";
 import {
   buildResourceTree,
   findUsages,
@@ -9,6 +10,7 @@ import {
 } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
 import { RESOURCE_TABS, resourceTabAt } from "../resources/resourceTabs";
+import { Icon } from "../ui/Icon";
 import { Toast } from "../ui/Toast";
 import { Tree } from "../ui/Tree";
 import { TreeMenu, type MenuCommands } from "./TreeMenu";
@@ -17,6 +19,7 @@ import { categoriesByKey, useTreeDrag } from "./useTreeDrag";
 import { editorPath } from "./tabs";
 import { useTabs } from "./tabsStore";
 import { useStoredSet } from "./useStoredSet";
+import { CATEGORY_ICONS, FOLDER_ICON, RESOURCE_ICONS } from "./treeIcons";
 
 const OPEN_BY_DEFAULT = ["category:decks", "category:components"];
 const DUPLICABLE = new Set(["component", "deck", "table", "asset", "printProfile"]);
@@ -56,7 +59,7 @@ export function ResourceTree({ project }: { project: Project }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const nodes = useMemo(() => buildResourceTree(project), [project]);
-  const [expanded, setExpanded] = useStoredSet(`tree.${project.id}`, OPEN_BY_DEFAULT);
+  const [expanded, setExpanded, collapseAll] = useStoredSet(`tree.${project.id}`, OPEN_BY_DEFAULT);
   const [menu, setMenu] = useState<Menu | null>(null);
   const [renaming, setRenaming] = useState<string | undefined>();
   const actions = useResourceActions(project);
@@ -127,6 +130,7 @@ export function ResourceTree({ project }: { project: Project }) {
 
   return (
     <>
+      <TreeHeader project={project} onCollapseAll={collapseAll} />
       <Tree
         label={t("workbench.explorer")}
         nodes={nodes}
@@ -165,6 +169,36 @@ export function ResourceTree({ project }: { project: Project }) {
   );
 }
 
+/** Project name with Overview and Collapse all. */
+function TreeHeader({ project, onCollapseAll }: { project: Project; onCollapseAll(): void }) {
+  const { t } = useI18n();
+  return (
+    <div className="wb-section-head">
+      <h2 className="label tree-title" title={project.name}>
+        {project.name}
+      </h2>
+      <NavLink
+        to={`/p/${project.id}`}
+        end
+        className="icon-btn"
+        aria-label={t("workbench.overview")}
+        title={t("workbench.overview")}
+      >
+        <Icon of={LayoutDashboard} />
+      </NavLink>
+      <button
+        type="button"
+        className="icon-btn"
+        aria-label={t("tree.collapseAll")}
+        title={t("tree.collapseAll")}
+        onClick={onCollapseAll}
+      >
+        <Icon of={ChevronsDownUp} />
+      </button>
+    </div>
+  );
+}
+
 /** Inline name editor: Enter or leaving saves, Escape cancels. */
 function RenameInput({ node, onDone }: { node: TreeNode; onDone(name?: string): void }) {
   const { t } = useI18n();
@@ -192,17 +226,52 @@ function countResources(node: TreeNode): number {
   return node.children.reduce((n, c) => n + (c.folder ? countResources(c) : 1), 0);
 }
 
+/** A deck's linked template or table: its key ends with the role. */
+function deckRole(node: TreeNode): "template" | "table" | undefined {
+  const role = /^deck:[^/]+\/(template|table)$/.exec(node.key)?.[1];
+  return role === "template" || role === "table" ? role : undefined;
+}
+
 function ResourceRow({ node }: { node: TreeNode }) {
   const { t } = useI18n();
-  if (node.folder) return <span className="tree-label tree-folder">{node.label}</span>;
+  if (node.folder) return <RowLabel icon={FOLDER_ICON} label={node.label} />;
+  if (node.ref) {
+    const role = deckRole(node);
+    return (
+      <RowLabel icon={RESOURCE_ICONS[node.ref.kind]} label={node.label}>
+        {role && <span className="tree-role">{t(`tree.role.${role}`)}</span>}
+      </RowLabel>
+    );
+  }
   if (!node.category) return <span className="tree-label">{node.label}</span>;
   const count = countResources(node);
   return (
+    <RowLabel
+      icon={CATEGORY_ICONS[node.category]}
+      label={t(`tree.${node.category}`)}
+      empty={!count}
+    >
+      {count > 0 && <span className="tree-count">{count}</span>}
+    </RowLabel>
+  );
+}
+
+interface RowLabelProps {
+  icon: Parameters<typeof Icon>[0]["of"];
+  label: string;
+  empty?: boolean;
+  children?: React.ReactNode;
+}
+
+/** Kind icon, name and an optional trailing note (count or role). */
+function RowLabel({ icon, label, empty = false, children }: RowLabelProps) {
+  return (
     <>
-      <span className={count ? "tree-label" : "tree-label muted"}>
-        {t(`tree.${node.category}`)}
+      <span className="tree-icon">
+        <Icon of={icon} size={14} />
       </span>
-      <span className="tree-count mono muted">{count || ""}</span>
+      <span className={empty ? "tree-label tree-empty" : "tree-label"}>{label}</span>
+      {children}
     </>
   );
 }
