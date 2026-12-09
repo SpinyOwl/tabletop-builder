@@ -71,7 +71,7 @@ describe("migrate", () => {
     expect(parseProject({ ...v1, schemaVersion: 1 }).folders).toEqual([]);
   });
 
-    it("has a migration for every version below current", () => {
+  it("has a migration for every version below current", () => {
     for (let v = 1; v < CURRENT_SCHEMA_VERSION; v++) expect(MIGRATIONS[v]).toBeTypeOf("function");
   });
 });
