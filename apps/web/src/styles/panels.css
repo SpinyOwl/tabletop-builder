@@ -1,0 +1,17 @@
+.insert {
+  border-bottom: 1px solid var(--line);
+}
+
+.insert > summary {
+  cursor: pointer;
+  padding: 8px 12px;
+  font-size: 0.875rem;
+  color: var(--accent);
+}
+
+.insert-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 12px 10px;
+}

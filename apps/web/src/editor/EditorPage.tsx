@@ -1,14 +1,19 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { useStore } from "zustand";
+import type { Node } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
 import { useProjectStore } from "../state/context";
 import { useOpenProject } from "../state/useOpenProject";
 import { Canvas } from "./Canvas";
-import { getComponent } from "./commands";
+import { addNodes, getComponent } from "./commands";
 import { EditorBar } from "./EditorBar";
 import { useEditor } from "./editorStore";
+import { InsertMenu } from "./InsertMenu";
+import { useEditorShortcuts } from "./shortcuts";
 import { StatusBar } from "./StatusBar";
+import { ToolPalette } from "./ToolPalette";
+import { usePlaceImage } from "./usePlaceImage";
 import { useRenderContext } from "./useRenderContext";
 
 export function EditorPage() {
@@ -46,17 +51,31 @@ function Editor({ componentId }: { componentId: string }) {
   const project = useStore(store, (s) => s.project)!;
   const component = getComponent(project, componentId)!;
   const renderCtx = useRenderContext(project);
+  const placeImage = usePlaceImage(component);
   const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null);
+  useEditorShortcuts(store, componentId, () => void placeImage());
+
+  const insert = (nodes: Node[]) => {
+    const { side, selection, select } = useEditor.getState();
+    store.getState().update((d) => {
+      addNodes(getComponent(d, componentId)!, side, nodes, selection[selection.length - 1]);
+    });
+    select(nodes.map((n) => n.id));
+  };
 
   return (
     <div className="editor">
       <EditorBar component={component} />
       <div className="editor-body">
+        <aside className="side-panel left">
+          <ToolPalette onPlaceImage={() => void placeImage()} />
+          <InsertMenu onInsert={insert} />
+        </aside>
         <section className="stage">
           <Canvas
             componentId={componentId}
             renderCtx={renderCtx}
-            onPlaceImage={() => undefined}
+            onPlaceImage={(p) => void placeImage(p)}
             onCursor={setCursor}
           />
           <StatusBar component={component} cursor={cursor} />
