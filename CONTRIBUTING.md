@@ -19,7 +19,7 @@ Limits enforced by ESLint: cyclomatic complexity ≤ 15, nesting depth ≤ 4, pa
 
 ## Checks before deploy
 
-`pnpm check` runs the same gates as CI: Prettier, ESLint (typescript-eslint strict + stylistic), type check, unit tests with coverage floors, build and bundle size budget. CI adds e2e tests, a dependency audit, CodeQL and Rust `fmt`/`clippy` for the desktop shell. Deploy runs only when all of them pass.
+`pnpm check` runs the same gates as CI: Prettier, ESLint (typescript-eslint strict + stylistic), type check, unit tests with coverage floors, build and bundle size budget. CI adds e2e tests, a dependency audit, CodeQL (results checked in the job: any error or warning fails it) and Rust `fmt`/`clippy` for the desktop shell. Deploy runs only when all of them pass.
 
 ## Git
 
