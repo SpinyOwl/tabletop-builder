@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { IdSchema, MmSchema, SizeSchema } from "./common";
+import { IdSchema, LocaleSchema, MmSchema, SizeSchema } from "./common";
 
 export const PrintProfileSchema = z.object({
   id: IdSchema,
@@ -23,7 +23,9 @@ export const PrintProfileSchema = z.object({
   variant: z.enum(["full", "lowInk", "bw"]).default("full"),
   colorMode: z.enum(["rgb", "cmyk"]).default("rgb"),
   dpi: z.number().int().positive().default(300),
-  /** PNG file names, e.g. "{{id}}_{{$n:03}}". */
+  /** Languages to export: "default", "all", or a list; one file set per language. */
+  locales: z.union([z.enum(["default", "all"]), z.array(LocaleSchema).min(1)]).default("default"),
+  /** PNG file names, e.g. "{{id}}_{{$locale}}_{{$n:03}}". */
   fileNamePattern: z.string().default("{{$index:02}}"),
 });
 export type PrintProfile = z.infer<typeof PrintProfileSchema>;

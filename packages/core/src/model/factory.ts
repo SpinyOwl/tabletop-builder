@@ -91,6 +91,7 @@ export function createProject(name: string, preset: ProjectPreset = "blank"): Pr
     keywords: [],
     assets: [],
     fonts: [],
+    fallbackFonts: {},
     printProfiles: [createPrintProfile()],
   };
   if (preset === "deck") addStarterDeck(project);
@@ -104,7 +105,12 @@ export function createProject(name: string, preset: ProjectPreset = "blank"): Pr
 /** A poker card template bound to a small table: name, cost, text. */
 export function addStarterDeck(project: Project, name = "Deck"): Deck {
   const poker = CARD_SIZES[0]!;
-  const col = (n: string) => ({ id: newId("col"), name: n, type: "text" as const });
+  const col = (n: string) => ({
+    id: newId("col"),
+    name: n,
+    type: "text" as const,
+    translatable: false,
+  });
   const cName = col("Name");
   const cCost = { ...col("Cost"), type: "number" as const };
   const cText = col("Text");

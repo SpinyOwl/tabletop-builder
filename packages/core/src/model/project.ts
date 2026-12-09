@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { ComponentSchema, type Component } from "./component";
-import { IdSchema } from "./common";
+import { IdSchema, LocaleSchema } from "./common";
 import { DeckSchema, IconSchema, KeywordSchema, TableSchema, VariableSchema } from "./data";
 import { PrintProfileSchema } from "./print";
 
@@ -34,8 +34,14 @@ export const ProjectSchema = z.object({
   name: z.string(),
   createdAt: z.string(),
   updatedAt: z.string(),
-  locales: z.array(z.string()).min(1).default(["en"]),
-  defaultLocale: z.string().default("en"),
+  /** Content languages (BCP 47 codes); the first-class text is in defaultLocale. */
+  locales: z.array(LocaleSchema).min(1).default(["en"]),
+  /** Language used when a translation is missing. */
+  defaultLocale: LocaleSchema.default("en"),
+  /** Translation table: key column + one translatable text column, used as {{t:key}}. */
+  translationTable: IdSchema.optional(),
+  /** Font family per language, used when a text's font lacks that script. */
+  fallbackFonts: z.record(LocaleSchema, z.string()).default({}),
   components: z.array(ComponentSchema).default([]),
   decks: z.array(DeckSchema).default([]),
   tables: z.array(TableSchema).default([]),

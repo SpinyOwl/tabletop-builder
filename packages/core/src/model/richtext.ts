@@ -16,6 +16,8 @@ export const RunSchema = z.discriminatedUnion("t", [
   z.object({ t: z.literal("icon"), code: z.string() }),
   /** Styled term from the keyword list, written as {{keyword:Haste}} */
   z.object({ t: z.literal("keyword"), name: z.string() }),
+  /** Phrase from the translation table in the current language, written as {{t:ui.attack}} */
+  z.object({ t: z.literal("translation"), key: z.string() }),
   /** Data field, project variable or system variable, written as {{name}} */
   z.object({ t: z.literal("field"), name: z.string() }),
   z.object({ t: z.literal("break") }),
@@ -55,20 +57,23 @@ function appendText(runs: RichText, text: string, style: RunStyle | undefined): 
   else runs.push(style ? { t: "text", text, style } : { t: "text", text });
 }
 
-/** A non-text token as a run: line break, :icon:, {{keyword:X}} or {{field}}. */
+/** A non-text token as a run: line break, :icon:, {{keyword:X}}, {{t:key}} or {{field}}. */
 function tokenRun(part: string): Run | undefined {
   if (part === "\n") return { t: "break" };
   if (ICON.test(part)) return { t: "icon", code: part.slice(1, -1) };
   if (!part.startsWith("{{") || !part.endsWith("}}")) return undefined;
   const inner = part.slice(2, -2).trim();
-  return inner.toLowerCase().startsWith("keyword:")
-    ? { t: "keyword", name: inner.slice(8).trim() }
-    : { t: "field", name: inner };
+  const colon = inner.indexOf(":");
+  const prefix = colon > 0 ? inner.slice(0, colon).toLowerCase() : "";
+  const rest = inner.slice(colon + 1).trim();
+  if (prefix === "keyword") return { t: "keyword", name: rest };
+  if (prefix === "t") return { t: "translation", key: rest };
+  return { t: "field", name: inner };
 }
 
 /**
  * Parses card-text markup into runs:
- * **bold**, *italic* (or _italic_), __underline__, :icon:, {{keyword:Name}}, {{field}}, newlines.
+ * **bold**, *italic* (or _italic_), __underline__, :icon:, {{keyword:Name}}, {{t:key}}, {{field}}, newlines.
  */
 export function parseRichText(markup: string): RichText {
   const runs: RichText = [];
@@ -103,6 +108,8 @@ export function richTextToMarkup(runs: RichText): string {
           return `:${r.code}:`;
         case "keyword":
           return `{{keyword:${r.name}}}`;
+        case "translation":
+          return `{{t:${r.key}}}`;
         case "field":
           return `{{${r.name}}}`;
         case "break":

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { BindingSchema } from "./binding";
-import { ColorSchema, IdSchema, LocalizedSchema, ScalarSchema } from "./common";
+import { ColorSchema, IdSchema, LocalizedSchema } from "./common";
 import { NodePatchSchema } from "./node";
 import { RunStyleSchema } from "./richtext";
 
@@ -10,13 +10,15 @@ export const ColumnSchema = z.object({
   id: IdSchema,
   name: z.string(),
   type: ColumnTypeSchema.default("text"),
+  /** Cells hold one value per language: { "en": "Fireball", "ru": "Огненный шар" }. */
+  translatable: z.boolean().default(false),
 });
 export type Column = z.infer<typeof ColumnSchema>;
 
 export const RowSchema = z.object({
   id: IdSchema,
-  /** Column id → value. */
-  cells: z.record(z.string(), ScalarSchema),
+  /** Column id → value; per-language object in translatable columns. */
+  cells: z.record(z.string(), LocalizedSchema),
 });
 export type Row = z.infer<typeof RowSchema>;
 
@@ -38,7 +40,10 @@ export const TableSchema = z.object({
   name: z.string(),
   columns: z.array(ColumnSchema),
   rows: z.array(RowSchema),
-  /** Set for lookup tables: the column whose value is the key ("fire" → image, colour). */
+  /**
+   * Lookup and translation tables: the column whose value is the key
+   * ("fire" → image, colour; "ui.attack" → one column per locale).
+   */
   key: IdSchema.optional(),
   source: TableSourceSchema.default({ kind: "local" }),
   /** Deleted rows, restorable. */
