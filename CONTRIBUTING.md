@@ -34,6 +34,7 @@ A pull request changes at most 8 large or 16 small implementation files (small =
 
 Work bigger than one PR goes out as a [GitHub stack](https://docs.github.com/en/pull-requests/get-started/about-stacked-prs): each PR targets the branch below it, and the stack links them.
 
+- Run `pnpm check` and `pnpm e2e` locally before each push. Open PRs as drafts (CI skips drafts) and mark them ready for review when the stack is done.
 - Create: open the PRs bottom-up (each based on the branch below), then link them with `gh stack link <pr>...` or `POST /repos/{owner}/{repo}/stacks` with the PR numbers from bottom to top.
 - Change a lower PR: commit on its branch, then `gh stack rebase --upstack` and `gh stack push`.
 - Merge the whole stack at once by merging the top PR (`gh stack merge <top-pr>`, merge commit method). Merging only the bottom PR makes GitHub rebase every PR above it, and each rebase runs CI again.

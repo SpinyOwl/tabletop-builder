@@ -21,7 +21,7 @@ Desktop: install [Rust](https://rustup.rs) and the [Tauri prerequisites](https:/
 
 ## What CI checks
 
-CI runs on pull requests and on pushes to `main`, except when only Markdown, `docs/` or `LICENSE` change. Actions minutes are limited, so each job runs only where it adds something.
+CI runs on pull requests and on pushes to `main`, except when only Markdown, `docs/` or `LICENSE` change. Actions minutes are limited, so each job runs only where it adds something. Draft PRs skip CI: run `pnpm check` and `pnpm e2e` locally before every push, open the PR as a draft and mark it ready for review when done; CI then runs once.
 
 | Job       | When                          | Gates                                                                                                                                                                             |
 | --------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
