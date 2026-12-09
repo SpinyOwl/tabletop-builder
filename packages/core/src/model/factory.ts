@@ -134,8 +134,10 @@ export function addStarterDeck(project: Project, name = "Deck"): Deck {
         createNode({
           type: "rect",
           name: "Background",
-          w: poker.width,
-          h: poker.height,
+          // Covers the bleed so trimming never leaves a white edge.
+          transform: { x: -3, y: -3, rotate: 0, scaleX: 1, scaleY: 1 },
+          w: poker.width + 6,
+          h: poker.height + 6,
           style: { fill: "#f4efe4" },
         }),
         createNode({
