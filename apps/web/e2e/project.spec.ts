@@ -9,5 +9,6 @@ test("a renamed project survives a reload", async ({ page }) => {
   await page.reload();
   await expect(page.getByLabel("Название")).toHaveValue("Reloaded");
   await page.getByRole("link", { name: /К проектам/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Проекты" })).toBeVisible();
   await expect(page.getByText("Reloaded")).toBeVisible();
 });
