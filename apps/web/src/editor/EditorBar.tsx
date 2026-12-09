@@ -61,12 +61,10 @@ function HistoryButtons() {
   );
 }
 
-/** Top bar: back to the project, component name, side, undo/redo, save status. */
+/** Top bar: back to the project, component name, side, undo/redo. */
 export function EditorBar({ component }: { component: Component }) {
   const store = useProjectStore();
-  const { t } = useI18n();
   const project = useStore(store, (s) => s.project)!;
-  const status = useStore(store, (s) => s.status);
   return (
     <div className="editor-bar">
       <Link to={`/p/${project.id}`} className="crumb">
@@ -75,9 +73,6 @@ export function EditorBar({ component }: { component: Component }) {
       <strong className="editor-title">{component.name}</strong>
       <SideSwitch component={component} />
       <HistoryButtons />
-      <span className="save-status mono muted" aria-live="polite">
-        {t(`save.${status}`)}
-      </span>
     </div>
   );
 }
