@@ -52,7 +52,7 @@ describe("editor", () => {
       ["⚙", "Шестерня"],
       ["#", "Сетка"],
       ["⁂", "Повтор"],
-    ]) {
+    ] as const) {
       fireEvent.click(screen.getByRole("button", { name: `${icon} ${name}` }));
       expect(screen.getAllByRole("heading", { name }).length).toBeGreaterThan(0);
     }
