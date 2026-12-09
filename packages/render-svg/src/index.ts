@@ -1,24 +1,18 @@
-import type { Mm } from "@ttb/core";
+export * from "./el";
+export * from "./context";
+export * from "./text";
+export * from "./shapes";
+export * from "./render";
 
-const ESCAPES: Record<string, string> = {
-  "&": "&amp;",
-  "<": "&lt;",
-  ">": "&gt;",
-  '"': "&quot;",
-  "'": "&#39;",
-};
-
-export function escapeXml(text: string): string {
-  return text.replace(/[&<>"']/g, (c) => ESCAPES[c] ?? c);
-}
+import { num } from "./el";
 
 /**
  * Wraps SVG content in a root element whose user units are millimetres,
  * so the same markup renders on screen and prints at true size.
  */
-export function svgDocument(width: Mm, height: Mm, content: string): string {
+export function svgDocument(width: number, height: number, content: string): string {
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}mm" height="${height}mm" ` +
-    `viewBox="0 0 ${width} ${height}">${content}</svg>`
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${num(width)}mm" height="${num(height)}mm" ` +
+    `viewBox="0 0 ${num(width)} ${num(height)}">${content}</svg>`
   );
 }
