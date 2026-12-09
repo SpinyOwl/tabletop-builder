@@ -2,6 +2,16 @@
 
 Tabletop Builder is a local-first web app for designing printable tabletop game assets: cards, character cards with moving parts, boards, tokens, sheets and boxes. The web build is the primary target; a Tauri 2 desktop app wraps the same build ([ADR 0002](adr/0002-web-first-tauri-desktop.md)).
 
+## Terms
+
+One word per idea, in code and in the UI (RU in brackets):
+
+- **Component** (компонент): one drawn game object (card, character sheet, board, token, sheet, box) with a size in mm and face/back layers.
+- **Resource** (ресурс): any item of the project tree, components included. Each category opens as its own tab; there is no separate "Resources" page or panel.
+- **Template** (шаблон): only the role of a component in a deck (`Deck.template`). A deleted one is reported as "component deleted".
+- **Preset** (заготовка): a starter to create a project or a component from (`COMPONENT_PRESETS`, project presets in the library).
+- **Table** (таблица): the data category; rows feed decks. Not called "Data" anywhere.
+
 ## Packages
 
 pnpm workspace, TypeScript in strict mode everywhere ([ADR 0003](adr/0003-typescript-monorepo-pure-core.md)).
