@@ -8,3 +8,4 @@ export * from "./print";
 export * from "./project";
 export * from "./migrations";
 export * from "./factory";
+export * from "./tree";
