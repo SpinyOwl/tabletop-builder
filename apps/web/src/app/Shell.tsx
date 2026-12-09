@@ -42,14 +42,3 @@ export function NotFound() {
     </div>
   );
 }
-
-/** Start page until the project library arrives. */
-export function Home() {
-  const { t } = useI18n();
-  return (
-    <div className="page">
-      <h1>{t("app.title")}</h1>
-      <p className="muted">{t("app.tagline")}</p>
-    </div>
-  );
-}
