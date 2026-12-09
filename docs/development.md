@@ -21,14 +21,15 @@ Desktop: install [Rust](https://rustup.rs) and the [Tauri prerequisites](https:/
 
 ## What CI checks
 
-| Job     | Gates                                                                                                                                                                             |
-| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Web     | Prettier, ESLint, type check, unit tests with coverage floors (lines/functions/statements 70 %, branches 60 %), build, bundle budget (gzip JS 400 KB, CSS 40 KB), Playwright e2e. |
-| PR size | At most 8 large or 16 small implementation files (`scripts/pr-size.mjs`).                                                                                                         |
-| Desktop | `cargo fmt`, Clippy with warnings as errors, Tauri build without installers.                                                                                                      |
-| Audit   | `pnpm audit --prod --audit-level=high`.                                                                                                                                           |
-| CodeQL  | Any error or warning fails the job.                                                                                                                                               |
-| Deploy  | Cloudflare Pages: production on `main`, preview per PR ([deployment.md](deployment.md)).                                                                                          |
+CI runs on pull requests and on pushes to `main`, except when only Markdown, `docs/` or `LICENSE` change. Actions minutes are limited, so each job runs only where it adds something. Draft PRs skip CI: run `pnpm check` and `pnpm e2e` locally before every push, open the PR as a draft and mark it ready for review when done; CI then runs once.
+
+| Job       | When                          | Gates                                                                                                                                                                             |
+| --------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Web       | PR and `main`                 | Prettier, ESLint, type check, unit tests with coverage floors (lines/functions/statements 70 %, branches 60 %), build, bundle budget (gzip JS 400 KB, CSS 40 KB), Playwright e2e. |
+| PR checks | PR                            | At most 8 large or 16 small implementation files (`scripts/pr-size.mjs`), `pnpm audit --prod --audit-level=high`, size label by changed lines.                                    |
+| CodeQL    | PR                            | Any error or warning fails the job.                                                                                                                                               |
+| Deploy    | PR and `main`, after Web      | Cloudflare Pages: production on `main`, preview per PR ([deployment.md](deployment.md)).                                                                                          |
+| Desktop   | By hand (`workflow_dispatch`) | `cargo fmt`, Clippy with warnings as errors, Tauri build without installers. Paused to save minutes: run it from the Actions tab when `apps/desktop` changes.                     |
 
 ## Recipes
 

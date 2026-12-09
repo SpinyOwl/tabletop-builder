@@ -19,13 +19,22 @@ Limits enforced by ESLint: cyclomatic complexity ≤ 15, nesting depth ≤ 4, pa
 
 ## Pull request size
 
-A pull request changes at most 8 large or 16 small implementation files (small = up to 100 lines; a large file counts as two small ones, so 5 large + 6 small also fits). Only source files count (`.ts`, `.tsx`, `.js`, `.mjs`, `.css`, `.rs`, `.html`); tests, docs, configs, lockfiles and images do not. The `PR size` CI job enforces it; run `pnpm check:pr-size` before pushing. A second job, [PR Size Labeler](https://github.com/marketplace/actions/pull-request-size-labeler), adds an informational `size/xs`…`size/xl` label by changed lines (lockfiles ignored); it never fails the build.
+A pull request changes at most 8 large or 16 small implementation files (small = up to 100 lines; a large file counts as two small ones, so 5 large + 6 small also fits). Only source files count (`.ts`, `.tsx`, `.js`, `.mjs`, `.css`, `.rs`, `.html`); tests, docs, configs, lockfiles and images do not. The `PR checks` CI job enforces it; run `pnpm check:pr-size` before pushing. The same job runs [PR Size Labeler](https://github.com/marketplace/actions/pull-request-size-labeler), adds an informational `size/xs`…`size/xl` label by changed lines (lockfiles ignored); it never fails the build.
 
 ## Checks
 
-`pnpm check` runs the same gates as CI: Prettier, ESLint (typescript-eslint strict + stylistic), type check and unit tests. CI adds the PR size check, a dependency audit and CodeQL (results checked in the job: any error or warning fails it). Later stages add build, e2e, bundle budget, desktop and deploy jobs.
+`pnpm check` runs the same gates as CI: Prettier, ESLint (typescript-eslint strict + stylistic), type check and unit tests. CI adds build, e2e, bundle budget, the PR size check, a dependency audit, CodeQL (results checked in the job: any error or warning fails it) and deploy; the desktop job runs by hand. See [docs/development.md](docs/development.md#what-ci-checks) for when each job runs.
 
 ## Git
 
 - Branches: `<type>/<short-name>` with type feat, fix, refactor, chore, docs, test.
 - Small logical commits; documentation in separate commits from code.
+
+## Pull request chains
+
+Work bigger than one PR goes out as a [GitHub stack](https://docs.github.com/en/pull-requests/get-started/about-stacked-prs): each PR targets the branch below it, and the stack links them.
+
+- Run `pnpm check` and `pnpm e2e` locally before each push. Open PRs as drafts (CI skips drafts) and mark them ready for review when the stack is done.
+- Create: open the PRs bottom-up (each based on the branch below), then link them with `gh stack link <pr>...` or `POST /repos/{owner}/{repo}/stacks` with the PR numbers from bottom to top.
+- Change a lower PR: commit on its branch, then `gh stack rebase --upstack` and `gh stack push`.
+- Merge the whole stack at once by merging the top PR (`gh stack merge <top-pr>`, merge commit method). Merging only the bottom PR makes GitHub rebase every PR above it, and each rebase runs CI again.
