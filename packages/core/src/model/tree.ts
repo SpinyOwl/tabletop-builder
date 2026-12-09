@@ -8,7 +8,7 @@ export function childrenOf(node: Node): Node[] {
 }
 
 /** Depth-first walk; return false from the visitor to skip a subtree. */
-export function walk(node: Node, visit: (n: Node, parent: Node | null) => boolean | void): void {
+export function walk(node: Node, visit: (n: Node, parent: Node | null) => unknown): void {
   const go = (n: Node, parent: Node | null) => {
     if (visit(n, parent) === false) return;
     for (const c of childrenOf(n)) go(c, n);
