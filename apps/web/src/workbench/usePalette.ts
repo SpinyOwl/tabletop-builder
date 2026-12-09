@@ -55,5 +55,5 @@ export function usePalette(project: Project, toggleProblems: () => void) {
     ];
   }, [project, t, navigate, store, toggleProblems]);
 
-  return { open, close: () => setOpen(false), items };
+  return { open, show: () => setOpen(true), close: () => setOpen(false), items };
 }

@@ -6,7 +6,6 @@ import { StorageIndicator } from "../app/StorageIndicator";
 import { useI18n } from "../i18n/useI18n";
 import { useProjectStore } from "../state/context";
 import { useOpenProject } from "../state/useOpenProject";
-import { readSetting, writeSetting } from "../app/settings";
 import { HistoryButtons } from "./HistoryButtons";
 import { CommandPalette } from "./CommandPalette";
 import { ProblemsPanel } from "./ProblemsPanel";
@@ -16,6 +15,8 @@ import { Sidebar } from "./Sidebar";
 import { SlotsContext } from "./slotsContext";
 import { TabBar } from "./TabBar";
 import { usePalette } from "./usePalette";
+import { useStoredFlag } from "./useStoredFlag";
+import { ViewBar } from "./ViewBar";
 
 /** The open project's window: top bar, project sidebar, the active view, status bar. */
 export function Workbench() {
@@ -35,16 +36,15 @@ export function Workbench() {
 }
 
 const PROBLEMS_KEY = "layout.problems";
+const EXPLORER_KEY = "layout.explorer";
 
 function WorkbenchLayout({ project }: { project: Project }) {
   const { t } = useI18n();
   const [outline, setOutline] = useState<HTMLElement | null>(null);
   const [properties, setProperties] = useState<HTMLElement | null>(null);
-  const [problemsOpen, setProblemsOpen] = useState(() => readSetting(PROBLEMS_KEY) === "open");
-  const toggleProblems = useCallback((open: boolean) => {
-    setProblemsOpen(open);
-    writeSetting(PROBLEMS_KEY, open ? "open" : "closed");
-  }, []);
+  const [problemsOpen, toggleProblems] = useStoredFlag(PROBLEMS_KEY, false);
+  const [explorerOpen, toggleExplorer] = useStoredFlag(EXPLORER_KEY, true);
+  const hasProblems = useProblems(project).length > 0;
   const showProblems = useCallback(() => toggleProblems(true), [toggleProblems]);
   const palette = usePalette(project, showProblems);
   return (
@@ -52,19 +52,31 @@ function WorkbenchLayout({ project }: { project: Project }) {
       <div className="workbench">
         <WorkbenchBar project={project} />
         <div className="wb-body">
-          <Sidebar id="explorer" side="left" label={t("workbench.explorer")}>
-            <div className="wb-section-head">
-              <h2 className="label">{t("workbench.explorer")}</h2>
-              <NavLink to={`/p/${project.id}`} end className="linklike">
-                {t("workbench.overview")}
-              </NavLink>
-            </div>
-            <ResourceTree project={project} />
-            <div className="wb-slot wb-outline" ref={setOutline} />
-          </Sidebar>
+          <ViewBar
+            explorerOpen={explorerOpen}
+            problemsOpen={problemsOpen}
+            hasProblems={hasProblems}
+            onExplorer={() => toggleExplorer(!explorerOpen)}
+            onSearch={palette.show}
+            onProblems={() => toggleProblems(!problemsOpen)}
+          />
+          {explorerOpen && (
+            <Sidebar id="explorer" side="left" label={t("workbench.explorer")}>
+              <div className="wb-section-head">
+                <h2 className="label">{t("workbench.explorer")}</h2>
+                <NavLink to={`/p/${project.id}`} end className="linklike">
+                  {t("workbench.overview")}
+                </NavLink>
+              </div>
+              <ResourceTree project={project} />
+              <div className="wb-slot wb-outline" ref={setOutline} />
+            </Sidebar>
+          )}
           <section className="wb-centre" aria-label={t("workbench.view")}>
             <TabBar project={project} />
-            <Outlet />
+            <div className="wb-view">
+              <Outlet />
+            </div>
             {problemsOpen && (
               <ProblemsPanel project={project} onClose={() => toggleProblems(false)} />
             )}
