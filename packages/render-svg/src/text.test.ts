@@ -73,6 +73,18 @@ describe("layoutText", () => {
     });
   });
 
+  it("inserts translated phrases and keeps unknown keys visible", () => {
+    const c = createContext({
+      measure: mono,
+      translate: (key) => (key === "ui.attack" ? "Атака" : undefined),
+    });
+    const l = layoutText(textNode("{{t:ui.attack}} {{t:ui.none}}", 100, 5), c);
+    expect(l.lines[0]!.map((i) => (i.kind === "text" ? i.text : i.code))).toEqual([
+      "Атака",
+      "{{t:ui.none}}",
+    ]);
+  });
+
   it("shrinks to fit with fit=shrink", () => {
     const n = textNode("aaaa bbbb cccc dddd", 10, 2, {});
     n.box.fit = "shrink";

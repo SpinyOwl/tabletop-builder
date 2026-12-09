@@ -50,6 +50,12 @@ export function atomize(runs: RichText, ctx: RenderContext, depth = 0): Atom[] {
         );
     }
   };
+  /** Field values may hold markup (":fire:", "**2**"), parsed one level deep. */
+  const pushValue = (value: string | undefined, placeholder: string) => {
+    if (value === undefined) pushText(placeholder, {});
+    else if (depth < 1) atoms.push(...atomize(parseRichText(value), ctx, depth + 1));
+    else pushText(value, {});
+  };
   for (const run of runs) {
     switch (run.t) {
       case "text":
@@ -64,14 +70,12 @@ export function atomize(runs: RichText, ctx: RenderContext, depth = 0): Atom[] {
       case "keyword":
         pushText(run.name, ctx.keywords.get(run.name) ?? { bold: true }, true);
         break;
-      case "field": {
-        const value = ctx.resolveField(run.name);
-        if (value === undefined) pushText(`{{${run.name}}}`, {});
-        // Cell values may hold markup (":fire:", "**2**"), parsed one level deep.
-        else if (depth < 1) atoms.push(...atomize(parseRichText(value), ctx, depth + 1));
-        else pushText(value, {});
+      case "field":
+        pushValue(ctx.resolveField(run.name), `{{${run.name}}}`);
         break;
-      }
+      case "translation":
+        pushValue(ctx.translate(run.key), `{{t:${run.key}}}`);
+        break;
     }
   }
   return atoms;
