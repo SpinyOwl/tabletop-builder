@@ -1,0 +1,66 @@
+import type { RunStyle } from "@ttb/core";
+
+/** Width of a string in mm for a font at `size` mm. */
+export type TextMeasurer = (text: string, font: FontSpec) => number;
+
+export interface FontSpec {
+  family: string;
+  size: number;
+  weight: number;
+  italic: boolean;
+}
+
+/** Fallback measurer for Node and tests: average glyph widths of a sans font. */
+export const approximateMeasure: TextMeasurer = (text, font) => {
+  let w = 0;
+  for (const ch of text) {
+    if (ch === " ") w += 0.28;
+    else if (/[il.,:;'!|]/.test(ch)) w += 0.28;
+    else if (/[mwMW]/.test(ch)) w += 0.85;
+    else if (/[A-ZА-Я0-9]/.test(ch)) w += 0.65;
+    else w += 0.53;
+  }
+  return w * font.size * (font.weight >= 600 ? 1.06 : 1);
+};
+
+export type RenderTarget = "editor" | "print" | "digital";
+
+export interface RenderContext {
+  target: RenderTarget;
+  variant: "full" | "lowInk" | "bw";
+  /** Value of {{name}} for the current card; undefined keeps the placeholder. */
+  resolveField(name: string): string | undefined;
+  /** Phrase for {{t:key}} in the render language; undefined keeps the placeholder. */
+  translate(key: string): string | undefined;
+  /** URL (data:, blob:, http:) of an asset by id. */
+  assetHref(id: string): string | undefined;
+  /** Icon code → asset id. */
+  icons: ReadonlyMap<string, string>;
+  keywords: ReadonlyMap<string, RunStyle>;
+  measure: TextMeasurer;
+  /** Prefix for <defs> ids so several cards can share one document. */
+  idPrefix: string;
+}
+
+export function createContext(partial: Partial<RenderContext> = {}): RenderContext {
+  return {
+    target: "editor",
+    variant: "full",
+    resolveField: () => undefined,
+    translate: () => undefined,
+    assetHref: () => undefined,
+    icons: new Map(),
+    keywords: new Map(),
+    measure: approximateMeasure,
+    idPrefix: "",
+    ...partial,
+  };
+}
+
+/** Replaces {{name}} with field values; unknown names stay as written. */
+export function resolveTemplate(template: string, ctx: RenderContext): string {
+  return template.replace(
+    /\{\{([^{}]+)\}\}/g,
+    (m, name: string) => ctx.resolveField(name.trim()) ?? m,
+  );
+}
