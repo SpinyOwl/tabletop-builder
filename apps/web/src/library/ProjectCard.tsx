@@ -1,6 +1,6 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type MouseEvent } from "react";
 import { Link } from "react-router";
-import { Download, Ellipsis, Trash2 } from "lucide-react";
+import { Download, Ellipsis, Folder, FolderInput, Trash2 } from "lucide-react";
 import type { ProjectSummary } from "@ttb/platform";
 import { useI18n } from "../i18n/useI18n";
 import { formatDate } from "../ui/format";
@@ -10,15 +10,26 @@ import { ProjectThumb } from "./ProjectThumb";
 
 interface Props {
   project: ProjectSummary;
+  /** Name of the folder on disk the project is kept in. */
+  folder?: string | undefined;
+  /** Opens a project kept in a folder; plain projects open through the link. */
+  onOpenFolder(p: ProjectSummary): void;
   onDownload(p: ProjectSummary): void;
+  /** Absent when the platform cannot write folders. */
+  onSaveToFolder?: ((p: ProjectSummary) => void) | undefined;
   onDelete(p: ProjectSummary): void;
 }
 
-export function ProjectCard({ project: p, onDownload, onDelete }: Props) {
+export function ProjectCard({ project: p, folder, onOpenFolder, ...actions }: Props) {
   const { t, locale } = useI18n();
+  const open = (e: MouseEvent) => {
+    if (!folder) return;
+    e.preventDefault();
+    onOpenFolder(p);
+  };
   return (
     <li className="pcard">
-      <Link to={`/p/${p.id}`} className="pcard-link">
+      <Link to={`/p/${p.id}`} className="pcard-link" onClick={open}>
         <ProjectThumb id={p.id} />
         <span className="pcard-info">
           <strong>{p.name}</strong>
@@ -26,29 +37,30 @@ export function ProjectCard({ project: p, onDownload, onDelete }: Props) {
             {t("library.counts", { components: p.components, decks: p.decks })} ·{" "}
             {t("library.updated", { date: formatDate(p.updatedAt, locale) })}
           </span>
+          {folder && (
+            <span className="muted pcard-folder">
+              <Icon of={Folder} size={12} />
+              {t("library.inFolder", { folder })}
+            </span>
+          )}
         </span>
       </Link>
-      <CardMenu name={p.name} onDownload={() => onDownload(p)} onDelete={() => onDelete(p)} />
+      <CardMenu project={p} {...actions} />
     </li>
   );
 }
 
-function CardMenu({
-  name,
-  onDownload,
-  onDelete,
-}: {
-  name: string;
-  onDownload(): void;
-  onDelete(): void;
-}) {
+type MenuProps = Pick<Props, "project" | "onDownload" | "onSaveToFolder" | "onDelete">;
+
+function CardMenu({ project, onDownload, onSaveToFolder, onDelete }: MenuProps) {
+  const name = project.name;
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   useDismiss(root, open, () => setOpen(false));
-  const run = (action: () => void) => () => {
+  const run = (action: (p: ProjectSummary) => void) => () => {
     setOpen(false);
-    action();
+    action(project);
   };
   return (
     <div className="menu-root pcard-menu" ref={root}>
@@ -69,6 +81,17 @@ function CardMenu({
             <Icon of={Download} size={14} />
             {t("library.export")}
           </button>
+          {onSaveToFolder && (
+            <button
+              type="button"
+              role="menuitem"
+              className="menu-item"
+              onClick={run(onSaveToFolder)}
+            >
+              <Icon of={FolderInput} size={14} />
+              {t("library.saveToFolder")}
+            </button>
+          )}
           <button
             type="button"
             role="menuitem"

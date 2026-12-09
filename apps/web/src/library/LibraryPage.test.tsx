@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
-import { createProject } from "@ttb/core";
+import { createProject, writeProjectFolder } from "@ttb/core";
 import { createMemoryPlatform } from "@ttb/platform";
 import { renderApp } from "../test/renderApp";
 
@@ -47,5 +47,19 @@ describe("library", () => {
     fireEvent.click(screen.getByRole("menuitem", { name: "Удалить" }));
     await waitFor(() => expect(screen.queryByText("Alpha")).toBeNull());
     expect(await platform.projects.list()).toEqual([]);
+  });
+
+  it("opens a project folder and shows the folder on its card", async () => {
+    const platform = createMemoryPlatform();
+    const project = createProject("From disk");
+    const folder = (await platform.folders!.pick())!;
+    const files = writeProjectFolder(project, new Map(), { name: "test", version: "0" });
+    await platform.folders!.write(folder, { write: files, remove: [] });
+    platform.folders!.pick = async () => folder;
+    const { router } = renderApp("/", platform);
+    fireEvent.click(await screen.findByRole("button", { name: "Открыть папку" }));
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/p/${project.id}`));
+    await router.navigate("/");
+    expect(await screen.findByText(`папка «${folder.name}»`)).toBeTruthy();
   });
 });
