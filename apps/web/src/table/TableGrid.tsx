@@ -1,8 +1,10 @@
 import { useRef } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import type { Column, LocaleRequest, Table } from "@ttb/core";
-import { BodyRow, HeaderCell, type SetCell } from "./GridParts";
+import { BodyRow, HeaderCell } from "./GridParts";
 import { useGridKeys } from "./useGridKeys";
+import type { RowPick } from "./useRowSelection";
+import type { TableActions } from "./useTableActions";
 
 const ROW_HEIGHT = 30;
 
@@ -11,13 +13,15 @@ interface Props {
   req: LocaleRequest;
   locales: string[];
   label: string;
-  onSetCell: SetCell;
-  onUndo(redo: boolean): void;
+  actions: TableActions;
+  selected: readonly string[];
+  onPickRow(index: number, pick: RowPick): void;
   onColumnMenu(column: Column, anchor: DOMRect): void;
 }
 
 /** The rows of a table as an editable spreadsheet grid; only visible rows are rendered. */
-export function TableGrid({ table, req, locales, label, onSetCell, onUndo, onColumnMenu }: Props) {
+export function TableGrid(props: Props) {
+  const { table, req, locales, label, actions, selected, onPickRow, onColumnMenu } = props;
   const scroller = useRef<HTMLDivElement>(null);
   // eslint-disable-next-line react-hooks/incompatible-library -- the grid re-renders on scroll by design
   const virtual = useVirtualizer({
@@ -31,11 +35,11 @@ export function TableGrid({ table, req, locales, label, onSetCell, onUndo, onCol
     virtual.scrollToIndex(row);
     scroller.current?.focus();
   };
-  const { cursor, editing, onKeyDown, pick } = useGridKeys({
+  const { cursor, editing, onKeyDown, onPaste, pick } = useGridKeys({
     table,
     req,
-    onSetCell,
-    onUndo,
+    actions,
+    selected,
     reveal,
   });
   const items = virtual.getVirtualItems();
@@ -44,7 +48,7 @@ export function TableGrid({ table, req, locales, label, onSetCell, onUndo, onCol
   const span = table.columns.length + 1;
 
   return (
-    <div className="tg-scroll" ref={scroller} tabIndex={0} onKeyDown={onKeyDown}>
+    <div className="tg-scroll" ref={scroller} tabIndex={0} onKeyDown={onKeyDown} onPaste={onPaste}>
       <table className="tg" role="grid" aria-label={label} aria-rowcount={table.rows.length + 1}>
         <thead>
           <tr>
@@ -76,7 +80,9 @@ export function TableGrid({ table, req, locales, label, onSetCell, onUndo, onCol
               req={req}
               cursor={cursor}
               editing={editing}
+              selected={selected.includes(table.rows[item.index]!.id)}
               onPick={pick}
+              onPickRow={onPickRow}
             />
           ))}
           {bottom > 0 && (

@@ -127,3 +127,17 @@
   width: calc(100% - 8px);
   margin: 4px;
 }
+
+.tg tr.tg-sel td,
+.tg tr.tg-sel .tg-num {
+  background: var(--bg-selected);
+}
+
+.tg tbody .tg-num {
+  cursor: pointer;
+}
+
+.tg-trash {
+  max-height: 320px;
+  overflow: auto;
+}

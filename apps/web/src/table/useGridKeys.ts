@@ -1,22 +1,27 @@
-import { useState, type KeyboardEvent } from "react";
+import { useState, type ClipboardEvent, type KeyboardEvent } from "react";
 import type { Column, LocaleRequest, Table } from "@ttb/core";
 import { ownValue } from "./cellText";
-import type { Editing, SetCell } from "./GridParts";
+import type { Editing } from "./GridParts";
 import { editText, moveCursor, parseCellInput, type Cursor } from "./gridKeys";
+import { parseTsv } from "./paste";
+import type { TableActions } from "./useTableActions";
 
 interface Options {
   table: Table;
   req: LocaleRequest;
-  onSetCell: SetCell;
-  onUndo(redo: boolean): void;
+  actions: TableActions;
+  /** Rows picked by their numbers; Delete and Ctrl+D act on them. */
+  selected: readonly string[];
   /** Brings the cursor row into view and focus back to the grid. */
   reveal(row: number): void;
 }
 
 const isTyping = (e: KeyboardEvent) => e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey;
+const withCtrl = (e: KeyboardEvent, key: string) =>
+  (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === key;
 
 /** Cursor, in-place editing and spreadsheet keys of the table grid. */
-export function useGridKeys({ table, req, onSetCell, onUndo, reveal }: Options) {
+export function useGridKeys({ table, req, actions, selected, reveal }: Options) {
   const [cursor, setCursor] = useState<Cursor | null>(null);
   const [draft, setDraft] = useState<string | null>(null);
   const rows = table.rows.length;
@@ -28,9 +33,9 @@ export function useGridKeys({ table, req, onSetCell, onUndo, reveal }: Options) 
     reveal(next.row);
   };
 
-  const write = (c: Cursor, value: Parameters<SetCell>[2]) => {
+  const write = (c: Cursor, value: Parameters<TableActions["setCell"]>[2]) => {
     const { row, column } = at(c);
-    if (row && column) onSetCell(row.id, column.id, value);
+    if (row && column) actions.setCell(row.id, column.id, value);
   };
 
   const startEdit = (c: Cursor, initial?: string) => {
@@ -61,23 +66,49 @@ export function useGridKeys({ table, req, onSetCell, onUndo, reveal }: Options) 
         }
       : null;
 
-  const onKeyDown = (e: KeyboardEvent) => {
-    if (e.key.toLowerCase() === "z" && (e.ctrlKey || e.metaKey)) return onUndo(e.shiftKey);
-    if (e.key.toLowerCase() === "y" && (e.ctrlKey || e.metaKey)) return onUndo(true);
-    if (!cursor) return;
-    const next = e.key === "Enter" ? undefined : moveCursor(cursor, e.key, e.shiftKey, rows, cols);
+  /** Ctrl+D: the selected rows (else the cursor cell) take the value from the row above them. */
+  const fillDown = (c: Cursor) => {
+    if (selected.length > 0) {
+      const first = table.rows.findIndex((r) => selected.includes(r.id));
+      actions.fillDown({ row: first, col: c.col }, selected);
+    } else if (c.row > 0) {
+      actions.fillDown({ row: c.row - 1, col: c.col }, [table.rows[c.row]!.id]);
+    }
+  };
+
+  const onCursorKey = (e: KeyboardEvent, c: Cursor) => {
+    const next = e.key === "Enter" ? undefined : moveCursor(c, e.key, e.shiftKey, rows, cols);
     if (next) {
       e.preventDefault();
       go(next);
     } else if (e.key === "Enter" || e.key === "F2") {
       e.preventDefault();
-      startEdit(cursor);
+      startEdit(c);
     } else if (e.key === "Delete" || e.key === "Backspace") {
-      write(cursor, null);
+      write(c, null);
     } else if (isTyping(e)) {
       e.preventDefault();
-      startEdit(cursor, e.key);
+      startEdit(c, e.key);
     }
+  };
+
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (withCtrl(e, "z")) return actions.undo(e.shiftKey);
+    if (withCtrl(e, "y")) return actions.undo(true);
+    if (e.key === "Delete" && selected.length > 0) return actions.deleteRows(selected);
+    if (!cursor) return;
+    if (withCtrl(e, "d")) {
+      e.preventDefault();
+      return fillDown(cursor);
+    }
+    onCursorKey(e, cursor);
+  };
+
+  const onPaste = (e: ClipboardEvent) => {
+    const text = e.clipboardData.getData("text/plain");
+    if (!cursor || draft !== null || !text) return;
+    e.preventDefault();
+    actions.paste(cursor, parseTsv(text));
   };
 
   const pick = (c: Cursor, edit: boolean) => {
@@ -86,5 +117,5 @@ export function useGridKeys({ table, req, onSetCell, onUndo, reveal }: Options) 
     if (edit) startEdit(c);
   };
 
-  return { cursor, editing, onKeyDown, pick };
+  return { cursor, editing, onKeyDown, onPaste, pick };
 }

@@ -1,26 +1,15 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router";
-import {
-  addColumn,
-  addRow,
-  deleteColumn,
-  renameColumn,
-  setCell,
-  setColumnType,
-  setTranslatable,
-  type Column,
-  type Project,
-  type Table,
-} from "@ttb/core";
+import type { Column, Project, Table } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
-import { usePlatform } from "../platform/context";
-import { useProjectStore } from "../state/context";
 import { useOpenProject } from "../state/useOpenProject";
 import { Slot } from "../workbench/slots";
-import { ColumnMenu, type ColumnActions } from "./ColumnMenu";
+import { ColumnMenu } from "./ColumnMenu";
 import { TableGrid } from "./TableGrid";
 import { TableToolbar } from "./TableToolbar";
-import { useTableUpdate } from "./useTableUpdate";
+import { TrashMenu } from "./TrashMenu";
+import { useRowSelection } from "./useRowSelection";
+import { useTableActions } from "./useTableActions";
 
 /** Name shown in the status bar: the imported file, else the table's own name. */
 function sourceName(table: Table): string {
@@ -40,49 +29,46 @@ function TableStatus({ table }: { table: Table }) {
 }
 
 function TableView({ project, table }: { project: Project; table: Table }) {
-  const { t } = useI18n();
-  const platform = usePlatform();
-  const store = useProjectStore();
-  const edit = useTableUpdate(table.id);
   const [menu, setMenu] = useState<{ column: Column; anchor: DOMRect } | null>(null);
   const req = { locale: project.defaultLocale, fallback: project.defaultLocale };
-  const locale = (column: Column) => (column.translatable ? req.locale : undefined);
-
-  const columnActions = (column: Column): ColumnActions => ({
-    rename: (name) => edit((tb) => renameColumn(tb, column.id, name)),
-    setType: (type) => edit((tb) => setColumnType(tb, column.id, type)),
-    setTranslatable: (on) => edit((tb, p) => setTranslatable(tb, column.id, on, p.defaultLocale)),
-    remove: () =>
-      void platform.dialogs
-        .confirm(t("table.confirmDeleteColumn", { name: column.name }))
-        .then((ok) => ok && edit((tb) => deleteColumn(tb, column.id))),
-  });
+  const actions = useTableActions(project, table, req.locale);
+  const rows = useRowSelection(table.rows);
+  const deleteSelected = () => {
+    actions.deleteRows(rows.selected);
+    rows.clear();
+  };
 
   return (
     <div className="table-view">
       <TableToolbar
-        onAddRow={() => edit((tb) => void addRow(tb))}
-        onAddColumn={() => edit((tb) => void addColumn(tb, t("table.newColumn")))}
+        selectedRows={rows.selected.length}
+        onAddRow={actions.addRow}
+        onAddColumn={actions.addColumn}
+        onDeleteRows={deleteSelected}
+        end={
+          <TrashMenu
+            table={table}
+            req={req}
+            onRestore={actions.restoreRows}
+            onEmpty={actions.emptyTrash}
+          />
+        }
       />
       <TableGrid
         table={table}
         req={req}
         locales={project.locales}
         label={table.name}
-        onSetCell={(rowId, columnId, value) =>
-          edit((tb) => {
-            const column = tb.columns.find((c) => c.id === columnId);
-            if (column) setCell(tb, rowId, columnId, value, locale(column));
-          })
-        }
-        onUndo={(redo) => (redo ? store.getState().redo() : store.getState().undo())}
+        actions={{ ...actions, deleteRows: deleteSelected }}
+        selected={rows.selected}
+        onPickRow={rows.pick}
         onColumnMenu={(column, anchor) => setMenu({ column, anchor })}
       />
       {menu && (
         <ColumnMenu
           column={menu.column}
           anchor={menu.anchor}
-          actions={columnActions(menu.column)}
+          actions={actions.column(menu.column)}
           onClose={() => setMenu(null)}
         />
       )}

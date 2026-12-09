@@ -1,10 +1,11 @@
-import type { Column, LocaleRequest, Row, Scalar } from "@ttb/core";
+import type { Column, LocaleRequest, Row } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
 import { Icon } from "../ui/Icon";
 import { CellInput } from "./CellInput";
 import { cellView } from "./cellText";
 import { COLUMN_TYPE_ICONS } from "./columnIcons";
 import type { Cursor } from "./gridKeys";
+import type { RowPick } from "./useRowSelection";
 
 export function HeaderCell({
   column,
@@ -49,13 +50,20 @@ interface RowProps {
   req: LocaleRequest;
   cursor: Cursor | null;
   editing: Editing | null;
+  selected: boolean;
   onPick(cursor: Cursor, edit: boolean): void;
+  onPickRow(index: number, pick: RowPick): void;
 }
 
-export function BodyRow({ row, index, columns, req, cursor, editing, onPick }: RowProps) {
+export function BodyRow(props: RowProps) {
+  const { row, index, columns, req, cursor, editing, selected, onPick, onPickRow } = props;
   return (
-    <tr>
-      <th scope="row" className="tg-num">
+    <tr className={selected ? "tg-sel" : undefined} aria-selected={selected}>
+      <th
+        scope="row"
+        className="tg-num"
+        onClick={(e) => onPickRow(index, { range: e.shiftKey, toggle: e.ctrlKey || e.metaKey })}
+      >
         {index + 1}
       </th>
       {columns.map((column, col) => {
@@ -86,5 +94,3 @@ export function BodyRow({ row, index, columns, req, cursor, editing, onPick }: R
     </tr>
   );
 }
-
-export type SetCell = (rowId: string, columnId: string, value: Scalar) => void;

@@ -1,0 +1,40 @@
+import { addRow, setCell, type Table } from "@ttb/core";
+import { parseCellInput, type Cursor } from "./gridKeys";
+
+/** Rows of tab-separated text as copied from a spreadsheet; a trailing newline adds no row. */
+export function parseTsv(text: string): string[][] {
+  const lines = text.replace(/\r\n?/g, "\n").replace(/\n$/, "").split("\n");
+  return lines.map((line) => line.split("\t"));
+}
+
+/**
+ * Writes a block of text cells from `at`, adding rows at the end when the
+ * block runs past the last row; columns past the last one are dropped.
+ */
+export function pasteBlock(
+  table: Table,
+  at: Cursor,
+  block: string[][],
+  localeOf: (columnId: string) => string | undefined,
+): void {
+  block.forEach((cells, i) => {
+    const row = table.rows[at.row + i] ?? addRow(table);
+    cells.forEach((text, j) => {
+      const column = table.columns[at.col + j];
+      if (column)
+        setCell(table, row.id, column.id, parseCellInput(text, column), localeOf(column.id));
+    });
+  });
+}
+
+/** Copies the cell at `from` into the same column of the given rows. */
+export function fillDown(table: Table, from: Cursor, rowIds: readonly string[]): void {
+  const column = table.columns[from.col];
+  const source = table.rows[from.row];
+  if (!column || !source) return;
+  const value = source.cells[column.id];
+  for (const row of table.rows.filter((r) => rowIds.includes(r.id))) {
+    if (value === undefined) continue;
+    row.cells[column.id] = typeof value === "object" && value !== null ? { ...value } : value;
+  }
+}

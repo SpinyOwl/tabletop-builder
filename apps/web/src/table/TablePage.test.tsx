@@ -90,6 +90,43 @@ describe("table page", () => {
     await waitFor(async () => expect((await saved()).columns).toHaveLength(4));
   });
 
+  it("deletes picked rows to the trash and restores them", async () => {
+    const platform = createMemoryPlatform();
+    platform.dialogs.confirm = async () => true;
+    const { saved } = await openTable(undefined, platform);
+    const grid = await screen.findByRole("grid");
+    const numbers = within(grid).getAllByRole("rowheader");
+    fireEvent.click(numbers[0]!);
+    fireEvent.click(numbers[1]!, { shiftKey: true });
+    fireEvent.click(screen.getByRole("button", { name: "Удалить строки: 2" }));
+    await waitFor(async () => expect((await saved()).trash).toHaveLength(2));
+    fireEvent.click(screen.getByRole("button", { name: "Корзина: 2" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Heal" }));
+    await waitFor(async () => expect((await saved()).rows).toHaveLength(2));
+    fireEvent.click(screen.getByRole("button", { name: "Корзина: 1" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Очистить корзину" }));
+    await waitFor(async () => expect((await saved()).trash).toHaveLength(0));
+  });
+
+  it("pastes a block and fills down", async () => {
+    const { saved } = await openTable();
+    const grid = await screen.findByRole("grid");
+    fireEvent.click(within(grid).getByText("Heal"));
+    fireEvent.paste(grid, { clipboardData: { getData: () => "Bolt\t9\nNova\t8" } });
+    await waitFor(async () =>
+      expect((await saved()).rows.map((r) => Object.values(r.cells)[0])).toEqual([
+        "Fireball",
+        "Bolt",
+        "Nova",
+      ]),
+    );
+    fireEvent.keyDown(grid, { key: "ArrowDown" });
+    fireEvent.keyDown(grid, { key: "d", ctrlKey: true });
+    await waitFor(async () =>
+      expect(Object.values((await saved()).rows[2]!.cells)[0]).toBe("Bolt"),
+    );
+  });
+
   it("says when the table is gone", async () => {
     const platform = createMemoryPlatform();
     const project = createProject("Spells");
