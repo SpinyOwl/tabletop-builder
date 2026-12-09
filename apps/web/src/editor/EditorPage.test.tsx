@@ -37,7 +37,7 @@ describe("editor page", () => {
     await screen.findByRole("button", { name: "Отменить" });
     const status = container.querySelector(".wb-status")!;
     expect(status.querySelector(".statusbar")).toBeTruthy();
-    expect(status.textContent).toContain("63 × 88 mm");
+    expect(status.textContent).toContain("63 × 88 мм");
     expect(status.querySelector(".storage")).toBeNull();
   });
 

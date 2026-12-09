@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createProject } from "@ttb/core";
 import { createMemoryPlatform } from "@ttb/platform";
 import { createContext } from "@ttb/render-svg";
+import { I18nProvider } from "../i18n/I18nProvider";
 import { createProjectStore } from "../state/projectStore";
 import { ProjectStoreContext } from "../state/context";
 import { stubLayoutApis } from "../test/layout";
@@ -24,14 +25,16 @@ function renderCanvas() {
   store.getState().open(project);
   const onCursor = vi.fn();
   render(
-    <ProjectStoreContext value={store}>
-      <Canvas
-        componentId={component.id}
-        renderCtx={createContext()}
-        onPlaceImage={vi.fn()}
-        onCursor={onCursor}
-      />
-    </ProjectStoreContext>,
+    <I18nProvider>
+      <ProjectStoreContext value={store}>
+        <Canvas
+          componentId={component.id}
+          renderCtx={createContext()}
+          onPlaceImage={vi.fn()}
+          onCursor={onCursor}
+        />
+      </ProjectStoreContext>
+    </I18nProvider>,
   );
   useEditor.getState().setView(4, { x: 0, y: 0 });
   const root = () => sideRoot(store.getState().project!.components[0]!, "face")!;

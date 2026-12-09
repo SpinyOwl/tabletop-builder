@@ -3,6 +3,7 @@ import { ChevronDown, ChevronRight, X } from "lucide-react";
 import { useI18n } from "../i18n/useI18n";
 import { useProjectStore } from "../state/context";
 import { Icon } from "../ui/Icon";
+import { unitLabel } from "./units";
 import { useScrub } from "./useScrub";
 
 /** Groups typing in one field into a single undo step. */
@@ -47,6 +48,7 @@ export function NumberField({
   placeholder,
   short,
 }: NumberProps) {
+  const { t } = useI18n();
   const group = useEditGroup();
   const scrub = useScrub({
     value,
@@ -87,7 +89,7 @@ export function NumberField({
           if (Number.isFinite(v)) onChange(v);
         }}
       />
-      {unit && <span className="f-unit">{unit}</span>}
+      {unit && <span className="f-unit">{unitLabel(unit, t)}</span>}
     </span>
   );
   return short ? field : <Row label={label}>{field}</Row>;

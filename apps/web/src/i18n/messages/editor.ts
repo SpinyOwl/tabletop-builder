@@ -85,6 +85,7 @@ export const editorMessages = defineMessages(
     "editor.teeth": "Зубцы",
     "editor.valign": "По вертикали",
     "editor.weight": "Насыщенность",
+    "unit.mm": "мм",
   },
   {
     "editor.componentNotFound": "Component not found.",
@@ -170,5 +171,6 @@ export const editorMessages = defineMessages(
     "editor.teeth": "Teeth",
     "editor.valign": "Vertical",
     "editor.weight": "Weight",
+    "unit.mm": "mm",
   },
 );

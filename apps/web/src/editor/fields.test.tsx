@@ -39,7 +39,7 @@ describe("inspector fields", () => {
     fireEvent.blur(input);
     expect(begin).toHaveBeenCalledOnce();
     expect(commit).toHaveBeenCalledOnce();
-    expect(screen.getByText("mm")).toBeTruthy();
+    expect(screen.getByText("мм")).toBeTruthy();
   });
 
   it("edits text in a single line or a textarea", () => {

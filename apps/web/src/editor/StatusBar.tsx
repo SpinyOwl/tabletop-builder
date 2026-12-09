@@ -1,6 +1,7 @@
 import type { Component } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
 import { useEditor } from "./editorStore";
+import { formatMm, formatSizeMm } from "./units";
 import { fitView, viewportSize, zoomAtCentre } from "./view";
 
 const SNAP_STEPS = [0, 0.1, 0.5, 1, 2, 5];
@@ -51,17 +52,15 @@ export function StatusBar({ component, cursor }: Props) {
   const { snap, showGuides, setSnap, setShowGuides } = useEditor();
   return (
     <div className="statusbar mono">
-      <span>
-        {component.width} × {component.height} mm
-      </span>
-      <span>{cursor ? `${cursor.x.toFixed(1)}, ${cursor.y.toFixed(1)} mm` : ""}</span>
+      <span>{formatSizeMm(component.width, component.height, t)}</span>
+      <span>{cursor ? formatMm(`${cursor.x.toFixed(1)}, ${cursor.y.toFixed(1)}`, t) : ""}</span>
       <span className="grow" />
       <label className="f-inline">
         {t("editor.snap")}
         <select value={snap} onChange={(e) => setSnap(Number(e.target.value))}>
           {SNAP_STEPS.map((v) => (
             <option key={v} value={v}>
-              {v ? `${v} mm` : t("editor.off")}
+              {v ? formatMm(v, t) : t("editor.off")}
             </option>
           ))}
         </select>
