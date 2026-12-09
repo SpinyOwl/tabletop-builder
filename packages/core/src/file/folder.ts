@@ -123,6 +123,25 @@ function listDir(files: ProjectFiles, dir: string, extension: string): string[] 
     .sort();
 }
 
+/**
+ * Paths in `files` that belong to the project. Anything else in the folder
+ * (README, notes, images not in assets.json) is the user's and is left alone.
+ */
+export function projectPaths(files: ProjectFiles): string[] {
+  const assets = ((readJson(files, ASSET_LIST_FILE) ?? []) as AssetEntry[]).map(
+    (a) => `${ASSET_DIR}/${a.file}`,
+  );
+  return [
+    MANIFEST_FILE,
+    ASSET_LIST_FILE,
+    ...Object.values(LIST_FILES),
+    ...Object.values(RESOURCE_DIRS).flatMap((dir) => listDir(files, dir, ".json")),
+    ...listDir(files, TABLE_DIR, ".json"),
+    ...listDir(files, TABLE_DIR, ".csv"),
+    ...assets,
+  ].filter((path) => files.has(path));
+}
+
 function readResources(files: ProjectFiles, dir: string): unknown[] {
   return listDir(files, dir, ".json").map((path) => readJson(files, path));
 }

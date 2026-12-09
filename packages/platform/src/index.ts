@@ -1,4 +1,4 @@
-import type { Project, ProjectFiles } from "@ttb/core";
+import type { FileChanges, Project, ProjectFiles } from "@ttb/core";
 
 /**
  * Everything that differs between the web build and the Tauri desktop build
@@ -78,10 +78,7 @@ export interface FolderRef {
 }
 
 /** Changes to write into a folder: files to create or replace, paths to delete. */
-export interface FolderChanges {
-  write: ProjectFiles;
-  remove: string[];
-}
+export type FolderChanges = FileChanges;
 
 /** Project folders on disk. Paths are relative and use "/". */
 export interface FolderAccess {

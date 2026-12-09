@@ -2,7 +2,7 @@ import { strFromU8, strToU8 } from "fflate";
 import { describe, expect, it } from "vitest";
 import { createComponent, createProject } from "../model/factory";
 import { CURRENT_SCHEMA_VERSION } from "../model/project";
-import { readProjectFolder, writeProjectFolder, type ProjectFiles } from "./folder";
+import { projectPaths, readProjectFolder, writeProjectFolder, type ProjectFiles } from "./folder";
 
 const generator = { name: "Tabletop Builder", version: "0.1.0" };
 
@@ -79,6 +79,16 @@ describe("project folder", () => {
     const rows = readProjectFolder(files, () => "r_new").project.tables[0]!.rows;
     expect(rows).toHaveLength(1);
     expect(rows[0]!.id).toBe("r_new");
+  });
+
+  it("tells the project's files from the user's", () => {
+    const { project, assets } = projectWithAsset();
+    const files = writeProjectFolder(project, assets, generator);
+    const own = [...files.keys()].sort();
+    files.set("README.md", strToU8("notes"));
+    files.set("assets/sketch.png", new Uint8Array([7]));
+    files.set("decks/old/notes.json", strToU8("{}"));
+    expect(projectPaths(files).sort()).toEqual(own);
   });
 
   it("rejects a folder without project.json", () => {
