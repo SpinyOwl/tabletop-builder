@@ -2,14 +2,30 @@
 
 Web app for building tabletop game assets: card decks, character cards with moving parts, boards and tokens.
 
+## Layout
+
+| Path                  | What                                                          |
+| --------------------- | ------------------------------------------------------------- |
+| `packages/core`       | Pure TypeScript model: units (mm), presets. No DOM, no React. |
+| `packages/platform`   | `Platform` interface: storage, files, fonts, dialogs.         |
+| `packages/render-svg` | Scene → SVG renderer shared by canvas, previews and export.   |
+| `packages/export`     | Print imposition and export.                                  |
+| `apps/web`            | React + Vite app, deployed to Cloudflare Pages.               |
+
 ## Develop
 
 Requires Node 22+ and pnpm 10 (`corepack enable`).
 
 ```bash
 pnpm install
-pnpm check        # format, lint, types, tests
+pnpm dev          # http://localhost:5173
+pnpm check        # format, lint, types, tests, build, bundle budget
+pnpm e2e          # browser tests (Playwright), after pnpm build
 pnpm check:pr-size
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for code rules and the pull request size limit.
+
+## Deploy
+
+Every push to `main` deploys to Cloudflare Pages; every PR gets a preview URL. See [docs/deployment.md](docs/deployment.md).
