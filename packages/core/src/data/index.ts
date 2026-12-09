@@ -6,3 +6,4 @@ export * from "./expr/index";
 export * from "./patches";
 export * from "./variants";
 export * from "./deck";
+export * from "./bindings";
