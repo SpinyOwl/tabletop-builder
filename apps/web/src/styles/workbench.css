@@ -215,3 +215,25 @@
 .wb-outline:not(:empty) {
   border-top: 1px solid var(--line);
 }
+
+.tree-menu {
+  position: fixed;
+  right: auto;
+}
+
+.menu-hint {
+  margin-left: auto;
+  color: var(--muted);
+  font: 0.75rem var(--mono);
+}
+
+.menu-note {
+  padding: 7px 8px;
+  font-size: 0.8125rem;
+}
+
+.tree-rename {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+}
