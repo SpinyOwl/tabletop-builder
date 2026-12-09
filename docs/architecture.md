@@ -1,0 +1,61 @@
+# Architecture
+
+Tabletop Builder is a local-first web app for designing printable tabletop game assets: cards, character cards with moving parts, boards, tokens, sheets and boxes. The web build is the primary target; a Tauri 2 desktop app wraps the same build ([ADR 0002](adr/0002-web-first-tauri-desktop.md)).
+
+## Packages
+
+pnpm workspace, TypeScript in strict mode everywhere ([ADR 0003](adr/0003-typescript-monorepo-pure-core.md)).
+
+```text
+apps/web ──────────┬──> packages/render-svg ──> packages/core
+  (React, Vite)    ├──> packages/platform ────> packages/core
+                   └──> packages/core
+apps/desktop ──> apps/web build (Tauri 2 shell)
+packages/export ──> packages/core
+```
+
+| Package               | Responsibility                                                                                                                                   | May use                     |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------- |
+| `packages/core`       | Model (zod schemas, types, migrations), units in mm, geometry, rich text, locale resolution and diagnostics, project tree, presets, `.ttb` pack. | zod, fflate. No DOM or I/O. |
+| `packages/platform`   | `Platform` interface plus web (IndexedDB) and in-memory implementations.                                                                         | core, idb                   |
+| `packages/render-svg` | Component → SVG string. Used by the canvas, previews and export.                                                                                 | core                        |
+| `packages/export`     | Print imposition (grid fit); PDF export comes with the print stage.                                                                              | core. No DOM.               |
+| `apps/web`            | React 19 app: router, workbench, editor, library, i18n of the UI.                                                                                | all packages                |
+| `apps/desktop`        | Tauri 2 shell that loads the web build. Desktop `Platform` comes with the desktop stage.                                                         | —                           |
+
+Package names are `@ttb/<name>`.
+
+## Platform boundary
+
+Everything that differs between browser and desktop sits behind `Platform` (`packages/platform/src/index.ts`): project store, content-addressed asset store, storage quota/persistence, file pick and save, system fonts, dialogs, plus `capabilities` flags (`watch`, `systemFonts`, `folders`, `saveInPlace`). The app gets the implementation at startup through React context (`apps/web/src/platform/context.ts`); core, editor and export never call browser or OS APIs directly. `createMemoryPlatform` backs unit tests.
+
+## Rendering
+
+One renderer, `packages/render-svg`, turns a component face into SVG whose user units are millimetres (`svgDocument`), so the same markup is the editor canvas, the thumbnails and the print output ([ADR 0004](adr/0004-single-svg-renderer.md)). The editor converts the SVG node tree to React elements (`apps/web/src/editor/toReact.tsx`) and draws selection and handles as overlays on top.
+
+## State and editing
+
+- The open project lives in a zustand store (`apps/web/src/state/projectStore.ts`).
+- Every change is an immer recipe passed to `update()`. The store records immer patches and their inverses: that is undo/redo (200 steps). `begin()`/`commit()` group a drag into one step.
+- Autosave writes the project to `Platform.projects` 400 ms after the last change. There is no Save button ([ADR 0005](adr/0005-local-first-storage.md)).
+- Editor-only state (selection, zoom, pan, card side; later the preview language) stays in the editor store (`apps/web/src/editor/editorStore.ts`) and is never saved into the document.
+- Workbench UI state (open tabs, panel widths, collapsed tree nodes) is kept in `localStorage`.
+
+## UI
+
+- Routes (`apps/web/src/app/routes.tsx`): `/` library, `/p/:projectId` workbench with the project overview, `/p/:projectId/c/:componentId` component editor, `/p/:projectId/resources/:section` resources. Each workbench tab keeps its own URL.
+- The workbench is an IDE-like layout: resource tree with fixed categories and user folders (`RESOURCE_CATEGORIES`, `Project.folders`), outline (layers), tabs with preview/pinned mode, problems panel, command palette.
+- UI strings are in Russian and English (`apps/web/src/i18n/messages`, `defineMessages(ru, en)`); this is separate from the project's content languages.
+- Styles: plain CSS files with design tokens in `apps/web/src/styles/tokens.css`; light and dark themes; Noto fonts bundled with the app.
+
+## Storage
+
+- Web: IndexedDB database `tabletop-builder` with stores `projects`, `summaries` and `assets` (bytes keyed by SHA-256, shared between projects).
+- Exchange: `.ttb` file, see [file-format.md](file-format.md).
+- **Planned:** the project becomes a folder of files (one JSON per resource) and `.ttb` a zip of exactly that folder ([ADR 0006](adr/0006-file-based-project.md)).
+
+## Roadmap stages
+
+0 scaffold → 1 model, storage, `Platform` → 2 canvas editor (+ templates, icons, variables, IDE workbench) → 3 data tables and decks → 4 print and PDF → 5 Tauri desktop (+ CLI `ttb build`, CMYK) → 6 moving parts (+ cut-line file) → 7 boards and tokens → 8 boxes and deck sandbox.
+
+The model already holds fields for later stages (moving parts, print profiles, effects, export flags) so documents need no breaking change when the UI arrives.
