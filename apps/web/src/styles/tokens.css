@@ -1,60 +1,167 @@
-/* Design tokens. Colours only come from here. Light and dark follow the
-   system unless the user picks one (data-theme on <html>). */
+/* Design tokens v2. Colours only come from here.
+   Layer 1: primitives (raw values, never used by components).
+   Layer 2: semantic tokens (what components use).
+   The theme is always resolved to data-theme="light|dark" on <html>
+   (see app/theme.ts and the pre-paint script in index.html), so dark
+   values are written once. */
 :root {
-  --bg: #f6f6f8;
-  --surface: #ffffff;
-  --surface-2: #efeff2;
-  --line: #e0e0e6;
-  --fg: #1b1b1f;
-  --muted: #5c5c66;
-  --accent: #34588c;
-  --accent-soft: #e5ebf4;
-  --ok: #2b7a4b;
+  /* ---- primitives: cool neutrals ---- */
+  --gray-0: #ffffff;
+  --gray-25: #f9fafb;
+  --gray-50: #f4f5f7;
+  --gray-100: #eceef1;
+  --gray-150: #e3e6ea;
+  --gray-200: #d8dce2;
+  --gray-300: #c2c8d0;
+  --gray-500: #68707b;
+  --gray-600: #5f6672;
+  --gray-800: #2b2f36;
+  --gray-900: #1b1e23;
+  /* ---- primitives: one muted ink blue ---- */
+  --blue-50: #ebf0f7;
+  --blue-100: #d6e1f0;
+  --blue-300: #93b2e2;
+  --blue-500: #3a649e;
+  --blue-600: #2f5486;
+  /* ---- primitives: status + canvas ---- */
+  --green-600: #2b7a4b;
+  --amber-600: #8f6200;
+  --red-600: #b03636;
+  --magenta-500: #d4357a;
+
+  /* ---- semantic: surfaces ---- */
+  --bg-app: var(--gray-50);
+  --bg-panel: var(--gray-25);
+  --bg-content: var(--gray-0);
+  --bg-sunken: var(--gray-100);
+  --bg-hover: color-mix(in srgb, var(--fg) 6%, transparent);
+  --bg-pressed: color-mix(in srgb, var(--fg) 10%, transparent);
+  --bg-selected: var(--blue-50);
+  --bg-selected-inactive: var(--gray-150);
+  --border: var(--gray-150);
+  --border-strong: var(--gray-300);
+  /* ---- semantic: text ---- */
+  --fg: var(--gray-900);
+  --fg-muted: var(--gray-600);
+  --fg-faint: var(--gray-500);
+  --fg-on-accent: #ffffff;
+  /* ---- semantic: accent + status ---- */
+  --accent: var(--blue-500);
+  --accent-hover: var(--blue-600);
+  --accent-soft: var(--blue-50);
+  --focus-ring: 0 0 0 2px var(--bg-content), 0 0 0 4px var(--accent);
+  --ok: var(--green-600);
+  --warn: var(--amber-600);
+  --bad: var(--red-600);
   --ok-soft: #e2f1e7;
-  --warn: #8f6200;
   --warn-soft: #f6eed6;
-  --bad: #b03636;
   --bad-soft: #f7e2e2;
+  /* ---- canvas (cutting mat) ---- */
+  --mat: #e6e9ed;
+  --mat-grid: #d9dde3;
+  --mat-grid-major: #cbd0d8;
+  --crop-mark: var(--gray-800);
+  --bleed-hatch: color-mix(in srgb, var(--red-600) 22%, transparent);
+  --safe-line: color-mix(in srgb, var(--accent) 55%, transparent);
+  --selection: var(--accent);
+  --snap: var(--magenta-500);
+
+  /* ---- type ---- */
   --font: "Noto Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: "Noto Sans Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
-  --r: 10px;
+  --text-xs: 11px/16px var(--font);
+  --text-sm: 12px/18px var(--font);
+  --text-md: 13px/20px var(--font);
+  --text-lg: 15px/24px var(--font);
+  --text-xl: 18px/26px var(--font);
+  --text-2xl: 24px/32px var(--font);
+  --w-regular: 400;
+  --w-medium: 500;
+  --w-strong: 600;
+
+  /* ---- space (4 px grid) ---- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-12: 48px;
+  /* ---- sizes ---- */
+  --ctl-sm: 24px;
+  --ctl-md: 28px;
+  --ctl-lg: 32px;
+  --row: 24px;
+  --titlebar: 40px;
+  --tabs: 34px;
+  --statusbar: 24px;
+  --activitybar: 44px;
+  --icon: 16px;
+  /* ---- radii by role ---- */
+  --r-xs: 3px; /* tree rows, chips */
+  --r-sm: 5px; /* buttons, inputs */
+  --r-md: 8px; /* popovers, cards */
+  --r-lg: 12px; /* dialogs */
+  --r-full: 999px;
+  /* ---- elevation ---- */
+  --shadow-1: 0 1px 2px rgb(16 20 28 / 0.06), 0 4px 12px rgb(16 20 28 / 0.08);
+  --shadow-2: 0 2px 6px rgb(16 20 28 / 0.08), 0 16px 40px rgb(16 20 28 / 0.16);
+  /* ---- motion ---- */
+  --dur-fast: 90ms;
+  --dur: 150ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  /* ---- layers ---- */
+  --z-overlay: 10;
+  --z-popover: 100;
+  --z-dialog: 200;
+  --z-toast: 300;
+
+  /* ---- v1 names, kept as aliases until every stylesheet is migrated ---- */
+  --bg: var(--bg-app);
+  --surface: var(--bg-content);
+  --surface-2: var(--bg-sunken);
+  --line: var(--border);
+  --muted: var(--fg-muted);
+  --r: var(--r-md);
+
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #141416;
-    --surface: #1c1c1f;
-    --surface-2: #25252a;
-    --line: #33333a;
-    --fg: #e8e8ec;
-    --muted: #a2a2ad;
-    --accent: #93b2e2;
-    --accent-soft: #1f2d42;
-    --ok: #74c796;
-    --ok-soft: #1b3125;
-    --warn: #e3b75a;
-    --warn-soft: #362c14;
-    --bad: #f08f8f;
-    --bad-soft: #3b1f1f;
-    color-scheme: dark;
-  }
+:root[data-theme="dark"] {
+  --gray-0: #1d2025;
+  --gray-25: #191b20;
+  --gray-50: #15171b;
+  --gray-100: #23262c;
+  --gray-150: #2c3037;
+  --gray-200: #363b43;
+  --gray-300: #444a54;
+  --gray-500: #878e9a;
+  --gray-600: #a2a9b4;
+  --gray-800: #d5d9df;
+  --gray-900: #e7e9ed;
+  --blue-50: #1f2d42;
+  --blue-500: #93b2e2;
+  --blue-600: #a9c3ea;
+  --green-600: #74c796;
+  --amber-600: #e3b75a;
+  --red-600: #f08f8f;
+  --magenta-500: #ff6fae;
+  --fg-on-accent: #10151d;
+  --ok-soft: #1b3125;
+  --warn-soft: #362c14;
+  --bad-soft: #3b1f1f;
+  --mat: #121418;
+  --mat-grid: #1a1d22;
+  --mat-grid-major: #22262c;
+  --shadow-1: 0 0 0 1px rgb(255 255 255 / 0.06), 0 6px 16px rgb(0 0 0 / 0.4);
+  --shadow-2: 0 0 0 1px rgb(255 255 255 / 0.08), 0 20px 48px rgb(0 0 0 / 0.55);
+  color-scheme: dark;
 }
 
-:root[data-theme="dark"] {
-  --bg: #141416;
-  --surface: #1c1c1f;
-  --surface-2: #25252a;
-  --line: #33333a;
-  --fg: #e8e8ec;
-  --muted: #a2a2ad;
-  --accent: #93b2e2;
-  --accent-soft: #1f2d42;
-  --ok: #74c796;
-  --ok-soft: #1b3125;
-  --warn: #e3b75a;
-  --warn-soft: #362c14;
-  --bad: #f08f8f;
-  --bad-soft: #3b1f1f;
-  color-scheme: dark;
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur: 0ms;
+  }
 }
