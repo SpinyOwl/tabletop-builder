@@ -1,0 +1,31 @@
+import { z } from "zod";
+import { IdSchema, LocaleSchema, MmSchema, SizeSchema } from "./common";
+
+export const PrintProfileSchema = z.object({
+  id: IdSchema,
+  name: z.string(),
+  paper: SizeSchema.default({ width: 210, height: 297 }),
+  orientation: z.enum(["portrait", "landscape"]).default("portrait"),
+  margin: MmSchema.nonnegative().default(5),
+  gap: MmSchema.nonnegative().default(0),
+  bleed: MmSchema.nonnegative().default(3),
+  cropMarks: z.boolean().default(true),
+  foldMarks: z.boolean().default(false),
+  duplex: z
+    .object({
+      enabled: z.boolean().default(false),
+      flip: z.enum(["long", "short"]).default("long"),
+      /** Measured back shift from the calibration sheet. */
+      offsetX: MmSchema.default(0),
+      offsetY: MmSchema.default(0),
+    })
+    .default({ enabled: false, flip: "long", offsetX: 0, offsetY: 0 }),
+  variant: z.enum(["full", "lowInk", "bw"]).default("full"),
+  colorMode: z.enum(["rgb", "cmyk"]).default("rgb"),
+  dpi: z.number().int().positive().default(300),
+  /** Languages to export: "default", "all", or a list; one file set per language. */
+  locales: z.union([z.enum(["default", "all"]), z.array(LocaleSchema).min(1)]).default("default"),
+  /** PNG file names, e.g. "{{id}}_{{$locale}}_{{$n:03}}". */
+  fileNamePattern: z.string().default("{{$index:02}}"),
+});
+export type PrintProfile = z.infer<typeof PrintProfileSchema>;

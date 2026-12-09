@@ -5,12 +5,17 @@
   "type": "module",
   "description": "Platform abstraction: storage, files, fonts, dialogs for web and desktop.",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./web": "./src/web/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {
-    "@ttb/core": "workspace:*"
+    "@ttb/core": "workspace:*",
+    "idb": "^8.0.4"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "^6.2.9"
   }
 }

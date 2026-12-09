@@ -1,0 +1,242 @@
+import { z } from "zod";
+import { BindingsSchema, type Bindings } from "./binding";
+import { ColorSchema, IdSchema, MmSchema, type Id } from "./common";
+import { RichTextSchema, type RichText } from "./richtext";
+
+export const TransformSchema = z.object({
+  x: MmSchema.default(0),
+  y: MmSchema.default(0),
+  rotate: z.number().default(0),
+  scaleX: z.number().default(1),
+  scaleY: z.number().default(1),
+});
+export type Transform = z.infer<typeof TransformSchema>;
+
+export const StyleSchema = z.object({
+  fill: ColorSchema.optional(),
+  stroke: ColorSchema.optional(),
+  strokeWidth: MmSchema.nonnegative().optional(),
+  opacity: z.number().min(0).max(1).optional(),
+  /** Corner radius for rects. */
+  radius: MmSchema.nonnegative().optional(),
+});
+export type Style = z.infer<typeof StyleSchema>;
+
+/** Effects are the only things rasterised in vector PDF export (per node, at target DPI). */
+export const EffectSchema = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("shadow"),
+    dx: MmSchema,
+    dy: MmSchema,
+    blur: MmSchema.nonnegative(),
+    color: ColorSchema.default("rgba(0,0,0,0.5)"),
+  }),
+  z.object({
+    type: z.literal("glow"),
+    blur: MmSchema.nonnegative(),
+    color: ColorSchema,
+  }),
+  z.object({ type: z.literal("blur"), radius: MmSchema.nonnegative() }),
+]);
+export type Effect = z.infer<typeof EffectSchema>;
+
+/** Which outputs include the node. */
+export const ExportFlagsSchema = z.object({
+  print: z.boolean().default(true),
+  digital: z.boolean().default(true),
+  /** Guides and hints: shown in the editor only unless explicitly exported. */
+  guide: z.boolean().default(false),
+  /** Kept in the "low ink" print variant. */
+  lowInk: z.boolean().default(true),
+});
+export type ExportFlags = z.infer<typeof ExportFlagsSchema>;
+
+export const TextBoxSchema = z.object({
+  w: MmSchema.positive(),
+  h: MmSchema.positive(),
+  /** none: clip/overflow; shrink: auto-fit down; grow: box grows. */
+  fit: z.enum(["none", "shrink", "grow"]).default("none"),
+});
+
+export const TextStyleSchema = z.object({
+  font: z.string().default("Noto Sans"),
+  /** Font size in mm (cap-independent em size). */
+  size: MmSchema.positive().default(3.5),
+  weight: z.number().int().min(100).max(900).default(400),
+  fill: ColorSchema.default("#1b1b1f"),
+  align: z.enum(["start", "center", "end", "justify"]).default("start"),
+  valign: z.enum(["top", "middle", "bottom"]).default("top"),
+  lineHeight: z.number().positive().default(1.2),
+  letterSpacing: z.number().default(0),
+});
+export type TextStyle = z.infer<typeof TextStyleSchema>;
+
+interface NodeBase {
+  id: Id;
+  name?: string | undefined;
+  transform: Transform;
+  visible: boolean;
+  locked: boolean;
+  /** Id of a sibling node used as a mask. */
+  mask?: Id | undefined;
+  /** alpha: show only inside the mask; subtract: cut the mask out (windows). */
+  maskMode: "alpha" | "subtract";
+  effects: Effect[];
+  export: ExportFlags;
+  bind: Bindings;
+}
+
+export interface GroupNode extends NodeBase {
+  type: "group";
+  children: Node[];
+}
+export interface RectNode extends NodeBase {
+  type: "rect";
+  w: number;
+  h: number;
+  style: Style;
+}
+export interface EllipseNode extends NodeBase {
+  type: "ellipse";
+  w: number;
+  h: number;
+  style: Style;
+}
+export interface PathNode extends NodeBase {
+  type: "path";
+  d: string;
+  style: Style;
+}
+export interface TextNode extends NodeBase {
+  type: "text";
+  box: z.infer<typeof TextBoxSchema>;
+  content: RichText;
+  textStyle: TextStyle;
+  /** Id of a path node to lay the text along. */
+  onPath?: Id | undefined;
+}
+export interface ImageNode extends NodeBase {
+  type: "image";
+  w: number;
+  h: number;
+  /** Asset id (SHA-256). */
+  asset?: Id | undefined;
+  fit: "cover" | "contain" | "fill";
+}
+export interface GearNode extends NodeBase {
+  type: "gear";
+  teeth: number;
+  outerR: number;
+  innerR: number;
+  style: Style;
+}
+export interface GridNode extends NodeBase {
+  type: "grid";
+  kind: "square" | "hex";
+  cols: number;
+  rows: number;
+  cell: number;
+  style: Style;
+  numbering: boolean;
+}
+export interface RepeatNode extends NodeBase {
+  type: "repeat";
+  /** Fixed count; a binding on "count" overrides it per card. */
+  count: number;
+  layout: "row" | "column" | "arc";
+  spacing: number;
+  child: Node;
+}
+export interface DielineNode extends NodeBase {
+  type: "dieline";
+  d: string;
+  kind: "cut" | "fold";
+}
+
+export type Node =
+  | GroupNode
+  | RectNode
+  | EllipseNode
+  | PathNode
+  | TextNode
+  | ImageNode
+  | GearNode
+  | GridNode
+  | RepeatNode
+  | DielineNode;
+export type NodeType = Node["type"];
+
+const base = {
+  id: IdSchema,
+  name: z.string().optional(),
+  transform: TransformSchema.default({ x: 0, y: 0, rotate: 0, scaleX: 1, scaleY: 1 }),
+  visible: z.boolean().default(true),
+  locked: z.boolean().default(false),
+  mask: IdSchema.optional(),
+  maskMode: z.enum(["alpha", "subtract"]).default("alpha"),
+  effects: z.array(EffectSchema).default([]),
+  export: ExportFlagsSchema.default({ print: true, digital: true, guide: false, lowInk: true }),
+  bind: BindingsSchema.default({}),
+};
+const style = StyleSchema.default({});
+
+export const NodeSchema: z.ZodType<Node> = z.lazy(() =>
+  z.discriminatedUnion("type", [
+    z.object({ ...base, type: z.literal("group"), children: z.array(NodeSchema).default([]) }),
+    z.object({ ...base, type: z.literal("rect"), w: MmSchema, h: MmSchema, style }),
+    z.object({ ...base, type: z.literal("ellipse"), w: MmSchema, h: MmSchema, style }),
+    z.object({ ...base, type: z.literal("path"), d: z.string(), style }),
+    z.object({
+      ...base,
+      type: z.literal("text"),
+      box: TextBoxSchema,
+      content: RichTextSchema.default([]),
+      textStyle: TextStyleSchema.default(TextStyleSchema.parse({})),
+      onPath: IdSchema.optional(),
+    }),
+    z.object({
+      ...base,
+      type: z.literal("image"),
+      w: MmSchema,
+      h: MmSchema,
+      asset: IdSchema.optional(),
+      fit: z.enum(["cover", "contain", "fill"]).default("cover"),
+    }),
+    z.object({
+      ...base,
+      type: z.literal("gear"),
+      teeth: z.number().int().min(3),
+      outerR: MmSchema.positive(),
+      innerR: MmSchema.positive(),
+      style,
+    }),
+    z.object({
+      ...base,
+      type: z.literal("grid"),
+      kind: z.enum(["square", "hex"]),
+      cols: z.number().int().positive(),
+      rows: z.number().int().positive(),
+      cell: MmSchema.positive(),
+      style,
+      numbering: z.boolean().default(false),
+    }),
+    z.object({
+      ...base,
+      type: z.literal("repeat"),
+      count: z.number().int().nonnegative().default(1),
+      layout: z.enum(["row", "column", "arc"]).default("row"),
+      spacing: MmSchema.default(1),
+      child: NodeSchema,
+    }),
+    z.object({
+      ...base,
+      type: z.literal("dieline"),
+      d: z.string(),
+      kind: z.enum(["cut", "fold"]),
+    }),
+  ]),
+) as unknown as z.ZodType<Node>;
+
+/** Partial edits applied to one node of one card (Deck.overrides). */
+export const NodePatchSchema = z.record(z.string(), z.unknown());
+export type NodePatch = z.infer<typeof NodePatchSchema>;

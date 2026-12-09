@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { LOCALES, MESSAGES, type Locale } from "./messages";
+import { format, LOCALES, MESSAGES, type Locale } from "./messages";
 import { I18nContext, type I18n } from "./context";
 import { readSetting, writeSetting } from "../app/settings";
 
@@ -21,7 +21,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<I18n>(
-    () => ({ locale, setLocale, t: (key) => MESSAGES[locale][key] }),
+    () => ({ locale, setLocale, t: (key, vars) => format(MESSAGES[locale][key], vars) }),
     [locale, setLocale],
   );
 
