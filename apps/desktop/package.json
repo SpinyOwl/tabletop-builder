@@ -1,0 +1,14 @@
+{
+  "name": "@ttb/desktop",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Tauri 2 desktop shell around apps/web.",
+  "scripts": {
+    "tauri": "tauri",
+    "typecheck": "echo 'no TypeScript sources yet'"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0"
+  }
+}
