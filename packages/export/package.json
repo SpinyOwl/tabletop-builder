@@ -1,0 +1,17 @@
+{
+  "name": "@ttb/export",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Print imposition and export (PDF, PNG, TTS).",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@ttb/core": "workspace:*",
+    "@ttb/render-svg": "workspace:*"
+  }
+}
