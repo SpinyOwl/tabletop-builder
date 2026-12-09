@@ -53,9 +53,12 @@ describe("table edits", () => {
   it("sets plain and per-language cells", () => {
     const table = spells();
     setCell(table, "r1", "cost", 5);
-    setCell(table, "r1", "name", "Огонь", "ru");
+    setCell(table, "r1", "name", "Огонь", { locale: "ru" });
     expect(table.rows[0]!.cells).toEqual({ name: { en: "Fire", ru: "Огонь" }, cost: 5 });
     setCell(table, "missing", "cost", 9);
+    table.rows[1]!.cells.name = "Ice";
+    setCell(table, "r2", "name", "Лёд", { locale: "ru", plainLocale: "en" });
+    expect(table.rows[1]!.cells.name).toEqual({ en: "Ice", ru: "Лёд" });
   });
 
   it("renames and moves columns and rows", () => {
