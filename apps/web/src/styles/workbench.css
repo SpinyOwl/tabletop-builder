@@ -27,6 +27,7 @@
   background: var(--bg-panel);
   border-top: 1px solid var(--border);
   font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .wb-status-slot {
@@ -38,13 +39,6 @@
 .wb-status .icon-btn {
   min-width: 20px;
   height: 20px;
-}
-
-.wb-status .f-inline select {
-  padding: 0 4px;
-  height: 20px;
-  min-height: 0;
-  font-size: 0.75rem;
 }
 
 .wb-body {

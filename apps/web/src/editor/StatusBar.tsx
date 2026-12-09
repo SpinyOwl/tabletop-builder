@@ -1,10 +1,13 @@
 import type { Component } from "@ttb/core";
+import { Grid3x3, Minus, Plus, Ruler } from "lucide-react";
+import { MenuButton } from "../app/MenuButton";
 import { useI18n } from "../i18n/useI18n";
+import { Icon } from "../ui/Icon";
 import { useEditor } from "./editorStore";
 import { formatMm, formatSizeMm } from "./units";
 import { fitView, viewportSize, zoomAtCentre } from "./view";
 
-const SNAP_STEPS = [0, 0.1, 0.5, 1, 2, 5];
+const SNAP_STEPS = ["0", "0.1", "0.5", "1", "2", "5"] as const;
 const ZOOM_STEP = 1.25;
 /** Screen pixels per mm at 100% (96 dpi). */
 const PX_PER_MM = 3.78;
@@ -23,56 +26,71 @@ function ZoomControls({ component }: { component: Component }) {
     if (size) fitView(component, size, useEditor.getState().setView);
   };
   return (
-    <>
+    <span className="sb-group">
       <button
         type="button"
         className="icon-btn"
         title={t("editor.zoomOut")}
+        aria-label={t("editor.zoomOut")}
         onClick={() => zoomBy(1 / ZOOM_STEP)}
       >
-        −
+        <Icon of={Minus} size={14} />
       </button>
-      <button type="button" className="linklike" title={t("editor.fit")} onClick={fit}>
-        {Math.round((zoom / PX_PER_MM) * 100)}%
+      <button type="button" className="sb-btn" title={t("editor.fit")} onClick={fit}>
+        {Math.round((zoom / PX_PER_MM) * 100)} %
       </button>
       <button
         type="button"
         className="icon-btn"
         title={t("editor.zoomIn")}
+        aria-label={t("editor.zoomIn")}
         onClick={() => zoomBy(ZOOM_STEP)}
       >
-        +
+        <Icon of={Plus} size={14} />
       </button>
-    </>
+    </span>
+  );
+}
+
+function SnapStepMenu() {
+  const { t } = useI18n();
+  const { snap, setSnap } = useEditor();
+  const label = (v: string) => (Number(v) ? formatMm(v, t) : t("editor.off"));
+  return (
+    <MenuButton
+      label={t("editor.snap")}
+      value={String(snap)}
+      options={SNAP_STEPS.map((v) => ({ value: v, label: label(v) }))}
+      onChange={(v) => setSnap(Number(v))}
+    >
+      <Icon of={Grid3x3} size={14} />
+      {t("editor.snap")} {label(String(snap))}
+    </MenuButton>
   );
 }
 
 export function StatusBar({ component, cursor }: Props) {
   const { t } = useI18n();
-  const { snap, showGuides, setSnap, setShowGuides } = useEditor();
+  const { showGuides, setShowGuides } = useEditor();
   return (
-    <div className="statusbar mono">
-      <span>{formatSizeMm(component.width, component.height, t)}</span>
-      <span>{cursor ? formatMm(`${cursor.x.toFixed(1)}, ${cursor.y.toFixed(1)}`, t) : ""}</span>
+    <div className="statusbar">
+      <span className="sb-text">
+        {component.name} · {formatSizeMm(component.width, component.height, t)}
+      </span>
+      <span className="sb-text">
+        {cursor ? formatMm(`${cursor.x.toFixed(1)}, ${cursor.y.toFixed(1)}`, t) : ""}
+      </span>
       <span className="grow" />
-      <label className="f-inline">
-        {t("editor.snap")}
-        <select value={snap} onChange={(e) => setSnap(Number(e.target.value))}>
-          {SNAP_STEPS.map((v) => (
-            <option key={v} value={v}>
-              {v ? formatMm(v, t) : t("editor.off")}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="f-inline">
-        <input
-          type="checkbox"
-          checked={showGuides}
-          onChange={(e) => setShowGuides(e.target.checked)}
-        />
+      <SnapStepMenu />
+      <button
+        type="button"
+        className="sb-btn"
+        aria-pressed={showGuides}
+        onClick={() => setShowGuides(!showGuides)}
+      >
+        <Icon of={Ruler} size={14} />
         {t("editor.guides")}
-      </label>
+      </button>
       <ZoomControls component={component} />
     </div>
   );

@@ -101,7 +101,7 @@ function WorkbenchStatus({ project, onProblems, slotRef }: StatusProps) {
   const { t } = useI18n();
   const count = useProblems(project).length;
   return (
-    <footer className="wb-status mono muted">
+    <footer className="wb-status muted">
       <button
         type="button"
         className={count ? "wb-problems-toggle has-problems" : "wb-problems-toggle"}
