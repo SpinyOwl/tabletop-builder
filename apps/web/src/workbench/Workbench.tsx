@@ -6,6 +6,7 @@ import { StorageIndicator } from "../app/StorageIndicator";
 import { useI18n } from "../i18n/useI18n";
 import { useProjectStore } from "../state/context";
 import { useOpenProject } from "../state/useOpenProject";
+import { HistoryButtons } from "./HistoryButtons";
 import { ResourceTree } from "./ResourceTree";
 import { Sidebar } from "./Sidebar";
 import { SlotsContext } from "./slotsContext";
@@ -70,6 +71,7 @@ function WorkbenchBar({ project }: { project: Project }) {
         <span aria-hidden>/</span>
         <strong>{project.name}</strong>
       </nav>
+      <HistoryButtons />
     </header>
   );
 }

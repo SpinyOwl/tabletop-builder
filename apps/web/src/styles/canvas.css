@@ -1,12 +1,10 @@
 .tools {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  display: flex;
   gap: 4px;
-  padding: 10px;
-  border-bottom: 1px solid var(--line);
 }
 
 .tool {
+  width: 32px;
   font: 500 1rem/1 var(--font);
   color: var(--fg);
   background: var(--bg);

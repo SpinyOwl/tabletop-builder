@@ -8,11 +8,11 @@ import { useOpenProject } from "../state/useOpenProject";
 import { Slot } from "../workbench/slots";
 import { Canvas } from "./Canvas";
 import { addNodes, getComponent } from "./commands";
-import { EditorBar } from "./EditorBar";
 import { useEditor } from "./editorStore";
 import { InsertMenu } from "./InsertMenu";
 import { Inspector } from "./Inspector";
 import { LayersPanel } from "./LayersPanel";
+import { SideSwitch } from "./SideSwitch";
 import { useEditorShortcuts } from "./shortcuts";
 import { StatusBar } from "./StatusBar";
 import { ToolPalette } from "./ToolPalette";
@@ -69,7 +69,6 @@ function Editor({ componentId }: { componentId: string }) {
 
   return (
     <div className="editor">
-      <EditorBar component={component} />
       <Slot name="outline">
         <h2 className="label pad">{t("editor.layers")}</h2>
         <LayersPanel componentId={componentId} />
@@ -85,6 +84,9 @@ function Editor({ componentId }: { componentId: string }) {
           onPlaceImage={(p) => void placeImage(p)}
           onCursor={setCursor}
         />
+        <div className="stage-sides">
+          <SideSwitch component={component} />
+        </div>
         <StatusBar component={component} cursor={cursor} />
       </section>
       <Slot name="properties">
