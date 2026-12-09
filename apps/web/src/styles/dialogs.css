@@ -83,3 +83,14 @@
   border-radius: 8px;
   z-index: 20;
 }
+
+.toast-action {
+  margin-left: 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}

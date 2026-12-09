@@ -1,0 +1,90 @@
+import { useEffect, useRef, useState } from "react";
+import type { ResourceRef, TreeNode } from "@ttb/core";
+import { useI18n } from "../i18n/useI18n";
+
+export interface MenuCommands {
+  open?: (() => void) | undefined;
+  rename(): void;
+  duplicate?: (() => void) | undefined;
+  usages(): ResourceRef[];
+  copyReference(): void;
+  remove(): void;
+  /** Opens a resource found by "find usages". */
+  show(ref: ResourceRef): void;
+  labelOf(ref: ResourceRef): string;
+}
+
+interface Props {
+  node: TreeNode;
+  at: { x: number; y: number };
+  commands: MenuCommands;
+  onClose(): void;
+}
+
+/** Context menu of a resource row; "find usages" swaps the items for the list of users. */
+export function TreeMenu({ node, at, commands, onClose }: Props) {
+  const { t } = useI18n();
+  const ref = useRef<HTMLUListElement>(null);
+  const [usages, setUsages] = useState<ResourceRef[] | null>(null);
+
+  useEffect(() => {
+    ref.current?.querySelector("button")?.focus();
+    const onDown = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && onClose();
+    window.addEventListener("mousedown", onDown);
+    return () => window.removeEventListener("mousedown", onDown);
+  }, [onClose, usages]);
+
+  const run = (command: () => void) => () => {
+    command();
+    onClose();
+  };
+  const item = (label: string, command: (() => void) | undefined, hint?: string) =>
+    command && (
+      <li role="none" key={label}>
+        <button type="button" role="menuitem" className="menu-item" onClick={run(command)}>
+          {label}
+          {hint && <kbd className="menu-hint">{hint}</kbd>}
+        </button>
+      </li>
+    );
+
+  const items = usages
+    ? usages.length === 0
+      ? [
+          <li key="none" className="menu-note muted">
+            {t("tree.unused")}
+          </li>,
+        ]
+      : usages.map((u) => item(commands.labelOf(u), () => commands.show(u)))
+    : [
+        item(t("common.open"), commands.open),
+        item(t("tree.rename"), commands.rename, "F2"),
+        item(t("tree.duplicate"), commands.duplicate),
+        <li role="none" key="usages">
+          <button
+            type="button"
+            role="menuitem"
+            className="menu-item"
+            onClick={() => setUsages(commands.usages())}
+          >
+            {t("tree.findUsages")}
+          </button>
+        </li>,
+        item(t("tree.copyReference"), commands.copyReference),
+        item(t("common.delete"), commands.remove, "Del"),
+      ];
+
+  return (
+    <ul
+      ref={ref}
+      role="menu"
+      aria-label={usages ? t("tree.usedBy", { name: node.label }) : node.label}
+      className="menu tree-menu"
+      style={{ left: at.x, top: at.y }}
+      onKeyDown={(e) => e.key === "Escape" && onClose()}
+    >
+      {usages && <li className="menu-note label">{t("tree.usedBy", { name: node.label })}</li>}
+      {items}
+    </ul>
+  );
+}

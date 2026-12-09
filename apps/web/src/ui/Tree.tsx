@@ -12,11 +12,16 @@ interface Props<T extends TreeLike<T>> {
   /** Double click: open and keep open. */
   onPin(node: T): void;
   renderRow(node: T): ReactNode;
+  /** Keys a row handles itself (F2, Delete…); call preventDefault to keep them. */
+  onRowKey?(e: KeyboardEvent, node: T): void;
+  /** Right click or the context-menu key on a row. */
+  onMenu?(node: T, at: { x: number; y: number }): void;
 }
 
 /** An ARIA tree with one tab stop; arrows move and expand, Enter opens. */
 export function Tree<T extends TreeLike<T>>(props: Props<T>) {
   const { label, nodes, expanded, onToggle, activeKey, onOpen, onPin, renderRow } = props;
+  const { onRowKey, onMenu } = props;
   const rows = visibleRows(nodes, expanded);
   const [focused, setFocused] = useState<string | undefined>();
   const tabStop = rows.some((r) => r.node.key === focused) ? focused : rows[0]?.node.key;
@@ -27,7 +32,15 @@ export function Tree<T extends TreeLike<T>>(props: Props<T>) {
     items.current.get(key)?.focus();
   };
 
-  const onKey = (e: KeyboardEvent, node: T) => {
+  const onKey = (e: KeyboardEvent<HTMLLIElement>, node: T) => {
+    if (e.target !== e.currentTarget) return;
+    onRowKey?.(e, node);
+    if (e.defaultPrevented) return;
+    if (e.key === "ContextMenu" || (e.shiftKey && e.key === "F10")) {
+      e.preventDefault();
+      const box = e.currentTarget.getBoundingClientRect();
+      return onMenu?.(node, { x: box.left + 24, y: box.bottom });
+    }
     if (e.key === "Enter") return onOpen(node);
     const move = treeKeyMove(rows, node.key, e.key, expanded);
     if (!move) return;
@@ -58,6 +71,11 @@ export function Tree<T extends TreeLike<T>>(props: Props<T>) {
             onKeyDown={(e) => onKey(e, node)}
             onClick={() => onOpen(node)}
             onDoubleClick={() => onPin(node)}
+            onContextMenu={(e) => {
+              if (!onMenu) return;
+              e.preventDefault();
+              onMenu(node, { x: e.clientX, y: e.clientY });
+            }}
           >
             <span
               className="tree-twisty"
