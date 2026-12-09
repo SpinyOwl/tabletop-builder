@@ -1,7 +1,16 @@
 import { findParent, type GroupNode, type Node } from "@ttb/core";
 import { useI18n } from "../../i18n/useI18n";
 import { getPath } from "../commands";
-import { CheckField, ColorField, NumberField, Section, SelectField, TextField } from "../fields";
+import {
+  CheckField,
+  ColorField,
+  ColorInput,
+  NumberField,
+  Row,
+  Section,
+  SelectField,
+  TextField,
+} from "../fields";
 import { TextPathSection } from "./TextLinkFields";
 import { EffectsSection, SizeFields, TypeSections } from "./TypeSections";
 import type { Setter } from "./types";
@@ -67,6 +76,7 @@ function TransformSection({ nodes, common, set }: SectionProps) {
         <NumberField
           label={t("editor.opacity")}
           short="%"
+          unit={t("editor.opacityUnit")}
           step={5}
           min={0}
           max={100}
@@ -90,21 +100,26 @@ function StyleSection({ nodes, common, set }: SectionProps) {
         value={common("style.fill") as string | undefined}
         onChange={(v) => set("style.fill", v)}
       />
-      <ColorField
-        label={t("editor.stroke")}
-        value={common("style.stroke") as string | undefined}
-        onChange={(v) => set("style.stroke", v)}
-      />
+      <Row label={t("editor.stroke")}>
+        <span className="f-pair">
+          <ColorInput
+            label={t("editor.stroke")}
+            value={common("style.stroke") as string | undefined}
+            onChange={(v) => set("style.stroke", v)}
+          />
+          <NumberField
+            label={t("editor.strokeWidth")}
+            bare
+            unit="mm"
+            step={0.1}
+            min={0}
+            value={common("style.strokeWidth") as number | undefined}
+            placeholder="0.25"
+            onChange={(v) => set("style.strokeWidth", Math.max(0, v))}
+          />
+        </span>
+      </Row>
       <div className="f-pair">
-        <NumberField
-          label={t("editor.strokeWidth")}
-          unit="mm"
-          step={0.1}
-          min={0}
-          value={common("style.strokeWidth") as number | undefined}
-          placeholder="0.25"
-          onChange={(v) => set("style.strokeWidth", Math.max(0, v))}
-        />
         {n.type === "rect" && (
           <NumberField
             label={t("editor.radius")}

@@ -121,6 +121,10 @@
   font-variant-numeric: tabular-nums;
 }
 
+.f-num.bare input {
+  padding-left: 8px;
+}
+
 .f-num.compact input:focus {
   background: var(--bg-content);
   border-color: var(--accent);
@@ -150,21 +154,49 @@
   right: 8px;
   top: 50%;
   transform: translateY(-50%);
-  color: var(--muted);
-  font: 0.6875rem var(--mono);
+  color: var(--fg-faint);
+  font: var(--text-xs);
   pointer-events: none;
 }
 
+/* One field: swatch inside, hex text, clear on the right. */
 .f-color {
-  display: grid;
-  grid-template-columns: 34px 1fr 22px;
+  display: flex;
   align-items: center;
   gap: 6px;
+  min-width: 0;
+  padding: 0 4px 0 6px;
+  background: var(--bg-sunken);
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+}
+
+.f-color:focus-within {
+  background: var(--bg-content);
+  border-color: var(--accent);
 }
 
 .f-color input[type="color"] {
-  padding: 2px;
-  height: 30px;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--r-xs);
+}
+
+/* "none" is a value, not a disabled field. */
+.f-color.none input::placeholder {
+  color: var(--fg-muted);
+}
+
+.f-color input:not([type="color"]) {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: 0;
+  padding-inline: 0;
+  box-shadow: none;
 }
 
 /* No colour: a hatched swatch instead of a misleading black. */

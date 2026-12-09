@@ -35,6 +35,8 @@ interface NumberProps {
   placeholder?: string;
   /** One- or two-character label shown inside the field; drag it to scrub. */
   short?: string;
+  /** No row label: the caller already labels a group of fields. */
+  bare?: boolean;
 }
 
 export function NumberField({
@@ -47,6 +49,7 @@ export function NumberField({
   unit,
   placeholder,
   short,
+  bare = false,
 }: NumberProps) {
   const { t } = useI18n();
   const group = useEditGroup();
@@ -63,7 +66,10 @@ export function NumberField({
   const [draft, setDraft] = useState<string | null>(null);
   const text = draft ?? (value === undefined ? "" : String(round(value)));
   const field = (
-    <span className={`f-num${short ? " compact" : ""}`} title={short ? label : undefined}>
+    <span
+      className={`f-num${short || bare ? " compact" : ""}${bare ? " bare" : ""}`}
+      title={short || bare ? label : undefined}
+    >
       {short && (
         <span className="f-lab" aria-hidden {...scrub}>
           {short}
@@ -92,7 +98,7 @@ export function NumberField({
       {unit && <span className="f-unit">{unitLabel(unit, t)}</span>}
     </span>
   );
-  return short ? field : <Row label={label}>{field}</Row>;
+  return short || bare ? field : <Row label={label}>{field}</Row>;
 }
 
 function round(v: number) {
@@ -125,47 +131,52 @@ export function TextField({
 const HEX = /^#[0-9a-f]{6}$/i;
 
 /** Colour by picker or text; an empty value is shown as an explicit "none". */
-export function ColorField({
-  label,
-  value,
-  onChange,
-}: {
+interface ColorProps {
   label: string;
   value: string | undefined;
   onChange(v: string | undefined): void;
-}) {
+}
+
+/** Swatch, hex text and a clear button in one field; empty reads as an explicit "none". */
+export function ColorInput({ label, value, onChange }: ColorProps) {
   const group = useEditGroup();
   const { t } = useI18n();
   return (
-    <Row label={label}>
-      <span className={`f-color${value ? "" : " none"}`}>
-        <input
-          type="color"
-          aria-label={label}
-          value={value && HEX.test(value) ? value : "#000000"}
-          {...group}
-          onChange={(e) => onChange(e.target.value)}
-        />
-        <input
-          value={value ?? ""}
-          placeholder={t("common.none")}
-          {...group}
-          onChange={(e) => onChange(e.target.value.trim() || undefined)}
-        />
-        {value && (
-          <button
-            type="button"
-            className="icon-btn"
-            title={t("editor.clearColor")}
-            onClick={(e) => {
-              e.preventDefault();
-              onChange(undefined);
-            }}
-          >
-            <Icon of={X} size={12} />
-          </button>
-        )}
-      </span>
+    <span className={`f-color${value ? "" : " none"}`}>
+      <input
+        type="color"
+        aria-label={label}
+        value={value && HEX.test(value) ? value : "#000000"}
+        {...group}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      <input
+        value={value ?? ""}
+        placeholder={t("common.none")}
+        {...group}
+        onChange={(e) => onChange(e.target.value.trim() || undefined)}
+      />
+      {value && (
+        <button
+          type="button"
+          className="icon-btn"
+          title={t("editor.clearColor")}
+          onClick={(e) => {
+            e.preventDefault();
+            onChange(undefined);
+          }}
+        >
+          <Icon of={X} size={12} />
+        </button>
+      )}
+    </span>
+  );
+}
+
+export function ColorField(props: ColorProps) {
+  return (
+    <Row label={props.label}>
+      <ColorInput {...props} />
     </Row>
   );
 }
