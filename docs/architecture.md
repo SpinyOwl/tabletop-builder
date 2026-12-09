@@ -27,7 +27,9 @@ Package names are `@ttb/<name>`.
 
 ## Platform boundary
 
-Everything that differs between browser and desktop sits behind `Platform` (`packages/platform/src/index.ts`): project store, content-addressed asset store, storage quota/persistence, file pick and save, system fonts, dialogs, plus `capabilities` flags (`watch`, `systemFonts`, `folders`, `saveInPlace`). The app gets the implementation at startup through React context (`apps/web/src/platform/context.ts`); core, editor and export never call browser or OS APIs directly. `createMemoryPlatform` backs unit tests.
+Everything that differs between browser and desktop sits behind `Platform` (`packages/platform/src/index.ts`): project store, content-addressed asset store, storage quota/persistence, file pick and save, project folders on disk (`folders`, optional), system fonts, dialogs, plus `capabilities` flags (`watch`, `systemFonts`, `folders`, `saveInPlace`). The app gets the implementation at startup through React context (`apps/web/src/platform/context.ts`); core, editor and export never call browser or OS APIs directly. `createMemoryPlatform` backs unit tests.
+
+Project folders (`FolderAccess`): `pick` returns a `FolderRef` (`id`, `name`), plain data the app can keep; `ensureAccess` asks the user again after a reload (call it from a click); `read` returns every file except hidden ones (`.git`); `write` removes, then writes, so a case-only rename survives case-insensitive disks. On the web it uses the File System Access API (`showDirectoryPicker`, Chromium only) and keeps handles in IndexedDB; `capabilities.folders` is false and `folders` absent elsewhere.
 
 ## Rendering
 
@@ -50,7 +52,7 @@ One renderer, `packages/render-svg`, turns a component face into SVG whose user 
 
 ## Storage
 
-- Web: IndexedDB database `tabletop-builder` with stores `projects`, `summaries` and `assets` (bytes keyed by SHA-256, shared between projects).
+- Web: IndexedDB database `tabletop-builder` with stores `projects`, `summaries`, `assets` (bytes keyed by SHA-256, shared between projects) and `folders` (directory handles by `FolderRef.id`, since version 2).
 - Exchange: `.ttb` file, see [file-format.md](file-format.md).
 - **Planned:** the project becomes a folder of files (one JSON per resource) and `.ttb` a zip of exactly that folder ([ADR 0006](adr/0006-file-based-project.md)).
 
