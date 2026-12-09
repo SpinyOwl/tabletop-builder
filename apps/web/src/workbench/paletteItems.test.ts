@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { buildResourceTree, createProject } from "@ttb/core";
+import { Square } from "lucide-react";
 import { filterItems, resourceRows, type PaletteItem } from "./paletteItems";
 
-const item = (label: string): PaletteItem => ({
+const item = (label: string, group: PaletteItem["group"] = "resources"): PaletteItem => ({
   key: label,
   label,
-  hint: "",
+  group,
+  icon: Square,
   run: () => undefined,
 });
 
@@ -20,5 +22,10 @@ describe("palette items", () => {
     expect(filterItems(items, "fire").map((i) => i.label)).toEqual(["Fire bolt", "Red fire card"]);
     expect(filterItems(items, "card red").map((i) => i.label)).toEqual(["Red fire card"]);
     expect(filterItems(items, "  ")).toHaveLength(3);
+  });
+
+  it("lists resources before commands", () => {
+    const items = [item("Undo", "commands"), item("Fire bolt")];
+    expect(filterItems(items, "").map((i) => i.label)).toEqual(["Fire bolt", "Undo"]);
   });
 });

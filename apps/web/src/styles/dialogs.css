@@ -140,7 +140,8 @@
 
 .palette-item {
   display: flex;
-  gap: 12px;
+  align-items: center;
+  gap: var(--sp-2);
   padding: 8px 12px;
   border-radius: var(--r-xs);
   font: var(--text-md);
@@ -161,7 +162,18 @@
 }
 
 .palette-hint {
-  font-size: 0.8125rem;
+  color: var(--fg-faint);
+  font: var(--text-xs);
+}
+
+.palette-item > .icon {
+  color: var(--fg-muted);
+}
+
+.palette-group {
+  padding: var(--sp-2) var(--sp-3) var(--sp-1);
+  color: var(--fg-faint);
+  font: var(--w-strong) var(--text-xs);
 }
 
 .palette-empty {

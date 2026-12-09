@@ -1,11 +1,15 @@
 import type { TreeNode } from "@ttb/core";
+import type { LucideIcon } from "lucide-react";
 
 /** One choice in the Ctrl+K palette: a resource to open or a command to run. */
 export interface PaletteItem {
   key: string;
   label: string;
-  /** Category or "command", shown dimmed on the right. */
-  hint: string;
+  /** Resources are listed before commands, each under its own heading. */
+  group: "resources" | "commands";
+  icon: LucideIcon;
+  /** Category of a resource, or the keyboard shortcut of a command, shown dimmed on the right. */
+  hint?: string | undefined;
   run(): void;
 }
 
@@ -25,7 +29,10 @@ export function filterItems(items: readonly PaletteItem[], query: string): Palet
     return words.every((w) => label.includes(w));
   });
   const first = words[0];
-  if (!first) return matches;
-  const starts = (item: PaletteItem) => item.label.toLowerCase().startsWith(first);
-  return [...matches.filter(starts), ...matches.filter((item) => !starts(item))];
+  const starts = (item: PaletteItem) => !!first && item.label.toLowerCase().startsWith(first);
+  const ranked = [...matches.filter(starts), ...matches.filter((item) => !starts(item))];
+  return [
+    ...ranked.filter((item) => item.group === "resources"),
+    ...ranked.filter((item) => item.group === "commands"),
+  ];
 }
