@@ -42,6 +42,14 @@ export const editorMessages = defineMessages(
     "node.path": "Контур",
     "node.rect": "Прямоугольник",
     "node.text": "Текст",
+    "editor.bleed": "Вылет",
+    "editor.component": "Компонент",
+    "editor.custom": "Свой размер",
+    "editor.hintSelect":
+      "Выдели слой на холсте или в списке слоёв, чтобы править его. Двойной клик выбирает вложенный слой.",
+    "editor.radius": "Скругление",
+    "editor.safe": "Безоп. зона",
+    "editor.sizePreset": "Формат",
   },
   {
     "editor.componentNotFound": "Component not found.",
@@ -84,5 +92,13 @@ export const editorMessages = defineMessages(
     "node.path": "Path",
     "node.rect": "Rectangle",
     "node.text": "Text",
+    "editor.bleed": "Bleed",
+    "editor.component": "Component",
+    "editor.custom": "Custom",
+    "editor.hintSelect":
+      "Select a layer on the canvas or in the layer list to edit it. Double-click picks a nested layer.",
+    "editor.radius": "Radius",
+    "editor.safe": "Safe zone",
+    "editor.sizePreset": "Size",
   },
 );
