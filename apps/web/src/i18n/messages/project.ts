@@ -1,0 +1,38 @@
+import { defineMessages } from "../locale";
+
+export const projectMessages = defineMessages(
+  {
+    "project.notFound": "Проект не найден.",
+    "project.toLibrary": "К проектам",
+    "project.decks": "Колоды",
+    "project.components": "Компоненты",
+    "project.resources": "Ресурсы",
+    "project.cards": "строк: {rows} · шаблон «{template}»",
+    "project.noDecks": "Колод нет.",
+    "project.noComponents": "Компонентов нет.",
+    "project.addDeck": "Колода",
+    "project.tables": "Таблицы",
+    "project.variables": "Переменные",
+    "project.icons": "Иконки",
+    "project.assets": "Картинки и шрифты",
+    "project.printProfiles": "Профили печати",
+    "project.confirmDeleteComponent": "Удалить «{name}»?",
+  },
+  {
+    "project.notFound": "Project not found.",
+    "project.toLibrary": "To projects",
+    "project.decks": "Decks",
+    "project.components": "Components",
+    "project.resources": "Resources",
+    "project.cards": '{rows} rows · template "{template}"',
+    "project.noDecks": "No decks.",
+    "project.noComponents": "No components.",
+    "project.addDeck": "Deck",
+    "project.tables": "Tables",
+    "project.variables": "Variables",
+    "project.icons": "Icons",
+    "project.assets": "Images and fonts",
+    "project.printProfiles": "Print profiles",
+    "project.confirmDeleteComponent": 'Delete "{name}"?',
+  },
+);

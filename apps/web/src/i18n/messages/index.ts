@@ -1,9 +1,10 @@
 import type { Locale } from "../locale";
 import { libraryMessages } from "./library";
+import { projectMessages } from "./project";
 import { shellMessages } from "./shell";
 
 /** Messages split by app area; each area adds its part here. */
-const PARTS = [shellMessages, libraryMessages] as const;
+const PARTS = [shellMessages, libraryMessages, projectMessages] as const;
 
 type KeysOf<P> = P extends { ru: infer R } ? keyof R : never;
 export type MessageKey = KeysOf<(typeof PARTS)[number]>;

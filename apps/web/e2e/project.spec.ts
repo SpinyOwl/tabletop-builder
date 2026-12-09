@@ -1,0 +1,13 @@
+import { expect, test } from "@playwright/test";
+
+test("a renamed project survives a reload", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Открыть демо/ }).click();
+  await expect(page).toHaveURL(/\/p\/p_/);
+  await page.getByLabel("Название").fill("Reloaded");
+  await expect(page.getByText("Сохранено")).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("Название")).toHaveValue("Reloaded");
+  await page.getByRole("link", { name: /К проектам/ }).click();
+  await expect(page.getByText("Reloaded")).toBeVisible();
+});
