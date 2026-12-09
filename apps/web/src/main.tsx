@@ -4,6 +4,7 @@ import { createBrowserRouter } from "react-router";
 import { createWebPlatform } from "@ttb/platform/web";
 import { AppRoot } from "./app/AppRoot";
 import { routes } from "./app/routes";
+import "./fonts";
 import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/shell.css";
