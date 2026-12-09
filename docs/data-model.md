@@ -15,7 +15,7 @@ Source of truth: zod schemas in `packages/core/src/model`. Types come from them;
 | `Folder`       | `project.ts`   | User folder inside one fixed tree category (`RESOURCE_CATEGORIES`); `parent` nests folders. Resources point to it via `folder`.                                                          |
 | `Asset`        | `project.ts`   | Image or font addressed by SHA-256.                                                                                                                                                      |
 
-Variable lookup for `{{x}}`: this card's override → row column → project variable. System variables start with `$` (`$index`, `$copy`, `$total`, `$date`). `{{row.x}}` and `{{project.x}}` are explicit.
+Field lookup for `{{x}}` (`cardField` in `packages/core/src/data/cardFields.ts`): row column → project variable. A card's own edits are node patches (`Deck.overrides`) applied over the bound template, so they win without a field step. System fields start with `$` (`$index`, `$copy`, `$total`, `$date`, `$locale`). `{{row.x}}` and `{{project.x}}` pick one source. The `lookup` binding (`lookupValue`) finds a lookup table by id or name, the row whose key column equals the key as text, and reads a column by id or name.
 
 ## Table edits
 
