@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, NavLink, Outlet, useParams } from "react-router";
 import { useStore } from "zustand";
 import type { Project } from "@ttb/core";
@@ -7,6 +8,7 @@ import { useProjectStore } from "../state/context";
 import { useOpenProject } from "../state/useOpenProject";
 import { ResourceTree } from "./ResourceTree";
 import { Sidebar } from "./Sidebar";
+import { SlotsContext } from "./slotsContext";
 import { TabBar } from "./TabBar";
 
 /** The open project's window: top bar, project sidebar, the active view, status bar. */
@@ -23,26 +25,39 @@ export function Workbench() {
     );
   }
   if (!project) return <div className="page muted">{t("common.loading")}</div>;
+  return <WorkbenchLayout project={project} />;
+}
+
+function WorkbenchLayout({ project }: { project: Project }) {
+  const { t } = useI18n();
+  const [outline, setOutline] = useState<HTMLElement | null>(null);
+  const [properties, setProperties] = useState<HTMLElement | null>(null);
   return (
-    <div className="workbench">
-      <WorkbenchBar project={project} />
-      <div className="wb-body">
-        <Sidebar id="explorer" side="left" label={t("workbench.explorer")}>
-          <div className="wb-section-head">
-            <h2 className="label">{t("workbench.explorer")}</h2>
-            <NavLink to={`/p/${project.id}`} end className="linklike">
-              {t("workbench.overview")}
-            </NavLink>
-          </div>
-          <ResourceTree project={project} />
-        </Sidebar>
-        <section className="wb-centre" aria-label={t("workbench.view")}>
-          <TabBar project={project} />
-          <Outlet />
-        </section>
+    <SlotsContext value={{ outline, properties }}>
+      <div className="workbench">
+        <WorkbenchBar project={project} />
+        <div className="wb-body">
+          <Sidebar id="explorer" side="left" label={t("workbench.explorer")}>
+            <div className="wb-section-head">
+              <h2 className="label">{t("workbench.explorer")}</h2>
+              <NavLink to={`/p/${project.id}`} end className="linklike">
+                {t("workbench.overview")}
+              </NavLink>
+            </div>
+            <ResourceTree project={project} />
+            <div className="wb-slot wb-outline" ref={setOutline} />
+          </Sidebar>
+          <section className="wb-centre" aria-label={t("workbench.view")}>
+            <TabBar project={project} />
+            <Outlet />
+          </section>
+          <Sidebar id="properties" side="right" label={t("workbench.properties")}>
+            <div className="wb-slot" ref={setProperties} />
+          </Sidebar>
+        </div>
+        <WorkbenchStatus />
       </div>
-      <WorkbenchStatus />
-    </div>
+    </SlotsContext>
   );
 }
 

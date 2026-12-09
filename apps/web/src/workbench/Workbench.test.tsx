@@ -64,6 +64,16 @@ describe("workbench", () => {
     expect(document.activeElement?.getAttribute("aria-level")).toBe("2");
   });
 
+  it("puts the open editor's layers under the tree and its properties on the right", async () => {
+    const { sidebar } = await openWorkbench();
+    const properties = screen.getByRole("complementary", { name: "Свойства" });
+    expect(properties.querySelector(".wb-slot")?.childElementCount).toBe(0);
+    fireEvent.click(within(sidebar).getAllByRole("treeitem", { name: "Deck template" }).at(-1)!);
+    expect(await within(sidebar).findByRole("tree", { name: "Слои" })).toBeTruthy();
+    expect(within(properties).getByRole("heading", { name: /Компонент|Карта/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Отменить" })).toHaveProperty("disabled", true);
+  });
+
   it("reports an unknown project", async () => {
     renderApp("/p/p_missing");
     expect(await screen.findByText("Проект не найден.")).toBeTruthy();

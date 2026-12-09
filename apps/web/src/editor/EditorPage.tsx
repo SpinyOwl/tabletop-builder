@@ -5,6 +5,7 @@ import type { Node } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
 import { useProjectStore } from "../state/context";
 import { useOpenProject } from "../state/useOpenProject";
+import { Slot } from "../workbench/slots";
 import { Canvas } from "./Canvas";
 import { addNodes, getComponent } from "./commands";
 import { EditorBar } from "./EditorBar";
@@ -69,26 +70,26 @@ function Editor({ componentId }: { componentId: string }) {
   return (
     <div className="editor">
       <EditorBar component={component} />
-      <div className="editor-body">
-        <aside className="side-panel left">
+      <Slot name="outline">
+        <h2 className="label pad">{t("editor.layers")}</h2>
+        <LayersPanel componentId={componentId} />
+      </Slot>
+      <section className="stage">
+        <div className="stage-tools">
           <ToolPalette onPlaceImage={() => void placeImage()} />
           <InsertMenu onInsert={insert} />
-          <h2 className="label pad">{t("editor.layers")}</h2>
-          <LayersPanel componentId={componentId} />
-        </aside>
-        <section className="stage">
-          <Canvas
-            componentId={componentId}
-            renderCtx={renderCtx}
-            onPlaceImage={(p) => void placeImage(p)}
-            onCursor={setCursor}
-          />
-          <StatusBar component={component} cursor={cursor} />
-        </section>
-        <aside className="side-panel right">
-          <Inspector componentId={componentId} />
-        </aside>
-      </div>
+        </div>
+        <Canvas
+          componentId={componentId}
+          renderCtx={renderCtx}
+          onPlaceImage={(p) => void placeImage(p)}
+          onCursor={setCursor}
+        />
+        <StatusBar component={component} cursor={cursor} />
+      </section>
+      <Slot name="properties">
+        <Inspector componentId={componentId} />
+      </Slot>
     </div>
   );
 }
