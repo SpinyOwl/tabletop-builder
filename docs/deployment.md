@@ -3,9 +3,9 @@
 The web app is a static site (`apps/web/dist`). GitHub Actions builds it and uploads it with Wrangler (Direct Upload), so the build runs in the same CI that tests it.
 
 - Pages project: `tabletop-builder`
-- Production branch: `main` → `https://tabletop-builder.pages.dev` and the custom domain
+- Production branch: `main` → `https://tabletop-builder-24r.pages.dev` and the custom domain
 - Custom domain: `tabletop-builder.spinyowl.com`
-- Pull requests: preview at `https://<branch>.tabletop-builder.pages.dev`, link in the job summary
+- Pull requests: preview at `https://<branch>.tabletop-builder-24r.pages.dev`, link in the job summary
 - SPA fallback: `apps/web/public/_redirects` (`/* /index.html 200`)
 - Cache headers: `apps/web/public/_headers` (hashed assets are immutable)
 
