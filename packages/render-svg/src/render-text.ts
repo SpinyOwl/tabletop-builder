@@ -1,6 +1,6 @@
-import type { TextNode, TextStyle } from "@ttb/core";
+import { BUILTIN_ICON_MAP, type TextNode, type TextStyle } from "@ttb/core";
 import type { RenderContext } from "./context";
-import { h, type SvgEl } from "./el";
+import { h, num, type SvgEl } from "./el";
 import { boundString, paintColor, type RenderState } from "./state";
 import { layoutText, type LaidItem, type TextLayout } from "./text";
 
@@ -40,7 +40,10 @@ function textSpan(item: TextItem, ts: TextStyle, s: RenderState): SvgEl {
   );
 }
 
-/** An inline icon: project image, or an outlined placeholder when unknown. */
+/** Built-in icons are 24-unit paths scaled to the icon width. */
+const BUILTIN_ICON_UNITS = 24;
+
+/** An inline icon: project image, built-in vector, or an outlined placeholder when unknown. */
 export function iconElement(item: IconItem, top: number, fill: string, ctx: RenderContext): SvgEl {
   const asset = ctx.icons.get(item.code);
   const href = asset ? ctx.assetHref(asset) : undefined;
@@ -51,6 +54,15 @@ export function iconElement(item: IconItem, top: number, fill: string, ctx: Rend
       y: top,
       width: item.w,
       height: item.w,
+      "data-icon": item.code,
+    });
+  }
+  const builtin = BUILTIN_ICON_MAP.get(item.code);
+  if (builtin) {
+    return h("path", {
+      d: builtin.d,
+      fill,
+      transform: `translate(${num(item.x)} ${num(top)}) scale(${num(item.w / BUILTIN_ICON_UNITS)})`,
       "data-icon": item.code,
     });
   }

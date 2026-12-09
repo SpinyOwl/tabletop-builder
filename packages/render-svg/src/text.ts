@@ -22,7 +22,7 @@ export interface TextLayout {
   height: number;
 }
 
-type Atom =
+export type Atom =
   | { kind: "word"; text: string; style: RunStyle; keyword?: boolean }
   | { kind: "space"; style: RunStyle }
   | { kind: "icon"; code: string }
