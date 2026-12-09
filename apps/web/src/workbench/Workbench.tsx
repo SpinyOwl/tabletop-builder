@@ -6,7 +6,10 @@ import { StorageIndicator } from "../app/StorageIndicator";
 import { useI18n } from "../i18n/useI18n";
 import { useProjectStore } from "../state/context";
 import { useOpenProject } from "../state/useOpenProject";
+import { readSetting, writeSetting } from "../app/settings";
 import { HistoryButtons } from "./HistoryButtons";
+import { ProblemsPanel } from "./ProblemsPanel";
+import { useProblems } from "./problemText";
 import { ResourceTree } from "./ResourceTree";
 import { Sidebar } from "./Sidebar";
 import { SlotsContext } from "./slotsContext";
@@ -29,10 +32,17 @@ export function Workbench() {
   return <WorkbenchLayout project={project} />;
 }
 
+const PROBLEMS_KEY = "layout.problems";
+
 function WorkbenchLayout({ project }: { project: Project }) {
   const { t } = useI18n();
   const [outline, setOutline] = useState<HTMLElement | null>(null);
   const [properties, setProperties] = useState<HTMLElement | null>(null);
+  const [problemsOpen, setProblemsOpen] = useState(() => readSetting(PROBLEMS_KEY) === "open");
+  const toggleProblems = (open: boolean) => {
+    setProblemsOpen(open);
+    writeSetting(PROBLEMS_KEY, open ? "open" : "closed");
+  };
   return (
     <SlotsContext value={{ outline, properties }}>
       <div className="workbench">
@@ -51,12 +61,15 @@ function WorkbenchLayout({ project }: { project: Project }) {
           <section className="wb-centre" aria-label={t("workbench.view")}>
             <TabBar project={project} />
             <Outlet />
+            {problemsOpen && (
+              <ProblemsPanel project={project} onClose={() => toggleProblems(false)} />
+            )}
           </section>
           <Sidebar id="properties" side="right" label={t("workbench.properties")}>
             <div className="wb-slot" ref={setProperties} />
           </Sidebar>
         </div>
-        <WorkbenchStatus />
+        <WorkbenchStatus project={project} onProblems={() => toggleProblems(!problemsOpen)} />
       </div>
     </SlotsContext>
   );
@@ -76,12 +89,20 @@ function WorkbenchBar({ project }: { project: Project }) {
   );
 }
 
-function WorkbenchStatus() {
+function WorkbenchStatus({ project, onProblems }: { project: Project; onProblems(): void }) {
   const { t } = useI18n();
   const status = useStore(useProjectStore(), (s) => s.status);
+  const count = useProblems(project).length;
   return (
     <footer className="wb-status mono muted">
       <span aria-live="polite">{t(`save.${status}`)}</span>
+      <button
+        type="button"
+        className={count ? "wb-problems-toggle has-problems" : "wb-problems-toggle"}
+        onClick={onProblems}
+      >
+        {t("problems.count", { count })}
+      </button>
       <StorageIndicator />
     </footer>
   );

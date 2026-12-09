@@ -259,3 +259,56 @@
   min-width: 0;
   font: inherit;
 }
+
+.wb-problems {
+  flex: none;
+  max-height: 30vh;
+  overflow: auto;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.wb-problems-head {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  background: var(--surface);
+}
+
+.wb-problems-head .linklike {
+  margin-left: auto;
+}
+
+.wb-problems-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 14px 8px;
+  font-size: 0.875rem;
+}
+
+.wb-problems-list li {
+  padding-block: 3px;
+  padding-left: 12px;
+  border-left: 2px solid var(--warn);
+}
+
+.wb-problems-empty {
+  margin: 0;
+  padding: 0 14px 10px;
+}
+
+.wb-problems-toggle {
+  margin-right: auto;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.wb-problems-toggle.has-problems {
+  color: var(--warn);
+}

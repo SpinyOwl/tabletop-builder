@@ -8,23 +8,18 @@ import {
   type TreeNode,
 } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
-import { RESOURCE_TABS, resourceTabAt, resourceTabPath } from "../resources/resourceTabs";
+import { RESOURCE_TABS, resourceTabAt } from "../resources/resourceTabs";
 import { Toast } from "../ui/Toast";
 import { Tree } from "../ui/Tree";
 import { TreeMenu, type MenuCommands } from "./TreeMenu";
 import { useResourceActions } from "./useResourceActions";
 import { categoriesByKey, useTreeDrag } from "./useTreeDrag";
+import { editorPath } from "./tabs";
 import { useTabs } from "./tabsStore";
 import { useStoredSet } from "./useStoredSet";
 
 const OPEN_BY_DEFAULT = ["category:decks", "category:components"];
 const DUPLICABLE = new Set(["component", "deck", "table", "asset", "printProfile"]);
-
-/** Tab path of the editor for a resource, for the kinds that have one. */
-function pathOf(ref: ResourceRef): string | undefined {
-  if (ref.kind === "component") return `c/${ref.id}`;
-  return resourceTabPath(ref.kind);
-}
 
 /** Tab path of a category edited as a whole on a resource tab. */
 function categoryTabPath(category: string | undefined): string | undefined {
@@ -80,7 +75,7 @@ export function ResourceTree({ project }: { project: Project }) {
   };
 
   const open = (node: TreeNode, pin = false) => {
-    const path = node.ref ? pathOf(node.ref) : categoryTabPath(node.category);
+    const path = node.ref ? editorPath(node.ref) : categoryTabPath(node.category);
     if (path === undefined) {
       if (node.children.length > 0) setExpanded(node.key, !expanded.has(node.key));
       return;
@@ -101,7 +96,7 @@ export function ResourceTree({ project }: { project: Project }) {
   };
 
   const resourceCommands = (node: TreeNode, ref: ResourceRef): MenuCommands => ({
-    open: pathOf(ref) === undefined ? undefined : () => open(node),
+    open: editorPath(ref) === undefined ? undefined : () => open(node),
     rename: () => setRenaming(node.key),
     duplicate: DUPLICABLE.has(ref.kind) ? () => actions.duplicate(ref) : undefined,
     usages: () => findUsages(project, ref),
