@@ -31,7 +31,7 @@ Variable lookup for `{{x}}`: this card's override → row column → project var
 - `Project.fallbackFonts` names a font per language for scripts the chosen font lacks.
 - `PrintProfile.locales` picks the export languages (default, all or a list); `{{$locale}}` goes into file names.
 - `packages/core/src/locale` resolves values (`cellValue`, `translate`, `resolveLocalized`) with a `missing` flag. `projectDiagnostics` lists untranslated cells and variable/column name clashes for the warnings panel, the export dialog and the CLI; text overflow and missing assets join it in the stages that detect them.
-- The preview language is editor state, not part of the document.
+- The preview language is editor state, not part of the document (`usePreviewLocale` in the web app, shared by all tabs; `shownLocale` falls back to the default when the project drops it). The table tab shows it with a language switch and «Без перевода: N», which filters the grid to rows missing a translation.
 - Languages are edited in «⋯ → Языки…» (`addLocale`, `removeLocale`, `setDefaultLocale`, `setFallbackFont` in `packages/core/src/locale/projectLocales.ts`). Removing a language keeps the values already written in it.
 
 ## Versions and migrations
