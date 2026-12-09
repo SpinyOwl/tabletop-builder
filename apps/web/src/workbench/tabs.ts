@@ -1,6 +1,6 @@
-import type { Project } from "@ttb/core";
+import type { Project, ResourceRef } from "@ttb/core";
 import type { MessageKey } from "../i18n/messages";
-import { resourceTabAt } from "../resources/resourceTabs";
+import { resourceTabAt, resourceTabPath } from "../resources/resourceTabs";
 
 /** An open editor: its path inside the project ("" is the overview, "c/<id>", "resources/icons"). */
 export interface Tab {
@@ -49,4 +49,10 @@ export function tabTitle(project: Project, path: string, t: Translate): string |
   if (resources) return t(`tree.${resources}`);
   const id = /^c\/(.+)$/.exec(path)?.[1];
   return project.components.find((c) => c.id === id)?.name;
+}
+
+/** Tab path of the editor for a resource, for the kinds that have one. */
+export function editorPath(ref: ResourceRef): string | undefined {
+  if (ref.kind === "component") return `c/${ref.id}`;
+  return resourceTabPath(ref.kind);
 }
