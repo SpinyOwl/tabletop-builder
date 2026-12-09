@@ -51,25 +51,12 @@
   white-space: nowrap;
 }
 
-.editor-body {
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: 240px 1fr 300px;
-}
-
-.side-panel {
+.stage-tools {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
   background: var(--surface);
-  overflow-y: auto;
-  min-height: 0;
-}
-
-.side-panel.left {
-  border-right: 1px solid var(--line);
-}
-
-.side-panel.right {
-  border-left: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 
 .statusbar {
