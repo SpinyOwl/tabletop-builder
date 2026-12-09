@@ -1,14 +1,11 @@
 import { useState } from "react";
 import { Link, Outlet } from "react-router";
 import { useI18n } from "../i18n/useI18n";
-import { usePlatform } from "../platform/context";
 import { LanguageMenu, ThemeMenu } from "./SettingsMenus";
-import { StorageIndicator } from "./StorageIndicator";
 import { TitleSlotContext } from "./titleSlot";
 
 export function Shell() {
   const { t } = useI18n();
-  const platform = usePlatform();
   const [slot, setSlot] = useState<HTMLElement | null>(null);
 
   return (
@@ -29,12 +26,6 @@ export function Shell() {
           <Outlet />
         </TitleSlotContext>
       </main>
-      <footer className="footer mono muted">
-        <span>
-          {t("footer.version")} {__APP_VERSION__} · {__COMMIT__} · {platform.kind}
-        </span>
-        <StorageIndicator />
-      </footer>
     </div>
   );
 }

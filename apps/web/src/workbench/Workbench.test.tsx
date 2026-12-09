@@ -27,7 +27,7 @@ describe("workbench", () => {
     const path = screen.getByRole("navigation", { name: "Путь" });
     expect(within(path).getByRole("link", { name: "Проекты" })).toHaveProperty("pathname", "/");
     expect(within(path).getByText("Spells")).toBeTruthy();
-    expect(within(sidebar).getByRole("link", { name: "Обзор" }).className).toContain("active");
+    expect(within(sidebar).getByRole("button", { name: "Добавить" })).toBeTruthy();
   });
 
   it("opens resources from the project tree and marks the open one", async () => {
@@ -43,8 +43,17 @@ describe("workbench", () => {
     expect(router.state.location.pathname).toMatch(/\/c\/c_/);
     expect(await screen.findByRole("button", { name: "Отменить" })).toBeTruthy();
     expect(items.at(-1)!.getAttribute("aria-selected")).toBe("true");
-    fireEvent.click(within(sidebar).getByRole("link", { name: "Обзор" }));
+    fireEvent.click(within(sidebar).getByRole("button", { name: "Действия с проектом" }));
+    fireEvent.click(within(sidebar).getByRole("menuitem", { name: "Обзор проекта" }));
     expect(router.state.location.pathname).toBe(`/p/${project.id}`);
+  });
+
+  it("adds a deck from the tree header", async () => {
+    const { sidebar } = await openWorkbench();
+    fireEvent.click(within(sidebar).getByRole("button", { name: "Добавить" }));
+    fireEvent.click(within(sidebar).getByRole("menuitem", { name: "Колода" }));
+    const tree = within(sidebar).getByRole("tree", { name: "Проект" });
+    expect(await within(tree).findAllByRole("treeitem", { name: /^Колода 2/ })).not.toHaveLength(0);
   });
 
   it("opens a resource category's tab from the tree", async () => {
