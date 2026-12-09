@@ -1,21 +1,23 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
+import { FolderOpen, Plus } from "lucide-react";
 import { createProject, type ProjectPreset } from "@ttb/core";
 import type { ProjectSummary } from "@ttb/platform";
 import { usePlatform } from "../platform/context";
 import { useProjectStore } from "../state/context";
 import { useI18n } from "../i18n/useI18n";
 import { exportProjectFile, pickAndImport } from "../state/files";
-import { formatDate } from "../ui/format";
+import { Icon } from "../ui/Icon";
 import { Toast } from "../ui/Toast";
 import { NewProjectDialog } from "./NewProjectDialog";
-import { PRESETS } from "./presets";
+import { PresetList } from "./PresetList";
+import { ProjectCard } from "./ProjectCard";
 
 export function LibraryPage() {
   const platform = usePlatform();
   const store = useProjectStore();
   const navigate = useNavigate();
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const [projects, setProjects] = useState<ProjectSummary[] | null>(null);
   const [creating, setCreating] = useState<ProjectPreset | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -65,63 +67,30 @@ export function LibraryPage() {
   return (
     <div className="page">
       <section className="page-head">
-        <div>
-          <h1>{t("library.title")}</h1>
-          <p className="muted">{t("app.tagline")}</p>
-        </div>
-        <div className="toolbar">
-          <button type="button" className="btn" onClick={importFiles}>
-            {t("library.import")}
-          </button>
-          <button type="button" className="btn primary" onClick={() => setCreating("deck")}>
-            + {t("library.new")}
-          </button>
-        </div>
+        <h1 className="grow">{t("library.title")}</h1>
+        <button type="button" className="btn" onClick={importFiles}>
+          <Icon of={FolderOpen} size={14} />
+          {t("library.import")}
+        </button>
+        <button type="button" className="btn primary" onClick={() => setCreating("deck")}>
+          <Icon of={Plus} size={14} />
+          {t("library.new")}
+        </button>
       </section>
 
       {projects === null ? (
         <p className="muted">{t("common.loading")}</p>
       ) : projects.length === 0 ? (
-        <section className="empty">
-          <p>{t("library.empty")}</p>
-          <div className="preset-row">
-            {PRESETS.filter((p) => p !== "blank").map((p) => (
-              <button key={p} type="button" className="preset" onClick={() => setCreating(p)}>
-                <strong>{t(`preset.${p}`)}</strong>
-                <span className="muted">{t(`preset.${p}.hint`)}</span>
-              </button>
-            ))}
-            <button type="button" className="preset" onClick={() => create("Demo", "deck")}>
-              <strong>{t("library.demo")}</strong>
-              <span className="muted">Spellcraft</span>
-            </button>
-          </div>
-        </section>
+        <p className="muted">{t("library.empty")}</p>
       ) : (
-        <ul className="tiles">
+        <ul className="pgrid">
           {projects.map((p) => (
-            <li key={p.id} className="tile">
-              <Link to={`/p/${p.id}`} className="tile-main">
-                <strong>{p.name}</strong>
-                <span className="muted">
-                  {t("library.counts", { components: p.components, decks: p.decks })}
-                </span>
-                <span className="muted mono">
-                  {t("library.updated", { date: formatDate(p.updatedAt, locale) })}
-                </span>
-              </Link>
-              <div className="tile-actions">
-                <button type="button" className="btn small" onClick={() => download(p)}>
-                  {t("library.export")}
-                </button>
-                <button type="button" className="btn small danger" onClick={() => remove(p)}>
-                  {t("common.delete")}
-                </button>
-              </div>
-            </li>
+            <ProjectCard key={p.id} project={p} onDownload={download} onDelete={remove} />
           ))}
         </ul>
       )}
+
+      <PresetList onPreset={setCreating} onDemo={() => create("Demo", "deck")} />
 
       {creating && (
         <NewProjectDialog
