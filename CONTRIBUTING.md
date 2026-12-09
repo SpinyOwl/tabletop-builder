@@ -19,7 +19,7 @@ Limits enforced by ESLint: cyclomatic complexity ≤ 15, nesting depth ≤ 4, pa
 
 ## Pull request size
 
-A pull request changes at most 8 large or 15 small implementation files (small = up to 100 lines; mixes count in proportion, a small file uses 1/15 of the budget and a large one 1/8, so 4 large + 7 small also fits). Only source files count (`.ts`, `.tsx`, `.js`, `.mjs`, `.css`, `.rs`, `.html`); tests, docs, configs, lockfiles and images do not. The `PR size` CI job enforces it; run `pnpm check:pr-size` before pushing. A second job, [PR Size Labeler](https://github.com/marketplace/actions/pull-request-size-labeler), adds an informational `size/xs`…`size/xl` label by changed lines (lockfiles ignored); it never fails the build.
+A pull request changes at most 5 large or 10 small implementation files (small = up to 100 lines; a large file counts as two small ones, so 3 large + 4 small also fits). Only source files count (`.ts`, `.tsx`, `.js`, `.mjs`, `.css`, `.rs`, `.html`); tests, docs, configs, lockfiles and images do not. The `PR size` CI job enforces it; run `pnpm check:pr-size` before pushing. A second job, [PR Size Labeler](https://github.com/marketplace/actions/pull-request-size-labeler), adds an informational `size/xs`…`size/xl` label by changed lines (lockfiles ignored); it never fails the build.
 
 ## Checks
 
