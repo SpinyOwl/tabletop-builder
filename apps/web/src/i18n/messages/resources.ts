@@ -2,7 +2,6 @@ import { defineMessages } from "../locale";
 
 export const resourcesMessages = defineMessages(
   {
-    "res.manage": "Открыть ресурсы",
     "res.variables": "Переменные",
     "res.noVariables":
       "Переменных пока нет. Добавь имя игры или год — их можно вставлять в текст любой карты.",
@@ -33,7 +32,6 @@ export const resourcesMessages = defineMessages(
     "res.addKeyword": "Слово",
   },
   {
-    "res.manage": "Open resources",
     "res.variables": "Variables",
     "res.noVariables":
       "No variables yet. Add the game name or a year to reuse it in any card text.",

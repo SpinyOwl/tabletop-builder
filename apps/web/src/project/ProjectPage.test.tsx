@@ -61,7 +61,7 @@ describe("project page", () => {
     await waitFor(() => expect(screen.queryByRole("link", { name: "Жетон" })).toBeNull());
   });
 
-  it("adds a component from a starter template", async () => {
+  it("adds a component from a preset", async () => {
     const { platform, project } = await openSaved();
     fireEvent.click(screen.getByRole("button", { name: "+ Компонент" }));
     fireEvent.click(screen.getByRole("button", { name: /Заклинание/ }));
@@ -71,7 +71,7 @@ describe("project page", () => {
     });
   });
 
-  it("closes the template dialog with Escape", async () => {
+  it("closes the new component dialog with Escape", async () => {
     await openSaved();
     fireEvent.click(screen.getByRole("button", { name: "+ Компонент" }));
     fireEvent.keyDown(window, { key: "Escape" });

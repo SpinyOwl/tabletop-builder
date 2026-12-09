@@ -1,10 +1,10 @@
-import { TEMPLATES, type ComponentKind } from "@ttb/core";
+import { COMPONENT_PRESETS, type ComponentKind } from "@ttb/core";
 import { Dialog } from "../ui/Dialog";
 import { useI18n } from "../i18n/useI18n";
 
 const BLANK_KINDS: readonly ComponentKind[] = ["card", "character", "board", "token"];
 
-export type ComponentChoice = { template: string } | { blank: ComponentKind };
+export type ComponentChoice = { preset: string } | { blank: ComponentKind };
 
 export function NewComponentDialog({
   onPick,
@@ -16,20 +16,20 @@ export function NewComponentDialog({
   const { t, locale } = useI18n();
   return (
     <Dialog title={t("project.newComponent")} onClose={onClose}>
-      <h3 className="label">{t("project.templates")}</h3>
+      <h3 className="label">{t("project.presets")}</h3>
       <div className="preset-row">
-        {TEMPLATES.map((tpl) => {
-          const c = tpl.build();
+        {COMPONENT_PRESETS.map((p) => {
+          const c = p.build();
           return (
             <button
-              key={tpl.id}
+              key={p.id}
               type="button"
               className="preset"
-              onClick={() => onPick({ template: tpl.id })}
+              onClick={() => onPick({ preset: p.id })}
             >
-              <strong>{tpl.name[locale]}</strong>
+              <strong>{p.name[locale]}</strong>
               <span className="muted mono">
-                {t(`kind.${tpl.kind}`)} · {c.width} × {c.height}
+                {t(`kind.${p.kind}`)} · {c.width} × {c.height}
               </span>
             </button>
           );

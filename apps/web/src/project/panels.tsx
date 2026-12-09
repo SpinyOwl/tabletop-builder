@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router";
 import {
   addStarterDeck,
   createComponent,
-  findTemplate,
+  findComponentPreset,
   type Component,
   type Project,
 } from "@ttb/core";
@@ -66,8 +66,8 @@ export function ComponentsPanel({ project }: { project: Project }) {
 
   const add = (choice: ComponentChoice) => {
     const c =
-      "template" in choice
-        ? findTemplate(choice.template)!.build()
+      "preset" in choice
+        ? findComponentPreset(choice.preset)!.build()
         : createComponent(choice.blank, { name: t(`kind.${choice.blank}`) });
     update((d) => void d.components.push(c));
     setAdding(false);
@@ -135,34 +135,5 @@ function ComponentRow({ component: c, href, onDelete }: ComponentRowProps) {
         {t("common.delete")}
       </button>
     </li>
-  );
-}
-
-export function ResourcesPanel({ project }: { project: Project }) {
-  const { t } = useI18n();
-  const stats = [
-    [t("project.tables"), project.tables.length],
-    [t("project.variables"), Object.keys(project.variables).length],
-    [t("project.icons"), project.icons.length],
-    [t("project.assets"), project.assets.length],
-    [t("project.printProfiles"), project.printProfiles.length],
-  ] as const;
-  return (
-    <section className="panel">
-      <header className="panel-head">
-        <h2>{t("project.resources")}</h2>
-        <Link to={`/p/${project.id}/resources`} className="btn small">
-          {t("res.manage")}
-        </Link>
-      </header>
-      <dl className="stats">
-        {stats.map(([label, value]) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
   );
 }
