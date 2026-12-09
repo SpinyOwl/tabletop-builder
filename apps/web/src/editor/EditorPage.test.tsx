@@ -32,6 +32,15 @@ describe("editor page", () => {
     expect(await screen.findByTestId("canvas")).toBeTruthy();
   });
 
+  it("puts its size, snap and zoom into the workbench status bar", async () => {
+    const { container } = await openEditor();
+    await screen.findByRole("button", { name: "Отменить" });
+    const status = container.querySelector(".wb-status")!;
+    expect(status.querySelector(".statusbar")).toBeTruthy();
+    expect(status.textContent).toContain("63 × 88 mm");
+    expect(status.querySelector(".storage")).toBeNull();
+  });
+
   it("adds a back side when switching to it", async () => {
     const { project, platform } = await openEditor();
     fireEvent.click(await screen.findByRole("button", { name: "Рубашка" }));

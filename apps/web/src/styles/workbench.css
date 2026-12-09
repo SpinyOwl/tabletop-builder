@@ -21,14 +21,29 @@
 .wb-status {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 6px 14px;
-  background: var(--surface);
+  gap: var(--sp-4);
+  height: 26px;
+  padding: 0 var(--sp-3);
+  background: var(--bg-panel);
+  border-top: 1px solid var(--border);
+  font-size: 0.75rem;
 }
 
-.wb-status {
-  justify-content: space-between;
-  border-top: 1px solid var(--line);
+.wb-status-slot {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+
+.wb-status .icon-btn {
+  min-width: 20px;
+  height: 20px;
+}
+
+.wb-status .f-inline select {
+  padding: 0 4px;
+  height: 20px;
+  min-height: 0;
   font-size: 0.75rem;
 }
 
@@ -340,7 +355,9 @@
 }
 
 .wb-problems-toggle {
-  margin-right: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
   border: 0;
   background: none;
   color: inherit;

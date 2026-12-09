@@ -84,10 +84,12 @@ function Editor({ componentId }: { componentId: string }) {
           onPlaceImage={(p) => void placeImage(p)}
           onCursor={setCursor}
         />
-        <StatusBar component={component} cursor={cursor} />
       </section>
       <Slot name="properties">
         <Inspector componentId={componentId} />
+      </Slot>
+      <Slot name="status">
+        <StatusBar component={component} cursor={cursor} />
       </Slot>
     </div>
   );
