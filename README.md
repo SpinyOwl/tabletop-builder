@@ -11,6 +11,7 @@ Web app for building tabletop game assets: card decks, character cards with movi
 | `packages/render-svg` | Scene → SVG renderer shared by canvas, previews and export.   |
 | `packages/export`     | Print imposition and export.                                  |
 | `apps/web`            | React + Vite app, deployed to Cloudflare Pages.               |
+| `apps/desktop`        | Tauri 2 desktop shell around the web build.                   |
 
 ## Develop
 
@@ -23,6 +24,8 @@ pnpm check        # format, lint, types, tests, build, bundle budget
 pnpm e2e          # browser tests (Playwright), after pnpm build
 pnpm check:pr-size
 ```
+
+Desktop app: install [Rust](https://rustup.rs) and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/), then `pnpm desktop:dev` or `pnpm desktop:build`.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for code rules and the pull request size limit.
 

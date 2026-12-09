@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Permissions of the main window. Kept minimal until the desktop Platform lands.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}
