@@ -7,16 +7,21 @@
     "node": ">=22"
   },
   "scripts": {
+    "dev": "pnpm --filter @ttb/web dev",
+    "build": "pnpm --filter @ttb/web build",
+    "preview": "pnpm --filter @ttb/web preview",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "pnpm -r --parallel --if-present typecheck",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "e2e": "pnpm --filter @ttb/web e2e",
+    "check:bundle": "node scripts/check-bundle.mjs apps/web/dist",
     "check:pr-size": "node scripts/check-pr-size.mjs origin/main",
     "audit": "pnpm audit --prod --audit-level=high",
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test:coverage",
-    "test:coverage": "vitest run --coverage"
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test:coverage && pnpm build && pnpm check:bundle"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
