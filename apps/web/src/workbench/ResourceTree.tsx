@@ -16,7 +16,7 @@ import { TreeHeader } from "./TreeHeader";
 import { TreeMenu, type MenuCommands } from "./TreeMenu";
 import { useResourceActions } from "./useResourceActions";
 import { categoriesByKey, useTreeDrag } from "./useTreeDrag";
-import { editorPath } from "./tabs";
+import { editorPath, resourceAt } from "./tabs";
 import { useTabs } from "./tabsStore";
 import { useStoredSet } from "./useStoredSet";
 import { CATEGORY_ICONS, FOLDER_ICON, RESOURCE_ICONS } from "./treeIcons";
@@ -30,11 +30,11 @@ function categoryTabPath(category: string | undefined): string | undefined {
   return tab && `resources/${tab}`;
 }
 
-/** Tree key of what the work area shows: a component, or a resource tab's category. */
+/** Tree key of what the work area shows: a resource, or a resource tab's category. */
 function activeKeyOf(pathname: string): string | undefined {
   const path = pathname.replace(/^\/p\/[^/]+\/?/, "");
-  const id = /^c\/([^/]+)/.exec(path)?.[1];
-  if (id) return `component:${id}`;
+  const ref = resourceAt(path);
+  if (ref) return `${ref.kind}:${ref.id}`;
   const tab = resourceTabAt(path);
   return tab && `category:${tab}`;
 }

@@ -5,7 +5,7 @@ import { LayoutDashboard, X, type LucideIcon } from "lucide-react";
 import { useI18n } from "../i18n/useI18n";
 import { resourceTabAt } from "../resources/resourceTabs";
 import { Icon } from "../ui/Icon";
-import { cycleTab, tabTitle } from "./tabs";
+import { cycleTab, resourceAt, tabTitle } from "./tabs";
 import { useTabs } from "./tabsStore";
 import { CATEGORY_ICONS, RESOURCE_ICONS } from "./treeIcons";
 
@@ -14,9 +14,10 @@ function activePath(pathname: string, projectId: string): string {
   return pathname.slice(`/p/${projectId}`.length).replace(/^\/|\/$/g, "");
 }
 
-/** Kind icon of a tab: the overview, a component editor or a resource tab. */
+/** Kind icon of a tab: the overview, a resource editor or a resource tab. */
 function tabIcon(path: string): LucideIcon {
-  if (path.startsWith("c/")) return RESOURCE_ICONS.component;
+  const ref = resourceAt(path);
+  if (ref) return RESOURCE_ICONS[ref.kind];
   const tab = resourceTabAt(path);
   return tab ? CATEGORY_ICONS[tab] : LayoutDashboard;
 }

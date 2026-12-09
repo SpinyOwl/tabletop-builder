@@ -3,6 +3,7 @@ import { EditorPage } from "../editor/EditorPage";
 import { LibraryPage } from "../library/LibraryPage";
 import { ProjectPage } from "../project/ProjectPage";
 import { ResourcesPage } from "../resources/ResourcesPage";
+import { TablePage } from "../table/TablePage";
 import { Workbench } from "../workbench/Workbench";
 import { NotFound, Shell } from "./Shell";
 
@@ -17,6 +18,7 @@ export const routes: RouteObject[] = [
         children: [
           { index: true, element: <ProjectPage /> },
           { path: "c/:componentId", element: <EditorPage /> },
+          { path: "t/:tableId", element: <TablePage /> },
           { path: "resources/:section?", element: <ResourcesPage /> },
         ],
       },

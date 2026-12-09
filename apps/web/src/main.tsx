@@ -17,6 +17,7 @@ import "./styles/canvas.css";
 import "./styles/panels.css";
 import "./styles/inspector.css";
 import "./styles/resources.css";
+import "./styles/table.css";
 import "./styles/workbench.css";
 
 const root = document.getElementById("root");
