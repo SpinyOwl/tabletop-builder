@@ -15,3 +15,65 @@
   gap: 6px;
   padding: 0 12px 10px;
 }
+
+.layers ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 12px;
+}
+
+.panel-tools {
+  display: flex;
+  justify-content: flex-end;
+  gap: 2px;
+  padding: 0 8px;
+  margin-top: -30px;
+}
+
+.layer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  font-size: 0.875rem;
+  cursor: pointer;
+  border-left: 2px solid transparent;
+}
+
+.layer:hover {
+  background: var(--bg);
+}
+
+.layer.selected {
+  background: var(--accent-soft);
+  border-left-color: var(--accent);
+}
+
+.layer.hidden .layer-name {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.layer-icon {
+  width: 16px;
+  text-align: center;
+  color: var(--muted);
+  font-family: var(--mono);
+}
+
+.layer-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.layer-bound {
+  color: var(--accent);
+}
+
+.layer .icon-btn {
+  min-width: 22px;
+  height: 22px;
+  font-size: 0.75rem;
+}

@@ -10,6 +10,7 @@ import { addNodes, getComponent } from "./commands";
 import { EditorBar } from "./EditorBar";
 import { useEditor } from "./editorStore";
 import { InsertMenu } from "./InsertMenu";
+import { LayersPanel } from "./LayersPanel";
 import { useEditorShortcuts } from "./shortcuts";
 import { StatusBar } from "./StatusBar";
 import { ToolPalette } from "./ToolPalette";
@@ -49,6 +50,7 @@ export function EditorPage() {
 function Editor({ componentId }: { componentId: string }) {
   const store = useProjectStore();
   const project = useStore(store, (s) => s.project)!;
+  const { t } = useI18n();
   const component = getComponent(project, componentId)!;
   const renderCtx = useRenderContext(project);
   const placeImage = usePlaceImage(component);
@@ -70,6 +72,8 @@ function Editor({ componentId }: { componentId: string }) {
         <aside className="side-panel left">
           <ToolPalette onPlaceImage={() => void placeImage()} />
           <InsertMenu onInsert={insert} />
+          <h2 className="label pad">{t("editor.layers")}</h2>
+          <LayersPanel componentId={componentId} />
         </aside>
         <section className="stage">
           <Canvas
