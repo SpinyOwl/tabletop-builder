@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createProject } from "../model/factory";
-import { buildResourceTree, RESOURCE_CATEGORIES } from "./resourceTree";
+import { RESOURCE_CATEGORIES } from "../model/project";
+import { buildResourceTree } from "./resourceTree";
 
 describe("buildResourceTree", () => {
   it("lists every category in a fixed order, empty ones too", () => {

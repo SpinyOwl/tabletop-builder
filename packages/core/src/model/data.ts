@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { BindingSchema } from "./binding";
-import { ColorSchema, IdSchema, LocalizedSchema } from "./common";
+import { ColorSchema, IdSchema, LocalizedSchema, FolderIdSchema } from "./common";
 import { NodePatchSchema } from "./node";
 import { RunStyleSchema } from "./richtext";
 
@@ -36,6 +36,8 @@ export const TableSourceSchema = z.discriminatedUnion("kind", [
 export type TableSource = z.infer<typeof TableSourceSchema>;
 
 export const TableSchema = z.object({
+  /** User folder in the project tree; absent = category root. */
+  folder: FolderIdSchema,
   id: IdSchema,
   name: z.string(),
   columns: z.array(ColumnSchema),
@@ -52,6 +54,8 @@ export const TableSchema = z.object({
 export type Table = z.infer<typeof TableSchema>;
 
 export const DeckSchema = z.object({
+  /** User folder in the project tree; absent = category root. */
+  folder: FolderIdSchema,
   id: IdSchema,
   name: z.string(),
   /** Default template component. */
@@ -69,12 +73,16 @@ export const DeckSchema = z.object({
 export type Deck = z.infer<typeof DeckSchema>;
 
 export const VariableSchema = z.object({
+  /** User folder in the project tree; absent = category root. */
+  folder: FolderIdSchema,
   type: z.enum(["text", "number", "color", "image"]).default("text"),
   value: LocalizedSchema,
 });
 export type Variable = z.infer<typeof VariableSchema>;
 
 export const IconSchema = z.object({
+  /** User folder in the project tree; absent = category root. */
+  folder: FolderIdSchema,
   code: z.string().regex(/^[a-z0-9_+-]+$/i),
   asset: IdSchema,
   /** Optional tint for single-colour icons. */
@@ -83,6 +91,8 @@ export const IconSchema = z.object({
 export type Icon = z.infer<typeof IconSchema>;
 
 export const KeywordSchema = z.object({
+  /** User folder in the project tree; absent = category root. */
+  folder: FolderIdSchema,
   name: z.string().min(1),
   style: RunStyleSchema.default({ bold: true }),
   /** Rules reminder shown as a tooltip and optionally printed. */

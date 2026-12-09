@@ -93,6 +93,7 @@ export function createProject(name: string, preset: ProjectPreset = "blank"): Pr
     fonts: [],
     fallbackFonts: {},
     printProfiles: [createPrintProfile()],
+    folders: [],
   };
   if (preset === "deck") addStarterDeck(project);
   if (preset === "character") {

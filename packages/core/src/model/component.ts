@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { IdSchema, MmSchema, PointSchema } from "./common";
+import { IdSchema, MmSchema, PointSchema, FolderIdSchema } from "./common";
 import { NodeSchema, type GroupNode, type Node } from "./node";
 
 export const ComponentKindSchema = z.enum(["card", "character", "board", "token", "sheet", "box"]);
@@ -39,6 +39,8 @@ export type Joint = z.infer<typeof JointSchema>;
 const SideSchema = NodeSchema as z.ZodType<Node>;
 
 export const ComponentSchema = z.object({
+  /** User folder in the project tree; absent = category root. */
+  folder: FolderIdSchema,
   id: IdSchema,
   name: z.string(),
   kind: ComponentKindSchema,
