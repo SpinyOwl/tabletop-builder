@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { createProject, type Project } from "@ttb/core";
 import { createMemoryPlatform } from "@ttb/platform";
 import { renderApp } from "../test/renderApp";
@@ -15,19 +15,19 @@ beforeEach(() => {
   vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(800);
 });
 
-async function openTable(prepare?: (project: Project) => void) {
-  const platform = createMemoryPlatform();
+async function openTable(prepare?: (project: Project) => void, platform = createMemoryPlatform()) {
   const project = createProject("Spells", "deck");
   prepare?.(project);
   await platform.projects.save(project);
   renderApp(`/p/${project.id}/t/${project.tables[0]!.id}`, platform);
-  return project;
+  const saved = async () => ((await platform.projects.load(project.id)) as Project).tables[0]!;
+  return { project, saved };
 }
 
 describe("table page", () => {
   it("shows typed columns and every row", async () => {
     await openTable();
-    const grid = await screen.findByRole("table");
+    const grid = await screen.findByRole("grid");
     const headers = within(grid)
       .getAllByRole("columnheader")
       .map((h) => h.textContent);
@@ -44,9 +44,50 @@ describe("table page", () => {
       table.columns[0]!.translatable = true;
       table.rows[0]!.cells[table.columns[0]!.id] = { ru: "Огненный шар" };
     });
-    const grid = await screen.findByRole("table");
+    const grid = await screen.findByRole("grid");
     expect(within(grid).getByText("en · ru")).toBeTruthy();
     expect(grid.querySelectorAll(".tg-missing")).toHaveLength(1);
+  });
+
+  it("edits cells with the keyboard and undoes", async () => {
+    const { saved } = await openTable();
+    const grid = await screen.findByRole("grid");
+    fireEvent.click(within(grid).getByText("Fireball"));
+    fireEvent.keyDown(grid, { key: "ArrowRight" });
+    fireEvent.keyDown(grid, { key: "7" });
+    const input = within(grid).getByRole("textbox");
+    expect(input).toHaveProperty("value", "7");
+    fireEvent.keyDown(input, { key: "Enter" });
+    await waitFor(async () =>
+      expect((await saved()).rows[0]!.cells[(await saved()).columns[1]!.id]).toBe(7),
+    );
+    expect(within(grid).getAllByRole("gridcell", { selected: true })[0]!.textContent).toBe("2");
+    fireEvent.keyDown(grid, { key: "z", ctrlKey: true });
+    await waitFor(() =>
+      expect(within(grid).getAllByRole("row")[1]!.textContent).toContain("Fireball3"),
+    );
+  });
+
+  it("adds rows and columns and changes a column from its menu", async () => {
+    const platform = createMemoryPlatform();
+    platform.dialogs.confirm = async () => true;
+    const { saved } = await openTable(undefined, platform);
+    fireEvent.click(await screen.findByRole("button", { name: "Строка" }));
+    fireEvent.click(screen.getByRole("button", { name: "Колонка" }));
+    await waitFor(async () => expect((await saved()).rows).toHaveLength(4));
+    expect((await saved()).columns.at(-1)!.name).toBe("Колонка");
+    fireEvent.click(screen.getByRole("button", { name: /Cost/ }));
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "Текст" }));
+    await waitFor(async () => expect((await saved()).columns[1]!.type).toBe("text"));
+    fireEvent.click(screen.getByRole("button", { name: /Cost/ }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Переименовать" }));
+    const name = screen.getByRole("textbox", { name: "Имя колонки" });
+    fireEvent.change(name, { target: { value: "Mana" } });
+    fireEvent.keyDown(name, { key: "Enter" });
+    await waitFor(async () => expect((await saved()).columns[1]!.name).toBe("Mana"));
+    fireEvent.click(screen.getByRole("button", { name: /Mana/ }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Удалить колонку" }));
+    await waitFor(async () => expect((await saved()).columns).toHaveLength(4));
   });
 
   it("says when the table is gone", async () => {

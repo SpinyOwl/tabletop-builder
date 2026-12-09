@@ -13,7 +13,8 @@ export interface CellView {
   missing: boolean;
 }
 
-function ownText(cell: Localized | undefined, locale: string): Scalar | undefined {
+/** A cell's own value in one language, without falling back. */
+export function ownValue(cell: Localized | undefined, locale: string): Scalar | undefined {
   return cell !== null && typeof cell === "object" ? cell[locale] : cell;
 }
 
@@ -23,7 +24,7 @@ export function cellView(
   column: Column,
   req: LocaleRequest,
 ): CellView {
-  const missing = column.translatable && isBlank(ownText(cell, req.locale));
+  const missing = column.translatable && isBlank(ownValue(cell, req.locale));
   const { value } = resolveLocalized(cell, req);
   if (value === null || value === "" || value === false) return { text: "", missing };
   return { text: value === true ? "✓" : String(value), missing };

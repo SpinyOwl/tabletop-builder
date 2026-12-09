@@ -1,10 +1,8 @@
 import { useRef } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import type { Column, LocaleRequest, Row, Table } from "@ttb/core";
-import { useI18n } from "../i18n/useI18n";
-import { Icon } from "../ui/Icon";
-import { cellView } from "./cellText";
-import { COLUMN_TYPE_ICONS } from "./columnIcons";
+import type { Column, LocaleRequest, Table } from "@ttb/core";
+import { BodyRow, HeaderCell, type SetCell } from "./GridParts";
+import { useGridKeys } from "./useGridKeys";
 
 const ROW_HEIGHT = 30;
 
@@ -12,41 +10,14 @@ interface Props {
   table: Table;
   req: LocaleRequest;
   locales: string[];
+  label: string;
+  onSetCell: SetCell;
+  onUndo(redo: boolean): void;
+  onColumnMenu(column: Column, anchor: DOMRect): void;
 }
 
-function HeaderCell({ column, locales }: { column: Column; locales: string[] }) {
-  const { t } = useI18n();
-  return (
-    <th scope="col" className={`tg-${column.type}`}>
-      <span className="tg-type" title={t(`table.type.${column.type}`)}>
-        <Icon of={COLUMN_TYPE_ICONS[column.type]} size={13} />
-      </span>
-      {column.name}
-      {column.translatable && <span className="tg-locales">{locales.join(" · ")}</span>}
-    </th>
-  );
-}
-
-function BodyRow({ row, index, table, req }: { row: Row; index: number } & Omit<Props, "locales">) {
-  return (
-    <tr>
-      <th scope="row" className="tg-num">
-        {index + 1}
-      </th>
-      {table.columns.map((column) => {
-        const { text, missing } = cellView(row.cells[column.id], column, req);
-        return (
-          <td key={column.id} className={`tg-${column.type}${missing ? " tg-missing" : ""}`}>
-            {text}
-          </td>
-        );
-      })}
-    </tr>
-  );
-}
-
-/** The rows of a table as a spreadsheet grid; only the visible rows are rendered. */
-export function TableGrid({ table, req, locales }: Props) {
+/** The rows of a table as an editable spreadsheet grid; only visible rows are rendered. */
+export function TableGrid({ table, req, locales, label, onSetCell, onUndo, onColumnMenu }: Props) {
   const scroller = useRef<HTMLDivElement>(null);
   // eslint-disable-next-line react-hooks/incompatible-library -- the grid re-renders on scroll by design
   const virtual = useVirtualizer({
@@ -56,21 +27,37 @@ export function TableGrid({ table, req, locales }: Props) {
     overscan: 12,
     initialRect: { width: 0, height: 600 },
   });
+  const reveal = (row: number) => {
+    virtual.scrollToIndex(row);
+    scroller.current?.focus();
+  };
+  const { cursor, editing, onKeyDown, pick } = useGridKeys({
+    table,
+    req,
+    onSetCell,
+    onUndo,
+    reveal,
+  });
   const items = virtual.getVirtualItems();
   const top = items[0]?.start ?? 0;
   const bottom = virtual.getTotalSize() - (items.at(-1)?.end ?? 0);
   const span = table.columns.length + 1;
 
   return (
-    <div className="tg-scroll" ref={scroller}>
-      <table className="tg" aria-rowcount={table.rows.length + 1}>
+    <div className="tg-scroll" ref={scroller} tabIndex={0} onKeyDown={onKeyDown}>
+      <table className="tg" role="grid" aria-label={label} aria-rowcount={table.rows.length + 1}>
         <thead>
           <tr>
             <th scope="col" className="tg-num">
               #
             </th>
             {table.columns.map((column) => (
-              <HeaderCell key={column.id} column={column} locales={locales} />
+              <HeaderCell
+                key={column.id}
+                column={column}
+                locales={locales}
+                onMenu={(anchor) => onColumnMenu(column, anchor)}
+              />
             ))}
           </tr>
         </thead>
@@ -85,8 +72,11 @@ export function TableGrid({ table, req, locales }: Props) {
               key={table.rows[item.index]!.id}
               row={table.rows[item.index]!}
               index={item.index}
-              table={table}
+              columns={table.columns}
               req={req}
+              cursor={cursor}
+              editing={editing}
+              onPick={pick}
             />
           ))}
           {bottom > 0 && (
