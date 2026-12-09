@@ -161,7 +161,7 @@ export function setPath(target: object, path: string, value: unknown): void {
     obj = obj[k] as Record<string, unknown>;
   }
   const last = keys[keys.length - 1]!;
-  if (value === undefined) delete obj[last];
+  if (value === undefined) Reflect.deleteProperty(obj, last);
   else obj[last] = value;
 }
 
