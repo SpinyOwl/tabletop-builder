@@ -1,27 +1,33 @@
+import { useState } from "react";
 import { Link, Outlet } from "react-router";
 import { useI18n } from "../i18n/useI18n";
 import { usePlatform } from "../platform/context";
 import { LanguageMenu, ThemeMenu } from "./SettingsMenus";
 import { StorageIndicator } from "./StorageIndicator";
+import { TitleSlotContext } from "./titleSlot";
 
 export function Shell() {
   const { t } = useI18n();
   const platform = usePlatform();
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
 
   return (
     <div className="shell">
-      <header className="topbar">
+      <header className="titlebar">
         <Link to="/" className="brand">
-          <img src="/favicon.svg" alt="" width={24} height={24} />
+          <img src="/favicon.svg" alt="" width={20} height={20} />
           <span>{t("app.title")}</span>
         </Link>
+        <div className="titlebar-slot" ref={setSlot} />
         <div className="switches">
           <LanguageMenu />
           <ThemeMenu />
         </div>
       </header>
       <main className="main">
-        <Outlet />
+        <TitleSlotContext value={slot}>
+          <Outlet />
+        </TitleSlotContext>
       </main>
       <footer className="footer mono muted">
         <span>

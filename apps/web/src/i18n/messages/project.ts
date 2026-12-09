@@ -4,6 +4,7 @@ export const projectMessages = defineMessages(
   {
     "project.notFound": "Проект не найден.",
     "project.toLibrary": "К проектам",
+    "project.close": "Закрыть проект",
     "project.decks": "Колоды",
     "project.components": "Компоненты",
     "project.resources": "Ресурсы",
@@ -25,6 +26,7 @@ export const projectMessages = defineMessages(
   {
     "project.notFound": "Project not found.",
     "project.toLibrary": "To projects",
+    "project.close": "Close project",
     "project.decks": "Decks",
     "project.components": "Components",
     "project.resources": "Resources",
