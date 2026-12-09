@@ -6,6 +6,7 @@ describe("file names", () => {
     expect(safeFileName('a/b:c*"d', "x")).toBe("a_b_c_d");
     expect(safeFileName("Hero card. ", "x")).toBe("Hero card");
     expect(safeFileName(" ..", "fallback")).toBe("fallback");
+    expect(safeFileName("a. . .", "x")).toBe("a");
   });
 
   it("numbers clashes ignoring case", () => {
