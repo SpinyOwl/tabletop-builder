@@ -10,6 +10,7 @@ import { addNodes, getComponent } from "./commands";
 import { EditorBar } from "./EditorBar";
 import { useEditor } from "./editorStore";
 import { InsertMenu } from "./InsertMenu";
+import { Inspector } from "./Inspector";
 import { LayersPanel } from "./LayersPanel";
 import { useEditorShortcuts } from "./shortcuts";
 import { StatusBar } from "./StatusBar";
@@ -84,6 +85,9 @@ function Editor({ componentId }: { componentId: string }) {
           />
           <StatusBar component={component} cursor={cursor} />
         </section>
+        <aside className="side-panel right">
+          <Inspector componentId={componentId} />
+        </aside>
       </div>
     </div>
   );
