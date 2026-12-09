@@ -1,0 +1,55 @@
+import { create } from "zustand";
+
+export type Tool = "select" | "rect" | "ellipse" | "text" | "image" | "hand";
+export type Side = "face" | "back";
+
+export interface EditorState {
+  selection: string[];
+  tool: Tool;
+  side: Side;
+  /** Screen pixels per millimetre. */
+  zoom: number;
+  /** Top-left of the viewport in mm. */
+  pan: { x: number; y: number };
+  snap: number;
+  showGuides: boolean;
+  select(ids: string[]): void;
+  toggle(id: string): void;
+  setTool(tool: Tool): void;
+  setSide(side: Side): void;
+  setView(zoom: number, pan: { x: number; y: number }): void;
+  setSnap(step: number): void;
+  setShowGuides(v: boolean): void;
+  reset(): void;
+}
+
+export const MIN_ZOOM = 0.5;
+export const MAX_ZOOM = 60;
+
+const initial = {
+  selection: [] as string[],
+  tool: "select" as Tool,
+  side: "face" as Side,
+  zoom: 0,
+  pan: { x: 0, y: 0 },
+  snap: 0.5,
+  showGuides: true,
+};
+
+/** UI state of the editor; never saved into the document. */
+export const useEditor = create<EditorState>()((set) => ({
+  ...initial,
+  select: (ids) => set({ selection: ids }),
+  toggle: (id) =>
+    set((s) => ({
+      selection: s.selection.includes(id)
+        ? s.selection.filter((x) => x !== id)
+        : [...s.selection, id],
+    })),
+  setTool: (tool) => set({ tool }),
+  setSide: (side) => set({ side, selection: [] }),
+  setView: (zoom, pan) => set({ zoom: Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom)), pan }),
+  setSnap: (snap) => set({ snap }),
+  setShowGuides: (showGuides) => set({ showGuides }),
+  reset: () => set({ ...initial }),
+}));
