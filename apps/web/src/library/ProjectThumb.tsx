@@ -1,9 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import type { Project } from "@ttb/core";
-import { renderComponentSvg } from "@ttb/render-svg";
 import { usePlatform } from "../platform/context";
-import { toReact } from "../editor/toReact";
-import { useRenderContext } from "../editor/useRenderContext";
+import { ComponentPreview } from "../ui/ComponentPreview";
 
 /** Face of the project's first component, drawn on the cutting mat. */
 export function ProjectThumb({ id }: { id: string }) {
@@ -18,17 +16,13 @@ export function ProjectThumb({ id }: { id: string }) {
   }, [platform, id]);
   return (
     <div className="thumb" aria-hidden>
-      {project?.components[0] && <ThumbSvg project={project} />}
+      {project?.components[0] && (
+        <ComponentPreview
+          project={project}
+          component={project.components[0]}
+          idPrefix={`t${project.id}_`}
+        />
+      )}
     </div>
   );
-}
-
-function ThumbSvg({ project }: { project: Project }) {
-  const ctx = useRenderContext(project, `t${project.id}_`);
-  const component = project.components[0]!;
-  const svg = useMemo(
-    () => renderComponentSvg(component, "face", ctx, { bleed: false }),
-    [component, ctx],
-  );
-  return toReact(svg);
 }

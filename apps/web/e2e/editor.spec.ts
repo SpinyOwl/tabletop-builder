@@ -6,7 +6,7 @@ async function openTemplate(page: Page) {
   await expect(page).toHaveURL(/\/p\/p_/);
   await page
     .getByRole("region", { name: "Рабочая область" })
-    .getByRole("link", { name: "Deck template" })
+    .getByRole("link", { name: /^Deck template/ })
     .click();
   await expect(page.getByTestId("canvas")).toBeVisible();
 }
@@ -73,7 +73,7 @@ test("a component opens in the editor and the back side can be added", async ({ 
   await page.getByRole("button", { name: /Открыть демо/ }).click();
   await page
     .getByRole("region", { name: "Рабочая область" })
-    .getByRole("link", { name: "Deck template" })
+    .getByRole("link", { name: /^Deck template/ })
     .click();
   await expect(page.getByTestId("canvas")).toBeVisible();
   await page.getByRole("button", { name: "Рубашка" }).click();

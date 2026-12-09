@@ -7,6 +7,8 @@ import { useOpenProject } from "../state/useOpenProject";
 import { useI18n } from "../i18n/useI18n";
 import { exportProjectFile } from "../state/files";
 import { ComponentsPanel, DecksPanel } from "./panels";
+import { Download } from "lucide-react";
+import { Icon } from "../ui/Icon";
 
 export function ProjectPage() {
   const { projectId = "" } = useParams();
@@ -27,7 +29,7 @@ export function ProjectPage() {
 
 function ProjectOverview({ project }: { project: Project }) {
   return (
-    <div className="page">
+    <div className="page overview">
       <ProjectHeader project={project} />
       <DecksPanel project={project} />
       <ComponentsPanel project={project} />
@@ -43,9 +45,6 @@ function ProjectHeader({ project }: { project: Project }) {
   return (
     <section className="page-head">
       <div className="grow">
-        <Link to="/" className="crumb">
-          ← {t("project.toLibrary")}
-        </Link>
         <input
           className="title-input"
           aria-label={t("common.name")}
@@ -55,6 +54,7 @@ function ProjectHeader({ project }: { project: Project }) {
       </div>
       <div className="toolbar">
         <button type="button" className="btn" onClick={() => exportProjectFile(platform, project)}>
+          <Icon of={Download} size={14} />
           {t("library.export")}
         </button>
       </div>
