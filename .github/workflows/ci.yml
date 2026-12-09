@@ -101,7 +101,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      security-events: write
       actions: read
     steps:
       - uses: actions/checkout@v7
@@ -109,7 +108,21 @@ jobs:
         with:
           languages: javascript-typescript, actions
           queries: security-and-quality
+      # Code scanning is not available for this private repository, so results
+      # are checked here instead of being uploaded.
       - uses: github/codeql-action/analyze@v4
+        with:
+          upload: never
+          output: codeql-results
+      - name: Fail on CodeQL errors and warnings
+        run: |
+          findings=$(jq -r '.runs[].results[]
+            | select((.level // "warning") == "error" or (.level // "warning") == "warning")
+            | "\(.locations[0].physicalLocation.artifactLocation.uri):\(.locations[0].physicalLocation.region.startLine) \(.ruleId) \(.message.text)"' codeql-results/*.sarif)
+          if [ -n "$findings" ]; then
+            echo "$findings"
+            exit 1
+          fi
 
   deploy:
     name: Deploy to Cloudflare Pages
