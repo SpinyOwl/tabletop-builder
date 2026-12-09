@@ -38,7 +38,7 @@ describe("resources page", () => {
     platform.files.pick = async () => [{ name: "Fire Bolt.svg", type: "image/svg+xml", data: svg }];
     const { saved } = await openResources("icons", undefined, platform);
     expect(screen.getByText(":fire:")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "+ Загрузить SVG/PNG" }));
+    fireEvent.click(screen.getByRole("button", { name: "Загрузить SVG/PNG" }));
     const code = await screen.findByLabelText("Код");
     expect(code).toHaveProperty("value", "fire_bolt");
     fireEvent.change(code, { target: { value: "bolt!" } });
@@ -74,6 +74,7 @@ describe("resources page", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Удалить" }));
     await waitFor(async () => expect((await saved()).keywords).toEqual([]));
+    expect(screen.getByText(/Ключевых слов пока нет/)).toBeTruthy();
   });
 
   it("sends the old resources link to the variables tab", async () => {
