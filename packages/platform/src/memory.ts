@@ -1,5 +1,6 @@
 import { parseProject, type Project } from "@ttb/core";
 import type { Platform } from "./index";
+import { createMemoryFolders } from "./memoryFolders";
 import { byRecent, summarize } from "./summary";
 
 /** In-memory platform for tests and storybook-like previews. */
@@ -8,7 +9,7 @@ export function createMemoryPlatform(): Platform {
   const assets = new Map<string, Uint8Array>();
   return {
     kind: "web",
-    capabilities: { watch: false, systemFonts: false, folders: false, saveInPlace: false },
+    capabilities: { watch: false, systemFonts: false, folders: true, saveInPlace: false },
     projects: {
       async list() {
         return [...projects.values()]
@@ -56,6 +57,7 @@ export function createMemoryPlatform(): Platform {
         // Nothing to save to in memory; tests assert on the store instead.
       },
     },
+    folders: createMemoryFolders(),
     fonts: {
       async listSystemFonts() {
         return [];

@@ -1,3 +1,3 @@
 export * from "./sizes";
 export * from "./icons";
-export * from "./templates";
+export * from "./components";

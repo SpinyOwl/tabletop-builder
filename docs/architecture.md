@@ -2,6 +2,16 @@
 
 Tabletop Builder is a local-first web app for designing printable tabletop game assets: cards, character cards with moving parts, boards, tokens, sheets and boxes. The web build is the primary target; a Tauri 2 desktop app wraps the same build ([ADR 0002](adr/0002-web-first-tauri-desktop.md)).
 
+## Terms
+
+One word per idea, in code and in the UI (RU in brackets):
+
+- **Component** (компонент): one drawn game object (card, character sheet, board, token, sheet, box) with a size in mm and face/back layers.
+- **Resource** (ресурс): any item of the project tree, components included. Each category opens as its own tab; there is no separate "Resources" page or panel.
+- **Template** (шаблон): only the role of a component in a deck (`Deck.template`). A deleted one is reported as "component deleted".
+- **Preset** (заготовка): a starter to create a project or a component from (`COMPONENT_PRESETS`, project presets in the library).
+- **Table** (таблица): the data category; rows feed decks. Not called "Data" anywhere.
+
 ## Packages
 
 pnpm workspace, TypeScript in strict mode everywhere ([ADR 0003](adr/0003-typescript-monorepo-pure-core.md)).
@@ -27,7 +37,9 @@ Package names are `@ttb/<name>`.
 
 ## Platform boundary
 
-Everything that differs between browser and desktop sits behind `Platform` (`packages/platform/src/index.ts`): project store, content-addressed asset store, storage quota/persistence, file pick and save, system fonts, dialogs, plus `capabilities` flags (`watch`, `systemFonts`, `folders`, `saveInPlace`). The app gets the implementation at startup through React context (`apps/web/src/platform/context.ts`); core, editor and export never call browser or OS APIs directly. `createMemoryPlatform` backs unit tests.
+Everything that differs between browser and desktop sits behind `Platform` (`packages/platform/src/index.ts`): project store, content-addressed asset store, storage quota/persistence, file pick and save, project folders on disk (`folders`, optional), system fonts, dialogs, plus `capabilities` flags (`watch`, `systemFonts`, `folders`, `saveInPlace`). The app gets the implementation at startup through React context (`apps/web/src/platform/context.ts`); core, editor and export never call browser or OS APIs directly. `createMemoryPlatform` backs unit tests.
+
+Project folders (`FolderAccess`): `pick` returns a `FolderRef` (`id`, `name`), plain data the app can keep; `ensureAccess` asks the user again after a reload (call it from a click); `read` returns every file except hidden ones (`.git`); `write` removes, then writes, so a case-only rename survives case-insensitive disks. On the web it uses the File System Access API (`showDirectoryPicker`, Chromium only) and keeps handles in IndexedDB; `capabilities.folders` is false and `folders` absent elsewhere.
 
 ## Rendering
 
@@ -38,6 +50,8 @@ One renderer, `packages/render-svg`, turns a component face into SVG whose user 
 - The open project lives in a zustand store (`apps/web/src/state/projectStore.ts`).
 - Every change is an immer recipe passed to `update()`. The store records immer patches and their inverses: that is undo/redo (200 steps). `begin()`/`commit()` group a drag into one step.
 - Autosave writes the project to `Platform.projects` 400 ms after the last change. There is no Save button ([ADR 0005](adr/0005-local-first-storage.md)).
+- A project can be kept in a folder on disk ([ADR 0006](adr/0006-file-based-project.md)). The library copy in `Platform.projects` stays the working copy; `withFolderSync` (`apps/web/src/state/folderSync.ts`) wraps `projects.save` so every autosave also writes the files that changed into the linked folder (`diffFiles`). It never removes files that are not the project's own (`projectPaths`), so README, notes and `.git` stay.
+- Links project id → `FolderRef` are kept in `localStorage` (`state/folderLinks.ts`). Opening a linked project from the library asks for folder access (browsers need a click after a reload) and reloads it from disk first, so changes made outside the app (git pull, edited CSV) show up; images edited on disk get new ids (`rehashAssets`). Library commands: "Open folder" and "Save to folder…" (Chromium only, `capabilities.folders`).
 - Editor-only state (selection, zoom, pan, card side; later the preview language) stays in the editor store (`apps/web/src/editor/editorStore.ts`) and is never saved into the document.
 - Workbench UI state (open tabs, panel widths, collapsed tree nodes) is kept in `localStorage`.
 
@@ -50,7 +64,7 @@ One renderer, `packages/render-svg`, turns a component face into SVG whose user 
 
 ## Storage
 
-- Web: IndexedDB database `tabletop-builder` with stores `projects`, `summaries` and `assets` (bytes keyed by SHA-256, shared between projects).
+- Web: IndexedDB database `tabletop-builder` with stores `projects`, `summaries`, `assets` (bytes keyed by SHA-256, shared between projects) and `folders` (directory handles by `FolderRef.id`, since version 2).
 - Exchange: `.ttb` file, see [file-format.md](file-format.md).
 - **Planned:** the project becomes a folder of files (one JSON per resource) and `.ttb` a zip of exactly that folder ([ADR 0006](adr/0006-file-based-project.md)).
 

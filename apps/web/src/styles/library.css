@@ -100,6 +100,15 @@
   font: var(--text-sm);
 }
 
+.pcard-folder {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 .pcard-menu {
   position: absolute;
   right: var(--sp-2);

@@ -1,16 +1,18 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
-import { FolderOpen, Plus } from "lucide-react";
+import { FileArchive, FolderOpen, Plus } from "lucide-react";
 import { createProject, type ProjectPreset } from "@ttb/core";
 import type { ProjectSummary } from "@ttb/platform";
 import { usePlatform } from "../platform/context";
 import { useProjectStore } from "../state/context";
 import { useI18n } from "../i18n/useI18n";
 import { exportProjectFile, pickAndImport } from "../state/files";
+import { useProjectFolders } from "../state/folderLinks";
 import { Icon } from "../ui/Icon";
 import { Toast } from "../ui/Toast";
 import { NewProjectDialog } from "./NewProjectDialog";
 import { PresetList } from "./PresetList";
+import { useFolderActions } from "./useFolderActions";
 import { ProjectCard } from "./ProjectCard";
 
 export function LibraryPage() {
@@ -18,6 +20,7 @@ export function LibraryPage() {
   const store = useProjectStore();
   const navigate = useNavigate();
   const { t } = useI18n();
+  const folders = useProjectFolders();
   const [projects, setProjects] = useState<ProjectSummary[] | null>(null);
   const [creating, setCreating] = useState<ProjectPreset | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -53,9 +56,12 @@ export function LibraryPage() {
     }
   };
 
+  const { openFolder, openLinked, saveToFolder } = useFolderActions(refresh, setToast);
+
   const remove = async (p: ProjectSummary) => {
     if (!(await platform.dialogs.confirm(t("library.confirmDelete", { name: p.name })))) return;
     await platform.projects.remove(p.id);
+    folders.links.remove(p.id);
     refresh();
   };
 
@@ -68,8 +74,14 @@ export function LibraryPage() {
     <div className="page">
       <section className="page-head">
         <h1 className="grow">{t("library.title")}</h1>
+        {platform.folders && (
+          <button type="button" className="btn" onClick={openFolder}>
+            <Icon of={FolderOpen} size={14} />
+            {t("library.openFolder")}
+          </button>
+        )}
         <button type="button" className="btn" onClick={importFiles}>
-          <Icon of={FolderOpen} size={14} />
+          <Icon of={FileArchive} size={14} />
           {t("library.import")}
         </button>
         <button type="button" className="btn primary" onClick={() => setCreating("deck")}>
@@ -85,7 +97,15 @@ export function LibraryPage() {
       ) : (
         <ul className="pgrid">
           {projects.map((p) => (
-            <ProjectCard key={p.id} project={p} onDownload={download} onDelete={remove} />
+            <ProjectCard
+              key={p.id}
+              project={p}
+              folder={folders.links.get(p.id)?.name}
+              onOpenFolder={openLinked}
+              onDownload={download}
+              onSaveToFolder={platform.folders && saveToFolder}
+              onDelete={remove}
+            />
           ))}
         </ul>
       )}

@@ -1,12 +1,16 @@
 import { parseProject } from "@ttb/core";
 import type { AssetStore, Platform, ProjectStore, StorageInfo } from "../index";
 import { byRecent, summarize } from "../summary";
-import { DB_NAME, openDb } from "./db";
+import { DB_NAME, openDb, type Db } from "./db";
 import { webFiles } from "./files";
+import { createWebFolders, directoryPicker, idbHandleStore } from "./folders";
 
-export function createIdbProjectStore(name = DB_NAME): ProjectStore & { assets: AssetStore } {
+export function createIdbProjectStore(
+  name = DB_NAME,
+): ProjectStore & { assets: AssetStore; db: Promise<Db> } {
   const db = openDb(name);
   return {
+    db,
     async list() {
       return (await (await db).getAll("summaries")).sort(byRecent);
     },
@@ -61,18 +65,20 @@ const storage: StorageInfo = {
 
 export function createWebPlatform(): Platform {
   const store = createIdbProjectStore();
+  const picker = directoryPicker();
   return {
     kind: "web",
     capabilities: {
       watch: false,
       systemFonts: "queryLocalFonts" in globalThis,
-      folders: false,
+      folders: picker !== undefined,
       saveInPlace: "showSaveFilePicker" in globalThis,
     },
     projects: store,
     assets: store.assets,
     storage,
     files: webFiles,
+    ...(picker ? { folders: createWebFolders(idbHandleStore(store.db), picker) } : {}),
     fonts: {
       async listSystemFonts() {
         // Local Font Access API (Chromium, behind a permission prompt).

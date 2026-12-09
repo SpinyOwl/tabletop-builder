@@ -6,7 +6,7 @@ import { useProjectStore } from "../state/context";
 import { useOpenProject } from "../state/useOpenProject";
 import { useI18n } from "../i18n/useI18n";
 import { exportProjectFile } from "../state/files";
-import { ComponentsPanel, DecksPanel, ResourcesPanel } from "./panels";
+import { ComponentsPanel, DecksPanel } from "./panels";
 
 export function ProjectPage() {
   const { projectId = "" } = useParams();
@@ -31,7 +31,6 @@ function ProjectOverview({ project }: { project: Project }) {
       <ProjectHeader project={project} />
       <DecksPanel project={project} />
       <ComponentsPanel project={project} />
-      <ResourcesPanel project={project} />
     </div>
   );
 }

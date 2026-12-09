@@ -3,8 +3,8 @@ import { createComponent, createGroup, createNode } from "../model/factory";
 import type { Node, TextStyle } from "../model/node";
 import { parseRichText } from "../model/richtext";
 
-/** Starter templates offered when adding a component. */
-export interface TemplatePreset {
+/** Component presets offered when adding a component. */
+export interface ComponentPreset {
   id: string;
   kind: ComponentKind;
   name: { ru: string; en: string };
@@ -80,7 +80,7 @@ function card(name: string, children: Node[], w = 63, h = 88, radius = 3): Compo
   });
 }
 
-export const TEMPLATES: readonly TemplatePreset[] = [
+export const COMPONENT_PRESETS: readonly ComponentPreset[] = [
   {
     id: "classic",
     kind: "card",
@@ -380,6 +380,6 @@ export const TEMPLATES: readonly TemplatePreset[] = [
   },
 ];
 
-export function findTemplate(id: string): TemplatePreset | undefined {
-  return TEMPLATES.find((t) => t.id === id);
+export function findComponentPreset(id: string): ComponentPreset | undefined {
+  return COMPONENT_PRESETS.find((t) => t.id === id);
 }

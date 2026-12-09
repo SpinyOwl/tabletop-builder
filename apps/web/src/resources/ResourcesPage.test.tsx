@@ -23,15 +23,6 @@ async function openResources(
 }
 
 describe("resources page", () => {
-  it("is reached from the project page", async () => {
-    const platform = createMemoryPlatform();
-    const project = createProject("Ashes");
-    await platform.projects.save(project);
-    renderApp(`/p/${project.id}`, platform);
-    fireEvent.click(await screen.findByRole("link", { name: "Открыть ресурсы" }));
-    expect(await screen.findByRole("heading", { name: "Переменные" })).toBeTruthy();
-  });
-
   it("uploads icons with codes from file names, renames and deletes them", async () => {
     const platform = createMemoryPlatform();
     const svg = new TextEncoder().encode("<svg xmlns='http://www.w3.org/2000/svg'/>");

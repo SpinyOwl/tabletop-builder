@@ -74,8 +74,11 @@ jobs:
         with:
           fetch-depth: 0
       - uses: ./.github/actions/setup-pnpm
+      # Compare with the first parent of the checked-out merge commit, i.e. the
+      # PR's real base: in a stack, github.base_ref reports the stack's base
+      # (main) and would count every PR below this one.
       - name: PR size (max 8 large or 16 small implementation files)
-        run: node scripts/check-pr-size.mjs "origin/${{ github.base_ref }}"
+        run: node scripts/check-pr-size.mjs HEAD^1
       - name: Known vulnerabilities (high and critical)
         run: pnpm audit --prod --audit-level=high
       # Informational: labels size/xs…xl by changed lines. The PR size step
