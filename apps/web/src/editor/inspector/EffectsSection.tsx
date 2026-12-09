@@ -12,7 +12,15 @@ export function EffectsSection({ node, set }: { node: Node; set: Setter }) {
     set("effects", next);
   };
   return (
-    <Section title={t("editor.effects")}>
+    <Section
+      title={t("editor.effects")}
+      defaultOpen={node.effects.length > 0}
+      summary={
+        node.effects.length
+          ? node.effects.map((e) => t(`effect.${e.type}`)).join(", ")
+          : t("common.none")
+      }
+    >
       {node.effects.map((e, i) => (
         <div key={i} className="effect">
           <div className="effect-head">
