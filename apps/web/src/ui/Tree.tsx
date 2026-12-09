@@ -9,12 +9,14 @@ interface Props<T extends TreeLike<T>> {
   /** Row of the resource shown in the work area. */
   activeKey?: string | undefined;
   onOpen(node: T): void;
+  /** Double click: open and keep open. */
+  onPin(node: T): void;
   renderRow(node: T): ReactNode;
 }
 
 /** An ARIA tree with one tab stop; arrows move and expand, Enter opens. */
 export function Tree<T extends TreeLike<T>>(props: Props<T>) {
-  const { label, nodes, expanded, onToggle, activeKey, onOpen, renderRow } = props;
+  const { label, nodes, expanded, onToggle, activeKey, onOpen, onPin, renderRow } = props;
   const rows = visibleRows(nodes, expanded);
   const [focused, setFocused] = useState<string | undefined>();
   const tabStop = rows.some((r) => r.node.key === focused) ? focused : rows[0]?.node.key;
@@ -55,6 +57,7 @@ export function Tree<T extends TreeLike<T>>(props: Props<T>) {
             onFocus={() => setFocused(node.key)}
             onKeyDown={(e) => onKey(e, node)}
             onClick={() => onOpen(node)}
+            onDoubleClick={() => onPin(node)}
           >
             <span
               className="tree-twisty"
