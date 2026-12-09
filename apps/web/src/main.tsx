@@ -8,6 +8,7 @@ import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/shell.css";
 import "./styles/menus.css";
+import "./styles/dialogs.css";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("#root not found");
