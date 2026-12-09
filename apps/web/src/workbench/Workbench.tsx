@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { Link, NavLink, Outlet, useParams } from "react-router";
+import { Link, Outlet, useParams } from "react-router";
 import type { Project } from "@ttb/core";
 import { StorageIndicator } from "../app/StorageIndicator";
 import { useI18n } from "../i18n/useI18n";
@@ -60,12 +60,6 @@ function WorkbenchLayout({ project }: { project: Project }) {
           />
           {explorerOpen && (
             <Sidebar id="explorer" side="left" label={t("workbench.explorer")}>
-              <div className="wb-section-head">
-                <h2 className="label">{t("workbench.explorer")}</h2>
-                <NavLink to={`/p/${project.id}`} end className="linklike">
-                  {t("workbench.overview")}
-                </NavLink>
-              </div>
               <ResourceTree project={project} />
               <div className="wb-slot wb-outline" ref={setOutline} />
             </Sidebar>
