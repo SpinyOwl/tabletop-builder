@@ -1,0 +1,86 @@
+import { z } from "zod";
+import { BindingSchema } from "./binding";
+import { ColorSchema, IdSchema, LocalizedSchema, ScalarSchema } from "./common";
+import { NodePatchSchema } from "./node";
+import { RunStyleSchema } from "./richtext";
+
+export const ColumnTypeSchema = z.enum(["text", "number", "image", "color", "rowRef", "bool"]);
+
+export const ColumnSchema = z.object({
+  id: IdSchema,
+  name: z.string(),
+  type: ColumnTypeSchema.default("text"),
+});
+export type Column = z.infer<typeof ColumnSchema>;
+
+export const RowSchema = z.object({
+  id: IdSchema,
+  /** Column id → value. */
+  cells: z.record(z.string(), ScalarSchema),
+});
+export type Row = z.infer<typeof RowSchema>;
+
+export const TableSourceSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("local") }),
+  z.object({ kind: z.literal("csv"), fileName: z.string(), importedAt: z.string() }),
+  z.object({ kind: z.literal("xlsx"), fileName: z.string(), importedAt: z.string() }),
+  /** Published Google Sheet CSV link; read-only here, "Refresh" pulls it again. */
+  z.object({
+    kind: z.literal("gsheet"),
+    url: z.url(),
+    refreshedAt: z.string().optional(),
+  }),
+]);
+export type TableSource = z.infer<typeof TableSourceSchema>;
+
+export const TableSchema = z.object({
+  id: IdSchema,
+  name: z.string(),
+  columns: z.array(ColumnSchema),
+  rows: z.array(RowSchema),
+  /** Set for lookup tables: the column whose value is the key ("fire" → image, colour). */
+  key: IdSchema.optional(),
+  source: TableSourceSchema.default({ kind: "local" }),
+  /** Deleted rows, restorable. */
+  trash: z.array(RowSchema).default([]),
+});
+export type Table = z.infer<typeof TableSchema>;
+
+export const DeckSchema = z.object({
+  id: IdSchema,
+  name: z.string(),
+  /** Default template component. */
+  template: IdSchema,
+  table: IdSchema,
+  /** Column that picks a template variant per row (component name or id). */
+  templateColumn: IdSchema.optional(),
+  /** Column with the number of copies; 1 if absent. */
+  countColumn: IdSchema.optional(),
+  filter: BindingSchema.optional(),
+  /** Per-card edits: row id → node id → patch, applied over the template. */
+  overrides: z.record(IdSchema, z.record(IdSchema, NodePatchSchema)).default({}),
+  back: IdSchema.optional(),
+});
+export type Deck = z.infer<typeof DeckSchema>;
+
+export const VariableSchema = z.object({
+  type: z.enum(["text", "number", "color", "image"]).default("text"),
+  value: LocalizedSchema,
+});
+export type Variable = z.infer<typeof VariableSchema>;
+
+export const IconSchema = z.object({
+  code: z.string().regex(/^[a-z0-9_+-]+$/i),
+  asset: IdSchema,
+  /** Optional tint for single-colour icons. */
+  color: ColorSchema.optional(),
+});
+export type Icon = z.infer<typeof IconSchema>;
+
+export const KeywordSchema = z.object({
+  name: z.string().min(1),
+  style: RunStyleSchema.default({ bold: true }),
+  /** Rules reminder shown as a tooltip and optionally printed. */
+  reminder: LocalizedSchema.optional(),
+});
+export type Keyword = z.infer<typeof KeywordSchema>;
