@@ -1,26 +1,21 @@
 # File format
 
-## `.ttb` today (schema version 2)
+## `.ttb`
 
-A `.ttb` file is a zip archive (`application/vnd.tabletop-builder+zip`), written by `packProject` and read by `unpackProject` in `packages/core/src/file/ttb.ts`.
+A `.ttb` file is a zip archive (`application/vnd.tabletop-builder+zip`) of exactly the [project folder](#project-folder), written by `packProject` and read by `unpackProject` in `packages/core/src/file/ttb.ts`.
 
-```text
-my-game.ttb
-├── project.json        # the whole Project document, pretty-printed JSON
-└── assets/
-    └── <sha256>        # bytes of each image or font, no extension
-```
-
-- `project.json` holds the full `Project` (see [data-model.md](data-model.md)), including `schemaVersion`.
-- Asset files are named by the lowercase hex SHA-256 of their bytes (`sha256Hex`), which is also `Asset.id`. They are stored without compression; `project.json` uses deflate level 6.
-- Reading: `project.json` is required, otherwise the file is rejected. The document goes through `parseProject` (migrate to the current version, then validate). Assets listed in `project.assets` but absent in the zip are reported as `missing`; the project still opens.
-- A file written by a newer app (`schemaVersion` above `CURRENT_SCHEMA_VERSION`) throws `ProjectVersionError`.
+- Images and fonts are stored without compression; JSON and CSV use deflate level 6.
+- Reading: `project.json` is required, otherwise the file is rejected. A zip whose files sit in one top folder (`My game/project.json`, as made by zipping the folder) is read the same way.
+- Legacy files (before the folder format): `project.json` holds the whole document and assets are `assets/<sha256>`. They are recognised by the `components` list inside `project.json` and still open.
+- The document goes through `parseProject` (migrate to the current version, then validate). A file written by a newer app (`schemaVersion` above `CURRENT_SCHEMA_VERSION`) throws `ProjectVersionError`.
+- Assets listed but absent are reported as `missing`; the project still opens. On import the app also checks every asset against its SHA-256 (`corruptAssets`); a damaged one is skipped and reported as missing.
 - Importing a project whose `id` already exists in the library creates a copy with a new id and the name `<name> (2)`.
-- File name on export: the project name with `\ / : * ? " < > |` replaced by `_`, plus `.ttb`.
+- File name on export: `safeFileName(project.name)` plus `.ttb`.
+- The app records itself as `generator` (`Tabletop Builder` and the app version).
 
-## Project folder (core done; the app still stores projects in IndexedDB)
+## Project folder
 
-Decided in [ADR 0006](adr/0006-file-based-project.md). The project is a folder of plain files, friendly to git and diff. `.ttb` stays only for sharing and becomes a zip of exactly the same folder.
+The app still keeps projects in IndexedDB; opening and saving folders on disk comes next. Decided in [ADR 0006](adr/0006-file-based-project.md). The project is a folder of plain files, friendly to git and diff. `.ttb` stays only for sharing and becomes a zip of exactly the same folder.
 
 `writeProjectFolder(project, assets, generator)` and `readProjectFolder(files)` in `packages/core/src/file/folder.ts` convert between a `Project` and a map of relative path → bytes (`ProjectFiles`). Platform code reads and writes the map to disk.
 
