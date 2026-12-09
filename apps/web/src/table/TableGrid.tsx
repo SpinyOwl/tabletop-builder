@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import type { Column, LocaleRequest, Table } from "@ttb/core";
+import type { Column, LocaleRequest, Row, Table } from "@ttb/core";
 import { BodyRow, HeaderCell } from "./GridParts";
 import { useGridKeys } from "./useGridKeys";
 import type { RowPick } from "./useRowSelection";
@@ -10,6 +10,8 @@ const ROW_HEIGHT = 30;
 
 interface Props {
   table: Table;
+  /** Rows to show: all, or the ones a filter keeps. */
+  rows: readonly Row[];
   req: LocaleRequest;
   locales: string[];
   label: string;
@@ -21,11 +23,11 @@ interface Props {
 
 /** The rows of a table as an editable spreadsheet grid; only visible rows are rendered. */
 export function TableGrid(props: Props) {
-  const { table, req, locales, label, actions, selected, onPickRow, onColumnMenu } = props;
+  const { table, rows, req, locales, label, actions, selected, onPickRow, onColumnMenu } = props;
   const scroller = useRef<HTMLDivElement>(null);
   // eslint-disable-next-line react-hooks/incompatible-library -- the grid re-renders on scroll by design
   const virtual = useVirtualizer({
-    count: table.rows.length,
+    count: rows.length,
     getScrollElement: () => scroller.current,
     estimateSize: () => ROW_HEIGHT,
     overscan: 12,
@@ -37,6 +39,7 @@ export function TableGrid(props: Props) {
   };
   const { cursor, editing, onKeyDown, onPaste, pick } = useGridKeys({
     table,
+    rows,
     req,
     actions,
     selected,
@@ -49,7 +52,7 @@ export function TableGrid(props: Props) {
 
   return (
     <div className="tg-scroll" ref={scroller} tabIndex={0} onKeyDown={onKeyDown} onPaste={onPaste}>
-      <table className="tg" role="grid" aria-label={label} aria-rowcount={table.rows.length + 1}>
+      <table className="tg" role="grid" aria-label={label} aria-rowcount={rows.length + 1}>
         <thead>
           <tr>
             <th scope="col" className="tg-num">
@@ -73,14 +76,15 @@ export function TableGrid(props: Props) {
           )}
           {items.map((item) => (
             <BodyRow
-              key={table.rows[item.index]!.id}
-              row={table.rows[item.index]!}
+              key={rows[item.index]!.id}
+              row={rows[item.index]!}
               index={item.index}
+              number={table.rows.indexOf(rows[item.index]!) + 1}
               columns={table.columns}
               req={req}
               cursor={cursor}
               editing={editing}
-              selected={selected.includes(table.rows[item.index]!.id)}
+              selected={selected.includes(rows[item.index]!.id)}
               onPick={pick}
               onPickRow={onPickRow}
             />

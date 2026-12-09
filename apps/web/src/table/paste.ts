@@ -1,5 +1,11 @@
 import { addRow, setCell, type Table } from "@ttb/core";
-import { parseCellInput, type Cursor } from "./gridKeys";
+import { parseCellInput } from "./gridKeys";
+
+/** A cell by row id and column position. */
+export interface CellAt {
+  rowId: string;
+  col: number;
+}
 
 /** Rows of tab-separated text as copied from a spreadsheet; a trailing newline adds no row. */
 export function parseTsv(text: string): string[][] {
@@ -13,12 +19,14 @@ export function parseTsv(text: string): string[][] {
  */
 export function pasteBlock(
   table: Table,
-  at: Cursor,
+  at: CellAt,
   block: string[][],
   localeOf: (columnId: string) => string | undefined,
 ): void {
+  const start = table.rows.findIndex((r) => r.id === at.rowId);
+  if (start < 0) return;
   block.forEach((cells, i) => {
-    const row = table.rows[at.row + i] ?? addRow(table);
+    const row = table.rows[start + i] ?? addRow(table);
     cells.forEach((text, j) => {
       const column = table.columns[at.col + j];
       if (column)
@@ -28,9 +36,9 @@ export function pasteBlock(
 }
 
 /** Copies the cell at `from` into the same column of the given rows. */
-export function fillDown(table: Table, from: Cursor, rowIds: readonly string[]): void {
+export function fillDown(table: Table, from: CellAt, rowIds: readonly string[]): void {
   const column = table.columns[from.col];
-  const source = table.rows[from.row];
+  const source = table.rows.find((r) => r.id === from.rowId);
   if (!column || !source) return;
   const value = source.cells[column.id];
   for (const row of table.rows.filter((r) => rowIds.includes(r.id))) {

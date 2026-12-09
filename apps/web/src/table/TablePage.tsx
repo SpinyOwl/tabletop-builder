@@ -1,14 +1,18 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router";
-import type { Column, Project, Table } from "@ttb/core";
+import { shownLocale, type Column, type Project, type Table } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
+import { usePreviewLocale } from "../state/previewLocale";
 import { useOpenProject } from "../state/useOpenProject";
+import { LocaleSwitch } from "../ui/LocaleSwitch";
 import { Slot } from "../workbench/slots";
 import { ColumnMenu } from "./ColumnMenu";
+import { missingCells } from "./cellText";
 import { TableGrid } from "./TableGrid";
 import { TableToolbar } from "./TableToolbar";
 import { TrashMenu } from "./TrashMenu";
 import { useRowSelection } from "./useRowSelection";
+import { UntranslatedChip } from "./UntranslatedChip";
 import { useTableActions } from "./useTableActions";
 
 /** Name shown in the status bar: the imported file, else the table's own name. */
@@ -28,9 +32,29 @@ function TableStatus({ table }: { table: Table }) {
   );
 }
 
+/** The table's language view: the shown language and the untranslated-rows filter. */
+function useLanguageView(project: Project, table: Table) {
+  const { chosen, choose } = usePreviewLocale();
+  const [onlyMissing, setOnlyMissing] = useState(false);
+  const req = { locale: shownLocale(project, chosen), fallback: project.defaultLocale };
+  const missing = table.rows.filter((r) => missingCells(r, table.columns, req) > 0);
+  const rows = onlyMissing ? missing : table.rows;
+  const tools = (
+    <>
+      <LocaleSwitch locales={project.locales} value={req.locale} onChange={choose} />
+      <UntranslatedChip
+        count={missing.length}
+        active={onlyMissing}
+        onToggle={() => setOnlyMissing((v) => !v)}
+      />
+    </>
+  );
+  return { req, rows, tools };
+}
+
 function TableView({ project, table }: { project: Project; table: Table }) {
   const [menu, setMenu] = useState<{ column: Column; anchor: DOMRect } | null>(null);
-  const req = { locale: project.defaultLocale, fallback: project.defaultLocale };
+  const { req, rows: shown, tools } = useLanguageView(project, table);
   const actions = useTableActions(project, table, req.locale);
   const rows = useRowSelection(table.rows);
   const deleteSelected = () => {
@@ -45,6 +69,7 @@ function TableView({ project, table }: { project: Project; table: Table }) {
         onAddRow={actions.addRow}
         onAddColumn={actions.addColumn}
         onDeleteRows={deleteSelected}
+        languages={tools}
         end={
           <TrashMenu
             table={table}
@@ -56,6 +81,7 @@ function TableView({ project, table }: { project: Project; table: Table }) {
       />
       <TableGrid
         table={table}
+        rows={shown}
         req={req}
         locales={project.locales}
         label={table.name}

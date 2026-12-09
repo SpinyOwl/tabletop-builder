@@ -35,7 +35,7 @@ describe("pasteBlock", () => {
     const t = table();
     pasteBlock(
       t,
-      { row: 1, col: 0 },
+      { rowId: "r2", col: 0 },
       [
         ["Б", "5", "x"],
         ["В", "7"],
@@ -51,9 +51,9 @@ describe("pasteBlock", () => {
 describe("fillDown", () => {
   it("copies one cell into the given rows", () => {
     const t = table();
-    fillDown(t, { row: 0, col: 0 }, ["r2"]);
+    fillDown(t, { rowId: "r1", col: 0 }, ["r2"]);
     expect(t.rows[1]!.cells.name).toEqual({ en: "A" });
     expect(t.rows[1]!.cells.name).not.toBe(t.rows[0]!.cells.name);
-    fillDown(t, { row: 5, col: 0 }, ["r2"]);
+    fillDown(t, { rowId: "gone", col: 0 }, ["r2"]);
   });
 });

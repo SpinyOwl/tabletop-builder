@@ -18,8 +18,7 @@ import { useI18n } from "../i18n/useI18n";
 import { usePlatform } from "../platform/context";
 import { useProjectStore } from "../state/context";
 import type { ColumnActions } from "./ColumnMenu";
-import type { Cursor } from "./gridKeys";
-import { fillDown, pasteBlock } from "./paste";
+import { fillDown, pasteBlock, type CellAt } from "./paste";
 import { useTableUpdate } from "./useTableUpdate";
 
 export interface TableActions {
@@ -30,8 +29,8 @@ export interface TableActions {
   deleteRows(rowIds: readonly string[]): void;
   restoreRows(rowIds: readonly string[]): void;
   emptyTrash(): void;
-  paste(at: Cursor, block: string[][]): void;
-  fillDown(from: Cursor, rowIds: readonly string[]): void;
+  paste(at: CellAt, block: string[][]): void;
+  fillDown(from: CellAt, rowIds: readonly string[]): void;
   undo(redo: boolean): void;
 }
 

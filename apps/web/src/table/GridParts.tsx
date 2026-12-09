@@ -45,7 +45,9 @@ export interface Editing {
 
 interface RowProps {
   row: Row;
+  /** Position among the shown rows, and the row's number in the whole table. */
   index: number;
+  number: number;
   columns: Column[];
   req: LocaleRequest;
   cursor: Cursor | null;
@@ -56,7 +58,7 @@ interface RowProps {
 }
 
 export function BodyRow(props: RowProps) {
-  const { row, index, columns, req, cursor, editing, selected, onPick, onPickRow } = props;
+  const { row, index, number, columns, req, cursor, editing, selected, onPick, onPickRow } = props;
   return (
     <tr className={selected ? "tg-sel" : undefined} aria-selected={selected}>
       <th
@@ -64,7 +66,7 @@ export function BodyRow(props: RowProps) {
         className="tg-num"
         onClick={(e) => onPickRow(index, { range: e.shiftKey, toggle: e.ctrlKey || e.metaKey })}
       >
-        {index + 1}
+        {number}
       </th>
       {columns.map((column, col) => {
         const { text, missing } = cellView(row.cells[column.id], column, req);

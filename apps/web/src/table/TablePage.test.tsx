@@ -48,7 +48,9 @@ describe("table page", () => {
     expect(within(grid).getByText("en · ru")).toBeTruthy();
     expect(grid.querySelectorAll(".tg-missing")).toHaveLength(1);
   });
+});
 
+describe("table page editing", () => {
   it("edits cells with the keyboard and undoes", async () => {
     const { saved } = await openTable();
     const grid = await screen.findByRole("grid");
@@ -125,6 +127,29 @@ describe("table page", () => {
     await waitFor(async () =>
       expect(Object.values((await saved()).rows[2]!.cells)[0]).toBe("Bolt"),
     );
+  });
+});
+
+describe("table page languages", () => {
+  it("switches the language and filters untranslated rows", async () => {
+    await openTable((project) => {
+      project.locales = ["en", "ru"];
+      const table = project.tables[0]!;
+      const name = table.columns[0]!;
+      name.translatable = true;
+      table.rows.forEach(
+        (r, i) => (r.cells[name.id] = i === 0 ? { en: "Fire", ru: "Огонь" } : { en: "Heal" }),
+      );
+    });
+    const grid = await screen.findByRole("grid");
+    expect(screen.queryByRole("button", { name: /Без перевода/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "RU" }));
+    expect(within(grid).getByText("Огонь")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Без перевода: 2" }));
+    const numbers = within(grid)
+      .getAllByRole("rowheader")
+      .map((h) => h.textContent);
+    expect(numbers).toEqual(["2", "3"]);
   });
 
   it("says when the table is gone", async () => {
