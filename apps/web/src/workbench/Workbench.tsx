@@ -7,6 +7,7 @@ import { useProjectStore } from "../state/context";
 import { useOpenProject } from "../state/useOpenProject";
 import { ResourceTree } from "./ResourceTree";
 import { Sidebar } from "./Sidebar";
+import { TabBar } from "./TabBar";
 
 /** The open project's window: top bar, project sidebar, the active view, status bar. */
 export function Workbench() {
@@ -36,6 +37,7 @@ export function Workbench() {
           <ResourceTree project={project} />
         </Sidebar>
         <section className="wb-centre" aria-label={t("workbench.view")}>
+          <TabBar project={project} />
           <Outlet />
         </section>
       </div>

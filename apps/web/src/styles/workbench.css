@@ -167,3 +167,38 @@
 .tree-count {
   font-size: 0.75rem;
 }
+
+.wb-tabs {
+  display: flex;
+  flex: none;
+  overflow-x: auto;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.wb-tab {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 4px 4px 12px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+  border-right: 1px solid var(--line);
+  cursor: default;
+  white-space: nowrap;
+}
+
+.wb-tab.preview .wb-tab-title {
+  font-style: italic;
+}
+
+.wb-tab[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--fg);
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+
+.wb-tab .icon-btn {
+  min-width: 20px;
+  height: 20px;
+}
