@@ -1,3 +1,59 @@
+.shell:has(.workbench) {
+  height: 100%;
+}
+
+.shell:has(.workbench) .footer {
+  display: none;
+}
+
+.shell:has(.workbench) .main {
+  display: flex;
+  overflow: hidden;
+}
+
+.workbench {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.wb-bar,
+.wb-status {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 14px;
+  background: var(--surface);
+}
+
+.wb-bar {
+  border-bottom: 1px solid var(--line);
+}
+
+.wb-status {
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  font-size: 0.75rem;
+}
+
+.wb-crumbs {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  font-size: 0.875rem;
+}
+
+.wb-crumbs a {
+  text-decoration: none;
+}
+
+.wb-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
 .wb-side {
   position: relative;
   flex: none;
@@ -41,4 +97,34 @@
 .wb-resize:focus-visible {
   background: var(--accent-soft);
   outline: none;
+}
+
+.wb-centre {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+
+.wb-nav {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 8px;
+}
+
+.wb-nav a {
+  padding: 5px 14px;
+  color: var(--fg);
+  text-decoration: none;
+  font-size: 0.875rem;
+}
+
+.wb-nav a:hover {
+  background: var(--surface-2);
+}
+
+.wb-nav a.active {
+  background: var(--accent-soft);
+  color: var(--accent);
 }

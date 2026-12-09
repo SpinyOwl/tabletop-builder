@@ -40,7 +40,6 @@ function ProjectHeader({ project }: { project: Project }) {
   const platform = usePlatform();
   const store = useProjectStore();
   const update = useStore(store, (s) => s.update);
-  const status = useStore(store, (s) => s.status);
   const { t } = useI18n();
   return (
     <section className="page-head">
@@ -56,9 +55,6 @@ function ProjectHeader({ project }: { project: Project }) {
         />
       </div>
       <div className="toolbar">
-        <span className="save-status mono muted" aria-live="polite">
-          {t(`save.${status}`)}
-        </span>
         <button type="button" className="btn" onClick={() => exportProjectFile(platform, project)}>
           {t("library.export")}
         </button>

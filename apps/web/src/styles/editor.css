@@ -28,19 +28,6 @@
   cursor: default;
 }
 
-.shell:has(.editor) .footer {
-  display: none;
-}
-
-.shell:has(.editor) {
-  height: 100%;
-}
-
-.shell:has(.editor) .main {
-  display: flex;
-  overflow: hidden;
-}
-
 .editor {
   flex: 1;
   min-height: 0;

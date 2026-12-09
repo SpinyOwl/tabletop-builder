@@ -17,11 +17,6 @@
   border-color: var(--line);
 }
 
-.save-status {
-  min-width: 8em;
-  text-align: right;
-}
-
 .panel {
   background: var(--surface);
   border: 1px solid var(--line);

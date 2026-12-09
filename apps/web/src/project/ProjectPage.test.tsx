@@ -1,8 +1,13 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { createProject } from "@ttb/core";
 import { createMemoryPlatform } from "@ttb/platform";
+import { stubLayoutApis } from "../test/layout";
 import { renderApp } from "../test/renderApp";
+
+beforeAll(stubLayoutApis);
+
+const view = () => within(screen.getByRole("region", { name: "Рабочая область" }));
 
 afterEach(() => {
   cleanup();
@@ -37,7 +42,7 @@ describe("project page", () => {
     await openSaved();
     expect(screen.getByText("Колод нет.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "+ Колода" }));
-    const links = await screen.findAllByRole("link", { name: /Колода 1/ });
+    const links = await view().findAllByRole("link", { name: /Колода 1/ });
     expect(links.map((a) => a.getAttribute("href"))).toEqual([
       expect.stringMatching(/\/c\//),
       expect.stringMatching(/\/c\//),
@@ -51,7 +56,7 @@ describe("project page", () => {
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "+ Жетон" }));
     await waitFor(() => expect(router.state.location.pathname).toMatch(/\/c\/c_/));
     void router.navigate(`/p/${project.id}`);
-    expect(await screen.findByRole("link", { name: "Жетон" })).toBeTruthy();
+    expect(await view().findByRole("link", { name: "Жетон" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Удалить" }));
     await waitFor(() => expect(screen.queryByRole("link", { name: "Жетон" })).toBeNull());
   });
