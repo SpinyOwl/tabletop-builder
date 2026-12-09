@@ -5,7 +5,8 @@ test("library loads without console errors and switches language", async ({ page
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Проекты");
-  await page.getByRole("button", { name: "EN" }).click();
+  await page.getByRole("button", { name: "Язык" }).click();
+  await page.getByRole("menuitemradio", { name: "English" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Projects");
   expect(errors).toEqual([]);
 });
