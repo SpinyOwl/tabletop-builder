@@ -1,4 +1,4 @@
-import type { Mm } from "./units";
+import type { Mm } from "../units";
 
 export interface SizePreset {
   id: string;
