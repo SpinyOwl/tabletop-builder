@@ -1,30 +1,73 @@
 import type { Component } from "@ttb/core";
 import { HANDLES, handlePoint, type Box } from "./geometry";
+import { HATCH_FILL } from "./Mat";
 
 const HANDLE_PX = 8;
+const CROP_GAP_PX = 3;
+const CROP_LEN_PX = 14;
+const LABEL_PX = { font: 11, gap: 6, height: 18, charWidth: 6.4 };
 
-/** Bleed, trim and safe-area outlines; `px` is one screen pixel in mm. */
+/** Rectangle with rounded corners as a path, so it can cut a hole with evenodd. */
+function roundedRect(x: number, y: number, w: number, h: number, r: number): string {
+  const k = Math.min(r, w / 2, h / 2);
+  return (
+    `M${x + k} ${y}H${x + w - k}A${k} ${k} 0 0 1 ${x + w} ${y + k}V${y + h - k}` +
+    `A${k} ${k} 0 0 1 ${x + w - k} ${y + h}H${x + k}A${k} ${k} 0 0 1 ${x} ${y + h - k}` +
+    `V${y + k}A${k} ${k} 0 0 1 ${x + k} ${y}Z`
+  );
+}
+
+/** Printer's crop marks: the trim lines continued outside the bleed at each corner. */
+function cropMarks(W: number, H: number, b: number, px: number): string {
+  const from = b + CROP_GAP_PX * px;
+  const to = from + CROP_LEN_PX * px;
+  const marks: string[] = [];
+  for (const x of [0, W])
+    for (const y of [0, H]) {
+      const sx = x === 0 ? -1 : 1;
+      const sy = y === 0 ? -1 : 1;
+      marks.push(`M${x + sx * from} ${y}H${x + sx * to}`, `M${x} ${y + sy * from}V${y + sy * to}`);
+    }
+  return marks.join("");
+}
+
+/** Hatched bleed, crop marks and the safe area; `px` is one screen pixel in mm. */
 export function Guides({ component, px }: { component: Component; px: number }) {
   const { bleed: b, width: W, height: H, safe } = component;
   return (
     <g className="guides" pointerEvents="none" strokeWidth={px}>
-      <rect
+      <path
         className="bleed"
-        x={-b}
-        y={-b}
-        width={W + 2 * b}
-        height={H + 2 * b}
-        strokeDasharray={`${4 * px} ${3 * px}`}
+        d={`M${-b} ${-b}h${W + 2 * b}v${H + 2 * b}h${-W - 2 * b}Z ${roundedRect(0, 0, W, H, component.radius)}`}
+        fill={`url(#${HATCH_FILL})`}
+        fillRule="evenodd"
       />
-      <rect className="trim" width={W} height={H} rx={component.radius} />
+      <path className="crop-marks" d={cropMarks(W, H, b, px)} />
       <rect
         className="safe"
         x={safe}
         y={safe}
         width={Math.max(0, W - 2 * safe)}
         height={Math.max(0, H - 2 * safe)}
-        strokeDasharray={`${px} ${3 * px}`}
+        strokeDasharray={`${3 * px} ${3 * px}`}
       />
+    </g>
+  );
+}
+
+/** "W × H mm" tag under a single selection, so size reads without the inspector. */
+function SizeLabel({ box, px }: { box: Box; px: number }) {
+  const text = `${+box.w.toFixed(1)} × ${+box.h.toFixed(1)} mm`;
+  const w = (text.length * LABEL_PX.charWidth + 12) * px;
+  const h = LABEL_PX.height * px;
+  const x = box.x + box.w / 2 - w / 2;
+  const y = box.y + box.h + LABEL_PX.gap * px;
+  return (
+    <g className="size-label" pointerEvents="none">
+      <rect x={x} y={y} width={w} height={h} rx={3 * px} />
+      <text x={x + w / 2} y={y + h / 2} fontSize={LABEL_PX.font * px} dominantBaseline="central">
+        {text}
+      </text>
     </g>
   );
 }
@@ -58,6 +101,7 @@ export function SelectionLayer({ boxes, handles, marquee, px }: SelectionProps) 
             />
           );
         })}
+      {boxes.length === 1 && !marquee && <SizeLabel box={boxes[0]!.b} px={px} />}
       {marquee && (
         <rect
           className="marquee"

@@ -10,6 +10,7 @@ import { fitView } from "./view";
 import { normBox, sizeOf, type Box, type Pt } from "./canvas/geometry";
 import { useElementSize, useSpaceHeld, useWheelNavigation } from "./canvas/hooks";
 import { Guides, SelectionLayer } from "./canvas/Overlays";
+import { MAT_FILL, MatDefs } from "./canvas/Mat";
 import {
   cursorFor,
   pointerDown,
@@ -27,7 +28,7 @@ interface Props {
   onCursor(p: Pt | null): void;
 }
 
-/** Path covering the viewport except the card with its bleed. */
+/** The cutting mat: covers the viewport except the card with its bleed. */
 function pasteboardPath(c: Component, view: Box): string {
   const b = c.bleed;
   const outer = `M${view.x - 10} ${view.y - 10}h${view.w + 20}v${view.h + 20}h${-view.w - 20}Z`;
@@ -110,7 +111,10 @@ export function Canvas({ componentId, renderCtx, onPlaceImage, onCursor }: Props
           onPointerLeave={() => onCursor(null)}
           data-testid="canvas"
         >
-          <defs>{rendered.defs.map((d, i) => toReact(d, i))}</defs>
+          <defs>
+            <MatDefs px={px} />
+            {rendered.defs.map((d, i) => toReact(d, i))}
+          </defs>
           <rect
             className="paper"
             x={-b}
@@ -122,6 +126,7 @@ export function Canvas({ componentId, renderCtx, onPlaceImage, onCursor }: Props
           <path
             className="pasteboard"
             d={pasteboardPath(component, view)}
+            fill={`url(#${MAT_FILL})`}
             fillRule="evenodd"
             pointerEvents="none"
           />
