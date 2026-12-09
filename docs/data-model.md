@@ -21,6 +21,10 @@ Field lookup for `{{x}}` (`cardField` in `packages/core/src/data/cardFields.ts`)
 
 `packages/core/src/data` holds table edits as functions that mutate a `Table`, so the web store runs them inside its immer recipe and undo keeps working: add, rename and move rows and columns, `setCell` (one language of a translatable cell), `deleteRows` to `trash` and `restoreRows`, `setColumnType` (converts the values: `"3,5"` → `3.5`, `"да"` → `true`, unreadable → `null`) and `setTranslatable` (plain value ↔ default-language text; turning it off keeps the default language, else the first filled one).
 
+## Expressions
+
+The `expr` binding and the "advanced" deck filter use a small language parsed by `parseExpr` (`packages/core/src/data/expr`) into a tree that `evaluate` walks; no JavaScript runs. Fields are bare names (`cost`, `row.Name`, `$index`, Cyrillic allowed) or `[Name with spaces]`; literals are numbers, `"text"`/`'text'`, `true`, `false`, `null`. Operators, loosest first: `or`/`||`, `and`/`&&`, `not`/`!`, comparisons `= == != < <= > >= contains` (not chained), `+ -`, `* / %`, unary `-`. Comparisons and arithmetic treat both sides as numbers when both read as numbers (`"4,5"` counts), else as text; `+` then joins text; `contains` ignores case. A missing field is `null`; `null`, `""`, `0` and `false` are false. Errors are `ExprError` with the position. The condition builder (`when`) is checked by `conditionsHold` with the same comparison rules.
+
 ## Content languages
 
 - `Project.locales` lists the content languages; `defaultLocale` is the fallback.
