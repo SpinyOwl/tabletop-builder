@@ -31,3 +31,37 @@
 .res-value input:not([type="color"]) {
   width: 100%;
 }
+
+.icon-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 8px;
+}
+
+.icon-grid li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 6px;
+  background: var(--bg);
+  border-radius: 8px;
+  font-size: 0.75rem;
+}
+
+.icon-grid input {
+  width: 100%;
+  padding: 2px 6px;
+  font: 0.75rem var(--mono);
+  text-align: center;
+}
+
+.icon-missing {
+  width: 32px;
+  height: 32px;
+  border: 1px dashed var(--line);
+  border-radius: 6px;
+}

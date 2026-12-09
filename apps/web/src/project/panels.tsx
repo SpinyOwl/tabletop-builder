@@ -151,6 +151,9 @@ export function ResourcesPanel({ project }: { project: Project }) {
     <section className="panel">
       <header className="panel-head">
         <h2>{t("project.resources")}</h2>
+        <Link to={`/p/${project.id}/resources`} className="btn small">
+          {t("res.manage")}
+        </Link>
       </header>
       <dl className="stats">
         {stats.map(([label, value]) => (
