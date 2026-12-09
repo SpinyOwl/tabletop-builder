@@ -52,7 +52,9 @@ export function createMemoryPlatform(): Platform {
       async pick() {
         return [];
       },
-      async saveAs() {},
+      async saveAs() {
+        // Nothing to save to in memory; tests assert on the store instead.
+      },
     },
     fonts: {
       async listSystemFonts() {
