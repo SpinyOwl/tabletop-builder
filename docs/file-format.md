@@ -15,7 +15,7 @@ A `.ttb` file is a zip archive (`application/vnd.tabletop-builder+zip`) of exact
 
 ## Project folder
 
-The app still keeps projects in IndexedDB; opening and saving folders on disk comes next. Decided in [ADR 0006](adr/0006-file-based-project.md). The project is a folder of plain files, friendly to git and diff. `.ttb` stays only for sharing and becomes a zip of exactly the same folder.
+In the web app a project kept in a folder still has a working copy in IndexedDB that is written back on every autosave (see [architecture](architecture.md#state-and-editing)). Decided in [ADR 0006](adr/0006-file-based-project.md). The project is a folder of plain files, friendly to git and diff. `.ttb` stays only for sharing and becomes a zip of exactly the same folder.
 
 `writeProjectFolder(project, assets, generator)` and `readProjectFolder(files)` in `packages/core/src/file/folder.ts` convert between a `Project` and a map of relative path → bytes (`ProjectFiles`). Platform code reads and writes the map to disk.
 

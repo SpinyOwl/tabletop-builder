@@ -1,6 +1,6 @@
 # 0006. Project as a folder of files; `.ttb` = zip of that folder
 
-- Status: Accepted, in progress (core format done)
+- Status: Accepted, implemented on the web (Chromium); desktop comes with the Tauri stage
 - Date: 2026-12-09
 
 ## Context

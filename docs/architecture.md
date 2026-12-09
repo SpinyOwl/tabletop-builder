@@ -40,6 +40,8 @@ One renderer, `packages/render-svg`, turns a component face into SVG whose user 
 - The open project lives in a zustand store (`apps/web/src/state/projectStore.ts`).
 - Every change is an immer recipe passed to `update()`. The store records immer patches and their inverses: that is undo/redo (200 steps). `begin()`/`commit()` group a drag into one step.
 - Autosave writes the project to `Platform.projects` 400 ms after the last change. There is no Save button ([ADR 0005](adr/0005-local-first-storage.md)).
+- A project can be kept in a folder on disk ([ADR 0006](adr/0006-file-based-project.md)). The library copy in `Platform.projects` stays the working copy; `withFolderSync` (`apps/web/src/state/folderSync.ts`) wraps `projects.save` so every autosave also writes the files that changed into the linked folder (`diffFiles`). It never removes files that are not the project's own (`projectPaths`), so README, notes and `.git` stay.
+- Links project id → `FolderRef` are kept in `localStorage` (`state/folderLinks.ts`). Opening a linked project from the library asks for folder access (browsers need a click after a reload) and reloads it from disk first, so changes made outside the app (git pull, edited CSV) show up; images edited on disk get new ids (`rehashAssets`). Library commands: "Open folder" and "Save to folder…" (Chromium only, `capabilities.folders`).
 - Editor-only state (selection, zoom, pan, card side; later the preview language) stays in the editor store (`apps/web/src/editor/editorStore.ts`) and is never saved into the document.
 - Workbench UI state (open tabs, panel widths, collapsed tree nodes) is kept in `localStorage`.
 
