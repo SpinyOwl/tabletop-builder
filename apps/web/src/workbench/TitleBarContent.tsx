@@ -1,0 +1,88 @@
+import { useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { Link, useNavigate } from "react-router";
+import { ChevronDown, Search } from "lucide-react";
+import { useStore } from "zustand";
+import type { Project } from "@ttb/core";
+import { useTitleSlot } from "../app/titleSlot";
+import { useI18n } from "../i18n/useI18n";
+import { usePlatform } from "../platform/context";
+import { useProjectStore } from "../state/context";
+import { exportProjectFile } from "../state/files";
+import { Icon } from "../ui/Icon";
+import { useDismiss } from "../ui/useDismiss";
+import { HistoryButtons } from "./HistoryButtons";
+
+/** The open project's part of the title bar: path, project menu, save state, search, undo. */
+export function TitleBarContent({ project, onSearch }: { project: Project; onSearch(): void }) {
+  const slot = useTitleSlot();
+  const { t } = useI18n();
+  const status = useStore(useProjectStore(), (s) => s.status);
+  if (!slot) return null;
+  return createPortal(
+    <>
+      <nav className="tb-crumbs" aria-label={t("workbench.path")}>
+        <Link to="/">{t("workbench.projects")}</Link>
+        <span aria-hidden>/</span>
+        <ProjectMenu project={project} />
+        <span className="tb-save" aria-live="polite">
+          {t(`save.${status}`)}
+        </span>
+      </nav>
+      <button type="button" className="tb-search" onClick={onSearch}>
+        <Icon of={Search} size={14} />
+        <span className="grow">{t("palette.title")}</span>
+        <kbd>Ctrl K</kbd>
+      </button>
+      <HistoryButtons />
+    </>,
+    slot,
+  );
+}
+
+function ProjectMenu({ project }: { project: Project }) {
+  const { t } = useI18n();
+  const platform = usePlatform();
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  useDismiss(root, open, () => setOpen(false));
+  const run = (command: () => unknown) => () => {
+    setOpen(false);
+    void command();
+  };
+  return (
+    <div className="menu-root" ref={root}>
+      <button
+        type="button"
+        className="tb-project"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+      >
+        {project.name}
+        <Icon of={ChevronDown} size={14} />
+      </button>
+      {open && (
+        <div className="menu tb-menu" role="menu" aria-label={project.name}>
+          <button
+            type="button"
+            role="menuitem"
+            className="menu-item"
+            onClick={run(() => exportProjectFile(platform, project))}
+          >
+            {t("library.export")}
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className="menu-item"
+            onClick={run(() => navigate("/"))}
+          >
+            {t("project.close")}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

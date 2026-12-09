@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { buildResourceTree, type Project } from "@ttb/core";
+import { LayoutDashboard, Redo2, TriangleAlert, Undo2, type LucideIcon } from "lucide-react";
 import { useI18n } from "../i18n/useI18n";
 import { RESOURCE_TABS } from "../resources/resourceTabs";
 import { useProjectStore } from "../state/context";
@@ -8,6 +9,7 @@ import { resourceRows, type PaletteItem } from "./paletteItems";
 import { editorPath } from "./tabs";
 import { useTabs } from "./tabsStore";
 import { categoriesByKey } from "./useTreeDrag";
+import { CATEGORY_ICONS, RESOURCE_ICONS } from "./treeIcons";
 
 /** Ctrl+K (Cmd+K) opens the palette; its items are the project's resources and commands. */
 export function usePalette(project: Project, toggleProblems: () => void) {
@@ -33,25 +35,30 @@ export function usePalette(project: Project, toggleProblems: () => void) {
     };
     const nodes = buildResourceTree(project);
     const categories = categoriesByKey(nodes);
-    const resources = resourceRows(nodes).flatMap((node) => {
+    const resources = resourceRows(nodes).flatMap((node): PaletteItem[] => {
       const path = node.ref && editorPath(node.ref);
       const category = categories.get(node.key);
-      if (path === undefined || !category) return [];
-      return [{ key: node.key, label: node.label, hint: t(`tree.${category}`), run: go(path) }];
+      if (!node.ref || path === undefined || !category) return [];
+      const icon = RESOURCE_ICONS[node.ref.kind];
+      const hint = t(`tree.${category}`);
+      return [{ key: node.key, label: node.label, group: "resources", icon, hint, run: go(path) }];
     });
-    const command = (key: string, label: string, run: () => void): PaletteItem => ({
-      key: `command:${key}`,
-      label,
-      hint: t("palette.command"),
-      run,
-    });
+    const command = (
+      key: string,
+      label: string,
+      icon: LucideIcon,
+      run: () => void,
+      hint?: string,
+    ): PaletteItem => ({ key: `command:${key}`, label, group: "commands", icon, hint, run });
     return [
       ...resources,
-      command("overview", t("workbench.overview"), go("")),
-      ...RESOURCE_TABS.map((tab) => command(tab, t(`tree.${tab}`), go(`resources/${tab}`))),
-      command("problems", t("problems.title"), toggleProblems),
-      command("undo", t("editor.undo"), () => store.getState().undo()),
-      command("redo", t("editor.redo"), () => store.getState().redo()),
+      command("overview", t("workbench.overview"), LayoutDashboard, go("")),
+      ...RESOURCE_TABS.map((tab) =>
+        command(tab, t(`tree.${tab}`), CATEGORY_ICONS[tab], go(`resources/${tab}`)),
+      ),
+      command("problems", t("problems.title"), TriangleAlert, toggleProblems),
+      command("undo", t("editor.undo"), Undo2, () => store.getState().undo(), "Ctrl+Z"),
+      command("redo", t("editor.redo"), Redo2, () => store.getState().redo(), "Ctrl+Shift+Z"),
     ];
   }, [project, t, navigate, store, toggleProblems]);
 

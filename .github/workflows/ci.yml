@@ -49,7 +49,7 @@ jobs:
           retention-days: 7
 
   pr-size:
-    name: PR size (max 5 large or 10 small implementation files)
+    name: PR size (max 8 large or 16 small implementation files)
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:

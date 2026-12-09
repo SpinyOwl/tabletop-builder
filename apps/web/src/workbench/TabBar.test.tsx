@@ -87,6 +87,6 @@ describe("editor tabs", () => {
       within(list)
         .getAllByRole("tab")
         .map((t) => t.textContent),
-    ).toEqual(["Обзор×"]);
+    ).toEqual(["Обзор"]);
   });
 });

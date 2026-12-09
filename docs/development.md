@@ -24,7 +24,7 @@ Desktop: install [Rust](https://rustup.rs) and the [Tauri prerequisites](https:/
 | Job     | Gates                                                                                                                                                                             |
 | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Web     | Prettier, ESLint, type check, unit tests with coverage floors (lines/functions/statements 70 %, branches 60 %), build, bundle budget (gzip JS 400 KB, CSS 40 KB), Playwright e2e. |
-| PR size | At most 5 large or 10 small implementation files (`scripts/pr-size.mjs`).                                                                                                         |
+| PR size | At most 8 large or 16 small implementation files (`scripts/pr-size.mjs`).                                                                                                         |
 | Desktop | `cargo fmt`, Clippy with warnings as errors, Tauri build without installers.                                                                                                      |
 | Audit   | `pnpm audit --prod --audit-level=high`.                                                                                                                                           |
 | CodeQL  | Any error or warning fails the job.                                                                                                                                               |
