@@ -44,6 +44,27 @@ jobs:
           node-version-file: .nvmrc
       - run: node scripts/check-pr-size.mjs "origin/${{ github.base_ref }}"
 
+  size-label:
+    name: PR size label (changed lines)
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+    steps:
+      # Informational: labels size/xs…xl by changed lines. The PR size job
+      # above is the gate (source file count).
+      - uses: codelytv/pr-size-labeler@19c335e7695ba922de938806dd129f0a9b992644 # v1.12.0
+        with:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          xs_max_size: "10"
+          s_max_size: "100"
+          m_max_size: "500"
+          l_max_size: "1000"
+          fail_if_xl: "false"
+          files_to_ignore: "pnpm-lock.yaml Cargo.lock"
+
   audit:
     name: Dependency audit
     runs-on: ubuntu-latest
