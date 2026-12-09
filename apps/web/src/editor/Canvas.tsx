@@ -10,6 +10,7 @@ import { fitView } from "./view";
 import { normBox, sizeOf, type Box, type Pt } from "./canvas/geometry";
 import { useElementSize, useSpaceHeld, useWheelNavigation } from "./canvas/hooks";
 import { Guides, SelectionLayer } from "./canvas/Overlays";
+import { SnapLines } from "./canvas/SnapLines";
 import { MAT_FILL, MatDefs } from "./canvas/Mat";
 import {
   cursorFor,
@@ -72,7 +73,7 @@ export function Canvas({ componentId, renderCtx, onPlaceImage, onCursor }: Props
 
   const { begin, commit, update } = store.getState();
   const ctx: PointerContext = {
-    ...{ root, componentId, editor, spaceHeld, drag, setDrag, onPlaceImage },
+    ...{ root, component, componentId, editor, spaceHeld, drag, setDrag, onPlaceImage },
     ...{ begin, commit, update },
   };
   const input = (e: RPointerEvent<SVGSVGElement>): PointerInput => {
@@ -132,6 +133,9 @@ export function Canvas({ componentId, renderCtx, onPlaceImage, onCursor }: Props
           />
           {showGuides && <Guides component={component} px={px} />}
           <SelectionLayer boxes={boxes} handles={handles} marquee={marquee} px={px} />
+          {(drag?.kind === "move" || drag?.kind === "resize") && (
+            <SnapLines guides={drag.guides} component={component} px={px} />
+          )}
         </svg>
       )}
     </div>

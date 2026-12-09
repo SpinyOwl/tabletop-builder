@@ -1,4 +1,4 @@
-import { findNode, snap, type GroupNode, type Project } from "@ttb/core";
+import { findNode, snap, type Component, type GroupNode, type Project } from "@ttb/core";
 import { getComponent, globalBounds, sideRoot } from "../commands";
 import type { EditorState, Tool } from "../editorStore";
 import {
@@ -13,10 +13,23 @@ import {
   type Handle,
   type Pt,
 } from "./geometry";
+import { snapMove, snapResize, snapTargets, type AxisTargets, type SnapGuide } from "./snapGuides";
+
+/** Smart-snap state of a move or resize: what it can line up with and what it did. */
+interface SnapState {
+  targets: AxisTargets;
+  guides: SnapGuide[];
+}
 
 export type Drag =
-  | { kind: "move"; start: Pt; orig: Map<string, Pt>; moved: boolean }
-  | { kind: "resize"; id: string; handle: Handle; box: Box; origin: Pt }
+  | ({
+      kind: "move";
+      start: Pt;
+      orig: Map<string, Pt>;
+      moved: boolean;
+      box: Box | undefined;
+    } & SnapState)
+  | ({ kind: "resize"; id: string; handle: Handle; box: Box; origin: Pt; offset: Pt } & SnapState)
   | { kind: "create"; tool: Tool; start: Pt; current: Pt }
   | { kind: "marquee"; start: Pt; current: Pt; additive: boolean }
   | { kind: "pan"; startScreen: Pt; pan: Pt };
@@ -24,6 +37,7 @@ export type Drag =
 /** Everything the pointer gestures read or change. */
 export interface PointerContext {
   root: GroupNode;
+  component: Component;
   componentId: string;
   editor: EditorState;
   spaceHeld: boolean;
@@ -51,6 +65,8 @@ export interface PointerInput {
 const DRAG_THRESHOLD_PX = 3;
 const CLICK_BOX_PX = 4;
 const DEFAULT_SIZE = { w: 20, h: 12, textH: 8 };
+/** Edges and centres within this many screen pixels of a target snap to it. */
+const SNAP_PX = 6;
 
 /** Chain of node ids from the hit element up to the side root (deepest first). */
 function hitChain(target: EventTarget | null): string[] {
@@ -75,6 +91,31 @@ function withRoot(ctx: PointerContext, d: Project): GroupNode {
   return sideRoot(getComponent(d, ctx.componentId)!, ctx.editor.side)!;
 }
 
+function unionBox(boxes: Box[]): Box | undefined {
+  if (!boxes.length) return undefined;
+  const x = Math.min(...boxes.map((b) => b.x));
+  const y = Math.min(...boxes.map((b) => b.y));
+  const w = Math.max(...boxes.map((b) => b.x + b.w)) - x;
+  const h = Math.max(...boxes.map((b) => b.y + b.h)) - y;
+  return { x, y, w, h };
+}
+
+function boundsOf(root: GroupNode, ids: Iterable<string>): Box[] {
+  return [...ids].map((id) => globalBounds(root, id)).filter((b): b is Box => !!b);
+}
+
+/** Snap targets of the sheet and of the visible layers that are not being dragged. */
+function targetsExcept(ctx: PointerContext, ids: string[]): AxisTargets {
+  const others = ctx.root.children.filter((n) => n.visible && !ids.includes(n.id));
+  return snapTargets(
+    ctx.component,
+    boundsOf(
+      ctx.root,
+      others.map((n) => n.id),
+    ),
+  );
+}
+
 function startResize(ctx: PointerContext, handle: Handle, p: Pt): void {
   const id = ctx.editor.selection[0];
   const n = id === undefined ? undefined : findNode(ctx.root, id);
@@ -82,7 +123,10 @@ function startResize(ctx: PointerContext, handle: Handle, p: Pt): void {
   if (!n || !size || n.locked) return;
   ctx.begin();
   const box = { x: n.transform.x, y: n.transform.y, ...size };
-  ctx.setDrag({ kind: "resize", id: n.id, handle, box, origin: p });
+  const global = globalBounds(ctx.root, n.id) ?? box;
+  const offset = { x: global.x - box.x, y: global.y - box.y };
+  const targets = targetsExcept(ctx, [n.id]);
+  ctx.setDrag({ kind: "resize", id: n.id, handle, box, origin: p, offset, targets, guides: [] });
 }
 
 function startSelect(ctx: PointerContext, e: PointerInput): void {
@@ -105,7 +149,9 @@ function startSelect(ctx: PointerContext, e: PointerInput): void {
     if (n && !n.locked) orig.set(id, { x: n.transform.x, y: n.transform.y });
   }
   ctx.begin();
-  ctx.setDrag({ kind: "move", start: e.p, orig, moved: false });
+  const box = unionBox(boundsOf(root, orig.keys()));
+  const targets = targetsExcept(ctx, ids);
+  ctx.setDrag({ kind: "move", start: e.p, orig, moved: false, box, targets, guides: [] });
 }
 
 export function pointerDown(ctx: PointerContext, e: PointerInput): void {
@@ -127,32 +173,58 @@ function snapper(ctx: PointerContext, free: boolean) {
   return (v: number) => (free ? v : snap(v, ctx.editor.snap));
 }
 
+const snappedAxes = (guides: SnapGuide[]) => ({
+  x: guides.some((g) => g.axis === "x"),
+  y: guides.some((g) => g.axis === "y"),
+});
+
 function dragMove(ctx: PointerContext, drag: Extract<Drag, { kind: "move" }>, e: PointerInput) {
   const dx = e.p.x - drag.start.x;
   const dy = e.p.y - drag.start.y;
   if (!drag.moved && Math.hypot(dx, dy) * ctx.editor.zoom < DRAG_THRESHOLD_PX) return;
-  if (!drag.moved) ctx.setDrag({ ...drag, moved: true });
+  const moved = drag.box && { ...drag.box, x: drag.box.x + dx, y: drag.box.y + dy };
+  const smart =
+    moved && !e.altKey ? snapMove(moved, drag.targets, SNAP_PX / ctx.editor.zoom) : undefined;
+  const guides = smart?.guides ?? [];
+  ctx.setDrag({ ...drag, moved: true, guides });
+  const hit = snappedAxes(guides);
+  const sdx = smart && moved ? smart.box.x - moved.x + dx : dx;
+  const sdy = smart && moved ? smart.box.y - moved.y + dy : dy;
   const s = snapper(ctx, e.altKey);
   ctx.update((d) => {
     const r = withRoot(ctx, d);
     for (const [id, o] of drag.orig) {
       const n = findNode(r, id);
       if (!n) continue;
-      n.transform.x = s(o.x + dx);
-      n.transform.y = s(o.y + dy);
+      n.transform.x = hit.x ? o.x + sdx : s(o.x + dx);
+      n.transform.y = hit.y ? o.y + sdy : s(o.y + dy);
     }
   });
 }
 
 function dragResize(ctx: PointerContext, drag: Extract<Drag, { kind: "resize" }>, e: PointerInput) {
-  const b = resizeBox(drag.box, drag.handle, e.p.x - drag.origin.x, e.p.y - drag.origin.y);
+  const raw = resizeBox(drag.box, drag.handle, e.p.x - drag.origin.x, e.p.y - drag.origin.y);
+  const { offset } = drag;
+  const smart = e.altKey
+    ? undefined
+    : snapResize(
+        { ...raw, x: raw.x + offset.x, y: raw.y + offset.y },
+        drag.handle,
+        drag.targets,
+        SNAP_PX / ctx.editor.zoom,
+      );
+  const guides = smart?.guides ?? [];
+  ctx.setDrag({ ...drag, guides });
+  const b = smart ? { ...smart.box, x: smart.box.x - offset.x, y: smart.box.y - offset.y } : raw;
+  const hit = snappedAxes(guides);
   const s = snapper(ctx, e.altKey);
+  const pick = (v: number, exact: boolean) => (exact ? v : s(v));
   ctx.update((d) => {
     const n = findNode(withRoot(ctx, d), drag.id);
     if (!n) return;
-    n.transform.x = s(b.x);
-    n.transform.y = s(b.y);
-    applySize(n, Math.max(0.5, s(b.w)), Math.max(0.5, s(b.h)));
+    n.transform.x = pick(b.x, hit.x);
+    n.transform.y = pick(b.y, hit.y);
+    applySize(n, Math.max(0.5, pick(b.w, hit.x)), Math.max(0.5, pick(b.h, hit.y)));
   });
 }
 

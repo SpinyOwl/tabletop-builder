@@ -70,6 +70,15 @@
   stroke: var(--selection);
 }
 
+.canvas .snap-lines line {
+  stroke: var(--snap);
+}
+
+.canvas .snap-lines text {
+  fill: var(--snap);
+  font-family: var(--font);
+}
+
 .canvas .size-label rect {
   fill: var(--selection);
   stroke: none;
