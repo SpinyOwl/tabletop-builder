@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useDismiss } from "../ui/useDismiss";
 import { CheckIcon } from "./icons";
 
 export interface MenuOption<T extends string> {
@@ -15,25 +16,6 @@ interface Props<T extends string> {
   value: T;
   options: readonly MenuOption<T>[];
   onChange(value: T): void;
-}
-
-/** Closes the menu on a click outside it or on Escape. */
-function useDismiss(root: React.RefObject<HTMLElement | null>, open: boolean, close: () => void) {
-  useEffect(() => {
-    if (!open) return;
-    const onPointer = (e: PointerEvent) => {
-      if (!root.current?.contains(e.target as globalThis.Node)) close();
-    };
-    const onKey = (e: globalThis.KeyboardEvent) => {
-      if (e.key === "Escape") close();
-    };
-    document.addEventListener("pointerdown", onPointer);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onPointer);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [root, open, close]);
 }
 
 const STEP: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 };
