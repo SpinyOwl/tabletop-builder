@@ -17,6 +17,10 @@ export const projectMessages = defineMessages(
     "project.assets": "Картинки и шрифты",
     "project.printProfiles": "Профили печати",
     "project.confirmDeleteComponent": "Удалить «{name}»?",
+    "project.addComponent": "Компонент",
+    "project.newComponent": "Новый компонент",
+    "project.templates": "Шаблоны",
+    "project.blank": "Пустой",
   },
   {
     "project.notFound": "Project not found.",
@@ -34,5 +38,9 @@ export const projectMessages = defineMessages(
     "project.assets": "Images and fonts",
     "project.printProfiles": "Print profiles",
     "project.confirmDeleteComponent": 'Delete "{name}"?',
+    "project.addComponent": "Component",
+    "project.newComponent": "New component",
+    "project.templates": "Templates",
+    "project.blank": "Blank",
   },
 );

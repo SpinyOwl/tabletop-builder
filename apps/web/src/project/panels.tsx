@@ -1,18 +1,18 @@
-import { Link } from "react-router";
 import { useStore } from "zustand";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router";
 import {
   addStarterDeck,
   createComponent,
+  findTemplate,
   type Component,
-  type ComponentKind,
   type Project,
 } from "@ttb/core";
 import { usePlatform } from "../platform/context";
 import { useProjectStore } from "../state/context";
 import { useI18n } from "../i18n/useI18n";
 import { KindShape } from "../ui/KindShape";
-
-const ADDABLE: readonly ComponentKind[] = ["card", "character", "board", "token"];
+import { NewComponentDialog, type ComponentChoice } from "./NewComponentDialog";
 
 export function DecksPanel({ project }: { project: Project }) {
   const update = useStore(useProjectStore(), (s) => s.update);
@@ -61,8 +61,18 @@ export function ComponentsPanel({ project }: { project: Project }) {
   const update = useStore(useProjectStore(), (s) => s.update);
   const { t } = useI18n();
 
-  const add = (kind: ComponentKind) =>
-    update((d) => void d.components.push(createComponent(kind, { name: t(`kind.${kind}`) })));
+  const [adding, setAdding] = useState(false);
+  const navigate = useNavigate();
+
+  const add = (choice: ComponentChoice) => {
+    const c =
+      "template" in choice
+        ? findTemplate(choice.template)!.build()
+        : createComponent(choice.blank, { name: t(`kind.${choice.blank}`) });
+    update((d) => void d.components.push(c));
+    setAdding(false);
+    void navigate(`/p/${project.id}/c/${c.id}`);
+  };
 
   const remove = async (c: Component) => {
     const ok = await platform.dialogs.confirm(
@@ -79,13 +89,9 @@ export function ComponentsPanel({ project }: { project: Project }) {
     <section className="panel">
       <header className="panel-head">
         <h2>{t("project.components")}</h2>
-        <div className="toolbar">
-          {ADDABLE.map((k) => (
-            <button key={k} type="button" className="btn small" onClick={() => add(k)}>
-              + {t(`kind.${k}`)}
-            </button>
-          ))}
-        </div>
+        <button type="button" className="btn small" onClick={() => setAdding(true)}>
+          + {t("project.addComponent")}
+        </button>
       </header>
       {project.components.length === 0 ? (
         <p className="muted">{t("project.noComponents")}</p>
@@ -101,6 +107,7 @@ export function ComponentsPanel({ project }: { project: Project }) {
           ))}
         </ul>
       )}
+      {adding && <NewComponentDialog onPick={add} onClose={() => setAdding(false)} />}
     </section>
   );
 }
