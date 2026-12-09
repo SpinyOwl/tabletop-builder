@@ -7,3 +7,4 @@ export * from "./locale";
 export * from "./tree/resourceTree";
 export * from "./tree/resourceActions";
 export * from "./tree/folders";
+export * from "./tree/references";
