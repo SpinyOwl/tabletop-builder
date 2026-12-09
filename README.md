@@ -27,7 +27,7 @@ pnpm check:pr-size
 
 Desktop app: install [Rust](https://rustup.rs) and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/), then `pnpm desktop:dev` or `pnpm desktop:build`.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for code rules and the pull request size limit.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for code rules and the pull request size limit, and [docs/](docs/README.md) for architecture, data model, file format and decision records.
 
 ## Deploy
 
