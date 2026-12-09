@@ -60,7 +60,7 @@ export function createContext(partial: Partial<RenderContext> = {}): RenderConte
 /** Replaces {{name}} with field values; unknown names stay as written. */
 export function resolveTemplate(template: string, ctx: RenderContext): string {
   return template.replace(
-    /\{\{\s*([^{}]+?)\s*\}\}/g,
-    (m, name: string) => ctx.resolveField(name) ?? m,
+    /\{\{([^{}]+)\}\}/g,
+    (m, name: string) => ctx.resolveField(name.trim()) ?? m,
   );
 }

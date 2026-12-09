@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createNode, parseRichText, type TextNode } from "@ttb/core";
-import { createContext, type TextMeasurer } from "./context";
+import { createContext, resolveTemplate, type TextMeasurer } from "./context";
 import { layoutText } from "./text";
 
 /** Every character is 0.5 × size wide: easy arithmetic. */
@@ -101,5 +101,12 @@ describe("layoutText", () => {
 
   it("flags overflow without fit", () => {
     expect(layoutText(textNode("aaaa bbbb cccc", 10, 2), ctx).overflow).toBe(true);
+  });
+});
+
+describe("resolveTemplate", () => {
+  it("replaces known fields, trimming spaces, and keeps unknown ones", () => {
+    const c = createContext({ resolveField: (n) => (n === "Cost" ? "3" : undefined) });
+    expect(resolveTemplate("{{ Cost }} / {{Cost}} / {{Other}}", c)).toBe("3 / 3 / {{Other}}");
   });
 });

@@ -79,16 +79,26 @@ export function cloneWithNewIds(node: Node, makeId: () => string): Node {
   return copy;
 }
 
+/** "Slot 01" → base "Slot", sep " ", digits "01"; undefined without a trailing number. */
+function splitTrailingNumber(name: string) {
+  let end = name.length;
+  while (end > 0 && /\d/.test(name[end - 1]!)) end--;
+  if (end === name.length) return undefined;
+  let start = end;
+  while (start > 0 && /\s/.test(name[start - 1]!)) start--;
+  return { base: name.slice(0, start), sep: name.slice(start, end), digits: name.slice(end) };
+}
+
 /**
  * Next name in a numbered series: "Slot 1" → "Slot 2", "Hex" → "Hex 2".
  * Skips names already taken.
  */
 export function nextNumberedName(name: string, taken: ReadonlySet<string>): string {
-  const m = /^(.*?)(\s*)(\d+)$/.exec(name);
-  const base = m ? m[1]! : name;
-  const sep = m ? m[2] || " " : " ";
-  let n = m ? Number(m[3]) + 1 : 2;
-  const width = m ? m[3]!.length : 1;
+  const m = splitTrailingNumber(name);
+  const base = m ? m.base : name;
+  const sep = m?.sep || " ";
+  let n = m ? Number(m.digits) + 1 : 2;
+  const width = m ? m.digits.length : 1;
   let candidate: string;
   do {
     candidate = `${base}${sep}${String(n).padStart(width, "0")}`;
