@@ -1,13 +1,24 @@
 import { walk, type Node } from "@ttb/core";
 import { useStore } from "zustand";
-import { ArrowDown, ArrowUp, Eye, EyeOff, Lock, LockOpen } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  ChevronDown,
+  ChevronRight,
+  Eye,
+  EyeOff,
+  Lock,
+  LockOpen,
+} from "lucide-react";
 import { useI18n } from "../i18n/useI18n";
 import { useProjectStore } from "../state/context";
 import { bindingLabel } from "./bindingLabel";
 import { getComponent, reorder, sideRoot } from "./commands";
 import { useEditor } from "./editorStore";
+import { InsertMenu } from "./InsertMenu";
 import { NODE_ICONS } from "./nodeIcons";
 import { Icon } from "../ui/Icon";
+import { useStoredFlag } from "../workbench/useStoredFlag";
 
 interface Row {
   node: Node;
@@ -29,8 +40,14 @@ function layerRows(root: Node): Row[] {
   return rows;
 }
 
-export function LayersPanel({ componentId }: { componentId: string }) {
+interface Props {
+  componentId: string;
+  onInsert(nodes: Node[]): void;
+}
+
+export function LayersPanel({ componentId, onInsert }: Props) {
   const store = useProjectStore();
+  const [open, setOpen] = useStoredFlag("layers.open", true);
   const project = useStore(store, (s) => s.project)!;
   const { selection, side } = useEditor();
   const { t } = useI18n();
@@ -50,9 +67,19 @@ export function LayersPanel({ componentId }: { componentId: string }) {
 
   const rows = root ? layerRows(root) : [];
   return (
-    <div className="layers">
+    <div className={open ? "layers" : "layers collapsed"}>
       <div className="layers-head">
-        <h2 className="label">{t("editor.layers")}</h2>
+        <h2 className="label">
+          <button
+            type="button"
+            className="layers-toggle"
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
+          >
+            <Icon of={open ? ChevronDown : ChevronRight} size={14} />
+            {t("editor.layers")}
+          </button>
+        </h2>
         <button
           type="button"
           className="icon-btn"
@@ -71,14 +98,19 @@ export function LayersPanel({ componentId }: { componentId: string }) {
         >
           <Icon of={ArrowDown} size={14} />
         </button>
+        {root && <InsertMenu onInsert={onInsert} compact />}
       </div>
-      {!root && <p className="muted pad">{t("editor.noBack")}</p>}
-      {root && rows.length === 0 && <p className="muted pad">{t("editor.noLayers")}</p>}
-      <ul role="tree" aria-label={t("editor.layers")} className="layers-list">
-        {rows.map(({ node, depth }) => (
-          <LayerRow key={node.id} node={node} depth={depth} onUpdate={update} />
-        ))}
-      </ul>
+      {open && (
+        <>
+          {!root && <p className="muted pad">{t("editor.noBack")}</p>}
+          {root && rows.length === 0 && <p className="muted pad">{t("editor.noLayers")}</p>}
+          <ul role="tree" aria-label={t("editor.layers")} className="layers-list">
+            {rows.map(({ node, depth }) => (
+              <LayerRow key={node.id} node={node} depth={depth} onUpdate={update} />
+            ))}
+          </ul>
+        </>
+      )}
     </div>
   );
 }

@@ -69,7 +69,7 @@ function Editor({ componentId }: { componentId: string }) {
   return (
     <div className="editor">
       <Slot name="outline">
-        <LayersPanel componentId={componentId} />
+        <LayersPanel componentId={componentId} onInsert={insert} />
       </Slot>
       <section className="stage">
         <div className="etool">

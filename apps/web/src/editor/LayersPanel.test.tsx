@@ -50,6 +50,26 @@ describe("layers panel", () => {
     expect(within(tree).getByText("{Name}")).toBeTruthy();
   });
 
+  it("collapses to its header and remembers it", async () => {
+    await openEditor();
+    const toggle = screen.getByRole("button", { name: "Слои" });
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    fireEvent.click(toggle);
+    expect(screen.queryByRole("tree", { name: "Слои" })).toBeNull();
+    expect(localStorage.getItem("ttb:layers.open")).toBe("closed");
+    fireEvent.click(toggle);
+    expect(screen.getByRole("tree", { name: "Слои" })).toBeTruthy();
+  });
+
+  it("inserts a ready-made layer from the header menu", async () => {
+    const tree = await openEditor();
+    const before = items(tree).length;
+    const header = screen.getByRole("button", { name: "Слои" }).closest(".layers-head")!;
+    fireEvent.click(within(header as HTMLElement).getByTitle("Вставить"));
+    fireEvent.click(screen.getByRole("menuitem", { name: /Шестерня/ }));
+    expect(items(tree)).toHaveLength(before + 1);
+  });
+
   it("says when the component has no back", async () => {
     await openEditor();
     act(() => useEditor.getState().setSide("back"));
