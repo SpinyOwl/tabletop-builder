@@ -26,6 +26,45 @@ export const RichTextSchema = z.array(RunSchema);
 export type RichText = z.infer<typeof RichTextSchema>;
 
 const TOKEN = /(\*\*|__|\*|_|:[a-z0-9_+-]+:|\{\{[^{}]+\}\}|\n)/gi;
+const ICON = /^:[a-z0-9_+-]+:$/i;
+
+type StyleFlag = "bold" | "italic" | "underline";
+const STYLE_TOGGLES: Record<string, StyleFlag> = {
+  "**": "bold",
+  __: "underline",
+  "*": "italic",
+  _: "italic",
+};
+
+function currentStyle(flags: Record<StyleFlag, boolean>): RunStyle | undefined {
+  const style: RunStyle = {};
+  for (const flag of ["bold", "italic", "underline"] as const) if (flags[flag]) style[flag] = true;
+  return Object.keys(style).length ? style : undefined;
+}
+
+function sameStyle(a: RunStyle | undefined, b: RunStyle | undefined): boolean {
+  return (
+    !!a?.bold === !!b?.bold && !!a?.italic === !!b?.italic && !!a?.underline === !!b?.underline
+  );
+}
+
+/** Appends text, merging into the previous run when the style matches. */
+function appendText(runs: RichText, text: string, style: RunStyle | undefined): void {
+  const last = runs[runs.length - 1];
+  if (last?.t === "text" && sameStyle(last.style, style)) last.text += text;
+  else runs.push(style ? { t: "text", text, style } : { t: "text", text });
+}
+
+/** A non-text token as a run: line break, :icon:, {{keyword:X}} or {{field}}. */
+function tokenRun(part: string): Run | undefined {
+  if (part === "\n") return { t: "break" };
+  if (ICON.test(part)) return { t: "icon", code: part.slice(1, -1) };
+  if (!part.startsWith("{{") || !part.endsWith("}}")) return undefined;
+  const inner = part.slice(2, -2).trim();
+  return inner.toLowerCase().startsWith("keyword:")
+    ? { t: "keyword", name: inner.slice(8).trim() }
+    : { t: "field", name: inner };
+}
 
 /**
  * Parses card-text markup into runs:
@@ -33,40 +72,17 @@ const TOKEN = /(\*\*|__|\*|_|:[a-z0-9_+-]+:|\{\{[^{}]+\}\}|\n)/gi;
  */
 export function parseRichText(markup: string): RichText {
   const runs: RichText = [];
-  const style: { bold: boolean; italic: boolean; underline: boolean } = {
-    bold: false,
-    italic: false,
-    underline: false,
-  };
-  const pushText = (text: string) => {
-    if (!text) return;
-    const s: z.infer<typeof RunStyleSchema> = {};
-    if (style.bold) s.bold = true;
-    if (style.italic) s.italic = true;
-    if (style.underline) s.underline = true;
-    const last = runs[runs.length - 1];
-    const sameStyle =
-      last?.t === "text" &&
-      !!last.style?.bold === style.bold &&
-      !!last.style?.italic === style.italic &&
-      !!last.style?.underline === style.underline;
-    if (last?.t === "text" && sameStyle) last.text += text;
-    else runs.push(Object.keys(s).length ? { t: "text", text, style: s } : { t: "text", text });
-  };
-
+  const flags: Record<StyleFlag, boolean> = { bold: false, italic: false, underline: false };
   for (const part of markup.split(TOKEN)) {
     if (!part) continue;
-    if (part === "**") style.bold = !style.bold;
-    else if (part === "__") style.underline = !style.underline;
-    else if (part === "*" || part === "_") style.italic = !style.italic;
-    else if (part === "\n") runs.push({ t: "break" });
-    else if (/^:[a-z0-9_+-]+:$/i.test(part)) runs.push({ t: "icon", code: part.slice(1, -1) });
-    else if (part.startsWith("{{") && part.endsWith("}}")) {
-      const inner = part.slice(2, -2).trim();
-      if (inner.toLowerCase().startsWith("keyword:")) {
-        runs.push({ t: "keyword", name: inner.slice(8).trim() });
-      } else runs.push({ t: "field", name: inner });
-    } else pushText(part);
+    const toggle = STYLE_TOGGLES[part];
+    if (toggle) {
+      flags[toggle] = !flags[toggle];
+      continue;
+    }
+    const run = tokenRun(part);
+    if (run) runs.push(run);
+    else appendText(runs, part, currentStyle(flags));
   }
   return runs;
 }
