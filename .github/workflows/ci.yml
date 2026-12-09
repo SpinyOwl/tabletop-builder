@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   checks:
-    name: Checks (format, lint, types, tests)
+    name: Checks (format, lint, types, tests, coverage)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -23,7 +23,13 @@ jobs:
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm typecheck
-      - run: pnpm test
+      - name: Unit tests with coverage floors
+        run: pnpm test:coverage
+      - uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: coverage
+          retention-days: 7
 
   pr-size:
     name: PR size (max 5 large or 10 small implementation files)
