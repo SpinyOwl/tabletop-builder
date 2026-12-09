@@ -1,0 +1,16 @@
+{
+  "name": "@ttb/platform",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Platform abstraction: storage, files, fonts, dialogs for web and desktop.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@ttb/core": "workspace:*"
+  }
+}
