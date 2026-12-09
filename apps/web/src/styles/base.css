@@ -128,7 +128,7 @@ a.btn {
 .btn.primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: var(--surface);
+  color: var(--fg-on-accent);
 }
 
 .btn.small {
