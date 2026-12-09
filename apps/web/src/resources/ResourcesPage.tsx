@@ -2,6 +2,7 @@ import { Link, useParams } from "react-router";
 import { useI18n } from "../i18n/useI18n";
 import { useOpenProject } from "../state/useOpenProject";
 import { IconsSection } from "./IconsSection";
+import { KeywordsSection } from "./KeywordsSection";
 import { VariablesSection } from "./VariablesSection";
 
 /** Project resources shared by every component: variables, icons, keywords. */
@@ -23,6 +24,7 @@ export function ResourcesPage() {
       </section>
       <VariablesSection project={project} />
       <IconsSection project={project} />
+      <KeywordsSection project={project} />
     </div>
   );
 }

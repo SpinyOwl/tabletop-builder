@@ -45,6 +45,34 @@ describe("resources page", () => {
     await waitFor(async () => expect((await saved()).icons).toEqual([]));
   });
 
+  it("adds, styles, explains and deletes a keyword", async () => {
+    const { saved } = await openResources((p) => {
+      p.locales = ["ru", "en"];
+      p.defaultLocale = "ru";
+    });
+    fireEvent.change(screen.getByLabelText("Новое ключевое слово"), {
+      target: { value: " Haste " },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "+ Слово" }));
+    expect(await screen.findByText("{{keyword:Haste}}")).toBeTruthy();
+    fireEvent.click(screen.getByTitle("Курсив").querySelector("input")!);
+    fireEvent.change(screen.getByLabelText("Цвет Haste"), { target: { value: "#aa0000" } });
+    fireEvent.change(screen.getByLabelText("Подсказка Haste en"), {
+      target: { value: "Acts first" },
+    });
+    await waitFor(async () =>
+      expect((await saved()).keywords).toEqual([
+        {
+          name: "Haste",
+          style: { bold: true, italic: true, color: "#aa0000" },
+          reminder: { en: "Acts first" },
+        },
+      ]),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Удалить" }));
+    await waitFor(async () => expect((await saved()).keywords).toEqual([]));
+  });
+
   it("reports an unknown project", async () => {
     renderApp("/p/p_missing/resources");
     expect(await screen.findByText("Проект не найден.")).toBeTruthy();
