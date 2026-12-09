@@ -53,6 +53,15 @@ importers:
 
   apps/web:
     dependencies:
+      '@fontsource/noto-sans':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/noto-sans-mono':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/noto-serif':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@ttb/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -264,6 +273,15 @@ packages:
     peerDependenciesMeta:
       '@noble/hashes':
         optional: true
+
+  '@fontsource/noto-sans-mono@5.3.1':
+    resolution: {integrity: sha512-uxrJ5uV9J/5Z0B2N2Qt3XfyzH8zzmYpENXkpLqtPxLlpD12o1Ri/9ngUtPWkzqqVMy+TUOsnFW6WWAb83w9kpQ==}
+
+  '@fontsource/noto-sans@5.3.1':
+    resolution: {integrity: sha512-jCGTbYXOPiAZJXQdxQU9DXhjBxLyfd4htSC8rcy0S7KQg0jsHQ7XfCasA4Uoth4ehDe4r+dhSpFb+Jy7ZRoohA==}
+
+  '@fontsource/noto-serif@5.3.1':
+    resolution: {integrity: sha512-jcyHu5i85asa4Vy7wo80f54W1qHqc5fDon2xbxBkM3yRkVn4KEsuTAOXPmRbvTH3D7ZSASl0Hz5d7/I24yVjLA==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -1620,6 +1638,12 @@ snapshots:
       levn: 0.4.1
 
   '@exodus/bytes@1.16.0': {}
+
+  '@fontsource/noto-sans-mono@5.3.1': {}
+
+  '@fontsource/noto-sans@5.3.1': {}
+
+  '@fontsource/noto-serif@5.3.1': {}
 
   '@humanfs/core@0.19.2':
     dependencies:
