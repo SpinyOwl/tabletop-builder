@@ -17,7 +17,7 @@ export const routes: RouteObject[] = [
         children: [
           { index: true, element: <ProjectPage /> },
           { path: "c/:componentId", element: <EditorPage /> },
-          { path: "resources", element: <ResourcesPage /> },
+          { path: "resources/:section?", element: <ResourcesPage /> },
         ],
       },
       { path: "*", element: <NotFound /> },
