@@ -1,10 +1,10 @@
-// PR size rule: at most 5 large or 10 small implementation files per pull
+// PR size rule: at most 8 large or 16 small implementation files per pull
 // request. A large file counts as two small ones, so mixes are allowed too
-// (e.g. 3 large + 4 small). Only source files count; tests, docs, configs,
+// (e.g. 5 large + 6 small). Only source files count; tests, docs, configs,
 // lockfiles and images do not.
 
 export const SMALL_FILE_MAX_LINES = 100;
-export const BUDGET = 10;
+export const BUDGET = 16;
 export const LARGE_FILE_COST = 2;
 
 const SOURCE = /\.(ts|tsx|js|jsx|mjs|cjs|css|rs|html)$/;

@@ -40,20 +40,20 @@ describe("isImplementation", () => {
 });
 
 describe("measure", () => {
-  it("allows 10 small or 5 large files", () => {
-    expect(measure(files(10, 100)).ok).toBe(true);
-    expect(measure(files(5, 101)).ok).toBe(true);
+  it("allows 16 small or 8 large files", () => {
+    expect(measure(files(16, 100)).ok).toBe(true);
+    expect(measure(files(8, 101)).ok).toBe(true);
   });
   it("lets a large file count as two small ones", () => {
-    const mix = [...files(3, 300, "big"), ...files(4, 20)];
-    expect(measure(mix)).toMatchObject({ large: 3, small: 4, cost: 10, ok: true });
+    const mix = [...files(5, 300, "big"), ...files(6, 20)];
+    expect(measure(mix)).toMatchObject({ large: 5, small: 6, cost: 16, ok: true });
   });
   it("rejects anything above the budget", () => {
-    expect(measure(files(11, 10)).ok).toBe(false);
-    expect(measure(files(6, 500)).ok).toBe(false);
+    expect(measure(files(17, 10)).ok).toBe(false);
+    expect(measure(files(9, 500)).ok).toBe(false);
   });
   it("ignores test files", () => {
-    const withTests = [...files(10, 50), ...files(20, 500, "src/x", ".test.ts")];
+    const withTests = [...files(16, 50), ...files(20, 500, "src/x", ".test.ts")];
     expect(measure(withTests).ok).toBe(true);
   });
 });

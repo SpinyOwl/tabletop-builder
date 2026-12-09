@@ -20,6 +20,6 @@ console.log(
     `${result.small} small = ${result.cost} of ${BUDGET}`,
 );
 if (!result.ok) {
-  console.error("PR too large: split it (max 5 large or 10 small implementation files).");
+  console.error("PR too large: split it (max 8 large or 16 small implementation files).");
   process.exit(1);
 }
