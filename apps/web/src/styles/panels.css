@@ -23,64 +23,117 @@
   border-radius: 10px;
 }
 
-.layers ul {
+/* The outline takes at most half of the sidebar and scrolls on its own. */
+.wb-outline:not(:empty) {
+  flex: 0 1 45%;
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+}
+
+.layers {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.layers-head {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: var(--sp-2) var(--sp-2) var(--sp-1) 14px;
+}
+
+.layers-head .label {
+  flex: 1;
+  margin: 0;
+}
+
+.layers-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
   list-style: none;
   margin: 0;
-  padding: 0 0 12px;
+  padding: 0 0 var(--sp-2);
+  font-size: 0.875rem;
 }
 
-.panel-tools {
-  display: flex;
-  justify-content: flex-end;
-  gap: 2px;
-  padding: 0 8px;
-  margin-top: -30px;
-}
-
+/* Rows look like the resource tree's: same height, hover and selection. */
 .layer {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 8px;
-  font-size: 0.875rem;
-  cursor: pointer;
-  border-left: 2px solid transparent;
+  padding-block: 3px;
+  padding-right: var(--sp-2);
+  cursor: default;
+  white-space: nowrap;
 }
 
 .layer:hover {
-  background: var(--bg);
+  background: var(--surface-2);
 }
 
-.layer.selected {
+.layer[aria-selected="true"] {
   background: var(--accent-soft);
-  border-left-color: var(--accent);
+  color: var(--accent);
 }
 
 .layer.hidden .layer-name {
-  color: var(--muted);
-  text-decoration: line-through;
+  color: var(--fg-faint);
 }
 
 .layer-icon {
-  width: 16px;
-  text-align: center;
-  color: var(--muted);
-  font-family: var(--mono);
+  display: flex;
+  color: var(--fg-muted);
+}
+
+.layer[aria-selected="true"] .layer-icon {
+  color: inherit;
 }
 
 .layer-name {
   flex: 1;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .layer-bound {
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 var(--sp-1);
+  border-radius: var(--r-sm);
+  background: var(--accent-soft);
   color: var(--accent);
+  font: var(--text-xs);
+  font-family: var(--mono);
+}
+
+.layer-acts {
+  display: flex;
+  gap: 2px;
+  color: var(--fg-faint);
 }
 
 .layer .icon-btn {
   min-width: 22px;
   height: 22px;
-  font-size: 0.75rem;
+}
+
+/* Eye and lock show on hover, focus or selection; a hidden or locked layer always shows its state. */
+.layer .icon-btn:not(.on) {
+  visibility: hidden;
+}
+
+.layer:hover .icon-btn,
+.layer[aria-selected="true"] .icon-btn,
+.layer:focus-within .icon-btn {
+  visibility: visible;
+}
+
+.layer .icon-btn.on {
+  color: var(--fg-muted);
 }
