@@ -1,4 +1,4 @@
-import type { Project } from "@ttb/core";
+import type { Project, ProjectFiles } from "@ttb/core";
 
 /**
  * Everything that differs between the web build and the Tauri desktop build
@@ -69,6 +69,36 @@ export interface FileAccess {
   saveAs(suggestedName: string, data: Uint8Array, mime: string): Promise<void>;
 }
 
+/** A folder on disk the user picked; plain data, safe to keep in app state. */
+export interface FolderRef {
+  /** Key under which the platform keeps its handle to the folder. */
+  id: string;
+  /** Folder name as shown to the user. */
+  name: string;
+}
+
+/** Changes to write into a folder: files to create or replace, paths to delete. */
+export interface FolderChanges {
+  write: ProjectFiles;
+  remove: string[];
+}
+
+/** Project folders on disk. Paths are relative and use "/". */
+export interface FolderAccess {
+  /** Shows a folder picker. Resolves to undefined when cancelled. */
+  pick(): Promise<FolderRef | undefined>;
+  /**
+   * Makes sure the app may read and write the folder; may ask the user, so
+   * call it from a click. False when denied or when the folder is gone.
+   */
+  ensureAccess(folder: FolderRef): Promise<boolean>;
+  /** Every file in the folder, skipping hidden entries such as .git. */
+  read(folder: FolderRef): Promise<ProjectFiles>;
+  write(folder: FolderRef, changes: FolderChanges): Promise<void>;
+  /** Drops the kept handle; the folder on disk is untouched. */
+  forget(folder: FolderRef): Promise<void>;
+}
+
 export interface FontProvider {
   listSystemFonts(): Promise<string[]>;
 }
@@ -84,6 +114,8 @@ export interface Platform {
   assets: AssetStore;
   storage: StorageInfo;
   files: FileAccess;
+  /** Present when `capabilities.folders` is true. */
+  folders?: FolderAccess;
   fonts: FontProvider;
   dialogs: Dialogs;
 }
