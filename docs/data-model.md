@@ -4,17 +4,27 @@ Source of truth: zod schemas in `packages/core/src/model`. Types come from them;
 
 | Entity         | File           | Notes                                                                                                                                                                                    |
 | -------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Project`      | `project.ts`   | `schemaVersion`, components, decks, tables, `variables`, icons, keywords, assets, fonts, print profiles, locales.                                                                        |
+| `Project`      | `project.ts`   | `schemaVersion`, components, decks, tables, `variables`, icons, keywords, assets, fonts, print profiles, `locales` + `defaultLocale`, `translationTable`.                                |
 | `Component`    | `component.ts` | `kind` (card, character, board, token, sheet, box), size/radius/bleed/safe in mm, `face`/`back` groups, `extends` + `patches` for variants, `parts` and `joints` (rotate, slide).        |
 | `Node`         | `node.ts`      | group, rect, ellipse, path, text, image, gear, grid, `repeat`, dieline. Shared: transform, mask (`alpha`/`subtract`), `effects`, `export` flags (print, digital, guide, lowInk), `bind`. |
-| `RichText`     | `richtext.ts`  | Runs: text with style, `:icon:`, `{{keyword:X}}`, `{{field}}`, break. `parseRichText` turns cell markup into runs.                                                                       |
+| `RichText`     | `richtext.ts`  | Runs: text with style, `:icon:`, `{{keyword:X}}`, `{{t:key}}` (translation), `{{field}}`, break. `parseRichText` turns cell markup into runs.                                            |
 | `Binding`      | `binding.ts`   | `template` (`{{name}}`), `lookup` (lookup table by key), `expr` (advanced), `when` (condition builder).                                                                                  |
 | `Table`        | `data.ts`      | Typed columns, rows, optional `key` (lookup table), `source` (local, csv, xlsx, Google Sheet link), `trash`.                                                                             |
 | `Deck`         | `data.ts`      | Template × table; `templateColumn`, `countColumn`, `filter`, `overrides` (row → node → patch).                                                                                           |
-| `PrintProfile` | `print.ts`     | Paper, margins, gap, bleed, marks, duplex with offset, variant (full, lowInk, bw), RGB/CMYK, DPI, file name pattern.                                                                     |
+| `PrintProfile` | `print.ts`     | Paper, margins, gap, bleed, marks, duplex with offset, variant (full, lowInk, bw), RGB/CMYK, DPI, `locales` (default, all or a list), file name pattern.                                 |
 | `Asset`        | `project.ts`   | Image or font addressed by SHA-256.                                                                                                                                                      |
 
 Variable lookup for `{{x}}`: this card's override → row column → project variable. System variables start with `$` (`$index`, `$copy`, `$total`, `$date`). `{{row.x}}` and `{{project.x}}` are explicit.
+
+## Content languages
+
+- `Project.locales` lists the content languages; `defaultLocale` is the fallback.
+- Translatable columns are named `Name@en`, `Name@ru`. `{{Name}}` reads the column of the current language, then `Name@<default>`, then a plain `Name` column.
+- Short shared phrases live in the translation table (`Project.translationTable`): a key column plus one column per language code, used as `{{t:ui.attack}}`.
+- Variables and keyword reminders hold `Localized` values (`"Ashes"` or `{ "en": "Ashes", "ru": "Пепел" }`).
+- `PrintProfile.locales` picks the export languages; `{{$locale}}` goes into file names.
+- `packages/core/src/locale` resolves values (`cellValue`, `translate`, `resolveLocalized`) with a `missing` flag, and `untranslatedCells` lists gaps for the warnings panel. Text overflow per language is reported by the renderer's text layout.
+- The preview language is editor state, not part of the document.
 
 ## Versions and migrations
 
