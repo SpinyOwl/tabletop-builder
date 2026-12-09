@@ -45,6 +45,11 @@ describe("layers panel", () => {
     expect(items(tree)[0]!.textContent).not.toBe(firstName);
   });
 
+  it("shows the bound field as a chip", async () => {
+    const tree = await openEditor();
+    expect(within(tree).getByText("{Name}")).toBeTruthy();
+  });
+
   it("says when the component has no back", async () => {
     await openEditor();
     act(() => useEditor.getState().setSide("back"));
