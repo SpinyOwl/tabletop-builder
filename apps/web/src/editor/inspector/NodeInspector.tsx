@@ -1,0 +1,186 @@
+import { findParent, type GroupNode, type Node } from "@ttb/core";
+import { useI18n } from "../../i18n/useI18n";
+import { getPath } from "../commands";
+import { CheckField, ColorField, NumberField, Section, SelectField, TextField } from "../fields";
+import { EffectsSection, SizeFields, TypeSections } from "./TypeSections";
+import type { Setter } from "./types";
+
+const EXPORT_FLAGS = ["print", "digital", "guide", "lowInk"] as const;
+
+/** Value of a path shared by all nodes, or undefined when they differ. */
+type Common = (path: string) => unknown;
+
+function commonOf(nodes: Node[]): Common {
+  return (path) => {
+    const v = getPath(nodes[0]!, path);
+    return nodes.every((x) => getPath(x, path) === v) ? v : undefined;
+  };
+}
+
+interface SectionProps {
+  nodes: Node[];
+  common: Common;
+  set: Setter;
+}
+
+function TransformSection({ nodes, common, set }: SectionProps) {
+  const { t } = useI18n();
+  const n = nodes[0]!;
+  const multi = nodes.length > 1;
+  const hasStyle = nodes.every((x) => "style" in x);
+  return (
+    <Section title={multi ? t("editor.selected", { count: nodes.length }) : t(`node.${n.type}`)}>
+      {!multi && (
+        <TextField
+          label={t("common.name")}
+          value={n.name ?? ""}
+          onChange={(v) => set("name", v || undefined)}
+        />
+      )}
+      <div className="f-pair">
+        <NumberField
+          label="X"
+          unit="mm"
+          value={common("transform.x") as number | undefined}
+          onChange={(v) => set("transform.x", v)}
+        />
+        <NumberField
+          label="Y"
+          unit="mm"
+          value={common("transform.y") as number | undefined}
+          onChange={(v) => set("transform.y", v)}
+        />
+      </div>
+      {!multi && <SizeFields node={n} set={set} />}
+      <div className="f-pair">
+        <NumberField
+          label={t("editor.rotate")}
+          unit="°"
+          step={1}
+          value={common("transform.rotate") as number | undefined}
+          onChange={(v) => set("transform.rotate", v)}
+        />
+        <NumberField
+          label={t("editor.opacity")}
+          unit="%"
+          step={5}
+          min={0}
+          max={100}
+          value={
+            hasStyle ? ((common("style.opacity") as number | undefined) ?? 1) * 100 : undefined
+          }
+          onChange={(v) => hasStyle && set("style.opacity", Math.min(1, Math.max(0, v / 100)))}
+        />
+      </div>
+    </Section>
+  );
+}
+
+function StyleSection({ nodes, common, set }: SectionProps) {
+  const { t } = useI18n();
+  const n = nodes[0]!;
+  return (
+    <Section title={t("editor.style")}>
+      <ColorField
+        label={t("editor.fill")}
+        value={common("style.fill") as string | undefined}
+        onChange={(v) => set("style.fill", v)}
+      />
+      <ColorField
+        label={t("editor.stroke")}
+        value={common("style.stroke") as string | undefined}
+        onChange={(v) => set("style.stroke", v)}
+      />
+      <div className="f-pair">
+        <NumberField
+          label={t("editor.strokeWidth")}
+          unit="mm"
+          step={0.1}
+          min={0}
+          value={common("style.strokeWidth") as number | undefined}
+          placeholder="0.25"
+          onChange={(v) => set("style.strokeWidth", Math.max(0, v))}
+        />
+        {n.type === "rect" && (
+          <NumberField
+            label={t("editor.radius")}
+            unit="mm"
+            min={0}
+            value={common("style.radius") as number | undefined}
+            placeholder="0"
+            onChange={(v) => set("style.radius", Math.max(0, v))}
+          />
+        )}
+      </div>
+    </Section>
+  );
+}
+
+function MaskSection({ node: n, siblings, set }: { node: Node; siblings: Node[]; set: Setter }) {
+  const { t } = useI18n();
+  return (
+    <Section title={t("editor.mask")}>
+      <SelectField
+        label={t("editor.maskShape")}
+        value={n.mask ?? ""}
+        options={[
+          { value: "", label: "—" },
+          ...siblings.map((s) => ({ value: s.id, label: s.name || t(`node.${s.type}`) })),
+        ]}
+        onChange={(v) => set("mask", v || undefined)}
+      />
+      {n.mask && (
+        <SelectField
+          label={t("editor.maskMode")}
+          value={n.maskMode}
+          options={[
+            { value: "alpha", label: t("mask.alpha") },
+            { value: "subtract", label: t("mask.subtract") },
+          ]}
+          onChange={(v) => set("maskMode", v)}
+        />
+      )}
+    </Section>
+  );
+}
+
+function ExportSection({ common, set }: Omit<SectionProps, "nodes">) {
+  const { t } = useI18n();
+  return (
+    <Section title={t("editor.export")}>
+      <div className="f-checks">
+        {EXPORT_FLAGS.map((k) => (
+          <CheckField
+            key={k}
+            label={t(`flag.${k}`)}
+            checked={!!common(`export.${k}`)}
+            onChange={(v) => set(`export.${k}`, v)}
+          />
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+interface Props {
+  root: GroupNode;
+  nodes: Node[];
+  set: Setter;
+}
+
+export function NodeInspector({ root, nodes, set }: Props) {
+  const n = nodes[0]!;
+  const single = nodes.length === 1;
+  const common = commonOf(nodes);
+  const siblings = findParent(root, n.id)?.parent.children.filter((s) => s.id !== n.id) ?? [];
+  return (
+    <div className="inspector">
+      <TransformSection nodes={nodes} common={common} set={set} />
+      {nodes.every((x) => "style" in x) && <StyleSection nodes={nodes} common={common} set={set} />}
+      {single && <TypeSections node={n} set={set} />}
+      {single && siblings.length > 0 && <MaskSection node={n} siblings={siblings} set={set} />}
+      {single && <EffectsSection node={n} set={set} />}
+      <ExportSection common={common} set={set} />
+    </div>
+  );
+}
