@@ -3,6 +3,7 @@ import type { RenderContext } from "./context";
 import { effectFilter } from "./effects";
 import { h, num, type SvgEl } from "./el";
 import { NODE_RENDERERS } from "./render-nodes";
+import { renderTextOnPath, textPathOf } from "./render-text-path";
 import { Defs, isIncluded, boundString, transformAttr, type RenderState } from "./state";
 
 export { isIncluded } from "./state";
@@ -57,11 +58,26 @@ function applyMask(el: SvgEl, child: Node, group: GroupNode, s: RenderState): Sv
   return h("g", { mask: `url(#${id})` }, el);
 }
 
+/** Text on a sibling path follows the path's transform instead of its own. */
+function renderChild(child: Node, group: GroupNode, s: RenderState): SvgEl | null {
+  const path = textPathOf(child, group);
+  if (!path || child.type !== "text") return renderNode(child, s);
+  if (!isIncluded(child, s.ctx) || isHiddenByData(child, s)) return null;
+  return h(
+    "g",
+    {
+      transform: transformAttr(path),
+      "data-node-id": s.ctx.target === "editor" ? child.id : undefined,
+    },
+    renderTextOnPath(child, path, s),
+  );
+}
+
 function renderChildren(group: GroupNode, s: RenderState): SvgEl {
   const masks = maskIds(group);
   const out: SvgEl[] = [];
   for (const child of group.children) {
-    const el = masks.has(child.id) ? maskGhost(child, s) : renderNode(child, s);
+    const el = masks.has(child.id) ? maskGhost(child, s) : renderChild(child, group, s);
     if (!el) continue;
     out.push(masks.has(child.id) ? el : applyMask(el, child, group, s));
   }
