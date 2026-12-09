@@ -14,7 +14,7 @@ export function Icon({ of: Glyph, size = 16 }: { of: LucideIcon; size?: number }
 }
 
 /** Expand/collapse chevron of a tree row; empty space for a leaf keeps labels aligned. */
-export function Twisty({ open, onToggle }: { open?: boolean; onToggle(): void }) {
+export function Twisty({ open, onToggle }: { open?: boolean | undefined; onToggle(): void }) {
   return (
     <span
       className="tree-twisty"
