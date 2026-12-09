@@ -52,7 +52,6 @@ export function EditorPage() {
 function Editor({ componentId }: { componentId: string }) {
   const store = useProjectStore();
   const project = useStore(store, (s) => s.project)!;
-  const { t } = useI18n();
   const component = getComponent(project, componentId)!;
   const renderCtx = useRenderContext(project);
   const placeImage = usePlaceImage(component);
@@ -70,7 +69,6 @@ function Editor({ componentId }: { componentId: string }) {
   return (
     <div className="editor">
       <Slot name="outline">
-        <h2 className="label pad">{t("editor.layers")}</h2>
         <LayersPanel componentId={componentId} />
       </Slot>
       <section className="stage">
