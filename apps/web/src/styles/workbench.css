@@ -172,6 +172,28 @@
   font-size: 0.75rem;
 }
 
+/* A folder tab drawn in CSS, in the muted tone of the twisty. */
+.tree-folder::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 9px;
+  margin-right: 6px;
+  border: 1.5px solid var(--muted);
+  border-radius: 1px 3px 2px 2px;
+  border-top-width: 3px;
+  vertical-align: -1px;
+}
+
+.tree-row[draggable="true"] {
+  cursor: grab;
+}
+
+.tree-row.drop-target {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
 .wb-tabs {
   display: flex;
   flex: none;

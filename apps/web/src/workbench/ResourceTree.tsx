@@ -13,6 +13,7 @@ import { Toast } from "../ui/Toast";
 import { Tree } from "../ui/Tree";
 import { TreeMenu, type MenuCommands } from "./TreeMenu";
 import { useResourceActions } from "./useResourceActions";
+import { categoriesByKey, useTreeDrag } from "./useTreeDrag";
 import { useTabs } from "./tabsStore";
 import { useStoredSet } from "./useStoredSet";
 
@@ -64,6 +65,19 @@ export function ResourceTree({ project }: { project: Project }) {
   const [menu, setMenu] = useState<Menu | null>(null);
   const [renaming, setRenaming] = useState<string | undefined>();
   const actions = useResourceActions(project);
+  const categories = useMemo(() => categoriesByKey(nodes), [nodes]);
+  const dragProps = useTreeDrag(categories, (dragged, target) => {
+    actions.folders.move(dragged, target.folder);
+    setExpanded(target.key, true);
+  });
+
+  const newFolder = (node: TreeNode) => {
+    const category = categories.get(node.key);
+    if (!category) return;
+    const id = actions.folders.add(category, node.folder);
+    setExpanded(node.key, true);
+    setRenaming(`folder:${id}`);
+  };
 
   const open = (node: TreeNode, pin = false) => {
     const path = node.ref ? pathOf(node.ref) : categoryTabPath(node.category);
@@ -75,7 +89,18 @@ export function ResourceTree({ project }: { project: Project }) {
     void navigate(`/p/${project.id}/${path}`);
   };
 
-  const commandsFor = (node: TreeNode, ref: ResourceRef): MenuCommands => ({
+  const commandsFor = (node: TreeNode): MenuCommands => {
+    if (node.ref) return resourceCommands(node, node.ref);
+    const folder = node.folder;
+    if (folder === undefined) return { newFolder: () => newFolder(node) };
+    return {
+      newFolder: () => newFolder(node),
+      rename: () => setRenaming(node.key),
+      remove: () => actions.folders.remove(folder, node.label),
+    };
+  };
+
+  const resourceCommands = (node: TreeNode, ref: ResourceRef): MenuCommands => ({
     open: pathOf(ref) === undefined ? undefined : () => open(node),
     rename: () => setRenaming(node.key),
     duplicate: DUPLICABLE.has(ref.kind) ? () => actions.duplicate(ref) : undefined,
@@ -90,16 +115,19 @@ export function ResourceTree({ project }: { project: Project }) {
   });
 
   const onRowKey = (e: KeyboardEvent, node: TreeNode) => {
-    if (!node.ref) return;
-    if (e.key === "F2") setRenaming(node.key);
-    else if (e.key === "Delete") actions.remove(node.ref, node.label);
-    else return;
+    const commands = commandsFor(node);
+    const command =
+      e.key === "F2" ? commands.rename : e.key === "Delete" ? commands.remove : undefined;
+    if (!command) return;
     e.preventDefault();
+    command();
   };
 
   const finishRename = (node: TreeNode, name: string | undefined) => {
-    if (node.ref && name !== undefined) actions.rename(node.ref, name);
     setRenaming(undefined);
+    if (name === undefined) return;
+    if (node.ref) actions.rename(node.ref, name);
+    else if (node.folder) actions.folders.rename(node.folder, name);
   };
 
   return (
@@ -113,7 +141,8 @@ export function ResourceTree({ project }: { project: Project }) {
         onOpen={(node) => open(node)}
         onPin={(node) => open(node, true)}
         onRowKey={onRowKey}
-        onMenu={(node, at) => node.ref && setMenu({ node, at })}
+        onMenu={(node, at) => setMenu({ node, at })}
+        rowProps={dragProps}
         renderRow={(node) =>
           node.key === renaming ? (
             <RenameInput node={node} onDone={(name) => finishRename(node, name)} />
@@ -122,11 +151,11 @@ export function ResourceTree({ project }: { project: Project }) {
           )
         }
       />
-      {menu?.node.ref && (
+      {menu && (
         <TreeMenu
           node={menu.node}
           at={menu.at}
-          commands={commandsFor(menu.node, menu.node.ref)}
+          commands={commandsFor(menu.node)}
           onClose={() => setMenu(null)}
         />
       )}
@@ -163,10 +192,16 @@ function RenameInput({ node, onDone }: { node: TreeNode; onDone(name?: string): 
   );
 }
 
+/** Resources in a subtree, not counting folders. */
+function countResources(node: TreeNode): number {
+  return node.children.reduce((n, c) => n + (c.folder ? countResources(c) : 1), 0);
+}
+
 function ResourceRow({ node }: { node: TreeNode }) {
   const { t } = useI18n();
+  if (node.folder) return <span className="tree-label tree-folder">{node.label}</span>;
   if (!node.category) return <span className="tree-label">{node.label}</span>;
-  const count = node.children.length;
+  const count = countResources(node);
   return (
     <>
       <span className={count ? "tree-label" : "tree-label muted"}>

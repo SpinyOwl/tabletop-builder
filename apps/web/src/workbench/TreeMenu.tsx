@@ -2,16 +2,20 @@ import { useEffect, useRef, useState } from "react";
 import type { ResourceRef, TreeNode } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
 
+type Command = (() => void) | undefined;
+
+/** What a row offers; missing commands are left out of the menu. */
 export interface MenuCommands {
-  open?: (() => void) | undefined;
-  rename(): void;
-  duplicate?: (() => void) | undefined;
-  usages(): ResourceRef[];
-  copyReference(): void;
-  remove(): void;
+  open?: Command;
+  newFolder?: Command;
+  rename?: Command;
+  duplicate?: Command;
+  usages?: (() => ResourceRef[]) | undefined;
+  copyReference?: Command;
+  remove?: Command;
   /** Opens a resource found by "find usages". */
-  show(ref: ResourceRef): void;
-  labelOf(ref: ResourceRef): string;
+  show?: (ref: ResourceRef) => void;
+  labelOf?: (ref: ResourceRef) => string;
 }
 
 interface Props {
@@ -38,7 +42,7 @@ export function TreeMenu({ node, at, commands, onClose }: Props) {
     command();
     onClose();
   };
-  const item = (label: string, command: (() => void) | undefined, hint?: string) =>
+  const item = (label: string, command: Command, hint?: string) =>
     command && (
       <li role="none" key={label}>
         <button type="button" role="menuitem" className="menu-item" onClick={run(command)}>
@@ -55,21 +59,24 @@ export function TreeMenu({ node, at, commands, onClose }: Props) {
             {t("tree.unused")}
           </li>,
         ]
-      : usages.map((u) => item(commands.labelOf(u), () => commands.show(u)))
+      : usages.map((u) => item(commands.labelOf?.(u) ?? u.id, () => commands.show?.(u)))
     : [
         item(t("common.open"), commands.open),
+        item(t("tree.newFolder"), commands.newFolder),
         item(t("tree.rename"), commands.rename, "F2"),
         item(t("tree.duplicate"), commands.duplicate),
-        <li role="none" key="usages">
-          <button
-            type="button"
-            role="menuitem"
-            className="menu-item"
-            onClick={() => setUsages(commands.usages())}
-          >
-            {t("tree.findUsages")}
-          </button>
-        </li>,
+        commands.usages && (
+          <li role="none" key="usages">
+            <button
+              type="button"
+              role="menuitem"
+              className="menu-item"
+              onClick={() => setUsages(commands.usages?.() ?? [])}
+            >
+              {t("tree.findUsages")}
+            </button>
+          </li>
+        ),
         item(t("tree.copyReference"), commands.copyReference),
         item(t("common.delete"), commands.remove, "Del"),
       ];

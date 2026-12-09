@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useRef, useState, type KeyboardEvent, type LiHTMLAttributes, type ReactNode } from "react";
 import { treeKeyMove, visibleRows, type TreeLike } from "./treeNav";
 
 interface Props<T extends TreeLike<T>> {
@@ -16,12 +16,14 @@ interface Props<T extends TreeLike<T>> {
   onRowKey?(e: KeyboardEvent, node: T): void;
   /** Right click or the context-menu key on a row. */
   onMenu?(node: T, at: { x: number; y: number }): void;
+  /** Extra attributes for a row, e.g. drag and drop handlers. */
+  rowProps?(node: T): LiHTMLAttributes<HTMLLIElement>;
 }
 
 /** An ARIA tree with one tab stop; arrows move and expand, Enter opens. */
 export function Tree<T extends TreeLike<T>>(props: Props<T>) {
   const { label, nodes, expanded, onToggle, activeKey, onOpen, onPin, renderRow } = props;
-  const { onRowKey, onMenu } = props;
+  const { onRowKey, onMenu, rowProps } = props;
   const rows = visibleRows(nodes, expanded);
   const [focused, setFocused] = useState<string | undefined>();
   const tabStop = rows.some((r) => r.node.key === focused) ? focused : rows[0]?.node.key;
@@ -54,8 +56,10 @@ export function Tree<T extends TreeLike<T>>(props: Props<T>) {
       {rows.map(({ node, level }) => {
         const branch = node.children.length > 0;
         const open = expanded.has(node.key);
+        const extra = rowProps?.(node) ?? {};
         return (
           <li
+            {...extra}
             key={node.key}
             ref={(el) =>
               void (el ? items.current.set(node.key, el) : items.current.delete(node.key))
@@ -65,16 +69,15 @@ export function Tree<T extends TreeLike<T>>(props: Props<T>) {
             aria-expanded={branch ? open : undefined}
             aria-selected={node.key === activeKey}
             tabIndex={node.key === tabStop ? 0 : -1}
-            className="tree-row"
+            className={extra.className ? `tree-row ${extra.className}` : "tree-row"}
             style={{ paddingLeft: level * 12 }}
             onFocus={() => setFocused(node.key)}
             onKeyDown={(e) => onKey(e, node)}
             onClick={() => onOpen(node)}
             onDoubleClick={() => onPin(node)}
             onContextMenu={(e) => {
-              if (!onMenu) return;
               e.preventDefault();
-              onMenu(node, { x: e.clientX, y: e.clientY });
+              onMenu?.(node, { x: e.clientX, y: e.clientY });
             }}
           >
             <span

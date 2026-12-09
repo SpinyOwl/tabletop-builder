@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { createProject, type Project } from "@ttb/core";
+import { createFolder, createProject, moveToFolder, type Project } from "@ttb/core";
 import { createMemoryPlatform } from "@ttb/platform";
 import { stubLayoutApis } from "../test/layout";
 import { renderApp } from "../test/renderApp";
@@ -89,5 +89,57 @@ describe("resource tree actions", () => {
     await waitFor(async () => expect((await saved()).components).toEqual([]));
     fireEvent.click(within(screen.getByRole("status")).getByRole("button", { name: "Отменить" }));
     await waitFor(async () => expect((await saved()).components).toHaveLength(1));
+  });
+
+  it("adds a folder from a category's menu and names it in place", async () => {
+    const { components, menuFor, saved } = await openTree();
+    fireEvent.click(within(menuFor(components())).getByRole("menuitem", { name: "Новая папка" }));
+    const input = await screen.findByLabelText("Новое имя");
+    expect(input).toHaveProperty("value", "Новая папка");
+    fireEvent.change(input, { target: { value: "Cards" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    await waitFor(async () =>
+      expect((await saved()).folders).toMatchObject([{ category: "components", name: "Cards" }]),
+    );
+  });
+
+  it("drags a resource into a folder and back to the category", async () => {
+    let folderId = "";
+    const { tree, componentRow, components, saved } = await openTree((p) => {
+      folderId = createFolder(p, "components", "Cards").id;
+    });
+    const dataTransfer = { setData: () => undefined, effectAllowed: "" };
+    const drag = (from: HTMLElement, to: HTMLElement) => {
+      fireEvent.dragStart(from, { dataTransfer });
+      fireEvent.dragOver(to, { dataTransfer });
+      expect(to.className).toContain("drop-target");
+      fireEvent.drop(to, { dataTransfer });
+    };
+    drag(componentRow("Deck template"), within(tree).getByRole("treeitem", { name: "Cards" }));
+    await waitFor(async () => expect((await saved()).components[0]?.folder).toBe(folderId));
+    drag(componentRow("Deck template"), components());
+    await waitFor(async () => expect((await saved()).components[0]?.folder).toBeUndefined());
+  });
+
+  it("does not drop a resource into another category", async () => {
+    const { tree, componentRow } = await openTree();
+    const decks = within(tree).getByRole("treeitem", { name: /^Колоды/ });
+    fireEvent.dragStart(componentRow("Deck template"), {
+      dataTransfer: { setData: () => undefined },
+    });
+    fireEvent.dragOver(decks);
+    expect(decks.className).not.toContain("drop-target");
+  });
+
+  it("deletes a folder and keeps what it held", async () => {
+    const { tree, componentRow, saved } = await openTree((p) => {
+      const folder = createFolder(p, "components", "Cards");
+      moveToFolder(p, { kind: "component", id: p.components[0]!.id }, folder.id);
+    });
+    fireEvent.click(within(tree).getByRole("treeitem", { name: "Cards" }).firstChild!);
+    expect(componentRow("Deck template")).toBeTruthy();
+    fireEvent.keyDown(within(tree).getByRole("treeitem", { name: "Cards" }), { key: "Delete" });
+    await waitFor(async () => expect((await saved()).folders).toEqual([]));
+    expect((await saved()).components).toHaveLength(1);
   });
 });
