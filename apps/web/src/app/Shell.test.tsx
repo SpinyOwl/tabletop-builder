@@ -9,9 +9,9 @@ afterEach(() => {
 });
 
 describe("shell", () => {
-  it("shows the start page with the settings menus and the build in the footer", () => {
+  it("shows the library page with the settings menus and the build in the footer", () => {
     renderApp();
-    expect(screen.getByRole("heading", { level: 1, name: "Tabletop Builder" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "Проекты" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Язык" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Тема" })).toBeTruthy();
     expect(screen.getByRole("contentinfo").textContent).toMatch(/0\.0\.0 · local · web/);
