@@ -1,13 +1,18 @@
 import {
+  corruptAssets,
   newId,
   packProject,
   projectFileName,
   TTB_EXTENSION,
   TTB_MIME,
   unpackProject,
+  type Generator,
   type Project,
 } from "@ttb/core";
 import type { Platform } from "@ttb/platform";
+
+/** Recorded in every written project, so a newer app can tell who wrote it. */
+export const GENERATOR: Generator = { name: "Tabletop Builder", version: __APP_VERSION__ };
 
 /** Writes a project and its assets to a .ttb file via the platform. */
 export async function exportProjectFile(platform: Platform, project: Project): Promise<void> {
@@ -16,7 +21,11 @@ export async function exportProjectFile(platform: Platform, project: Project): P
     const bytes = await platform.assets.get(a.id);
     if (bytes) assets.set(a.id, bytes);
   }
-  await platform.files.saveAs(projectFileName(project), packProject(project, assets), TTB_MIME);
+  await platform.files.saveAs(
+    projectFileName(project),
+    packProject(project, assets, GENERATOR),
+    TTB_MIME,
+  );
 }
 
 export interface ImportResult {
@@ -27,13 +36,18 @@ export interface ImportResult {
 
 /**
  * Reads a .ttb into the local store. A project whose id already exists is
- * imported as a copy so nothing local is overwritten.
+ * imported as a copy so nothing local is overwritten. Assets whose bytes do
+ * not match their SHA-256 are skipped and reported as missing.
  */
 export async function importProjectFile(
   platform: Platform,
   data: Uint8Array,
 ): Promise<ImportResult> {
   const { project, assets, missing } = unpackProject(data);
+  for (const id of await corruptAssets(assets)) {
+    assets.delete(id);
+    missing.push(id);
+  }
   for (const [id, bytes] of assets) {
     if (!(await platform.assets.has(id))) await platform.assets.put(id, bytes);
   }
