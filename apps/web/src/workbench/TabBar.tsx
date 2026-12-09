@@ -1,13 +1,24 @@
 import { useEffect, type MouseEvent } from "react";
 import { useLocation, useNavigate } from "react-router";
 import type { Project } from "@ttb/core";
+import { LayoutDashboard, X, type LucideIcon } from "lucide-react";
 import { useI18n } from "../i18n/useI18n";
+import { resourceTabAt } from "../resources/resourceTabs";
+import { Icon } from "../ui/Icon";
 import { cycleTab, tabTitle } from "./tabs";
 import { useTabs } from "./tabsStore";
+import { CATEGORY_ICONS, RESOURCE_ICONS } from "./treeIcons";
 
 /** Path of the work area inside the project, as tabs store it. */
 function activePath(pathname: string, projectId: string): string {
   return pathname.slice(`/p/${projectId}`.length).replace(/^\/|\/$/g, "");
+}
+
+/** Kind icon of a tab: the overview, a component editor or a resource tab. */
+function tabIcon(path: string): LucideIcon {
+  if (path.startsWith("c/")) return RESOURCE_ICONS.component;
+  const tab = resourceTabAt(path);
+  return tab ? CATEGORY_ICONS[tab] : LayoutDashboard;
 }
 
 /** Open editors of the project; follows the URL, so every tab keeps its own link. */
@@ -61,6 +72,7 @@ export function TabBar({ project }: { project: Project }) {
           onDoubleClick={() => open(tab.path, true)}
           onAuxClick={(e) => onAuxClick(e, tab.path)}
         >
+          <Icon of={tabIcon(tab.path)} size={14} />
           <span className="wb-tab-title">{tabTitle(project, tab.path, t)}</span>
           <button
             type="button"
@@ -71,7 +83,7 @@ export function TabBar({ project }: { project: Project }) {
               closeAndFollow(tab.path);
             }}
           >
-            ×
+            <Icon of={X} size={14} />
           </button>
         </div>
       ))}
