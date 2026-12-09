@@ -29,6 +29,10 @@ Field lookup for `{{x}}` (`cardField` in `packages/core/src/data/cardFields.ts`)
 
 The `expr` binding and the "advanced" deck filter use a small language parsed by `parseExpr` (`packages/core/src/data/expr`) into a tree that `evaluate` walks; no JavaScript runs. Fields are bare names (`cost`, `row.Name`, `$index`, Cyrillic allowed) or `[Name with spaces]`; literals are numbers, `"text"`/`'text'`, `true`, `false`, `null`. Operators, loosest first: `or`/`||`, `and`/`&&`, `not`/`!`, comparisons `= == != < <= > >= contains` (not chained), `+ -`, `* / %`, unary `-`. Comparisons and arithmetic treat both sides as numbers when both read as numbers (`"4,5"` counts), else as text; `+` then joins text; `contains` ignores case. A missing field is `null`; `null`, `""`, `0` and `false` are false. Errors are `ExprError` with the position. The condition builder (`when`) is checked by `conditionsHold` with the same comparison rules.
 
+## Bindings on a card
+
+`evaluateBinding(binding, scope)` (`packages/core/src/data/bindings.ts`) gives a bound property's value on one card: `template` fills `{{field}}` and `{{t:key}}` (unknown placeholders stay), `lookup` fills its key template then reads the lookup table, `expr` evaluates (a broken one gives undefined, so the designed value stays), `when` gives true/false. In `@ttb/render-svg`, `cardContext(base, scope)` wires this into a `RenderContext`; any bound path other than `text`, `visible` and `count` (e.g. `style.fill`, `w`, `asset`) is set on a shallow copy of the node before it renders, numbers stay numbers, and a bound image may name an asset by file name.
+
 ## Content languages
 
 - `Project.locales` lists the content languages; `defaultLocale` is the fallback.
