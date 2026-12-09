@@ -9,6 +9,7 @@ import { useAddResources } from "../project/useAddResources";
 import { exportProjectFile } from "../state/files";
 import { Icon } from "../ui/Icon";
 import { useDismiss } from "../ui/useDismiss";
+import { LanguagesDialog } from "./LanguagesDialog";
 
 interface MenuItem {
   label: string;
@@ -121,6 +122,10 @@ export function TreeHeader({
         label={t("tree.projectMenu")}
         items={[
           { label: t("tree.overview"), run: () => navigate(`/p/${project.id}`) },
+          {
+            label: t("tree.languages"),
+            run: () => setDialog(<LanguagesDialog onClose={() => setDialog(null)} />),
+          },
           { label: t("library.export"), run: () => exportProjectFile(platform, project) },
         ]}
       />
