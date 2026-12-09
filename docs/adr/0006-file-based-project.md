@@ -1,6 +1,6 @@
 # 0006. Project as a folder of files; `.ttb` = zip of that folder
 
-- Status: Accepted, planned
+- Status: Accepted, in progress (core format done)
 - Date: 2026-12-09
 
 ## Context
