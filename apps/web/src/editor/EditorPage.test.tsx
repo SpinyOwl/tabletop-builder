@@ -2,22 +2,11 @@ import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { createProject } from "@ttb/core";
 import { createMemoryPlatform } from "@ttb/platform";
+import { stubLayoutApis } from "../test/layout";
 import { renderApp } from "../test/renderApp";
 import { useEditor } from "./editorStore";
 
-beforeAll(() => {
-  globalThis.ResizeObserver ??= class {
-    observe() {
-      /* jsdom has no layout */
-    }
-    unobserve() {
-      /* jsdom has no layout */
-    }
-    disconnect() {
-      /* jsdom has no layout */
-    }
-  } as unknown as typeof ResizeObserver;
-});
+beforeAll(stubLayoutApis);
 
 afterEach(() => {
   cleanup();
