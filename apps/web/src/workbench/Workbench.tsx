@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Link, NavLink, Outlet, useParams } from "react-router";
 import { useStore } from "zustand";
 import type { Project } from "@ttb/core";
@@ -8,12 +8,14 @@ import { useProjectStore } from "../state/context";
 import { useOpenProject } from "../state/useOpenProject";
 import { readSetting, writeSetting } from "../app/settings";
 import { HistoryButtons } from "./HistoryButtons";
+import { CommandPalette } from "./CommandPalette";
 import { ProblemsPanel } from "./ProblemsPanel";
 import { useProblems } from "./problemText";
 import { ResourceTree } from "./ResourceTree";
 import { Sidebar } from "./Sidebar";
 import { SlotsContext } from "./slotsContext";
 import { TabBar } from "./TabBar";
+import { usePalette } from "./usePalette";
 
 /** The open project's window: top bar, project sidebar, the active view, status bar. */
 export function Workbench() {
@@ -39,10 +41,12 @@ function WorkbenchLayout({ project }: { project: Project }) {
   const [outline, setOutline] = useState<HTMLElement | null>(null);
   const [properties, setProperties] = useState<HTMLElement | null>(null);
   const [problemsOpen, setProblemsOpen] = useState(() => readSetting(PROBLEMS_KEY) === "open");
-  const toggleProblems = (open: boolean) => {
+  const toggleProblems = useCallback((open: boolean) => {
     setProblemsOpen(open);
     writeSetting(PROBLEMS_KEY, open ? "open" : "closed");
-  };
+  }, []);
+  const showProblems = useCallback(() => toggleProblems(true), [toggleProblems]);
+  const palette = usePalette(project, showProblems);
   return (
     <SlotsContext value={{ outline, properties }}>
       <div className="workbench">
@@ -69,6 +73,7 @@ function WorkbenchLayout({ project }: { project: Project }) {
             <div className="wb-slot" ref={setProperties} />
           </Sidebar>
         </div>
+        {palette.open && <CommandPalette items={palette.items} onClose={palette.close} />}
         <WorkbenchStatus project={project} onProblems={() => toggleProblems(!problemsOpen)} />
       </div>
     </SlotsContext>
