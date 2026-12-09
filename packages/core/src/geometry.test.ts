@@ -1,0 +1,51 @@
+import { describe, expect, it } from "vitest";
+import { createGroup, createNode } from "./model/factory";
+import { gridSize, nodeBounds, nodeSize, snap } from "./geometry";
+
+const T = (x: number, y: number, rotate = 0) => ({ x, y, rotate, scaleX: 1, scaleY: 1 });
+
+describe("geometry", () => {
+  it("bounds of a translated rect", () => {
+    expect(nodeBounds(createNode({ type: "rect", w: 10, h: 4, transform: T(2, 3) }))).toEqual({
+      x: 2,
+      y: 3,
+      w: 10,
+      h: 4,
+    });
+  });
+
+  it("bounds of a rect rotated 90° around its centre", () => {
+    const b = nodeBounds(createNode({ type: "rect", w: 10, h: 4, transform: T(0, 0, 90) }));
+    expect(b.x).toBeCloseTo(3);
+    expect(b.y).toBeCloseTo(-3);
+    expect(b.w).toBeCloseTo(4);
+    expect(b.h).toBeCloseTo(10);
+  });
+
+  it("group size covers its children", () => {
+    const g = createGroup([
+      createNode({ type: "rect", w: 5, h: 5, transform: T(10, 0) }),
+      createNode({ type: "ellipse", w: 2, h: 2, transform: T(0, 20) }),
+    ]);
+    expect(nodeSize(g)).toEqual({ w: 15, h: 22 });
+  });
+
+  it("repeat row width", () => {
+    const pip = createNode({ type: "ellipse", w: 3, h: 3 });
+    expect(nodeSize(createNode({ type: "repeat", child: pip, count: 4, spacing: 1 }))).toEqual({
+      w: 15,
+      h: 3,
+    });
+  });
+
+  it("hex grid size", () => {
+    const s = gridSize("hex", 2, 2, Math.sqrt(3));
+    expect(s.w).toBeCloseTo(2 * Math.sqrt(3) + Math.sqrt(3) / 2);
+    expect(s.h).toBeCloseTo(3.5);
+  });
+
+  it("snaps", () => {
+    expect(snap(3.26, 0.5)).toBe(3.5);
+    expect(snap(3.26, 0)).toBe(3.26);
+  });
+});
