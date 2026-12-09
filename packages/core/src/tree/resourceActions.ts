@@ -15,8 +15,22 @@ type NamedKind = keyof typeof NAMED;
 
 const isNamed = (kind: ResourceKind): kind is NamedKind => kind in NAMED;
 
-function namedList(project: Project, kind: NamedKind): { id: string; name: string }[] {
+function namedList(
+  project: Project,
+  kind: NamedKind,
+): { id: string; name: string; folder?: string | undefined }[] {
   return project[NAMED[kind].list];
+}
+
+/** The stored entry of a resource, e.g. to read or set its folder. */
+export function resourceEntry(
+  project: Project,
+  ref: ResourceRef,
+): { folder?: string | undefined } | undefined {
+  if (isNamed(ref.kind)) return namedList(project, ref.kind).find((x) => x.id === ref.id);
+  if (ref.kind === "variable") return project.variables[ref.id];
+  if (ref.kind === "icon") return project.icons.find((i) => i.code === ref.id);
+  return project.keywords.find((k) => k.name === ref.id);
 }
 
 /** Gives a resource a new name (a new code for icons). Mutates the project. */

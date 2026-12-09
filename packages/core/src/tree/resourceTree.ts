@@ -1,4 +1,5 @@
 import { RESOURCE_CATEGORIES, type Project, type ResourceCategory } from "../model/project";
+import { resourceEntry } from "./resourceActions";
 
 export type ResourceKind =
   "deck" | "component" | "table" | "variable" | "icon" | "keyword" | "asset" | "printProfile";
@@ -16,6 +17,8 @@ export interface TreeNode {
   /** A category row, or a row for one resource. */
   category?: ResourceCategory;
   ref?: ResourceRef;
+  /** Id of the user folder this row is. */
+  folder?: string;
   children: TreeNode[];
 }
 
@@ -58,12 +61,31 @@ function categoryItems(project: Project, category: ResourceCategory): TreeNode[]
   }
 }
 
-/** The project as a tree: every category, each with its resources. */
+/** A category's folders (nested, with their resources) first, then loose resources. */
+function nestInFolders(
+  project: Project,
+  category: ResourceCategory,
+  items: TreeNode[],
+): TreeNode[] {
+  const folders = project.folders.filter((f) => f.category === category);
+  const known = new Set(folders.map((f) => f.id));
+  const placeOf = (folder: string | undefined) =>
+    folder && known.has(folder) ? folder : undefined;
+  const level = (parent: string | undefined): TreeNode[] => [
+    ...folders
+      .filter((f) => placeOf(f.parent) === parent)
+      .map((f) => ({ key: `folder:${f.id}`, label: f.name, folder: f.id, children: level(f.id) })),
+    ...items.filter((n) => placeOf(n.ref && resourceEntry(project, n.ref)?.folder) === parent),
+  ];
+  return level(undefined);
+}
+
+/** The project as a tree: every category, each with its folders and resources. */
 export function buildResourceTree(project: Project): TreeNode[] {
   return RESOURCE_CATEGORIES.map((category) => ({
     key: `category:${category}`,
     label: category,
     category,
-    children: categoryItems(project, category),
+    children: nestInFolders(project, category, categoryItems(project, category)),
   }));
 }
