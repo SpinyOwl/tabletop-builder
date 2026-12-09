@@ -2,6 +2,7 @@ export * from "./el";
 export * from "./context";
 export * from "./text";
 export * from "./shapes";
+export * from "./render";
 
 import { num } from "./el";
 

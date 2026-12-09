@@ -1,0 +1,151 @@
+import { nodeSize, type Component, type GroupNode, type Node } from "@ttb/core";
+import type { RenderContext } from "./context";
+import { effectFilter } from "./effects";
+import { h, num, type SvgEl } from "./el";
+import { NODE_RENDERERS } from "./render-nodes";
+import { Defs, isIncluded, boundString, transformAttr, type RenderState } from "./state";
+
+export { isIncluded } from "./state";
+
+const MASK_PAD = 1000;
+
+function renderShape(node: Node, s: RenderState): SvgEl | null {
+  if (node.type === "group") return renderChildren(node, s);
+  const render = NODE_RENDERERS[node.type] as (n: Node, s: RenderState) => SvgEl | null;
+  return render(node, s);
+}
+
+/** Ids of children that serve as masks for their siblings. */
+function maskIds(group: GroupNode): Set<string> {
+  return new Set(group.children.map((c) => c.mask).filter((m): m is string => !!m));
+}
+
+/** Mask shapes show faintly in the editor so they stay selectable. */
+function maskGhost(shape: Node, s: RenderState): SvgEl | null {
+  if (s.ctx.target !== "editor" || s.paint !== "normal" || !shape.visible) return null;
+  const ghost = renderNode({ ...shape, mask: undefined, effects: [] }, s);
+  return ghost ? h("g", { opacity: 0.25, "data-mask-shape": "true" }, ghost) : null;
+}
+
+/** Defines a <mask> for `child` from its mask sibling and wraps the element in it. */
+function applyMask(el: SvgEl, child: Node, group: GroupNode, s: RenderState): SvgEl {
+  const shape = child.mask ? group.children.find((c) => c.id === child.mask) : undefined;
+  if (!shape || s.paint !== "normal") return el;
+  const subtract = child.maskMode === "subtract";
+  const id = `${s.ctx.idPrefix}m_${child.id}`;
+  const size = nodeSize(group);
+  const area = {
+    x: -MASK_PAD,
+    y: -MASK_PAD,
+    width: size.w + 2 * MASK_PAD,
+    height: size.h + 2 * MASK_PAD,
+  };
+  const content = renderNode(
+    { ...shape, effects: [] },
+    { ...s, paint: subtract ? "black" : "white" },
+    undefined,
+    true,
+  );
+  s.defs.add(
+    h(
+      "mask",
+      { id, maskUnits: "userSpaceOnUse", ...area },
+      subtract ? h("rect", { ...area, fill: "#fff" }) : null,
+      content,
+    ),
+  );
+  return h("g", { mask: `url(#${id})` }, el);
+}
+
+function renderChildren(group: GroupNode, s: RenderState): SvgEl {
+  const masks = maskIds(group);
+  const out: SvgEl[] = [];
+  for (const child of group.children) {
+    const el = masks.has(child.id) ? maskGhost(child, s) : renderNode(child, s);
+    if (!el) continue;
+    out.push(masks.has(child.id) ? el : applyMask(el, child, group, s));
+  }
+  return h("g", {}, ...out);
+}
+
+function isHiddenByData(node: Node, s: RenderState): boolean {
+  const v = boundString(node, "visible", s.ctx);
+  return v !== undefined && /^(false|0|no|)$/i.test(v.trim());
+}
+
+function filterFor(node: Node, s: RenderState, idSuffix?: string): string | undefined {
+  if (s.paint !== "normal" || !node.effects.length) return undefined;
+  const id = `${s.ctx.idPrefix}f_${node.id}${idSuffix ? `_${idSuffix}` : ""}`;
+  s.defs.add(effectFilter(id, node.effects));
+  return `url(#${id})`;
+}
+
+/** Renders one node with its transform, effects and data-node-id for hit testing. */
+export function renderNode(
+  node: Node,
+  s: RenderState,
+  idSuffix?: string,
+  force = false,
+): SvgEl | null {
+  if (!force && !isIncluded(node, s.ctx)) return null;
+  if (isHiddenByData(node, s)) return null;
+  const shape = renderShape(node, s);
+  if (!shape) return null;
+  return h(
+    "g",
+    {
+      transform: transformAttr(node),
+      filter: filterFor(node, s, idSuffix),
+      "data-node-id": s.ctx.target === "editor" ? node.id : undefined,
+    },
+    shape,
+  );
+}
+
+export interface RenderedSide {
+  defs: SvgEl[];
+  content: SvgEl;
+}
+
+function grayscale(content: SvgEl, s: RenderState): SvgEl {
+  const id = `${s.ctx.idPrefix}bw`;
+  s.defs.add(h("filter", { id }, h("feColorMatrix", { type: "saturate", values: 0 })));
+  return h("g", { filter: `url(#${id})` }, content);
+}
+
+/** Renders a component side into content + defs, in mm with origin at the trim corner. */
+export function renderSide(
+  component: Component,
+  side: "face" | "back",
+  ctx: RenderContext,
+): RenderedSide {
+  const root = side === "face" ? component.face : component.back;
+  const s: RenderState = { ctx, defs: new Defs(), paint: "normal", renderNode };
+  const content = root ? (renderNode(root, s) ?? h("g")) : h("g");
+  const bw = ctx.variant === "bw" && ctx.target !== "editor";
+  return { defs: s.defs.items, content: bw ? grayscale(content, s) : content };
+}
+
+/** Standalone SVG of a side including bleed, clipped to the bleed box. */
+export function renderComponentSvg(
+  component: Component,
+  side: "face" | "back",
+  ctx: RenderContext,
+  options: { bleed?: boolean } = {},
+): SvgEl {
+  const b = options.bleed === false ? 0 : component.bleed;
+  const box = { x: -b, y: -b, width: component.width + 2 * b, height: component.height + 2 * b };
+  const { defs, content } = renderSide(component, side, ctx);
+  const clipId = `${ctx.idPrefix}clip`;
+  return h(
+    "svg",
+    {
+      xmlns: "http://www.w3.org/2000/svg",
+      width: `${num(box.width)}mm`,
+      height: `${num(box.height)}mm`,
+      viewBox: `${num(box.x)} ${num(box.y)} ${num(box.width)} ${num(box.height)}`,
+    },
+    h("defs", {}, h("clipPath", { id: clipId }, h("rect", box)), ...defs),
+    h("g", { "clip-path": `url(#${clipId})` }, content),
+  );
+}
