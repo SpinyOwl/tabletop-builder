@@ -33,7 +33,9 @@ describe("project store history", () => {
   it("ignores no-op updates", () => {
     const store = createProjectStore(createMemoryPlatform());
     store.getState().open(createProject("A"));
-    store.getState().update(() => {});
+    store.getState().update((d) => {
+      d.name = "A"; // same value: no patches
+    });
     expect(store.getState().past).toHaveLength(0);
     expect(store.getState().status).toBe("idle");
   });
