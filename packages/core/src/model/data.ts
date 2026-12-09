@@ -5,6 +5,7 @@ import { NodePatchSchema } from "./node";
 import { RunStyleSchema } from "./richtext";
 
 export const ColumnTypeSchema = z.enum(["text", "number", "image", "color", "rowRef", "bool"]);
+export type ColumnType = z.infer<typeof ColumnTypeSchema>;
 
 export const ColumnSchema = z.object({
   id: IdSchema,
