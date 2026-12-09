@@ -1,0 +1,44 @@
+.wb-side {
+  position: relative;
+  flex: none;
+  display: flex;
+  background: var(--surface);
+}
+
+.wb-side.left {
+  border-right: 1px solid var(--line);
+}
+
+.wb-side.right {
+  order: 2;
+  border-left: 1px solid var(--line);
+}
+
+.wb-side-body {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+}
+
+.wb-resize {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.wb-side.left .wb-resize {
+  right: -3px;
+}
+
+.wb-side.right .wb-resize {
+  left: -3px;
+}
+
+.wb-resize:hover,
+.wb-resize:focus-visible {
+  background: var(--accent-soft);
+  outline: none;
+}

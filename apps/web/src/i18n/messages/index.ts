@@ -5,6 +5,7 @@ import { libraryMessages } from "./library";
 import { projectMessages } from "./project";
 import { resourcesMessages } from "./resources";
 import { shellMessages } from "./shell";
+import { workbenchMessages } from "./workbench";
 
 /** Messages split by app area; each area adds its part here. */
 const PARTS = [
@@ -14,6 +15,7 @@ const PARTS = [
   editorMessages,
   inspectorMessages,
   resourcesMessages,
+  workbenchMessages,
 ] as const;
 
 type KeysOf<P> = P extends { ru: infer R } ? keyof R : never;
