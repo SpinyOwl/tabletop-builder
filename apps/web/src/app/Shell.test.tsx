@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, fireEvent, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { createMemoryPlatform } from "@ttb/platform";
 import { renderApp } from "../test/renderApp";
 
@@ -9,12 +9,14 @@ afterEach(() => {
 });
 
 describe("shell", () => {
-  it("shows the library page with the settings menus and the build in the footer", () => {
+  it("shows the library page with the settings menus and the build in the footer", async () => {
     renderApp();
     expect(screen.getByRole("heading", { level: 1, name: "Проекты" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Язык" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Тема" })).toBeTruthy();
-    expect(screen.getByRole("contentinfo").textContent).toMatch(/0\.0\.0 · \w+ · web/);
+    const footer = await screen.findByRole("contentinfo");
+    expect(footer.textContent).toMatch(/Версия 0\.0\.0/);
+    expect(within(footer).getByTitle(/· web$/)).toBeTruthy();
   });
 
   it("shows not found for unknown routes", () => {
@@ -30,7 +32,7 @@ describe("shell", () => {
       persist: async () => true,
     };
     renderApp("/", platform);
-    expect(await screen.findByText(/Занято/)).toBeTruthy();
+    expect(await screen.findByText(/Хранится в браузере/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Защитить от очистки" }));
     expect(await screen.findByTitle(/защищены/)).toBeTruthy();
   });

@@ -2,10 +2,6 @@
   height: 100%;
 }
 
-.shell:has(.workbench) .footer {
-  display: none;
-}
-
 .shell:has(.workbench) .main {
   display: flex;
   overflow: hidden;

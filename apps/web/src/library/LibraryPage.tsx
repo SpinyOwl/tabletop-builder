@@ -11,6 +11,7 @@ import { useProjectFolders } from "../state/folderLinks";
 import { Icon } from "../ui/Icon";
 import { Toast } from "../ui/Toast";
 import { NewProjectDialog } from "./NewProjectDialog";
+import { LibraryFooter } from "./LibraryFooter";
 import { PresetList } from "./PresetList";
 import { useFolderActions } from "./useFolderActions";
 import { ProjectCard } from "./ProjectCard";
@@ -111,6 +112,7 @@ export function LibraryPage() {
       )}
 
       <PresetList onPreset={setCreating} onDemo={() => create("Demo", "deck")} />
+      <LibraryFooter />
 
       {creating && (
         <NewProjectDialog
