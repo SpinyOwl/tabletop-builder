@@ -20,11 +20,12 @@ async function openEditor() {
   await platform.projects.save(project);
   renderApp(`/p/${project.id}/c/${project.components[0]!.id}`, platform);
   await screen.findByRole("button", { name: "Отменить" });
-  const layerCount = async () => {
+  const layers = async () => {
     const saved = (await platform.projects.load(project.id)) as Project;
-    return sideRoot(saved.components[0]!, "face")!.children.length;
+    return sideRoot(saved.components[0]!, "face")!.children;
   };
-  return { layerCount, initial: sideRoot(project.components[0]!, "face")!.children.length };
+  const layerCount = async () => (await layers()).length;
+  return { layers, layerCount, initial: sideRoot(project.components[0]!, "face")!.children.length };
 }
 
 const key = (k: string, init: KeyboardEventInit = {}) =>
@@ -46,6 +47,16 @@ describe("editor tools", () => {
     fireEvent.click(screen.getByRole("button", { name: "⚙ Шестерня" }));
     expect(useEditor.getState().selection).toHaveLength(1);
     await waitFor(async () => expect(await layerCount()).toBe(initial + 1));
+  });
+
+  it("inserts text laid on a guide arc", async () => {
+    const { layers, layerCount, initial } = await openEditor();
+    fireEvent.click(screen.getByRole("button", { name: "⌒ Текст по дуге" }));
+    expect(useEditor.getState().selection).toHaveLength(2);
+    await waitFor(async () => expect(await layerCount()).toBe(initial + 2));
+    const arc = (await layers()).find((n) => n.type === "path")!;
+    const label = (await layers()).find((n) => n.type === "text" && n.onPath === arc.id);
+    expect(label?.name).toBe("Text on arc");
   });
 
   it("runs selection and history shortcuts", async () => {

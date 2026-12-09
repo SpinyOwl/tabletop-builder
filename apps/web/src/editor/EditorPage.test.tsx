@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
-import { createProject } from "@ttb/core";
+import { createNode, createProject, parseRichText, type Project } from "@ttb/core";
 import { createMemoryPlatform } from "@ttb/platform";
 import { stubLayoutApis } from "../test/layout";
 import { renderApp } from "../test/renderApp";
@@ -13,9 +13,10 @@ afterEach(() => {
   useEditor.getState().reset();
 });
 
-async function openEditor(componentId?: string) {
+async function openEditor(componentId?: string, prepare?: (project: Project) => void) {
   const platform = createMemoryPlatform();
   const project = createProject("Spells", "deck");
+  prepare?.(project);
   await platform.projects.save(project);
   const id = componentId ?? project.components[0]!.id;
   const app = renderApp(`/p/${project.id}/c/${id}`, platform);
@@ -39,6 +40,23 @@ describe("editor page", () => {
       const saved = await platform.projects.load(project.id);
       expect(saved?.components[0]?.back).toBeTruthy();
     });
+  });
+
+  it("shows project variables in text", async () => {
+    await openEditor(undefined, (project) => {
+      project.variables.game = { type: "text", value: "Ashes" };
+      const label = createNode({
+        type: "text",
+        name: "Title",
+        box: { w: 40, h: 8, fit: "none" },
+        content: parseRichText("{{game}}"),
+      });
+      project.components[0]!.face.children.push(label);
+    });
+    await screen.findByRole("button", { name: "Отменить" });
+    useEditor.getState().setView(4, { x: 0, y: 0 });
+    const canvas = await screen.findByTestId("canvas");
+    await waitFor(() => expect(canvas.textContent).toContain("Ashes"));
   });
 
   it("reports an unknown component", async () => {
