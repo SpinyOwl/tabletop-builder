@@ -15,15 +15,40 @@ describe("shell", () => {
   it("renders in Russian by default and switches language", async () => {
     renderApp();
     expect(await screen.findByRole("heading", { level: 1, name: "Проекты" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "EN" }));
+    fireEvent.click(screen.getByRole("button", { name: "Язык" }));
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "English" }));
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Projects");
+    expect(screen.queryByRole("menu")).toBeNull();
     expect(localStorage.getItem("ttb:locale")).toBe("en");
   });
 
   it("applies the chosen theme to the root element", () => {
     renderApp();
-    fireEvent.click(screen.getByRole("button", { name: "Тёмная" }));
+    const button = screen.getByRole("button", { name: "Тема" });
+    fireEvent.click(button);
+    expect(button.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByRole("menuitemradio", { name: "Авто" }).getAttribute("aria-checked")).toBe(
+      "true",
+    );
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Тёмная" }));
     expect(document.documentElement.dataset.theme).toBe("dark");
+  });
+
+  it("closes a menu on Escape or a click outside and moves focus with arrows", () => {
+    renderApp();
+    fireEvent.click(screen.getByRole("button", { name: "Тема" }));
+    const menu = screen.getByRole("menu");
+    expect(document.activeElement?.textContent).toBe("Авто");
+    fireEvent.keyDown(menu, { key: "ArrowDown" });
+    expect(document.activeElement?.textContent).toBe("Светлая");
+    fireEvent.keyDown(menu, { key: "ArrowUp" });
+    fireEvent.keyDown(menu, { key: "ArrowUp" });
+    expect(document.activeElement?.textContent).toBe("Тёмная");
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("menu")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Язык" }));
+    fireEvent.pointerDown(document.body);
+    expect(screen.queryByRole("menu")).toBeNull();
   });
 
   it("shows not found for unknown routes", () => {
