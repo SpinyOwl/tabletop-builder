@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router";
 import { createProject, type ProjectPreset } from "@ttb/core";
 import type { ProjectSummary } from "@ttb/platform";
 import { usePlatform } from "../platform/context";
+import { useProjectStore } from "../state/context";
 import { useI18n } from "../i18n/useI18n";
 import { exportProjectFile, pickAndImport } from "../state/files";
 import { formatDate } from "../ui/format";
@@ -12,6 +13,7 @@ import { PRESETS } from "./presets";
 
 export function LibraryPage() {
   const platform = usePlatform();
+  const store = useProjectStore();
   const navigate = useNavigate();
   const { t, locale } = useI18n();
   const [projects, setProjects] = useState<ProjectSummary[] | null>(null);
@@ -22,7 +24,10 @@ export function LibraryPage() {
   const refresh = useCallback(() => {
     void platform.projects.list().then(setProjects);
   }, [platform]);
-  useEffect(refresh, [refresh]);
+  // Leaving a project: flush its pending autosave before listing.
+  useEffect(() => {
+    void store.getState().close().then(refresh);
+  }, [store, refresh]);
 
   const create = async (name: string, preset: ProjectPreset) => {
     const project = createProject(name, preset);

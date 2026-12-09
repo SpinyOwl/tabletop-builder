@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { useStore } from "zustand";
 import {
@@ -10,6 +9,7 @@ import {
 } from "@ttb/core";
 import { usePlatform } from "../platform/context";
 import { useProjectStore } from "../state/context";
+import { useOpenProject } from "../state/useOpenProject";
 import { useI18n } from "../i18n/useI18n";
 import { exportProjectFile } from "../state/files";
 import { KindShape } from "../ui/KindShape";
@@ -18,25 +18,8 @@ const ADDABLE: readonly ComponentKind[] = ["card", "character", "board", "token"
 
 export function ProjectPage() {
   const { projectId = "" } = useParams();
-  const platform = usePlatform();
-  const store = useProjectStore();
-  const project = useStore(store, (s) => s.project);
+  const { project, missing } = useOpenProject(projectId);
   const { t } = useI18n();
-  const [missingId, setMissingId] = useState<string | null>(null);
-  const missing = missingId === projectId;
-
-  useEffect(() => {
-    let alive = true;
-    void platform.projects.load(projectId).then((p) => {
-      if (!alive) return;
-      if (p) store.getState().open(p);
-      else setMissingId(projectId);
-    });
-    return () => {
-      alive = false;
-      store.getState().close();
-    };
-  }, [platform, projectId, store]);
 
   if (missing) {
     return (
@@ -46,9 +29,7 @@ export function ProjectPage() {
       </div>
     );
   }
-  if (!project || project.id !== projectId) {
-    return <div className="page muted">{t("common.loading")}</div>;
-  }
+  if (!project) return <div className="page muted">{t("common.loading")}</div>;
   return <ProjectOverview project={project} />;
 }
 
@@ -127,7 +108,9 @@ function ProjectOverview({ project }: { project: Project }) {
                 <li key={deck.id} className="row">
                   {tpl && <KindShape width={tpl.width} height={tpl.height} radius={tpl.radius} />}
                   <div className="grow">
-                    <strong>{deck.name}</strong>
+                    <Link to={`/p/${project.id}/c/${deck.template}`} className="item-link">
+                      {deck.name}
+                    </Link>
                     <div className="muted">
                       {t("project.cards", {
                         rows: table?.rows.length ?? 0,
@@ -161,7 +144,9 @@ function ProjectOverview({ project }: { project: Project }) {
               <li key={c.id} className="row">
                 <KindShape width={c.width} height={c.height} radius={c.radius} />
                 <div className="grow">
-                  <strong>{c.name}</strong>
+                  <Link to={`/p/${project.id}/c/${c.id}`} className="item-link">
+                    {c.name}
+                  </Link>
                   <div className="muted mono">
                     {t(`kind.${c.kind}`)} · {c.width} × {c.height} mm
                   </div>

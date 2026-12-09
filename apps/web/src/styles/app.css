@@ -465,3 +465,424 @@ a:focus-visible {
   border-radius: 8px;
   z-index: 20;
 }
+
+/* ---- editor ---- */
+.item-link {
+  font-weight: 600;
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.item-link:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.small {
+  font-size: 0.8125rem;
+}
+
+.pad {
+  padding: 8px 12px;
+  margin: 0;
+}
+
+.icon-btn {
+  font: 500 0.875rem/1 var(--font);
+  color: var(--muted);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  min-width: 26px;
+  height: 26px;
+  cursor: pointer;
+}
+
+.icon-btn:hover:not(:disabled) {
+  color: var(--fg);
+  border-color: var(--line);
+}
+
+.icon-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.shell:has(.editor) .footer {
+  display: none;
+}
+
+.shell:has(.editor) {
+  height: 100%;
+}
+
+.shell:has(.editor) .main {
+  display: flex;
+  overflow: hidden;
+}
+
+.editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.editor-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.editor-title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.editor-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 240px 1fr 300px;
+}
+
+.side-panel {
+  background: var(--surface);
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.side-panel.left {
+  border-right: 1px solid var(--line);
+}
+
+.side-panel.right {
+  border-left: 1px solid var(--line);
+}
+
+.tools {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tool {
+  font: 500 1rem/1 var(--font);
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  height: 32px;
+  cursor: pointer;
+}
+
+.tool[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.insert {
+  border-bottom: 1px solid var(--line);
+}
+
+.insert > summary {
+  cursor: pointer;
+  padding: 8px 12px;
+  font-size: 0.875rem;
+  color: var(--accent);
+}
+
+.insert-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 12px 10px;
+}
+
+.layers ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 12px;
+}
+
+.panel-tools {
+  display: flex;
+  justify-content: flex-end;
+  gap: 2px;
+  padding: 0 8px;
+  margin-top: -30px;
+}
+
+.layer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  font-size: 0.875rem;
+  cursor: pointer;
+  border-left: 2px solid transparent;
+}
+
+.layer:hover {
+  background: var(--bg);
+}
+
+.layer.selected {
+  background: var(--accent-soft);
+  border-left-color: var(--accent);
+}
+
+.layer.hidden .layer-name {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.layer-icon {
+  width: 16px;
+  text-align: center;
+  color: var(--muted);
+  font-family: var(--mono);
+}
+
+.layer-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.layer-bound {
+  color: var(--accent);
+}
+
+.layer .icon-btn {
+  min-width: 22px;
+  height: 22px;
+  font-size: 0.75rem;
+}
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.canvas-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+
+.canvas {
+  display: block;
+  touch-action: none;
+  user-select: none;
+}
+
+.canvas .paper {
+  fill: #fff;
+}
+
+.canvas .pasteboard {
+  fill: var(--surface-2);
+  opacity: 0.82;
+}
+
+.canvas .guides rect {
+  fill: none;
+}
+
+.canvas .bleed {
+  stroke: var(--bad);
+}
+
+.canvas .trim {
+  stroke: var(--muted);
+}
+
+.canvas .safe {
+  stroke: var(--accent);
+}
+
+.canvas .selection rect {
+  fill: none;
+  stroke: var(--accent);
+}
+
+.canvas .selection .handle {
+  fill: var(--surface);
+  stroke: var(--accent);
+}
+
+.canvas .h-nw,
+.canvas .h-se {
+  cursor: nwse-resize;
+}
+
+.canvas .h-ne,
+.canvas .h-sw {
+  cursor: nesw-resize;
+}
+
+.canvas .h-n,
+.canvas .h-s {
+  cursor: ns-resize;
+}
+
+.canvas .h-e,
+.canvas .h-w {
+  cursor: ew-resize;
+}
+
+.canvas .marquee {
+  stroke-dasharray: 2 2;
+  fill: var(--accent-soft) !important;
+  fill-opacity: 0.3;
+}
+
+.canvas [data-overflow="true"] {
+  stroke: var(--bad);
+  stroke-width: 0.3;
+  stroke-dasharray: 1 0.6;
+}
+
+.statusbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 4px 12px;
+  font-size: 0.75rem;
+  color: var(--muted);
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+
+.f-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.f-inline select {
+  padding: 2px 4px;
+  font-size: 0.75rem;
+}
+
+.inspector {
+  display: flex;
+  flex-direction: column;
+}
+
+.i-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.i-section h3 {
+  margin: 0 0 2px;
+}
+
+.f-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.8125rem;
+  min-width: 0;
+}
+
+.f-label {
+  color: var(--muted);
+}
+
+.f-row input,
+.f-row select,
+.f-row textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 5px 8px;
+  font-size: 0.8125rem;
+}
+
+.f-row textarea {
+  resize: vertical;
+  font-family: var(--mono);
+}
+
+.f-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.f-num {
+  position: relative;
+  display: block;
+}
+
+.f-num input {
+  padding-right: 34px;
+}
+
+.f-unit {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font: 0.6875rem var(--mono);
+  pointer-events: none;
+}
+
+.f-color {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 6px;
+}
+
+.f-color input[type="color"] {
+  padding: 2px;
+  height: 30px;
+}
+
+.f-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+}
+
+.f-checks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 8px;
+}
+
+.effect {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  background: var(--bg);
+  border-radius: 8px;
+}
+
+.effect-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8125rem;
+}

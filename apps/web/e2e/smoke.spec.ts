@@ -47,5 +47,5 @@ test(".ttb export and import round-trip", async ({ page }) => {
   const chooser = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: "Открыть файл .ttb" }).click();
   await (await chooser).setFiles(path);
-  await expect(page.getByText("Demo (2)")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Demo \(2\)/ })).toBeVisible();
 });
