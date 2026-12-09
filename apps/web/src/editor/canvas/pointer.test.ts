@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createProject, findNode, type GroupNode, type Project } from "@ttb/core";
 import { produce } from "immer";
-import { sideRoot } from "../commands";
+import { globalBounds, sideRoot } from "../commands";
 import { useEditor } from "../editorStore";
 import {
   cursorFor,
@@ -21,6 +21,7 @@ function setup() {
   const root = () => sideRoot(project.components[0]!, "face")!;
   const ctx = (): PointerContext => ({
     root: root(),
+    component,
     componentId: component.id,
     editor: useEditor.getState(),
     spaceHeld: false,
@@ -103,6 +104,23 @@ describe("pointer gestures", () => {
     const end = ctx();
     pointerUp(end);
     expect(end.commit).toHaveBeenCalled();
+  });
+
+  it("snaps a moved layer to the card centre and shows a guide", () => {
+    const { ctx, root, getDrag } = setup();
+    const W = ctx().component.width;
+    const node = root().children.find((n) => !n.locked && globalBounds(root(), n.id)!.w < W / 2)!;
+    const b = globalBounds(root(), node.id)!;
+    const dx = W / 2 - (b.x + b.w / 2) + 0.3;
+    pointerDown(ctx(), input({ x: 0, y: 0 }, { target: target(node.id) }));
+    pointerMove(ctx(), input({ x: dx, y: 0 }));
+    expect(getDrag()).toMatchObject({
+      guides: expect.arrayContaining([{ axis: "x", at: W / 2, kind: "centre" }]),
+    });
+    const after = globalBounds(root(), node.id)!;
+    expect(after.x + after.w / 2).toBeCloseTo(W / 2);
+    pointerMove(ctx(), input({ x: dx, y: 0 }, { altKey: true }));
+    expect(getDrag()).toMatchObject({ guides: [] });
   });
 
   it("toggles with shift and clears on empty space", () => {
