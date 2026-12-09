@@ -4,12 +4,15 @@ const UNSAFE = /[\\/:*?"<>|\u0000-\u001f]+/g;
 
 /** File-system-safe form of a resource name; `fallback` when nothing is left. */
 export function safeFileName(name: string, fallback: string): string {
-  const cleaned = name
-    .replace(UNSAFE, "_")
-    .trim()
-    // Windows drops trailing dots and spaces silently.
-    .replace(/[. ]+$/, "");
+  const cleaned = dropTrailingDotsAndSpaces(name.replace(UNSAFE, "_").trim());
   return cleaned || fallback;
+}
+
+/** Windows drops trailing dots and spaces silently. A loop, not /[. ]+$/, which backtracks. */
+function dropTrailingDotsAndSpaces(text: string): string {
+  let end = text.length;
+  while (end > 0 && (text[end - 1] === "." || text[end - 1] === " ")) end--;
+  return text.slice(0, end);
 }
 
 /**
