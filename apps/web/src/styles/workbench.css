@@ -108,6 +108,15 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+}
+
+/* The open tab scrolls on its own, so the problems panel stays in view below it. */
+.wb-view {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
   overflow: auto;
 }
 
@@ -311,4 +320,47 @@
 
 .wb-problems-toggle.has-problems {
   color: var(--warn);
+}
+
+.wb-viewbar {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 4px;
+  border-right: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.wb-viewbar button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.wb-viewbar button:hover {
+  color: var(--fg);
+}
+
+.wb-viewbar button[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.wb-viewbar button.has-problems::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--warn);
 }
