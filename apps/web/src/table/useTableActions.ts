@@ -9,6 +9,7 @@ import {
   setCell,
   setColumnType,
   setTranslatable,
+  type CellLanguage,
   type Column,
   type Project,
   type Scalar,
@@ -40,12 +41,16 @@ export function useTableActions(project: Project, table: Table, locale: string):
   const platform = usePlatform();
   const store = useProjectStore();
   const edit = useTableUpdate(table.id);
-  const localeOf = (tb: Table) => (columnId: string) =>
-    tb.columns.find((c) => c.id === columnId)?.translatable ? locale : undefined;
+  const languageOf =
+    (tb: Table) =>
+    (columnId: string): CellLanguage | undefined =>
+      tb.columns.find((c) => c.id === columnId)?.translatable
+        ? { locale, plainLocale: project.defaultLocale }
+        : undefined;
 
   return {
     setCell: (rowId, columnId, value) =>
-      edit((tb) => setCell(tb, rowId, columnId, value, localeOf(tb)(columnId))),
+      edit((tb) => setCell(tb, rowId, columnId, value, languageOf(tb)(columnId))),
     addRow: () => edit((tb) => void addRow(tb)),
     addColumn: () => edit((tb) => void addColumn(tb, t("table.newColumn"))),
     column: (column) => ({
@@ -64,7 +69,7 @@ export function useTableActions(project: Project, table: Table, locale: string):
       void platform.dialogs
         .confirm(t("table.confirmEmptyTrash", { count: table.trash.length }))
         .then((ok) => ok && edit((tb) => emptyTrash(tb))),
-    paste: (at, block) => edit((tb) => pasteBlock(tb, at, block, localeOf(tb))),
+    paste: (at, block) => edit((tb) => pasteBlock(tb, at, block, languageOf(tb))),
     fillDown: (from, ids) => edit((tb) => fillDown(tb, from, ids)),
     undo: (redo) => (redo ? store.getState().redo() : store.getState().undo()),
   };

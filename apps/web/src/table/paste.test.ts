@@ -19,7 +19,7 @@ function table(): Table {
   };
 }
 
-const localeOf = (id: string) => (id === "name" ? "ru" : undefined);
+const localeOf = (id: string) => (id === "name" ? { locale: "ru" } : undefined);
 
 describe("parseTsv", () => {
   it("splits lines and tabs, ignoring a trailing newline", () => {

@@ -10,6 +10,7 @@ import { ColumnMenu } from "./ColumnMenu";
 import { missingCells } from "./cellText";
 import { TableGrid } from "./TableGrid";
 import { TableToolbar } from "./TableToolbar";
+import { TranslationMenu } from "./TranslationMenu";
 import { TrashMenu } from "./TrashMenu";
 import { useRowSelection } from "./useRowSelection";
 import { UntranslatedChip } from "./UntranslatedChip";
@@ -71,12 +72,15 @@ function TableView({ project, table }: { project: Project; table: Table }) {
         onDeleteRows={deleteSelected}
         languages={tools}
         end={
-          <TrashMenu
-            table={table}
-            req={req}
-            onRestore={actions.restoreRows}
-            onEmpty={actions.emptyTrash}
-          />
+          <>
+            <TranslationMenu project={project} table={table} target={req.locale} />
+            <TrashMenu
+              table={table}
+              req={req}
+              onRestore={actions.restoreRows}
+              onEmpty={actions.emptyTrash}
+            />
+          </>
         }
       />
       <TableGrid

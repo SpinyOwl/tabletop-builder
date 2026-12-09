@@ -91,7 +91,7 @@ export function TreeHeader({
   const { t } = useI18n();
   const platform = usePlatform();
   const navigate = useNavigate();
-  const { addDeck, addComponent } = useAddResources(project.id);
+  const { addDeck, addComponent, addTranslations } = useAddResources(project.id);
   const [dialog, setDialog] = useState<ReactNode>(null);
   const pickComponent = () =>
     setDialog(
@@ -114,6 +114,7 @@ export function TreeHeader({
         items={[
           { label: t("tree.addComponent"), run: pickComponent },
           { label: t("tree.addDeck"), run: addDeck },
+          { label: t("tree.addTranslations"), run: addTranslations },
         ]}
       />
       <IconButton icon={ChevronsDownUp} label={t("tree.collapseAll")} onClick={onCollapseAll} />

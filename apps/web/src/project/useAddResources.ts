@@ -1,11 +1,16 @@
 import { useNavigate } from "react-router";
 import { useStore } from "zustand";
-import { addStarterDeck, createComponent, findComponentPreset } from "@ttb/core";
+import {
+  addStarterDeck,
+  createComponent,
+  ensureTranslationTable,
+  findComponentPreset,
+} from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
 import { useProjectStore } from "../state/context";
 import type { ComponentChoice } from "./NewComponentDialog";
 
-/** Adds decks and components to the open project; a new component opens in the editor. */
+/** Adds decks, components and the translation table; a new component or table opens in its tab. */
 export function useAddResources(projectId: string) {
   const update = useStore(useProjectStore(), (s) => s.update);
   const navigate = useNavigate();
@@ -23,5 +28,12 @@ export function useAddResources(projectId: string) {
     void navigate(`/p/${projectId}/c/${component.id}`);
   };
 
-  return { addDeck, addComponent };
+  /** Opens the {{t:key}} table, creating it first if the project has none. */
+  const addTranslations = () => {
+    let id = "";
+    update((d) => void (id = ensureTranslationTable(d, t("table.translationsName")).id));
+    void navigate(`/p/${projectId}/t/${id}`);
+  };
+
+  return { addDeck, addComponent, addTranslations };
 }

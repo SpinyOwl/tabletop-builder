@@ -1,4 +1,4 @@
-import { addRow, setCell, type Table } from "@ttb/core";
+import { addRow, setCell, type CellLanguage, type Table } from "@ttb/core";
 import { parseCellInput } from "./gridKeys";
 
 /** A cell by row id and column position. */
@@ -21,7 +21,7 @@ export function pasteBlock(
   table: Table,
   at: CellAt,
   block: string[][],
-  localeOf: (columnId: string) => string | undefined,
+  languageOf: (columnId: string) => CellLanguage | undefined,
 ): void {
   const start = table.rows.findIndex((r) => r.id === at.rowId);
   if (start < 0) return;
@@ -30,7 +30,7 @@ export function pasteBlock(
     cells.forEach((text, j) => {
       const column = table.columns[at.col + j];
       if (column)
-        setCell(table, row.id, column.id, parseCellInput(text, column), localeOf(column.id));
+        setCell(table, row.id, column.id, parseCellInput(text, column), languageOf(column.id));
     });
   });
 }
