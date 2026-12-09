@@ -30,12 +30,8 @@ const layers = () => within(screen.getByRole("tree", { name: "Слои" })).getA
 describe("node inspector", () => {
   it("opens for every node type", async () => {
     await openEditor();
-    for (const [icon, name] of [
-      ["⚙", "Шестерня"],
-      ["#", "Сетка"],
-      ["⁂", "Повтор"],
-    ] as const) {
-      fireEvent.click(screen.getByRole("button", { name: `${icon} ${name}` }));
+    for (const name of ["Шестерня", "Сетка", "Повтор"]) {
+      fireEvent.click(screen.getByRole("button", { name }));
       expect(screen.getAllByRole("heading", { name }).length).toBeGreaterThan(0);
     }
     for (const item of layers()) {
@@ -67,7 +63,7 @@ describe("node inspector", () => {
 
   it("appends an icon to text and links it to a path", async () => {
     const { savedFace } = await openEditor();
-    fireEvent.click(screen.getByRole("button", { name: "⌒ Текст по дуге" }));
+    fireEvent.click(screen.getByRole("button", { name: "Текст по дуге" }));
     fireEvent.click(layers()[0]!);
     const [id] = useEditor.getState().selection;
     fireEvent.change(screen.getByLabelText("Контур"), { target: { value: "" } });

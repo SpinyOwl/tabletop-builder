@@ -1,6 +1,8 @@
+import { Redo2, Undo2 } from "lucide-react";
 import { useStore } from "zustand";
 import { useI18n } from "../i18n/useI18n";
 import { useProjectStore } from "../state/context";
+import { Icon } from "../ui/Icon";
 
 /** Project-wide undo and redo. */
 export function HistoryButtons() {
@@ -18,7 +20,7 @@ export function HistoryButtons() {
         disabled={!canUndo}
         onClick={() => store.getState().undo()}
       >
-        ↶
+        <Icon of={Undo2} />
       </button>
       <button
         type="button"
@@ -28,7 +30,7 @@ export function HistoryButtons() {
         disabled={!canRedo}
         onClick={() => store.getState().redo()}
       >
-        ↷
+        <Icon of={Redo2} />
       </button>
     </div>
   );

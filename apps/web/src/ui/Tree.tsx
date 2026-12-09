@@ -1,3 +1,4 @@
+import { Twisty } from "./Icon";
 import { useRef, useState, type KeyboardEvent, type LiHTMLAttributes, type ReactNode } from "react";
 import { treeKeyMove, visibleRows, type TreeLike } from "./treeNav";
 
@@ -80,16 +81,7 @@ export function Tree<T extends TreeLike<T>>(props: Props<T>) {
               onMenu?.(node, { x: e.clientX, y: e.clientY });
             }}
           >
-            <span
-              className="tree-twisty"
-              aria-hidden
-              onClick={(e) => {
-                e.stopPropagation();
-                if (branch) onToggle(node.key, !open);
-              }}
-            >
-              {branch ? (open ? "▾" : "▸") : ""}
-            </span>
+            <Twisty open={branch ? open : undefined} onToggle={() => onToggle(node.key, !open)} />
             {renderRow(node)}
           </li>
         );
