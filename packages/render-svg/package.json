@@ -1,0 +1,16 @@
+{
+  "name": "@ttb/render-svg",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Scene to SVG renderer shared by canvas, previews and export.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@ttb/core": "workspace:*"
+  }
+}
