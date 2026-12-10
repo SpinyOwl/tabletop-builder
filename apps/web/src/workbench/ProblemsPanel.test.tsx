@@ -59,8 +59,8 @@ describe("problems panel", () => {
     const deck = project.decks[0]!;
     expect(router.state.location.pathname).toBe(`/p/${project.id}/d/${deck.id}`);
     expect(router.state.location.search).toBe("?card=3");
-    const card = await screen.findByRole("listitem", { name: "Heal ×3" });
-    expect(card.getAttribute("aria-current")).toBe("true");
+    const card = await screen.findByRole("option", { name: "Heal ×3" });
+    expect(card.getAttribute("aria-selected")).toBe("true");
   });
 
   it("names deck rows with a bad copy count", async () => {

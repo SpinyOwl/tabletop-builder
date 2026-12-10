@@ -1,19 +1,21 @@
-import { Fragment, useCallback, useMemo, useRef, useState, type CSSProperties } from "react";
-import { Link, useParams, useSearchParams } from "react-router";
+import { useCallback, useMemo, useRef, useState, type CSSProperties } from "react";
+import { Link, useParams } from "react-router";
 import { cardBack, type Deck, type DeckCard, type Project } from "@ttb/core";
 import { useRenderContext } from "../editor/useRenderContext";
 import type { I18n } from "../i18n/context";
 import { useI18n } from "../i18n/useI18n";
 import { useOpenProject } from "../state/useOpenProject";
 import { Slot } from "../workbench/slots";
-import { arrangeDeck, type DeckTile, type TileGroup } from "./arrangeDeck";
+import { arrangeDeck, type DeckTile } from "./arrangeDeck";
+import { CardInspector } from "./CardInspector";
 import { CardTile } from "./CardTile";
 import { useCardCaptions } from "./useCardCaptions";
 import { clampSize, CARD_SIZE, useDeckViewPrefs } from "./deckViewPrefs";
-import { DeckGroup } from "./DeckGroup";
+import { DeckGrid } from "./DeckGrid";
 import { DeckSettings } from "./DeckSettings";
 import { DeckToolbar } from "./DeckToolbar";
 import { useCtrlWheel } from "./useCtrlWheel";
+import { useDeckSelection } from "./useDeckSelection";
 import { useDeckView } from "./useDeckView";
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -25,8 +27,7 @@ function DeckView({ project, deck }: { project: Project; deck: Deck }) {
   const [prefs, setPrefs] = useDeckViewPrefs(deck.id);
   const [query, setQuery] = useState("");
   const captionOf = useCardCaptions(cards, table, req, prefs.stacked);
-  const [params] = useSearchParams();
-  const focused = cards.find((c) => c.index === Number(params.get("card")));
+  const { selected, select, onKeyDown } = useDeckSelection();
   const scope = useMemo(
     () => ({ project, table, total: cards.length, date: today(), req }),
     [project, table, cards.length, req],
@@ -36,33 +37,14 @@ function DeckView({ project, deck }: { project: Project; deck: Deck }) {
     () => arrangeDeck(cards, table, req, { ...prefs, query }),
     [cards, table, req, prefs, query],
   );
-  const scroller = useRef<HTMLDivElement>(null);
-  const stepSize = useCallback(
-    (dir: 1 | -1) => setPrefs({ size: clampSize(prefs.size + dir * CARD_SIZE.step) }),
-    [prefs.size, setPrefs],
-  );
-  useCtrlWheel(scroller, stepSize);
-  const sizeVar = { "--card-size": `${prefs.size}px` } as CSSProperties;
-  const isFocused = (card: DeckCard) =>
-    focused !== undefined &&
-    (prefs.stacked ? card.row.id === focused.row.id : card.index === focused.index);
-  const grid = (tiles: DeckTile[]) => (
-    <ul className="deck-grid" data-side={prefs.side}>
-      {tiles.map(({ card, copies }) => (
-        <CardTile
-          key={`${card.row.id}:${card.copy}`}
-          card={card}
-          copies={copies}
-          caption={captionOf(card)}
-          base={base}
-          scope={scope}
-          focused={isFocused(card)}
-          side={prefs.side}
-          back={backs.get(card.component)}
-        />
-      ))}
-    </ul>
-  );
+  const scroller = useCardSize(prefs.size, setPrefs);
+  const chosen = cards.find((c) => c.index === selected);
+  const isChosen = (card: DeckCard) =>
+    chosen !== undefined &&
+    (prefs.stacked ? card.row.id === chosen.row.id : card.index === chosen.index);
+  const tiles = groups.flatMap((g) => g.tiles);
+  const tabStop = tiles.find((x) => isChosen(x.card)) ?? tiles[0];
+  const copiesOf = (card: DeckCard) => cards.filter((c) => c.row.id === card.row.id).length;
 
   return (
     <div className="deck-view">
@@ -75,36 +57,88 @@ function DeckView({ project, deck }: { project: Project; deck: Deck }) {
         onLocale={choose}
         prefs={prefs}
         onPrefs={setPrefs}
-        count={countText(t, cards.length, table?.rows.length ?? 0, groups)}
+        count={countText(t, cards.length, table?.rows.length ?? 0, tiles)}
       />
-      <div className="deck-scroll" ref={scroller} style={sizeVar}>
+      <div
+        className="deck-scroll"
+        ref={scroller}
+        style={{ "--card-size": `${prefs.size}px` } as CSSProperties}
+      >
         {cards.length === 0 && <p className="muted deck-empty">{t("deck.empty")}</p>}
         {cards.length > 0 && groups.length === 0 && (
           <p className="muted deck-empty">{t("deck.nothingFound")}</p>
         )}
-        {prefs.groupBy === null
-          ? groups.map((g) => <Fragment key="all">{grid(g.tiles)}</Fragment>)
-          : groups.map((g) => (
-              <DeckGroup key={g.label} label={g.label} count={cardCount(g.tiles)}>
-                {grid(g.tiles)}
-              </DeckGroup>
-            ))}
+        <DeckGrid
+          groups={groups}
+          grouped={prefs.groupBy !== null}
+          side={prefs.side}
+          label={deck.name}
+          onKeyDown={onKeyDown}
+          tile={({ card, copies }) => (
+            <CardTile
+              key={`${card.row.id}:${card.copy}`}
+              card={card}
+              copies={copies}
+              caption={captionOf(card)}
+              base={base}
+              scope={scope}
+              selected={isChosen(card)}
+              tabStop={tabStop?.card === card}
+              onSelect={select}
+              side={prefs.side}
+              back={backs.get(card.component)}
+            />
+          )}
+        />
       </div>
       <Slot name="properties">
-        <DeckSettings project={project} deck={deck} />
+        {chosen && table && (
+          <CardInspector
+            project={project}
+            table={table}
+            card={chosen}
+            copies={copiesOf(chosen)}
+            total={cards.length}
+            caption={captionOf(chosen)}
+            req={req}
+          />
+        )}
+        <DeckSettings key={String(!chosen)} project={project} deck={deck} collapsed={!!chosen} />
+      </Slot>
+      <Slot name="status">
+        <div className="statusbar">
+          <span>
+            {chosen
+              ? t("deck.selected", {
+                  name: captionOf(chosen),
+                  index: chosen.index,
+                  total: cards.length,
+                })
+              : deck.name}
+          </span>
+        </div>
       </Slot>
     </div>
   );
 }
 
-const cardCount = (tiles: DeckTile[]) => tiles.reduce((n, tile) => n + tile.copies, 0);
-
 /** "6 cards from 3 rows", or "2 of 6 cards" while a search hides some. */
-function countText(t: I18n["t"], total: number, rows: number, groups: TileGroup[]) {
-  const shown = groups.reduce((n, g) => n + cardCount(g.tiles), 0);
+function countText(t: I18n["t"], total: number, rows: number, tiles: DeckTile[]) {
+  const shown = tiles.reduce((n, tile) => n + tile.copies, 0);
   return shown === total
     ? t("deck.count", { cards: total, rows })
     : t("deck.countFound", { shown, cards: total });
+}
+
+/** Ref for the scroller whose Ctrl + wheel steps the card size. */
+function useCardSize(size: number, setPrefs: (patch: { size: number }) => void) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const stepSize = useCallback(
+    (dir: 1 | -1) => setPrefs({ size: clampSize(size + dir * CARD_SIZE.step) }),
+    [size, setPrefs],
+  );
+  useCtrlWheel(scroller, stepSize);
+  return scroller;
 }
 
 /** Each component's back, so that cards of one component share the same object. */

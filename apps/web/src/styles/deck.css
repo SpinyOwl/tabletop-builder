@@ -124,7 +124,12 @@
 
 /* Tool bar: search, column pickers, then the view switches. */
 .deck-toolbar {
-  overflow-x: auto;
+  height: auto;
+  min-height: 40px;
+  min-width: 0;
+  flex-wrap: wrap;
+  row-gap: var(--sp-1);
+  padding-block: var(--sp-1);
 }
 
 .deck-find {
@@ -246,10 +251,48 @@
   margin: var(--sp-4) 0;
 }
 
-/* The card a problem points at. */
-.deck-card[aria-current="true"] .deck-face > svg {
+/* The selected card (also the one a problem points at). */
+.deck-card {
+  cursor: default;
+  outline: none;
+}
+
+.deck-card[aria-selected="true"] .deck-face > svg,
+.deck-card[aria-selected="true"] .deck-noback {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
+}
+
+.deck-card:focus-visible .deck-face > svg,
+.deck-card:focus-visible .deck-noback {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--accent-soft);
+}
+
+.deck-card[aria-selected="true"] .deck-name {
+  color: var(--fg);
+  font-weight: var(--w-medium);
+}
+
+/* Sidebar of the selected card. */
+.deck-card-info {
+  display: flex;
+  flex-direction: column;
+  font: var(--text-sm);
+}
+
+.deck-card-info strong {
+  font: var(--w-strong) var(--text-lg);
+}
+
+.deck-hint {
+  margin: 0;
+  font: var(--text-sm);
+}
+
+.deck-missing::placeholder {
+  color: var(--warn);
 }
 
 /* Print profile tab: the printed pages at paper proportions. */

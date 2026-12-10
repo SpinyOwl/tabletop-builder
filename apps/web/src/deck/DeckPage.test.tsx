@@ -23,7 +23,7 @@ describe("deck page", () => {
   it("stacks the copies of each row by default", async () => {
     await openDeck();
     expect(await screen.findByText("6 карт из 3 строк")).toBeTruthy();
-    const tiles = within(screen.getByRole("list")).getAllByRole("listitem");
+    const tiles = within(screen.getByRole("listbox")).getAllByRole("option");
     expect(tiles.map((tile) => tile.getAttribute("aria-label"))).toEqual([
       "Fireball ×2",
       "Heal ×3",
@@ -35,8 +35,7 @@ describe("deck page", () => {
     await openDeck();
     await screen.findByText("6 карт из 3 строк");
     fireEvent.click(screen.getByRole("button", { name: "Каждая копия отдельно" }));
-    const grid = screen.getByRole("list");
-    expect(within(grid).getAllByRole("listitem")).toHaveLength(6);
+    expect(within(screen.getByRole("listbox")).getAllByRole("option")).toHaveLength(6);
     const captions = [...document.querySelectorAll(".deck-caption")].map((el) => el.textContent);
     expect(captions).toEqual([
       "Fireball (1)",
@@ -82,7 +81,7 @@ describe("deck page", () => {
     });
     await screen.findByText("6 карт из 3 строк");
     fireEvent.click(screen.getByRole("button", { name: "RU" }));
-    const first = () => screen.getAllByRole("listitem")[0]!.textContent;
+    const first = () => within(screen.getByRole("listbox")).getAllByRole("option")[0]!.textContent;
     await waitFor(() => expect(first()).toMatch(/Огненный\s*шар/));
   });
 
@@ -92,6 +91,37 @@ describe("deck page", () => {
     await platform.projects.save(project);
     renderApp(`/p/${project.id}/d/nope`, platform);
     expect(await screen.findByText(/Колода не найдена/)).toBeTruthy();
+  });
+});
+
+describe("deck card selection", () => {
+  it("selects a card, shows its row and edits the table", async () => {
+    await openDeck();
+    await screen.findByText("6 карт из 3 строк");
+    fireEvent.click(screen.getByRole("option", { name: "Heal ×3" }));
+    expect(screen.getByRole("option", { name: "Heal ×3" }).getAttribute("aria-selected")).toBe(
+      "true",
+    );
+    expect(screen.getByText("карта 3 из 6 · копия 1 из 3")).toBeTruthy();
+    expect(screen.getByText("Heal · карта 3 из 6")).toBeTruthy();
+    const name = screen.getByLabelText("Name");
+    fireEvent.change(name, { target: { value: "Big heal" } });
+    fireEvent.keyDown(name, { key: "Enter" });
+    expect(await screen.findByRole("option", { name: "Big heal ×3" })).toBeTruthy();
+  });
+
+  it("moves the selection with the arrow keys", async () => {
+    await openDeck();
+    await screen.findByText("6 карт из 3 строк");
+    const first = screen.getByRole("option", { name: "Fireball ×2" });
+    expect(first.tabIndex).toBe(0);
+    first.focus();
+    fireEvent.keyDown(first, { key: "ArrowRight" });
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Heal ×3");
+    fireEvent.keyDown(document.activeElement!, { key: "End" });
+    expect(screen.getByRole("option", { name: "Ice wall" }).getAttribute("aria-selected")).toBe(
+      "true",
+    );
   });
 });
 
@@ -112,7 +142,7 @@ describe("deck view settings", () => {
     await screen.findByText("6 карт из 3 строк");
     fireEvent.click(screen.getByRole("button", { name: "Обе" }));
     await waitFor(() => expect(document.querySelectorAll(".deck-face svg")).toHaveLength(6));
-    expect(screen.getByRole("list").dataset.side).toBe("both");
+    expect(document.querySelector<HTMLElement>(".deck-grid")!.dataset.side).toBe("both");
   });
 
   it("sizes the cards with the slider and Ctrl + wheel", async () => {
@@ -132,7 +162,9 @@ describe("deck view settings", () => {
     const { saved } = await openDeck();
     await screen.findByText("6 карт из 3 строк");
     const labels = () =>
-      screen.getAllByRole("listitem").map((tile) => tile.getAttribute("aria-label"));
+      within(screen.getByRole("listbox"))
+        .getAllByRole("option")
+        .map((tile) => tile.getAttribute("aria-label"));
     fireEvent.change(screen.getByLabelText("Порядок"), {
       target: { value: (await saved()).countColumn },
     });

@@ -9,8 +9,11 @@ interface Props extends FaceProps {
   caption: string;
   /** Copies the tile stands for: more than one draws a stack. */
   copies: number;
-  /** Opened from a problem: scrolled to and marked. */
-  focused: boolean;
+  /** The selected card: marked and scrolled into view. */
+  selected: boolean;
+  /** Takes Tab focus: the selected tile, else the first one. */
+  tabStop: boolean;
+  onSelect(index: number): void;
   side: DeckSide;
   /** What the card's back shows; none = the deck has no back. */
   back: DrawnSide | undefined;
@@ -36,18 +39,22 @@ function NoBack({ aspect }: { aspect: string }) {
 /** One card of the deck grid; drawn once it scrolls into view. */
 export function CardTile(props: Props) {
   const [ref, seen] = useInView<HTMLLIElement>();
-  const { card, caption, copies, focused, side, back } = props;
+  const { card, caption, copies, selected, side, back } = props;
   useEffect(() => {
-    if (focused) ref.current?.scrollIntoView?.({ block: "center" });
-  }, [focused, ref]);
+    if (selected) ref.current?.scrollIntoView?.({ block: "nearest" });
+  }, [selected, ref]);
   const face: DrawnSide = { component: card.component, side: "face" };
   const aspect = `${card.component.width} / ${card.component.height}`;
   return (
     <li
       ref={ref}
       className="deck-card"
+      role="option"
+      tabIndex={props.tabStop ? 0 : -1}
+      data-index={card.index}
       aria-label={copies > 1 ? `${caption} ×${copies}` : caption}
-      aria-current={focused || undefined}
+      aria-selected={selected}
+      onClick={() => props.onSelect(card.index)}
     >
       <div className={copies > 1 ? "deck-face deck-stack" : "deck-face"}>
         {seen &&

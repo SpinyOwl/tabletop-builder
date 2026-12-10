@@ -43,3 +43,19 @@ test("the deck tab finds and groups cards", async ({ page }) => {
   await page.getByLabel("Группы").selectOption({ label: "Cost" });
   await expect(page.locator(".deck-group")).toHaveCount(3);
 });
+
+test("a selected deck card shows its row, and arrows move the selection", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Открыть демо/ }).click();
+  await page
+    .getByRole("tree", { name: "Проект" })
+    .getByText("Deck", { exact: true })
+    .first()
+    .click();
+  const cards = page.getByRole("listbox", { name: "Deck" });
+  await cards.getByRole("option").first().click();
+  await expect(page.getByText("Данные строки")).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(cards.getByRole("option").nth(1)).toHaveAttribute("aria-selected", "true");
+  await expect(page).toHaveURL(/card=3/);
+});
