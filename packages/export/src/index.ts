@@ -1,6 +1,7 @@
 export * from "./grid";
 export * from "./imposition";
 export * from "./tiling";
+export * from "./packing";
 export * from "./boardAssembly";
 export * from "./duplex";
 export * from "./fileNames";

@@ -45,8 +45,8 @@ export async function printPdf(
   profile: PrintProfile,
   draw: { rasterize: Rasterizer; assemblyText?: AssemblyText | undefined },
 ): Promise<{ bytes: Uint8Array; unfit: number }> {
-  const sizes = set.cards.map((c) => ({ width: c.component.width, height: c.component.height }));
-  const { sheets, unfit } = imposeSheets(sizes, profile);
+  const items = set.cards.map((c) => c.component);
+  const { sheets, unfit } = imposeSheets(items, profile);
   const pages: PdfPage[] = [];
   for (const [pageIndex, page] of printPages(sheets, profile.duplex).entries()) {
     const options = { cropMarks: profile.cropMarks, pageIndex, ...draw };
