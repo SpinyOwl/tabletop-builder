@@ -4,6 +4,7 @@ import {
   createFolder,
   deleteFolder,
   deleteResource,
+  addTokenSet,
   addVariant,
   duplicateResource,
   referenceText,
@@ -59,6 +60,15 @@ export function useResourceActions(project: Project) {
     return id;
   };
 
+  /** Adds a token set over a table and returns its deck id, so the caller can open it. */
+  const addTokenSetFor = (tableId: string, tableName: string) => {
+    let id: string | undefined;
+    update(
+      (d) => void (id = addTokenSet(d, tableId, t("tree.tokenSetName", { name: tableName }))?.id),
+    );
+    return id;
+  };
+
   const remove = (ref: ResourceRef, label: string) => {
     update((d) => deleteResource(d, ref));
     if (ref.kind === "component" && pathname.endsWith(`/c/${ref.id}`)) {
@@ -104,7 +114,7 @@ export function useResourceActions(project: Project) {
   };
 
   return {
-    ...{ rename, duplicate, addComponentVariant, remove, folders, copyReference },
+    ...{ rename, duplicate, addComponentVariant, addTokenSetFor, remove, folders, copyReference },
     ...{ notice, clearNotice },
   };
 }
