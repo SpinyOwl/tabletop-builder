@@ -98,10 +98,19 @@ export function ResourceTree({ project }: { project: Project }) {
     };
   };
 
+  const addVariant = (baseId: string, baseName: string) => {
+    const id = actions.addComponentVariant(baseId, baseName);
+    if (id === undefined) return;
+    const path = editorPath({ kind: "component", id })!;
+    useTabs.getState().open(path, true);
+    void navigate(`/p/${project.id}/${path}`);
+  };
+
   const resourceCommands = (node: TreeNode, ref: ResourceRef): MenuCommands => ({
     open: editorPath(ref) === undefined ? undefined : () => open(node),
     rename: () => setRenaming(node.key),
     duplicate: DUPLICABLE.has(ref.kind) ? () => actions.duplicate(ref) : undefined,
+    variant: ref.kind === "component" ? () => addVariant(ref.id, node.label) : undefined,
     usages: () => findUsages(project, ref),
     copyReference: () => actions.copyReference(ref),
     remove: () => actions.remove(ref, node.label),
@@ -192,8 +201,12 @@ function RenameInput({ node, onDone }: { node: TreeNode; onDone(name?: string): 
 }
 
 /** Resources in a subtree, not counting folders. */
+/** Resources under a row: folders' contents and components' variants, not deck links. */
 function countResources(node: TreeNode): number {
-  return node.children.reduce((n, c) => n + (c.folder ? countResources(c) : 1), 0);
+  return node.children.reduce((n, c) => {
+    if (c.folder) return n + countResources(c);
+    return n + 1 + (c.ref?.kind === "component" ? countResources(c) : 0);
+  }, 0);
 }
 
 /** A deck's linked template or table: its key ends with the role. */

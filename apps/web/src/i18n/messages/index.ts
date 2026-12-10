@@ -1,4 +1,6 @@
 import type { Locale } from "../locale";
+import { conditionMessages } from "./conditions";
+import { deckMessages } from "./deck";
 import { editorMessages } from "./editor";
 import { inspectorMessages } from "./inspector";
 import { libraryMessages } from "./library";
@@ -18,6 +20,8 @@ const PARTS = [
   resourcesMessages,
   workbenchMessages,
   tableMessages,
+  deckMessages,
+  conditionMessages,
 ] as const;
 
 type KeysOf<P> = P extends { ru: infer R } ? keyof R : never;

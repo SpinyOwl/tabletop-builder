@@ -10,6 +10,7 @@ export interface MenuCommands {
   newFolder?: Command;
   rename?: Command;
   duplicate?: Command;
+  variant?: Command;
   usages?: (() => ResourceRef[]) | undefined;
   copyReference?: Command;
   remove?: Command;
@@ -70,6 +71,7 @@ export function TreeMenu({ node, at, commands, onClose }: Props) {
         item(t("tree.newFolder"), commands.newFolder),
         item(t("tree.rename"), commands.rename, "F2"),
         item(t("tree.duplicate"), commands.duplicate),
+        item(t("tree.variant"), commands.variant),
         commands.usages && (
           <li role="none" key="usages">
             <button

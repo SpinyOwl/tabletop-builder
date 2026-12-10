@@ -1,8 +1,10 @@
-import { useMemo } from "react";
+import { useDeferredValue, useMemo } from "react";
 import { projectDiagnostics, type Diagnostic, type Project, type ResourceRef } from "@ttb/core";
 import type { I18n } from "../i18n/context";
 import type { MessageKey } from "../i18n/messages";
+import { useFontsLoaded } from "../editor/useRenderContext";
 import { useI18n } from "../i18n/useI18n";
+import { cardIssues, type CardIssue } from "./cardIssues";
 
 type Translate = I18n["t"];
 
@@ -31,6 +33,14 @@ export interface Problem {
   text: string;
   /** Where to go to fix it, when that resource has an editor. */
   target?: ResourceRef | undefined;
+  /** The card of the target deck to show. */
+  card?: number;
+}
+
+function deckRow(project: Project, deckId: string, rowId: string) {
+  const deck = project.decks.find((d) => d.id === deckId);
+  const rows = project.tables.find((t) => t.id === deck?.table)?.rows ?? [];
+  return { deck: deck?.name ?? deckId, row: String(rows.findIndex((r) => r.id === rowId) + 1) };
 }
 
 function tableCell(project: Project, tableId: string, rowId: string, columnId: string) {
@@ -58,6 +68,7 @@ export function describeProblem(project: Project, d: Diagnostic, t: Translate): 
           locale: d.locale,
           ...tableCell(project, d.table, d.row, d.column),
         }),
+        target: { kind: "table", id: d.table },
       };
     case "nameClash":
       return {
@@ -67,14 +78,57 @@ export function describeProblem(project: Project, d: Diagnostic, t: Translate): 
         }),
         target: { kind: "variable", id: d.name },
       };
+    case "badCount":
+      return {
+        text: t("problems.badCount", deckRow(project, d.deck, d.row)),
+        target: { kind: "deck", id: d.deck },
+      };
+    case "unknownVariant":
+      return {
+        text: t("problems.unknownVariant", { ...deckRow(project, d.deck, d.row), value: d.value }),
+        target: { kind: "deck", id: d.deck },
+      };
+    case "badFilter":
+      return {
+        text: t("problems.badFilter", {
+          deck: resourceName(project, { kind: "deck", id: d.deck }),
+          message: d.message,
+        }),
+        target: { kind: "deck", id: d.deck },
+      };
   }
 }
 
-/** Problems found in the project, kept up to date; a click opens the place to fix it. */
+const CARD_ISSUE_TEXT: Record<CardIssue["kind"], MessageKey> = {
+  overflow: "problems.overflow",
+  missingImage: "problems.missingImage",
+};
+
+/** A drawn card's problem in plain words; a click shows that card in its deck. */
+export function describeCardIssue(project: Project, issue: CardIssue, t: Translate): Problem {
+  const deck = resourceName(project, { kind: "deck", id: issue.deck });
+  return {
+    text: t(CARD_ISSUE_TEXT[issue.kind], { deck, card: issue.card, layer: issue.layer }),
+    target: { kind: "deck", id: issue.deck },
+    card: issue.card,
+  };
+}
+
+/**
+ * Problems found in the project, kept up to date; a click opens the place to
+ * fix it. Cards are drawn to find overflow, so that part trails behind edits.
+ */
 export function useProblems(project: Project): Problem[] {
   const { t } = useI18n();
-  return useMemo(
+  const fonts = useFontsLoaded();
+  const drawn = useDeferredValue(project);
+  const found = useMemo(
     () => projectDiagnostics(project).map((d) => describeProblem(project, d, t)),
     [project, t],
   );
+  const cards = useMemo(
+    () => cardIssues(drawn, fonts).map((issue) => describeCardIssue(drawn, issue, t)),
+    [drawn, fonts, t],
+  );
+  return useMemo(() => [...found, ...cards], [found, cards]);
 }

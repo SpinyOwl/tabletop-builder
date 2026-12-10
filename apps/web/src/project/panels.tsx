@@ -90,7 +90,7 @@ export function DecksPanel({ project }: { project: Project }) {
             key={deck.id}
             project={project}
             component={template}
-            href={`/p/${project.id}/c/${deck.template}`}
+            href={`/p/${project.id}/d/${deck.id}`}
             name={deck.name}
             meta={t("project.cards", { rows, template: template?.name ?? "—" })}
           />

@@ -1,0 +1,65 @@
+/* Deck tab: every card of the deck in a grid on the cutting mat. */
+.deck-view {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-content);
+}
+
+.deck-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--sp-4);
+}
+
+.deck-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--sp-4);
+}
+
+.deck-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+
+.deck-face {
+  display: grid;
+  place-items: center;
+}
+
+/* Placeholder size until the card is drawn. */
+.deck-face:empty {
+  aspect-ratio: 63 / 88;
+  background: var(--bg-sunken, var(--border));
+}
+
+.deck-face > svg {
+  width: 100%;
+  height: auto;
+  box-shadow: var(--shadow-1);
+}
+
+.deck-caption {
+  font: var(--text-sm);
+  color: var(--fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.deck-empty {
+  margin: var(--sp-4) 0;
+}
+
+/* The card a problem points at. */
+.deck-card[aria-current="true"] .deck-face > svg {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}

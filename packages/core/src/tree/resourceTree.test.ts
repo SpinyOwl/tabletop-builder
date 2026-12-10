@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createProject } from "../model/factory";
 import { RESOURCE_CATEGORIES } from "../model/project";
+import { addVariant } from "../data/variants";
 import { buildResourceTree } from "./resourceTree";
 
 describe("buildResourceTree", () => {
@@ -19,6 +20,18 @@ describe("buildResourceTree", () => {
     expect(deck.children.map((c) => c.ref?.kind)).toEqual(["component", "table"]);
     expect(deck.children[0]!.key).not.toBe(components!.children[0]!.key);
     expect(tables!.children[0]!.label).toBe(project.tables[0]!.name);
+  });
+
+  it("nests variants under the component they extend", () => {
+    const project = createProject("Spells", "deck");
+    const base = project.components[0]!;
+    const rare = addVariant(project, base.id, "Rare")!;
+    addVariant(project, rare.id, "Rare foil");
+    const components = buildResourceTree(project)[1]!;
+    expect(components.children.map((n) => n.label)).toEqual([base.name]);
+    const variant = components.children[0]!.children[0]!;
+    expect(variant.label).toBe("Rare");
+    expect(variant.children.map((n) => n.label)).toEqual(["Rare foil"]);
   });
 
   it("names variables, icons and keywords as they are written in text", () => {

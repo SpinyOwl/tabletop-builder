@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router";
 import { useStore } from "zustand";
-import type { Node } from "@ttb/core";
+import { resolveComponent, type Node } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
 import { useProjectStore } from "../state/context";
 import { useOpenProject } from "../state/useOpenProject";
@@ -12,6 +12,11 @@ import { useEditor } from "./editorStore";
 import { InsertMenu } from "./InsertMenu";
 import { Inspector } from "./Inspector";
 import { LayersPanel } from "./LayersPanel";
+import { CardStrip } from "./preview/CardStrip";
+import { PreviewRowChip } from "./preview/PreviewRowChip";
+import { useCardEdits } from "./preview/useCardEdits";
+import { useVariantEdits } from "./preview/useVariantEdits";
+import { usePreviewCard } from "./preview/usePreviewCard";
 import { SideSwitch } from "./SideSwitch";
 import { useEditorShortcuts } from "./shortcuts";
 import { StatusBar } from "./StatusBar";
@@ -59,8 +64,17 @@ function MatLegend() {
 function Editor({ componentId }: { componentId: string }) {
   const store = useProjectStore();
   const project = useStore(store, (s) => s.project)!;
-  const component = getComponent(project, componentId)!;
-  const renderCtx = useRenderContext(project);
+  const stored = getComponent(project, componentId)!;
+  const component = useMemo(() => resolveComponent(project, stored), [project, stored]);
+  const preview = usePreviewCard(project, component, useRenderContext(project));
+  const cardEdits = useCardEdits(componentId, preview);
+  const variantEdits = useVariantEdits(stored);
+  const edits = cardEdits.active ? cardEdits : variantEdits;
+  const shown = cardEdits.active
+    ? preview.card?.component
+    : variantEdits.active
+      ? component
+      : undefined;
   const placeImage = usePlaceImage(component);
   const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null);
   useEditorShortcuts(store, componentId, () => void placeImage());
@@ -76,25 +90,41 @@ function Editor({ componentId }: { componentId: string }) {
   return (
     <div className="editor">
       <Slot name="outline">
-        <LayersPanel componentId={componentId} onInsert={insert} />
+        <LayersPanel
+          componentId={componentId}
+          onInsert={insert}
+          shown={shown}
+          edit={edits.update}
+        />
       </Slot>
       <section className="stage">
         <div className="etool">
           <ToolPalette onPlaceImage={() => void placeImage()} />
           <InsertMenu onInsert={insert} />
           <span className="grow" />
+          <PreviewRowChip project={project} preview={preview} />
           <SideSwitch component={component} />
         </div>
-        <Canvas
-          componentId={componentId}
-          renderCtx={renderCtx}
-          onPlaceImage={(p) => void placeImage(p)}
-          onCursor={setCursor}
-        />
-        <MatLegend />
+        <div className="stage-body">
+          <Canvas
+            componentId={componentId}
+            renderCtx={preview.renderCtx}
+            shown={shown}
+            update={edits.update}
+            onPlaceImage={(p) => void placeImage(p)}
+            onCursor={setCursor}
+          />
+          <MatLegend />
+        </div>
+        <CardStrip preview={preview} />
       </section>
       <Slot name="properties">
-        <Inspector componentId={componentId} />
+        <Inspector
+          componentId={componentId}
+          edits={edits}
+          cardOnly={cardEdits.active}
+          shown={shown}
+        />
       </Slot>
       <Slot name="status">
         <StatusBar component={component} cursor={cursor} />

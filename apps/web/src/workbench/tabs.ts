@@ -42,8 +42,8 @@ export function cycleTab(tabs: readonly Tab[], active: string, step: 1 | -1): st
 
 type Translate = (key: MessageKey) => string;
 
-/** Path prefix of the kinds edited one resource per tab: "c/<id>", "t/<id>". */
-const EDITOR_PREFIXES = { component: "c", table: "t" } as const;
+/** Path prefix of the kinds edited one resource per tab: "c/<id>", "t/<id>", "d/<id>". */
+const EDITOR_PREFIXES = { component: "c", table: "t", deck: "d" } as const;
 type EditedKind = keyof typeof EDITOR_PREFIXES;
 
 const PREFIX_KINDS = new Map<string, EditedKind>(
@@ -58,14 +58,19 @@ export function resourceAt(path: string): { kind: EditedKind; id: string } | und
   return kind && { kind, id: match[2]! };
 }
 
+function editedList(project: Project, kind: EditedKind): readonly { id: string; name: string }[] {
+  if (kind === "table") return project.tables;
+  if (kind === "deck") return project.decks;
+  return project.components;
+}
+
 /** Title of the editor at a project path, or undefined when it no longer exists. */
 export function tabTitle(project: Project, path: string, t: Translate): string | undefined {
   if (path === "") return t("workbench.overview");
   const resources = resourceTabAt(path);
   if (resources) return t(`tree.${resources}`);
   const ref = resourceAt(path);
-  const list = ref?.kind === "table" ? project.tables : project.components;
-  return ref && list.find((x) => x.id === ref.id)?.name;
+  return ref && editedList(project, ref.kind).find((x) => x.id === ref.id)?.name;
 }
 
 /** Tab path of the editor for a resource, for the kinds that have one. */

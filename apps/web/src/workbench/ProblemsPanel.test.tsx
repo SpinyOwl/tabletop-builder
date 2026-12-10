@@ -44,6 +44,35 @@ describe("problems panel", () => {
     expect(router.state.location.pathname).toBe(`/p/${project.id}/c/${variantId}`);
   });
 
+  it("finds a card whose text does not fit and shows it in the deck", async () => {
+    const { router, project } = await openWith((p) => {
+      const table = p.tables[0]!;
+      const text = table.columns.find((c) => c.name === "Text")!;
+      table.rows[1]!.cells[text.id] = "Many words that never end. ".repeat(200);
+    });
+    const button = await screen.findByRole("button", { name: /^Проблемы: [1-9]/ });
+    fireEvent.click(button);
+    const panel = screen.getByRole("region", { name: "Проблемы" });
+    fireEvent.click(
+      within(panel).getByRole("button", { name: /«Deck», карта 3: текст не помещается/ }),
+    );
+    const deck = project.decks[0]!;
+    expect(router.state.location.pathname).toBe(`/p/${project.id}/d/${deck.id}`);
+    expect(router.state.location.search).toBe("?card=3");
+    const card = await screen.findByRole("listitem", { name: "#3" });
+    expect(card.getAttribute("aria-current")).toBe("true");
+  });
+
+  it("names deck rows with a bad copy count", async () => {
+    await openWith((p) => {
+      const deck = p.decks[0]!;
+      p.tables[0]!.rows[0]!.cells[deck.countColumn!] = "many";
+    });
+    fireEvent.click(await screen.findByRole("button", { name: /^Проблемы: [1-9]/ }));
+    const panel = screen.getByRole("region", { name: "Проблемы" });
+    expect(within(panel).getByText("«Deck», строка 1: число копий — не целое число")).toBeTruthy();
+  });
+
   it("remembers whether the panel is open", async () => {
     await openWith(() => undefined);
     fireEvent.click(screen.getByRole("button", { name: "Проблемы: 0" }));

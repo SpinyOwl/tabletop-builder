@@ -12,9 +12,9 @@ export function ProblemsPanel({ project, onClose }: { project: Project; onClose(
   const navigate = useNavigate();
   const problems = useProblems(project);
 
-  const open = (path: string) => {
+  const open = (path: string, card: number | undefined) => {
     useTabs.getState().open(path, false);
-    void navigate(`/p/${project.id}/${path}`);
+    void navigate(`/p/${project.id}/${path}${card ? `?card=${card}` : ""}`);
   };
 
   return (
@@ -44,7 +44,11 @@ export function ProblemsPanel({ project, onClose }: { project: Project; onClose(
                 {path === undefined ? (
                   <span>{problem.text}</span>
                 ) : (
-                  <button type="button" className="linklike" onClick={() => open(path)}>
+                  <button
+                    type="button"
+                    className="linklike"
+                    onClick={() => open(path, problem.card)}
+                  >
                     {problem.text}
                   </button>
                 )}

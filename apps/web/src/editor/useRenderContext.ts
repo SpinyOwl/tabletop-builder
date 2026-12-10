@@ -5,7 +5,7 @@ import { canvasMeasure } from "./measure";
 import { useAssetHrefs } from "./useAssetHrefs";
 
 /** Bumps once web fonts finish loading so text gets re-measured. */
-function useFontsLoaded(): number {
+export function useFontsLoaded(): number {
   const [generation, setGeneration] = useState(0);
   useEffect(() => {
     void document.fonts?.ready.then(() => setGeneration((v) => v + 1));

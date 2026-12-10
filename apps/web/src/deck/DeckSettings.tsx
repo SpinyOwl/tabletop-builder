@@ -1,0 +1,88 @@
+import type { Deck, Project, Table } from "@ttb/core";
+import { Section, SelectField } from "../editor/fields";
+import { useI18n } from "../i18n/useI18n";
+import { useItemUpdate } from "../state/useItemUpdate";
+import { ConditionBuilder } from "../ui/ConditionBuilder";
+
+const NONE = "";
+
+type OptionalKey = "templateColumn" | "countColumn" | "back";
+
+function columnOptions(table: Table | undefined, none: string) {
+  const columns = table?.columns ?? [];
+  return [{ value: NONE, label: none }, ...columns.map((c) => ({ value: c.id, label: c.name }))];
+}
+
+/** Deck sidebar: template, table, copies and variant columns, back. */
+export function DeckSettings({ project, deck }: { project: Project; deck: Deck }) {
+  const { t } = useI18n();
+  const edit = useItemUpdate("decks", deck.id);
+  const table = project.tables.find((x) => x.id === deck.table);
+  const cards = project.components.filter((c) => c.kind === "card");
+  const cardOptions = cards.map((c) => ({ value: c.id, label: c.name }));
+  const setOptional = (key: OptionalKey) => (value: string) =>
+    edit((d) => {
+      if (value === NONE) Reflect.deleteProperty(d, key);
+      else d[key] = value;
+    });
+
+  return (
+    <div className="inspector">
+      <Section title={t("deck.settings")}>
+        <SelectField
+          label={t("deck.template")}
+          value={deck.template}
+          options={cardOptions}
+          onChange={(v) => edit((d) => void (d.template = v))}
+        />
+        <SelectField
+          label={t("deck.table")}
+          value={deck.table}
+          options={project.tables.map((x) => ({ value: x.id, label: x.name }))}
+          onChange={(v) =>
+            edit((d) => {
+              d.table = v;
+              delete d.countColumn;
+              delete d.templateColumn;
+            })
+          }
+        />
+        <SelectField
+          label={t("deck.countColumn")}
+          value={deck.countColumn ?? NONE}
+          options={columnOptions(table, t("deck.oneCopy"))}
+          onChange={setOptional("countColumn")}
+        />
+        <SelectField
+          label={t("deck.variantColumn")}
+          value={deck.templateColumn ?? NONE}
+          options={columnOptions(table, t("deck.sameTemplate"))}
+          onChange={setOptional("templateColumn")}
+        />
+        <SelectField
+          label={t("deck.back")}
+          value={deck.back ?? NONE}
+          options={[{ value: NONE, label: t("deck.noBack") }, ...cardOptions]}
+          onChange={setOptional("back")}
+        />
+      </Section>
+      <Section title={t("deck.filter")}>
+        <ConditionBuilder
+          value={
+            deck.filter?.kind === "when" || deck.filter?.kind === "expr" ? deck.filter : undefined
+          }
+          fields={(table?.columns ?? []).map((c) => ({
+            name: c.name,
+            numeric: c.type === "number",
+          }))}
+          onChange={(filter) =>
+            edit((d) => {
+              if (filter) d.filter = filter;
+              else delete d.filter;
+            })
+          }
+        />
+      </Section>
+    </div>
+  );
+}
