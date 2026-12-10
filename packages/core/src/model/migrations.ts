@@ -10,6 +10,8 @@ export type Migration = (doc: Record<string, unknown>) => Record<string, unknown
 export const MIGRATIONS: Record<number, Migration> = {
   /** v2: user folders in the project tree. */
   1: (doc) => ({ ...doc, folders: [] }),
+  /** v3: HTML markups and stylesheets. */
+  2: (doc) => ({ markups: [], stylesheets: [], ...doc }),
 };
 
 export class ProjectVersionError extends Error {

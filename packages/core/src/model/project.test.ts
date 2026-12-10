@@ -71,6 +71,13 @@ describe("migrate", () => {
     expect(parseProject({ ...v1, schemaVersion: 1 }).folders).toEqual([]);
   });
 
+  it("opens version 2 documents with no markups or stylesheets", () => {
+    const { schemaVersion: _, markups: __, stylesheets: ___, ...v2 } = createProject("Old");
+    const project = parseProject({ ...v2, schemaVersion: 2 });
+    expect(project.markups).toEqual([]);
+    expect(project.stylesheets).toEqual([]);
+  });
+
   it("has a migration for every version below current", () => {
     for (let v = 1; v < CURRENT_SCHEMA_VERSION; v++) expect(MIGRATIONS[v]).toBeTypeOf("function");
   });

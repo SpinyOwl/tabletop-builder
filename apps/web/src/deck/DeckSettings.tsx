@@ -13,6 +13,9 @@ function columnOptions(table: Table | undefined, none: string) {
   return [{ value: NONE, label: none }, ...columns.map((c) => ({ value: c.id, label: c.name }))];
 }
 
+/** Component kinds that come in decks: cards and tokens. */
+const DECK_KINDS = new Set(["card", "token"]);
+
 interface Props {
   project: Project;
   deck: Deck;
@@ -25,7 +28,7 @@ export function DeckSettings({ project, deck, collapsed = false }: Props) {
   const { t } = useI18n();
   const edit = useItemUpdate("decks", deck.id);
   const table = project.tables.find((x) => x.id === deck.table);
-  const cards = project.components.filter((c) => c.kind === "card");
+  const cards = project.components.filter((c) => DECK_KINDS.has(c.kind));
   const cardOptions = cards.map((c) => ({ value: c.id, label: c.name }));
   const setOptional = (key: OptionalKey) => (value: string) =>
     edit((d) => {
