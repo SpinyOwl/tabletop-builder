@@ -73,6 +73,7 @@ export function paintAttrs(style: Style, paint: Paint): Record<string, Attr> {
 /** Value of a bound property for the current card, if any. */
 export function boundString(node: Node, prop: string, ctx: RenderContext): string | undefined {
   const b = node.bind[prop];
-  // lookup / expr / when are evaluated by the data layer.
-  return b?.kind === "template" ? resolveTemplate(b.template, ctx) : undefined;
+  if (!b) return undefined;
+  if (ctx.evaluate) return ctx.evaluate(b);
+  return b.kind === "template" ? resolveTemplate(b.template, ctx) : undefined;
 }

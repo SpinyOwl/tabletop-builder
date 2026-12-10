@@ -1,4 +1,4 @@
-import type { RunStyle } from "@ttb/core";
+import type { Binding, RunStyle } from "@ttb/core";
 
 /** Width of a string in mm for a font at `size` mm. */
 export type TextMeasurer = (text: string, font: FontSpec) => number;
@@ -30,6 +30,11 @@ export interface RenderContext {
   variant: "full" | "lowInk" | "bw";
   /** Value of {{name}} for the current card; undefined keeps the placeholder. */
   resolveField(name: string): string | undefined;
+  /**
+   * Value of a bound node property (lookup, expression, condition) for the
+   * current card. Absent: only text templates are filled, through resolveField.
+   */
+  evaluate?: ((binding: Binding) => string | undefined) | undefined;
   /** Phrase for {{t:key}} in the render language; undefined keeps the placeholder. */
   translate(key: string): string | undefined;
   /** URL (data:, blob:, http:) of an asset by id. */
