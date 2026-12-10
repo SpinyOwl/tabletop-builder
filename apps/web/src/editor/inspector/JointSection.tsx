@@ -1,6 +1,7 @@
 import {
   clearJoint,
   FASTENER_HOLES,
+  findNode,
   maxValue,
   setJointType,
   startValue,
@@ -229,7 +230,7 @@ function MotionTest({ joint }: { joint: Joint }) {
 
 function WindowList({ component }: { component: Component }) {
   const { t } = useI18n();
-  const windows = windowNodes(component.face);
+  const windows = windowNodes(component.face).map((id) => findNode(component.face, id)?.name || id);
   return (
     <p className="muted small">
       {windows.length ? `${t("joint.windows")}: ${windows.join(", ")}` : t("joint.noWindows")}
