@@ -19,6 +19,12 @@ interface ProjectState {
   past: HistoryEntry[];
   future: HistoryEntry[];
   open(project: Project): void;
+  /**
+   * Replaces the open document with one read back from disk. Undo history is
+   * dropped, as its steps may no longer apply; `unsaved` schedules a save for
+   * edits the new document still carries.
+   */
+  reload(project: Project, unsaved: boolean): void;
   /** Flushes a pending save and unloads the document. */
   close(): Promise<void>;
   /**
@@ -80,6 +86,11 @@ export function createProjectStore(platform: Platform) {
       open(project) {
         tx = null;
         set({ project, status: "idle", error: null, past: [], future: [] });
+      },
+      reload(project, unsaved) {
+        tx = null;
+        set({ project, past: [], future: [], ...(unsaved ? { status: "pending" } : {}) });
+        if (unsaved) schedule();
       },
       async close() {
         if (timer) {

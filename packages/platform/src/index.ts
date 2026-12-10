@@ -17,6 +17,11 @@ export interface PlatformCapabilities {
   folders: boolean;
   /** Can write back to the file a project was opened from. */
   saveInPlace: boolean;
+  /**
+   * A project linked to a folder lives only there: autosave writes the folder
+   * and the project store keeps working copies of unsaved projects alone.
+   */
+  projectsInFolders: boolean;
 }
 
 export interface ProjectSummary {
@@ -94,14 +99,77 @@ export interface FolderAccess {
   write(folder: FolderRef, changes: FolderChanges): Promise<void>;
   /** Drops the kept handle; the folder on disk is untouched. */
   forget(folder: FolderRef): Promise<void>;
+  /**
+   * Calls back with the paths of changed files below the folder, a few at a
+   * time. Present when `capabilities.watch` is true; returns a stop function.
+   */
+  watch?(folder: FolderRef, onChange: (paths: string[]) => void): () => void;
+}
+
+/** A file or folder the OS asked the app to open: launch arguments, a second launch, a double-click. */
+export type OpenRequest =
+  | { kind: "folder"; folder: FolderRef }
+  | {
+      kind: "projectFile";
+      name: string;
+      data: Uint8Array;
+      /** Folder next to the file, named after it, where it unpacks by default. */
+      beside: FolderRef;
+    };
+
+export interface OpenRequests {
+  /** Calls `listener` for requests waiting since start-up and every later one. */
+  subscribe(listener: (request: OpenRequest) => void): () => void;
+}
+
+/** A face of an installed font, as export asks for it. */
+export interface FontFace {
+  family: string;
+  weight: number;
+  italic: boolean;
+}
+
+/** The file of an installed face. */
+export interface SystemFontFile {
+  bytes: Uint8Array;
+  /** Picks the face when `bytes` is a collection (.ttc). */
+  postscriptName: string;
 }
 
 export interface FontProvider {
   listSystemFonts(): Promise<string[]>;
+  /**
+   * The file of the installed face nearest to `face`, so export can draw its
+   * text as curves. Present where the platform can read system font files.
+   */
+  loadSystemFont?(face: FontFace): Promise<SystemFontFile | undefined>;
 }
 
 export interface Dialogs {
   confirm(message: string): Promise<boolean>;
+}
+
+/** A clipboard or app item the OS draws and handles itself. */
+export type StandardMenuItem = "cut" | "copy" | "paste" | "selectAll" | "hide" | "quit";
+
+/** One entry of a native menu. */
+export type NativeMenuEntry =
+  | { kind: "item"; id: string; label: string; accelerator?: string; enabled: boolean }
+  | { kind: "standard"; item: StandardMenuItem; label: string }
+  | { kind: "separator" }
+  | { kind: "submenu"; label: string; items: NativeMenuEntry[] };
+
+/** A menu of the window's menu bar (File, Edit…). */
+export interface NativeMenu {
+  label: string;
+  items: NativeMenuEntry[];
+}
+
+/** The app window, where the OS gives it a title and a menu bar (desktop). */
+export interface AppWindow {
+  /** Replaces the menu bar; a click on an `item` entry calls `onItem` with its id. */
+  setMenu(menus: readonly NativeMenu[], onItem: (id: string) => void): Promise<void>;
+  setTitle(title: string): Promise<void>;
 }
 
 export interface Platform {
@@ -115,6 +183,10 @@ export interface Platform {
   folders?: FolderAccess;
   fonts: FontProvider;
   dialogs: Dialogs;
+  /** Present where the OS can hand files to the app (desktop). */
+  opens?: OpenRequests;
+  /** Present where the app has a native window (desktop). */
+  window?: AppWindow;
 }
 
 /** Detects the runtime without importing any Tauri code. */

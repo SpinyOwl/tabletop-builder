@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from "react";
-import type { Component } from "@ttb/core";
+import { outlinePath, type Component } from "@ttb/core";
 import { renderSide, type RenderContext } from "@ttb/render-svg";
 import { useI18n } from "../../i18n/useI18n";
 import { toReact } from "../toReact";
@@ -8,18 +8,9 @@ import type { SideFrame } from "./sides";
 
 const LABEL_PX = { font: 12, gap: 10 };
 
-/** The card's paper with bleed, under its content. */
+/** The card's paper with bleed, under its content, cut to the component's shape. */
 export function Paper({ component }: { component: Component }) {
-  const b = component.bleed;
-  return (
-    <rect
-      className="paper"
-      x={-b}
-      y={-b}
-      width={component.width + 2 * b}
-      height={component.height + 2 * b}
-    />
-  );
+  return <path className="paper" d={outlinePath(component, component.bleed)} />;
 }
 
 /** "Face" / "Back" over a side drawn side by side with the other one. */

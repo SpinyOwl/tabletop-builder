@@ -72,6 +72,12 @@
   box-shadow: var(--shadow-1);
 }
 
+/* Round, hex and custom shapes: the shadow follows the outline, not the box. */
+.deck-card:not([data-shape="rect"]) .deck-face > svg {
+  box-shadow: none;
+  filter: drop-shadow(0 1px 1px rgb(16 20 28 / 0.14)) drop-shadow(0 3px 6px rgb(16 20 28 / 0.12));
+}
+
 /* In place of a back the deck does not have. */
 .deck-noback {
   width: 100%;
@@ -105,6 +111,16 @@
 
 .deck-stack::before {
   transform: translate(4px, 4px) rotate(1.5deg);
+}
+
+.deck-card[data-shape="ellipse"] .deck-stack::before,
+.deck-card[data-shape="ellipse"] .deck-stack::after {
+  border-radius: 50%;
+}
+
+.deck-card[data-shape="hex"] .deck-stack::before,
+.deck-card[data-shape="hex"] .deck-stack::after {
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 }
 
 .deck-stack::after {
@@ -262,6 +278,12 @@
 .deck-card[aria-selected="true"] .deck-noback {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
+}
+
+/* A shaped card is marked by a ring along its outline instead of a box. */
+.deck-card[aria-selected="true"]:not([data-shape="rect"]) .deck-face > svg {
+  outline: none;
+  filter: drop-shadow(0 0 1px var(--accent)) drop-shadow(0 0 2px var(--accent));
 }
 
 .deck-card:focus-visible .deck-face > svg,
@@ -638,6 +660,67 @@
 
 @media (prefers-reduced-motion: reduce) {
   .cv-card {
+    transition: none;
+  }
+}
+
+/* «Deal a hand»: the dealt cards fanned out from their middle. */
+.hand-field {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  font: var(--text-sm);
+  color: var(--fg-muted);
+}
+
+.hand-field > input {
+  width: 9ch;
+}
+
+.hand-fan {
+  flex: 1;
+  min-height: 0;
+  list-style: none;
+  margin: 0;
+  padding: var(--sp-6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  --card-width: clamp(96px, calc(80vw / (var(--count) * 0.78 + 0.22)), 240px);
+}
+
+.hand-fan > li {
+  width: var(--card-width);
+  margin: 0 calc(var(--card-width) * -0.11);
+  transform: translateY(var(--drop)) rotate(var(--angle));
+  transform-origin: 50% 120%;
+  transition: transform 200ms var(--ease);
+}
+
+.hand-fan > li:hover,
+.hand-fan > li:focus-within {
+  z-index: 1;
+  transform: translateY(calc(var(--drop) - 24px)) rotate(var(--angle));
+}
+
+.hand-card {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.hand-card > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  box-shadow: var(--shadow-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hand-fan > li {
     transition: none;
   }
 }
