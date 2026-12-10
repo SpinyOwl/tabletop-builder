@@ -2,6 +2,7 @@ import {
   flatPageSvg,
   imposeSheets,
   printPages,
+  withParts,
   type AssemblyText,
   type ExportSet,
   type Rasterizer,
@@ -38,19 +39,20 @@ export async function pdfBytes(pages: readonly PdfPage[]): Promise<Uint8Array> {
   return new Uint8Array(doc.output("arraybuffer"));
 }
 
-/** One language's cards laid out on sheets (backs after fronts with duplex) as a PDF. */
+/** One language's cards (moving parts printed apart) laid out on sheets, backs after fronts with duplex, as a PDF. */
 export async function printPdf(
   set: ExportSet,
   base: RenderContext,
   profile: PrintProfile,
   draw: { rasterize: Rasterizer; assemblyText?: AssemblyText | undefined },
 ): Promise<{ bytes: Uint8Array; unfit: number }> {
-  const sizes = set.cards.map((c) => ({ width: c.component.width, height: c.component.height }));
+  const { cards } = withParts(set);
+  const sizes = cards.map((c) => ({ width: c.component.width, height: c.component.height }));
   const { sheets, unfit } = imposeSheets(sizes, profile);
   const pages: PdfPage[] = [];
   for (const [pageIndex, page] of printPages(sheets, profile.duplex).entries()) {
     const options = { cropMarks: profile.cropMarks, pageIndex, ...draw };
-    pages.push({ svg: await flatPageSvg(page, set.cards, base, options), paper: page.sheet.paper });
+    pages.push({ svg: await flatPageSvg(page, cards, base, options), paper: page.sheet.paper });
   }
   return { bytes: await pdfBytes(pages), unfit: unfit.length };
 }

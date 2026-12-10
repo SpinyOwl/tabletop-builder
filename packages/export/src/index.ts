@@ -6,6 +6,7 @@ export * from "./duplex";
 export * from "./fileNames";
 export * from "./locales";
 export * from "./plan";
+export * from "./parts";
 export * from "./marks";
 export * from "./sheetSvg";
 export * from "./flatArt";

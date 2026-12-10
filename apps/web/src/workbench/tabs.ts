@@ -77,9 +77,17 @@ function editedList(project: Project, kind: EditedKind): readonly { id: string; 
   return project.components;
 }
 
+/** Play of a component: "play/<component id>". */
+const PLAY_PATH = /^play\/([^/]+)/;
+
 /** Title of the editor at a project path, or undefined when it no longer exists. */
 export function tabTitle(project: Project, path: string, t: Translate): string | undefined {
   if (path === "") return t("workbench.overview");
+  const played = PLAY_PATH.exec(path);
+  if (played) {
+    const component = project.components.find((c) => c.id === played[1]);
+    return component && `${t("play.title")} · ${component.name}`;
+  }
   if (path === TRANSLATIONS_TAB) return t("translations.title");
   const resources = resourceTabAt(path);
   if (resources) return t(`tree.${resources}`);
