@@ -33,7 +33,7 @@ function tokenize(d: string): { cmd: string; rel: boolean; args: number[] }[] {
   for (const [, letter, body] of d.matchAll(/([MLHVCSQTAZ])([^MLHVCSQTAZ]*)/gi)) {
     const cmd = letter!.toUpperCase();
     const rel = letter !== cmd;
-    const nums = (body!.match(/[-+]?(?:\d*\.\d+|\d+\.?)(?:e[-+]?\d+)?/gi) ?? []).map(Number);
+    const nums = (body!.match(/[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?/gi) ?? []).map(Number);
     const n = ARG_COUNT[cmd]!;
     if (n === 0) {
       out.push({ cmd, rel, args: [] });

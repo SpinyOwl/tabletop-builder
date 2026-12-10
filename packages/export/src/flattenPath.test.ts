@@ -28,6 +28,18 @@ describe("flattenPath", () => {
     ]);
   });
 
+  it("reads packed numbers: repeated dots, exponents, no separators", () => {
+    expect(round(flattenPath("M1.5.5L-2e1,.25"))).toEqual([
+      {
+        points: [
+          [1.5, 0.5],
+          [-20, 0.25],
+        ],
+        closed: false,
+      },
+    ]);
+  });
+
   it("moves every point by the matrix", () => {
     expect(round(flattenPath("M0 0L1 2", translate(10, 20)))).toEqual([
       {
