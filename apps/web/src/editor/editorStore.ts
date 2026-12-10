@@ -2,11 +2,14 @@ import { create } from "zustand";
 
 export type Tool = "select" | "rect" | "ellipse" | "text" | "image" | "hand";
 export type Side = "face" | "back";
+/** Which sides the canvas shows; in "both" the edited one is `side`. */
+export type SideView = Side | "both";
 
 export interface EditorState {
   selection: string[];
   tool: Tool;
   side: Side;
+  sideView: SideView;
   /** Screen pixels per millimetre. */
   zoom: number;
   /** Top-left of the viewport in mm. */
@@ -17,6 +20,7 @@ export interface EditorState {
   toggle(id: string): void;
   setTool(tool: Tool): void;
   setSide(side: Side): void;
+  setSideView(view: SideView): void;
   setView(zoom: number, pan: { x: number; y: number }): void;
   setSnap(step: number): void;
   setShowGuides(v: boolean): void;
@@ -30,6 +34,7 @@ const initial = {
   selection: [] as string[],
   tool: "select" as Tool,
   side: "face" as Side,
+  sideView: "both" as SideView,
   zoom: 0,
   pan: { x: 0, y: 0 },
   snap: 0.5,
@@ -47,7 +52,13 @@ export const useEditor = create<EditorState>()((set) => ({
         : [...s.selection, id],
     })),
   setTool: (tool) => set({ tool }),
-  setSide: (side) => set({ side, selection: [] }),
+  setSide: (side) => set((s) => (s.side === side ? {} : { side, selection: [] })),
+  setSideView: (sideView) =>
+    set((s) =>
+      sideView === "both" || sideView === s.side
+        ? { sideView }
+        : { sideView, side: sideView, selection: [] },
+    ),
   setView: (zoom, pan) => set({ zoom: Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom)), pan }),
   setSnap: (snap) => set({ snap }),
   setShowGuides: (showGuides) => set({ showGuides }),

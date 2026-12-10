@@ -1,8 +1,7 @@
 import { useMemo } from "react";
 import {
   expandDeck,
-  fieldText,
-  rowField,
+  rowName,
   shownLocale,
   type Component,
   type Deck,
@@ -34,11 +33,12 @@ function decksUsing(project: Project, component: Component, locale: string): Dec
     .filter((entry) => entry.cards.length > 0);
 }
 
+/** The picked deck card; none picked = the bare template with its {{fields}} as written. */
 function pickedEntry(decks: DeckCards[], pick: PreviewPick | undefined) {
-  if (pick === null) return undefined;
-  const entry = pick ? decks.find((d) => d.deck.id === pick.deck) : decks[0];
+  if (!pick) return undefined;
+  const entry = decks.find((d) => d.deck.id === pick.deck);
   if (!entry) return undefined;
-  const at = Math.min(Math.max((pick?.index ?? 1) - 1, 0), entry.cards.length - 1);
+  const at = Math.min(Math.max(pick.index - 1, 0), entry.cards.length - 1);
   return { entry, at };
 }
 
@@ -71,11 +71,8 @@ export function usePreviewCard(project: Project, component: Component, base: Ren
 
   const title = useMemo(() => {
     const table = project.tables.find((t) => t.id === deck?.table);
-    const first = table?.columns[0];
-    if (!card || !first) return "";
-    const req = { locale, fallback: project.defaultLocale };
-    const scope = { project, table, row: card.row, index: 0, copy: 1, total: 0, date: "", req };
-    return fieldText(rowField(scope, first.name));
+    if (!card || !table) return "";
+    return rowName(table, card.row, { locale, fallback: project.defaultLocale }) ?? "";
   }, [card, deck, locale, project]);
 
   const pickDeck = (id: string | null) =>

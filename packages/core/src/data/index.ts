@@ -4,6 +4,7 @@ export * from "./translations";
 export * from "./csvImport";
 export * from "./googleSheet";
 export * from "./cardFields";
+export * from "./rowName";
 export * from "./lookup";
 export * from "./expr/index";
 export * from "./patches";

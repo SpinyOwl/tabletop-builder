@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from "react";
+import { useMemo, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import { findNode, type Component, type GroupNode, type Project } from "@ttb/core";
 import { renderSide, type RenderContext } from "@ttb/render-svg";
 import { useStore } from "zustand";
@@ -6,12 +6,14 @@ import { useProjectStore } from "../state/context";
 import { getComponent, globalBounds, sideRoot } from "./commands";
 import { useEditor } from "./editorStore";
 import { toReact } from "./toReact";
-import { fitView } from "./view";
 import { normBox, sizeOf, type Box, type Pt } from "./canvas/geometry";
 import { useElementSize, useSpaceHeld, useWheelNavigation } from "./canvas/hooks";
 import { Guides, SelectionLayer } from "./canvas/Overlays";
 import { SnapLines } from "./canvas/SnapLines";
 import { MAT_FILL, MatDefs } from "./canvas/Mat";
+import { AtFrame, OtherSide, OtherSidesOverlay, Paper } from "./canvas/SideFrames";
+import { frameAt, type SideFrame } from "./canvas/sides";
+import { useSideLayout } from "./canvas/useSideLayout";
 import {
   cursorFor,
   pointerDown,
@@ -33,12 +35,14 @@ interface Props {
   onCursor(p: Pt | null): void;
 }
 
-/** The cutting mat: covers the viewport except the card with its bleed. */
-function pasteboardPath(c: Component, view: Box): string {
+/** The cutting mat: covers the viewport except each shown side with its bleed. */
+function pasteboardPath(c: Component, view: Box, frames: SideFrame[]): string {
   const b = c.bleed;
   const outer = `M${view.x - 10} ${view.y - 10}h${view.w + 20}v${view.h + 20}h${-view.w - 20}Z`;
-  const inner = `M${-b} ${-b}v${c.height + 2 * b}h${c.width + 2 * b}v${-c.height - 2 * b}Z`;
-  return `${outer} ${inner}`;
+  const holes = frames.map(
+    (f) => `M${f.x - b} ${-b}v${c.height + 2 * b}h${c.width + 2 * b}v${-c.height - 2 * b}Z`,
+  );
+  return [outer, ...holes].join(" ");
 }
 
 function selectionBoxes(root: GroupNode, selection: string[]) {
@@ -56,7 +60,7 @@ export function Canvas(props: Props) {
   const project = useStore(store, (s) => s.project)!;
   const component = shown ?? getComponent(project, componentId)!;
   const editor = useEditor();
-  const { side, zoom, pan, selection, showGuides, setView } = editor;
+  const { side, zoom, pan, selection, showGuides, setSide } = editor;
   const wrap = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const size = useElementSize(wrap);
@@ -64,10 +68,7 @@ export function Canvas(props: Props) {
   const [drag, setDrag] = useState<Drag | null>(null);
   useWheelNavigation(svg, zoom > 0);
 
-  // Fit the component on first show.
-  useEffect(() => {
-    if (zoom === 0 && size.w > 0 && size.h > 0) fitView(component, size, setView);
-  }, [zoom, size, component, setView]);
+  const { frames, active, others } = useSideLayout(component, size);
 
   const rendered = useMemo(
     () => renderSide(component, side, renderCtx),
@@ -82,15 +83,25 @@ export function Canvas(props: Props) {
     ...{ root, component, componentId, editor, spaceHeld, drag, setDrag, onPlaceImage },
     ...{ begin, commit, update },
   };
-  const input = (e: RPointerEvent<SVGSVGElement>): PointerInput => {
+  /** Pointer in canvas mm, before moving into the edited side's coordinates. */
+  const canvasPoint = (e: RPointerEvent<SVGSVGElement>) => {
     const r = svg.current!.getBoundingClientRect();
-    const p = { x: pan.x + (e.clientX - r.left) / zoom, y: pan.y + (e.clientY - r.top) / zoom };
-    return { ...e, p, target: e.target };
+    return { x: pan.x + (e.clientX - r.left) / zoom, y: pan.y + (e.clientY - r.top) / zoom };
+  };
+  const input = (e: RPointerEvent<SVGSVGElement>): PointerInput => {
+    const p = canvasPoint(e);
+    return { ...e, p: { x: p.x - active.x, y: p.y }, target: e.target };
+  };
+  /** A click on a side that is shown but not edited switches editing to it. */
+  const switchedSide = (e: RPointerEvent<SVGSVGElement>) => {
+    const hit = e.button === 0 && editor.tool === "select" && !spaceHeld;
+    const other = hit ? frameAt(component, others, canvasPoint(e)) : undefined;
+    if (other) setSide(other.side);
+    return !!other;
   };
 
   const px = 1 / (zoom || 1); // one screen pixel in mm
   const view = { x: pan.x, y: pan.y, w: size.w * px, h: size.h * px };
-  const b = component.bleed;
   const { boxes, handles } = selectionBoxes(root, selection);
   const marquee =
     drag?.kind === "create" || drag?.kind === "marquee" ? normBox(drag.start, drag.current) : null;
@@ -106,6 +117,7 @@ export function Canvas(props: Props) {
           viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`}
           style={{ cursor: cursorFor(drag, editor.tool, spaceHeld) }}
           onPointerDown={(e) => {
+            if (switchedSide(e)) return;
             svg.current!.setPointerCapture(e.pointerId);
             pointerDown(ctx, input(e));
           }}
@@ -122,26 +134,28 @@ export function Canvas(props: Props) {
             <MatDefs px={px} />
             {rendered.defs.map((d, i) => toReact(d, i))}
           </defs>
-          <rect
-            className="paper"
-            x={-b}
-            y={-b}
-            width={component.width + 2 * b}
-            height={component.height + 2 * b}
-          />
-          {toReact(rendered.content)}
+          {others.map((f) => (
+            <OtherSide key={f.side} component={component} frame={f} renderCtx={renderCtx} />
+          ))}
+          <AtFrame frame={active}>
+            <Paper component={component} />
+            {toReact(rendered.content)}
+          </AtFrame>
           <path
             className="pasteboard"
-            d={pasteboardPath(component, view)}
+            d={pasteboardPath(component, view, frames)}
             fill={`url(#${MAT_FILL})`}
             fillRule="evenodd"
             pointerEvents="none"
           />
-          {showGuides && <Guides component={component} px={px} />}
-          <SelectionLayer boxes={boxes} handles={handles} marquee={marquee} px={px} />
-          {(drag?.kind === "move" || drag?.kind === "resize") && (
-            <SnapLines guides={drag.guides} component={component} px={px} />
-          )}
+          <OtherSidesOverlay {...{ component, frames, active, px, showGuides }} />
+          <AtFrame frame={active}>
+            {showGuides && <Guides component={component} px={px} />}
+            <SelectionLayer boxes={boxes} handles={handles} marquee={marquee} px={px} />
+            {(drag?.kind === "move" || drag?.kind === "resize") && (
+              <SnapLines guides={drag.guides} component={component} px={px} />
+            )}
+          </AtFrame>
         </svg>
       )}
     </div>

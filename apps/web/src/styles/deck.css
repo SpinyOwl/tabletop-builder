@@ -52,6 +52,10 @@
   font: var(--text-sm);
   color: var(--fg-muted);
   font-variant-numeric: tabular-nums;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .deck-empty {

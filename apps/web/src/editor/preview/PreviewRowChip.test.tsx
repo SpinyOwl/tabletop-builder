@@ -24,18 +24,29 @@ async function openTemplate(prepare?: (project: Project) => void) {
   await screen.findByRole("button", { name: "Отменить" });
   useEditor.getState().setView(4, { x: 0, y: 0 });
   const canvas = await screen.findByTestId("canvas");
-  return { canvas };
+  const pickDeck = (id = project.decks[0]!.id) =>
+    fireEvent.change(screen.getByLabelText("Колода для просмотра"), { target: { value: id } });
+  return { canvas, pickDeck };
 }
 
 describe("preview row", () => {
-  it("fills the template with the first card of its deck", async () => {
+  it("opens the bare template with its fields as written", async () => {
     const { canvas } = await openTemplate();
+    expect(screen.queryByText("1 / 6")).toBeNull();
+    expect(screen.queryByRole("list", { name: "Карты колоды" })).toBeNull();
+    await waitFor(() => expect(canvas.textContent).toContain("{{Name}}"));
+  });
+
+  it("fills the template with the first card of the picked deck", async () => {
+    const { canvas, pickDeck } = await openTemplate();
+    pickDeck();
     expect(screen.getByText("1 / 6")).toBeTruthy();
     await waitFor(() => expect(canvas.textContent).toContain("Fireball"));
   });
 
   it("steps through the cards and wraps around", async () => {
-    const { canvas } = await openTemplate();
+    const { canvas, pickDeck } = await openTemplate();
+    pickDeck();
     fireEvent.click(screen.getByTitle("Следующая карта"));
     fireEvent.click(screen.getByTitle("Следующая карта"));
     expect(screen.getByText("3 / 6")).toBeTruthy();
@@ -46,19 +57,22 @@ describe("preview row", () => {
     expect(screen.getByText("6 / 6")).toBeTruthy();
   });
 
-  it("shows the bare template without data", async () => {
-    const { canvas } = await openTemplate();
-    fireEvent.change(screen.getByLabelText("Колода для просмотра"), { target: { value: "" } });
+  it("goes back to the bare template", async () => {
+    const { canvas, pickDeck } = await openTemplate();
+    pickDeck();
+    await waitFor(() => expect(canvas.textContent).toContain("Fireball"));
+    pickDeck("");
     expect(screen.queryByText("1 / 6")).toBeNull();
     await waitFor(() => expect(canvas.textContent).not.toContain("Fireball"));
   });
 
   it("lists the deck's cards under the canvas and previews the clicked one", async () => {
-    const { canvas } = await openTemplate((project) => {
+    const { canvas, pickDeck } = await openTemplate((project) => {
       const table = project.tables[0]!;
       const text = table.columns.find((c) => c.name === "Text")!;
       table.rows[2]!.cells[text.id] = "Endless words. ".repeat(300);
     });
+    pickDeck();
     const strip = screen.getByRole("list", { name: "Карты колоды" });
     const thumbs = within(strip).getAllByRole("button");
     expect(thumbs).toHaveLength(6);
