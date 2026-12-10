@@ -21,14 +21,8 @@ export function nodeSize(node: Node): { w: number; h: number } {
       return { w: node.outerR * 2, h: node.outerR * 2 };
     case "grid":
       return gridSize(node.kind, node.cols, node.rows, node.cell);
-    case "repeat": {
-      const c = nodeBounds(node.child);
-      const n = Math.max(1, node.count);
-      if (node.layout === "column")
-        return { w: c.x + c.w, h: c.y + n * c.h + (n - 1) * node.spacing };
-      if (node.layout === "arc") return { w: c.x + c.w, h: c.y + c.h };
-      return { w: c.x + n * c.w + (n - 1) * node.spacing, h: c.y + c.h };
-    }
+    case "repeat":
+      return repeatSize(node);
     case "group": {
       const b = unionBounds(node.children.filter((c) => c.visible).map(nodeBounds));
       return { w: b.x + b.w, h: b.y + b.h };
@@ -37,6 +31,19 @@ export function nodeSize(node: Node): { w: number; h: number } {
     case "dieline":
       return pathSize(node.d);
   }
+}
+
+/** Size of a repeater from its child's bounds and layout. */
+function repeatSize(node: Extract<Node, { type: "repeat" }>): { w: number; h: number } {
+  const c = nodeBounds(node.child);
+  const n = Math.max(1, node.count);
+  if (node.layout === "column") return { w: c.x + c.w, h: c.y + n * c.h + (n - 1) * node.spacing };
+  if (node.layout === "arc") return { w: c.x + c.w, h: c.y + c.h };
+  if (node.layout === "ring") {
+    const r = node.radius ?? Math.max(c.w, c.h) * 2;
+    return { w: 2 * r + c.w, h: 2 * r + c.h };
+  }
+  return { w: c.x + n * c.w + (n - 1) * node.spacing, h: c.y + c.h };
 }
 
 /** Width and height of a square or pointy-top hex grid; `cell` is the cell width. */
