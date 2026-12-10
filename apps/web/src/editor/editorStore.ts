@@ -1,8 +1,13 @@
 import { create } from "zustand";
 
 export type Tool =
-  "select" | "rect" | "ellipse" | "text" | "image" | "hand" | "brush" | "cellEraser";
+  "select" | "rect" | "ellipse" | "text" | "image" | "hand" | "brush" | "cellEraser" | "cellLabel";
 export type Side = "face" | "back";
+export interface ActiveCell {
+  gridId: string;
+  col: number;
+  row: number;
+}
 /** Which sides the canvas shows; in "both" the edited one is `side`. */
 export type SideView = Side | "both";
 
@@ -19,6 +24,8 @@ export interface EditorState {
   showGuides: boolean;
   /** Terrain id the map brush paints with, "off" to remove cells, "" for the first terrain. */
   brush: string;
+  /** The map cell edited in the inspector, picked with the label tool. */
+  activeCell: ActiveCell | null;
   select(ids: string[]): void;
   toggle(id: string): void;
   setTool(tool: Tool): void;
@@ -28,6 +35,7 @@ export interface EditorState {
   setSnap(step: number): void;
   setShowGuides(v: boolean): void;
   setBrush(brush: string): void;
+  setActiveCell(cell: ActiveCell | null): void;
   reset(): void;
 }
 
@@ -44,6 +52,7 @@ const initial = {
   snap: 0.5,
   showGuides: true,
   brush: "",
+  activeCell: null as ActiveCell | null,
 };
 
 /** UI state of the editor; never saved into the document. */
@@ -68,5 +77,6 @@ export const useEditor = create<EditorState>()((set) => ({
   setSnap: (snap) => set({ snap }),
   setShowGuides: (showGuides) => set({ showGuides }),
   setBrush: (brush) => set({ brush }),
+  setActiveCell: (activeCell) => set({ activeCell }),
   reset: () => set({ ...initial }),
 }));

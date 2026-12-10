@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
-import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { createNode, createProject, type GridNode, type Project } from "@ttb/core";
 import { createMemoryPlatform } from "@ttb/platform";
 import { stubLayoutApis } from "../../test/layout";
@@ -59,5 +59,17 @@ describe("grid inspector", () => {
     expect(useEditor.getState().brush).toBe("forest");
     fireEvent.change(screen.getByLabelText("Название местности"), { target: { value: "Чаща" } });
     await waitFor(async () => expect((await saved()).terrains[1]!.name).toBe("Чаща"));
+  });
+
+  it("names, paints and removes the cell picked with the label tool", async () => {
+    const { savedGrid } = await openMap();
+    const gridId = useEditor.getState().selection[0]!;
+    act(() => useEditor.getState().setActiveCell({ gridId, col: 2, row: 1 }));
+    await screen.findByRole("heading", { name: "Клетка 0302" });
+    fireEvent.change(screen.getByLabelText("Метка"), { target: { value: "Замок" } });
+    fireEvent.click(screen.getByLabelText("Нет клетки"));
+    await waitFor(async () =>
+      expect((await savedGrid()).cells["2,1"]).toEqual({ label: "Замок", off: true }),
+    );
   });
 });

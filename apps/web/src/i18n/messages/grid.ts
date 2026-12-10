@@ -19,6 +19,10 @@ export const gridMessages = defineMessages(
     "terrain.mountains": "Горы",
     "terrain.water": "Вода",
     "terrain.swamp": "Болото",
+    "terrain.none": "—",
+    "cell.title": "Клетка {name}",
+    "cell.label": "Метка",
+    "cell.terrain": "Тип местности",
   },
   {
     "terrain.title": "Terrain",
@@ -37,5 +41,9 @@ export const gridMessages = defineMessages(
     "terrain.mountains": "Mountains",
     "terrain.water": "Water",
     "terrain.swamp": "Swamp",
+    "terrain.none": "—",
+    "cell.title": "Cell {name}",
+    "cell.label": "Label",
+    "cell.terrain": "Terrain type",
   },
 );

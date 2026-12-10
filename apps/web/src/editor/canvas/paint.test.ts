@@ -70,4 +70,14 @@ describe("map brush gestures", () => {
     pointerDown(ctx(), at(25, 25, { altKey: true }));
     expect(useEditor.getState().brush).toBe("off");
   });
+
+  it("opens the clicked cell in the inspector with the label tool", () => {
+    const { ctx, cells } = setup();
+    useEditor.getState().setTool("cellLabel");
+    pointerDown(ctx(), at(15, 25));
+    const { selection, activeCell } = useEditor.getState();
+    expect(selection).toHaveLength(1);
+    expect(activeCell).toMatchObject({ gridId: selection[0], col: 1, row: 2 });
+    expect(cells()).toEqual({});
+  });
 });

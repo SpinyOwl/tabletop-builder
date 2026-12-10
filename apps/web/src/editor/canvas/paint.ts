@@ -1,12 +1,19 @@
 import { cellAt, cellKey, findNode, type Cell, type GridNode, type Project } from "@ttb/core";
-import { brushValueOf, fillArea, gridAt, gridLocal, paintCell } from "../grid/brush";
+import { brushValueOf, fillArea, gridAt, gridLocal, paintCell, type GridHit } from "../grid/brush";
 import { OFF } from "../grid/terrains";
 import type { Tool } from "../editorStore";
 import { withRoot, type Drag, type PointerContext, type PointerInput } from "./pointer";
 
 export type PaintDrag = Extract<Drag, { kind: "paint" }>;
 
-export const isMapTool = (tool: Tool) => tool === "brush" || tool === "cellEraser";
+export const isMapTool = (tool: Tool) =>
+  tool === "brush" || tool === "cellEraser" || tool === "cellLabel";
+
+/** Label tool: selects the grid and opens the clicked cell in the inspector. */
+function pickCell(ctx: PointerContext, { grid, cell }: GridHit): void {
+  ctx.editor.select([grid.id]);
+  ctx.editor.setActiveCell({ gridId: grid.id, ...cell });
+}
 
 /** The terrain to paint with: OFF for the eraser, else the picked one or the first. */
 function brushOf(ctx: PointerContext, d: Project): string | undefined {
@@ -28,6 +35,10 @@ export function startPaint(ctx: PointerContext, e: PointerInput): void {
   const hit = gridAt(ctx.root, e.p);
   if (!hit) return;
   const { grid, cell } = hit;
+  if (ctx.editor.tool === "cellLabel") {
+    pickCell(ctx, hit);
+    return;
+  }
   if (e.altKey) {
     const value = brushValueOf(grid, cell);
     if (value) ctx.editor.setBrush(value);
