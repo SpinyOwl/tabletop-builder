@@ -1,0 +1,41 @@
+import { readFile } from "node:fs/promises";
+import { inflateSync } from "node:zlib";
+import { expect, test } from "@playwright/test";
+
+/** Bézier curve operators in the PDF's compressed page streams. */
+function curveCount(pdf: string): number {
+  const streams = [...pdf.matchAll(/stream\r?\n([\s\S]*?)endstream/g)];
+  return streams.reduce((n, [, body]) => {
+    try {
+      const text = inflateSync(Buffer.from(body!, "latin1")).toString("latin1");
+      return n + (text.match(/ c\n/g)?.length ?? 0);
+    } catch {
+      return n;
+    }
+  }, 0);
+}
+
+test("an HTML card is edited as code and prints to a vector PDF", async ({ page }) => {
+  await page.addInitScript(() => {
+    delete (window as { showSaveFilePicker?: unknown }).showSaveFilePicker;
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: /Открыть демо/ }).click();
+  const sidebar = page.getByRole("complementary", { name: "Проект" });
+  await sidebar.getByRole("button", { name: "Добавить" }).click();
+  await sidebar.getByRole("menuitem", { name: "HTML-карта" }).click();
+  await expect(page).toHaveURL(/\/m\/mk_/);
+  const code = page.getByLabel("Исходный код: HTML-карта");
+  await expect(code).toHaveValue(/class="card"/);
+
+  const tree = page.getByRole("tree", { name: "Проект" });
+  await tree.getByText("Профили печати").click();
+  await tree.getByText("A4", { exact: true }).click();
+  await page.getByLabel("Что печатать").selectOption({ label: "HTML-карта" });
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Скачать", exact: true }).click();
+  const pdf = await readFile(await (await download).path(), "latin1");
+  expect(pdf.match(/\/Type \/Page\b/g)).toHaveLength(1);
+  // Text drawn by Takumi arrives as glyph outlines: many Bézier curves.
+  expect(curveCount(pdf)).toBeGreaterThan(100);
+});

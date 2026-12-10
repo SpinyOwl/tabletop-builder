@@ -1,3 +1,4 @@
 export * from "./sizes";
 export * from "./icons";
 export * from "./components";
+export * from "./htmlCard";
