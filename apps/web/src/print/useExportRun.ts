@@ -3,6 +3,8 @@ import { safeFileName, type PrintProfile, type Project } from "@ttb/core";
 import type { ExportTarget } from "@ttb/export";
 import { usePlatform } from "../platform/context";
 import type { ExportFormat } from "../export/runExport";
+import { useI18n } from "../i18n/useI18n";
+import { assemblyText } from "./pageText";
 
 export type RunState =
   | { kind: "idle" }
@@ -24,6 +26,7 @@ export function exportStem(project: Project, target: ExportTarget): string {
  */
 export function useExportRun(project: Project, profile: PrintProfile, target: ExportTarget) {
   const platform = usePlatform();
+  const { t } = useI18n();
   const [state, setState] = useState<RunState>({ kind: "idle" });
 
   const run = async (format: ExportFormat) => {
@@ -37,6 +40,7 @@ export function useExportRun(project: Project, profile: PrintProfile, target: Ex
         format,
         stem: exportStem(project, target),
         date: new Date().toISOString().slice(0, 10),
+        assemblyText: assemblyText(t),
       };
       const result = await runExport(job, platform);
       const file = result.download;

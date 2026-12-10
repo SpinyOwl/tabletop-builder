@@ -6,6 +6,7 @@ import { useI18n } from "../i18n/useI18n";
 import { Icon } from "../ui/Icon";
 import { useWindowKeys } from "../ui/useWindowKeys";
 import { PageArt } from "./PageArt";
+import { pageLabel } from "./pageText";
 import { usePan } from "./usePan";
 import { useZoom } from "./useZoom";
 
@@ -44,7 +45,7 @@ export function SheetViewer({ pages, index, cards, base, cropMarks, onIndex, onC
     e.preventDefault();
     (e.deltaY < 0 ? zoomIn : zoomOut)();
   };
-  const side = t(page.side === "front" ? "print.pageFront" : "print.pageBack", { n: index + 1 });
+  const side = pageLabel(t, page, index);
 
   return (
     <div className="viewer" role="dialog" aria-modal="true" aria-label={side}>

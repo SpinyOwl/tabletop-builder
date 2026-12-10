@@ -60,3 +60,20 @@ test("a printed page opens large and zooms", async ({ page }) => {
   await page.keyboard.press("Escape");
   await expect(viewer).toHaveCount(0);
 });
+
+test("a board larger than the paper prints as tiles after its assembly page", async ({ page }) => {
+  page.on("dialog", (dialog) => void dialog.accept());
+  await page.goto("/");
+  await page.locator("button", { hasText: "500 × 500" }).click();
+  await page.getByRole("button", { name: "Создать", exact: true }).click();
+  const tree = page.getByRole("tree", { name: "Проект" });
+  await tree.getByText("Профили печати").click();
+  await tree.getByText("A4", { exact: true }).click();
+  await expect(page.getByText("7 стр., 1 поле")).toBeVisible();
+  await expect(page.locator(".sheet-grid .sheet")).toHaveCount(7);
+  await expect(page.getByText("Стр. 1 · схема сборки")).toBeVisible();
+  await expect(page.getByText("Стр. 2 · лист A1")).toBeVisible();
+  await page.getByLabel("Если не помещается").selectOption("fullPage");
+  await expect(page.getByText("1 стр., 1 поле")).toBeVisible();
+  await expect(page.locator(".sheet-grid .sheet")).toHaveCount(1);
+});
