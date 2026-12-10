@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { BindingsSchema, type Bindings } from "./binding";
 import { ColorSchema, IdSchema, MmSchema, type Id } from "./common";
+import type { CellLabelFormat } from "../grid/labels";
 import { RichTextSchema, type RichText } from "./richtext";
 
 export const TransformSchema = z.object({
@@ -130,14 +131,33 @@ export interface GearNode extends NodeBase {
   innerR: number;
   style: Style;
 }
+/** What a grid cell holds beyond the grid's own look; keyed "col,row" in `GridNode.cells`. */
+export const GridCellSchema = z.object({
+  /** Terrain id (see Project.terrains). */
+  terrain: IdSchema.optional(),
+  /** The cell is cut out of the map (irregular map edges). */
+  off: z.boolean().optional(),
+  /** Name printed in the cell ("Castle"). */
+  label: z.string().optional(),
+});
+export type GridCell = z.infer<typeof GridCellSchema>;
+
 export interface GridNode extends NodeBase {
   type: "grid";
   kind: "square" | "hex";
   cols: number;
   rows: number;
+  /** Square side, or the distance between a hex's opposite flat sides. */
   cell: number;
+  /** Hexes only: pointy = vertices up and down, rows offset; flat = columns offset. */
+  orientation: "pointy" | "flat";
+  /** Which rows (pointy) or columns (flat) are pushed half a cell along. */
+  offset: "odd" | "even";
+  /** Hexes only: the whole cols × rows block, or the largest hexagon inside it. */
+  shape: "rect" | "hexagon";
+  labels: CellLabelFormat;
+  cells: Record<string, GridCell>;
   style: Style;
-  numbering: boolean;
 }
 export interface RepeatNode extends NodeBase {
   type: "repeat";
@@ -228,8 +248,12 @@ export const NodeSchema: z.ZodType<Node> = z.lazy(() =>
       cols: z.number().int().positive(),
       rows: z.number().int().positive(),
       cell: MmSchema.positive(),
+      orientation: z.enum(["pointy", "flat"]).default("pointy"),
+      offset: z.enum(["odd", "even"]).default("odd"),
+      shape: z.enum(["rect", "hexagon"]).default("rect"),
+      labels: z.enum(["none", "colrow", "a1", "axial"]).default("none"),
+      cells: z.record(z.string().regex(/^\d+,\d+$/), GridCellSchema).default({}),
       style,
-      numbering: z.boolean().default(false),
     }),
     z.object({
       ...base,

@@ -178,8 +178,8 @@ function GridSection({ node: n, set }: { node: NodeOf<"grid">; set: Setter }) {
       />
       <CheckField
         label={t("editor.numbering")}
-        checked={n.numbering}
-        onChange={(v) => set("numbering", v)}
+        checked={n.labels !== "none"}
+        onChange={(v) => set("labels", v ? "colrow" : "none")}
       />
     </Section>
   );

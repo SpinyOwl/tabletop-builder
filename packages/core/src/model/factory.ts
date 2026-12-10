@@ -90,6 +90,7 @@ export function createProject(name: string, preset: ProjectPreset = "blank"): Pr
     variables: {},
     icons: [],
     keywords: [],
+    terrains: [],
     assets: [],
     fonts: [],
     fallbackFonts: {},
