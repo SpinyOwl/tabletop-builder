@@ -5,6 +5,8 @@ export * from "./fileNames";
 export * from "./locales";
 export * from "./plan";
 export * from "./parts";
+export * from "./matrix";
+export * from "./cutlines";
 export * from "./marks";
 export * from "./sheetSvg";
 export * from "./flatArt";
