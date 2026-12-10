@@ -2,6 +2,7 @@ import type { PrintProfile, Project } from "@ttb/core";
 import { CheckField, NumberField, Section, SelectField, TextField } from "../editor/fields";
 import { useI18n } from "../i18n/useI18n";
 import { useItemUpdate, type ItemRecipe } from "../state/useItemUpdate";
+import { DuplexCalibration } from "./DuplexCalibration";
 import { PAPER_SIZES, paperName, type PaperName } from "./paper";
 
 type Edit = (recipe: ItemRecipe<"printProfiles">) => void;
@@ -112,6 +113,7 @@ function DuplexPart({ profile, edit }: PartProps) {
           />
           {offset("offsetX")}
           {offset("offsetY")}
+          <DuplexCalibration profile={profile} edit={edit} />
         </>
       )}
     </Section>

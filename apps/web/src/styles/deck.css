@@ -106,3 +106,15 @@
 .note-error {
   color: var(--bad);
 }
+
+.calibration {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+
+.calibration p {
+  margin: 0;
+  font: var(--text-sm);
+}

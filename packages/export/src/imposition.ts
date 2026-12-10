@@ -34,7 +34,10 @@ export interface Imposition {
 }
 
 /** Paper size turned to the profile's orientation. */
-export function orientedPaper({ paper, orientation }: LayoutSettings): Size {
+export function orientedPaper({
+  paper,
+  orientation,
+}: Pick<LayoutSettings, "paper" | "orientation">): Size {
   const long = Math.max(paper.width, paper.height);
   const short = Math.min(paper.width, paper.height);
   return orientation === "landscape"

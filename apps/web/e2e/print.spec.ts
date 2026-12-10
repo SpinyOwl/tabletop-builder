@@ -27,10 +27,19 @@ test("the print tab downloads a PDF with one page per previewed page", async ({ 
   const count = await page.getByText(/\d+ стр\., \d+ карт/).textContent();
   const pages = Number(/(\d+) стр\./.exec(count ?? "")?.[1]);
   const download = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Скачать" }).click();
+  await page.getByRole("button", { name: "Скачать", exact: true }).click();
   const file = await (await download).path();
   const pdf = await readFile(file, "latin1");
   expect(pdf.startsWith("%PDF-")).toBe(true);
   expect(pdf.match(/\/Type \/Page\b/g)).toHaveLength(pages);
   await expect(page.getByRole("status")).toBeVisible();
+});
+
+test("the duplex calibration sheet downloads as a two-page PDF", async ({ page }) => {
+  await openPrintTab(page);
+  await page.getByLabel("Печатать рубашки на обороте").check();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Скачать лист калибровки" }).click();
+  const pdf = await readFile(await (await download).path(), "latin1");
+  expect(pdf.match(/\/Type \/Page\b/g)).toHaveLength(2);
 });

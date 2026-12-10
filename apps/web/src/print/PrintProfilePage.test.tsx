@@ -57,3 +57,16 @@ describe("print profile preview", () => {
     expect(await screen.findByText("Стр. 2 · оборот")).toBeTruthy();
   });
 });
+
+describe("duplex calibration", () => {
+  it("adds the ruler readings to the back offset", async () => {
+    const { saved } = await openProfile();
+    fireEvent.click(await screen.findByLabelText("Печатать рубашки на обороте"));
+    fireEvent.change(await screen.findByLabelText("Показание X"), { target: { value: "1.5" } });
+    fireEvent.change(screen.getByLabelText("Показание Y"), { target: { value: "-0.5" } });
+    fireEvent.click(screen.getByRole("button", { name: "Добавить к сдвигу" }));
+    await waitFor(async () =>
+      expect((await saved()).duplex).toMatchObject({ offsetX: 1.5, offsetY: -0.5 }),
+    );
+  });
+});
