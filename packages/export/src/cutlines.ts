@@ -140,8 +140,13 @@ export function cardCuts(card: ExportCard): CutLine[] {
   return [trimOutline(card, placed), ...holeCuts(card), ...innerCuts(card, placed)];
 }
 
-/** The cut lines of a whole sheet in sheet coordinates; `cards` = the items it was laid out from. */
+/**
+ * The cut lines of a whole sheet in sheet coordinates; `cards` = the items it
+ * was laid out from. Tiles of a large board and its assembly page have none:
+ * tiles are trimmed at their crop marks and glued, not die-cut.
+ */
 export function sheetCuts(sheet: Sheet, cards: readonly ExportCard[]): CutLine[] {
+  if (sheet.tile || sheet.assembly) return [];
   return sheet.placements.flatMap((placement) => {
     const card = cards[placement.item];
     if (!card) return [];
