@@ -5,6 +5,12 @@ export type PlayValues = Record<string, number>;
 
 const PREFIX = "ttb.play.";
 
+/** Address of Play for a component, on a given row's card if any. */
+export function playPath(projectId: string, componentId: string, rowId?: string): string {
+  const row = rowId ? `?row=${encodeURIComponent(rowId)}` : "";
+  return `/p/${projectId}/play/${componentId}${row}`;
+}
+
 /** Storage key of a card's Play state: per project, component and row (or the bare template). */
 export function playKey(projectId: string, componentId: string, rowId?: string): string {
   return `${PREFIX}${projectId}.${componentId}.${rowId ?? "template"}`;
