@@ -1,5 +1,6 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
 import type { FieldEntry } from "@ttb/core";
+import type { CodeMarker, SourceRange } from "./codeMarkers";
 import type { CodeLanguage } from "./monaco/completions";
 
 export interface CodeEditorProps {
@@ -10,6 +11,10 @@ export interface CodeEditorProps {
   /** Names completion offers inside {{…}}, :icon: and var(…). */
   catalog: readonly FieldEntry[];
   onChange: (text: string) => void;
+  /** Selects this stretch, scrolled into view; a new object each time it is asked. */
+  reveal?: SourceRange | undefined;
+  /** Problems to underline, with their messages on hover (Monaco only). */
+  markers?: readonly CodeMarker[] | undefined;
 }
 
 // Monaco and its workers load only when a code tab opens. Unit tests run in
@@ -17,9 +22,16 @@ export interface CodeEditorProps {
 const MonacoEditor = lazy(() => import("./monaco/MonacoEditor"));
 const USE_MONACO = import.meta.env.MODE !== "test";
 
-function PlainEditor({ value, label, onChange }: CodeEditorProps) {
+function PlainEditor({ value, label, onChange, reveal }: CodeEditorProps) {
+  const area = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    if (!reveal || !area.current) return;
+    area.current.focus();
+    area.current.setSelectionRange(reveal.start, reveal.end);
+  }, [reveal]);
   return (
     <textarea
+      ref={area}
       className="code-input mono"
       aria-label={label}
       spellCheck={false}

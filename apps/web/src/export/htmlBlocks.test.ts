@@ -38,6 +38,7 @@ function fakeEngine(): HtmlEngine {
       Promise.resolve({
         content: { tag: "g", attrs: { "data-html": r.html }, children: [] },
         overflow: false,
+        layout: { x: 0, y: 0, width: 0, height: 0, runs: [], children: [] },
       }),
     ),
   };

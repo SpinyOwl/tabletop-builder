@@ -58,6 +58,7 @@ export function createComponent(
     width: size.width,
     height: size.height,
     radius: kind === "card" ? 3 : 0,
+    shape: { kind: "rect" },
     bleed: 3,
     safe: 3,
     face: createGroup([], "Face"),

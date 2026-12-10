@@ -211,3 +211,25 @@
 .dialog-error {
   color: var(--bad);
 }
+
+/* A path with a button to choose another one. */
+.path-field {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.path-field input {
+  flex: 1;
+  min-width: 0;
+  color: var(--fg);
+}
+
+.form-error {
+  margin: 0;
+  color: var(--bad);
+}
+
+.conflict-paths {
+  margin: 0;
+  padding-left: var(--sp-5);
+}

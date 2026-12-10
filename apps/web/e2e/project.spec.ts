@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("a renamed project survives a reload", async ({ page }) => {
+test("a renamed project survives a reload @webkit", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: /Открыть демо/ }).click();
   await expect(page).toHaveURL(/\/p\/p_/);
