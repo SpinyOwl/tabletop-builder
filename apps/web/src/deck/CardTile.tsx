@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Maximize2 } from "lucide-react";
+import { Maximize2, PencilLine, TriangleAlert } from "lucide-react";
 import { useI18n } from "../i18n/useI18n";
 import { Icon } from "../ui/Icon";
 import { CardFace, type DrawnSide, type FaceProps } from "./CardFace";
@@ -26,6 +26,10 @@ interface Props extends FaceProps {
   side: DeckSide;
   /** Copy count of the row: a − ×N + on hover and when selected, if the table can be edited. */
   rowCopies: RowCopies;
+  /** What is wrong with the card, shown as a mark with the list as its tooltip. */
+  problems: string[] | undefined;
+  /** The card has its own edits over the template. */
+  edited: boolean;
   /** What the card's back shows; none = the deck has no back. */
   back: DrawnSide | undefined;
 }
@@ -64,6 +68,36 @@ function OpenButton({ onOpen }: { onOpen(): void }) {
     >
       <Icon of={Maximize2} size={14} />
     </button>
+  );
+}
+
+/** Marks in the card's top-left corner: problems, then own edits. */
+function CardMarks({ problems, edited }: { problems: string[] | undefined; edited: boolean }) {
+  const { t } = useI18n();
+  if (!problems && !edited) return null;
+  return (
+    <span className="deck-marks">
+      {problems && (
+        <span
+          className="deck-mark problem"
+          role="img"
+          aria-label={problems.join("\n")}
+          title={problems.join("\n")}
+        >
+          <Icon of={TriangleAlert} size={12} />
+        </span>
+      )}
+      {edited && (
+        <span
+          className="deck-mark edited"
+          role="img"
+          aria-label={t("deck.ownEdits")}
+          title={t("deck.ownEdits")}
+        >
+          <Icon of={PencilLine} size={12} />
+        </span>
+      )}
+    </span>
   );
 }
 
@@ -108,6 +142,7 @@ export function CardTile(props: Props) {
               <NoBack key={`none${i}`} aspect={aspect} />
             ),
           )}
+        <CardMarks problems={props.problems} edited={props.edited} />
         <OpenButton onOpen={() => props.onOpen(card.index)} />
         {props.rowCopies.editable && (
           <CopiesStepper

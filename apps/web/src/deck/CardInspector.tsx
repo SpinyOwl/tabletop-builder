@@ -21,6 +21,7 @@ interface Props {
   req: LocaleRequest;
   actions: CardAction[];
   rowCopies: RowCopies;
+  problems: string[] | undefined;
 }
 
 /** Shown as buttons; the other actions go in the ⋯ menu. */
@@ -53,7 +54,7 @@ function CardActions({ actions }: { actions: CardAction[] }) {
 
 /** Sidebar of the selected deck card: where it is in the deck, and its row's cells. */
 export function CardInspector(props: Props) {
-  const { project, table, card, copies, total, caption, req, actions, rowCopies } = props;
+  const { project, table, card, copies, total, caption, req, actions, rowCopies, problems } = props;
   const { t } = useI18n();
   const tableActions = useTableActions(project, table, req.locale);
   const linked = table.source.kind === "gsheet";
@@ -73,6 +74,13 @@ export function CardInspector(props: Props) {
             <span>{t("deck.copies")}</span>
             <CopiesStepper row={card.row} copies={rowCopies} name={caption} />
           </label>
+        )}
+        {problems && (
+          <ul className="deck-card-problems" aria-label={t("deck.problems")}>
+            {problems.map((text) => (
+              <li key={text}>{text}</li>
+            ))}
+          </ul>
         )}
         <CardActions actions={actions} />
       </Section>

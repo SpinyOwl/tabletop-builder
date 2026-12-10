@@ -1,17 +1,17 @@
-import { Layers, LayoutGrid, Search } from "lucide-react";
+import { Layers, LayoutGrid, Search, TriangleAlert } from "lucide-react";
 import type { LocaleRequest, Project, Table } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
 import { Icon } from "../ui/Icon";
 import { LocaleSwitch } from "../ui/LocaleSwitch";
 import { CARD_SIZE, type DeckSide, type DeckViewPrefs } from "./deckViewPrefs";
+import type { DeckFilter } from "./useArrangedDeck";
 
 const SIDES: readonly DeckSide[] = ["face", "back", "both"];
 
 interface Props {
   project: Project;
   table: Table | undefined;
-  query: string;
-  onQuery(query: string): void;
+  filter: DeckFilter;
   req: LocaleRequest;
   onLocale(code: string): void;
   prefs: DeckViewPrefs;
@@ -49,9 +49,28 @@ function ColumnPick({ label, none, table, value, onChange }: ColumnPickProps) {
   );
 }
 
+/** «Only cards with problems», offered while some card has one. */
+function ProblemsToggle({ filter }: { filter: DeckFilter }) {
+  const { t } = useI18n();
+  if (filter.flagged === 0 && !filter.onlyProblems) return null;
+  const label = t("deck.onlyProblems", { count: filter.flagged });
+  return (
+    <button
+      type="button"
+      className="btn small deck-problems-toggle"
+      aria-pressed={filter.onlyProblems}
+      title={label}
+      onClick={() => filter.setOnlyProblems(!filter.onlyProblems)}
+    >
+      <Icon of={TriangleAlert} size={14} />
+      {label}
+    </button>
+  );
+}
+
 /** Deck tab tool bar: search, order, groups, language, side, stacks, card count and size. */
 export function DeckToolbar(props: Props) {
-  const { project, table, query, onQuery, req, onLocale, prefs, onPrefs, count } = props;
+  const { project, table, filter, req, onLocale, prefs, onPrefs, count } = props;
   const { t } = useI18n();
   return (
     <div className="etool deck-toolbar" role="toolbar" aria-label={t("deck.tools")}>
@@ -59,12 +78,13 @@ export function DeckToolbar(props: Props) {
         <Icon of={Search} size={14} />
         <input
           type="search"
-          value={query}
+          value={filter.query}
           placeholder={t("deck.find")}
           aria-label={t("deck.find")}
-          onChange={(e) => onQuery(e.target.value)}
+          onChange={(e) => filter.setQuery(e.target.value)}
         />
       </label>
+      <ProblemsToggle filter={filter} />
       <ColumnPick
         label={t("deck.groupBy")}
         none={t("deck.noGroups")}

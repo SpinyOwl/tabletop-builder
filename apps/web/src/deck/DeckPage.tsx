@@ -20,7 +20,9 @@ import type { I18n } from "../i18n/context";
 import { useI18n } from "../i18n/useI18n";
 import { useOpenProject } from "../state/useOpenProject";
 import { Slot } from "../workbench/slots";
-import { arrangeDeck, type DeckTile } from "./arrangeDeck";
+import type { DeckTile } from "./arrangeDeck";
+import { hasOwnEdits, useRowProblems } from "./cardProblems";
+import { useArrangedDeck } from "./useArrangedDeck";
 import type { DeckScope } from "./CardFace";
 import { CardInspector } from "./CardInspector";
 import { CardViewer } from "./CardViewer";
@@ -46,24 +48,20 @@ const today = () => new Date().toISOString().slice(0, 10);
 
 function DeckView({ project, deck }: { project: Project; deck: Deck }) {
   const { t } = useI18n();
-  const { req, choose, table, cards } = useDeckView(project, deck);
+  const { req, choose, table, cards, problems } = useDeckView(project, deck);
   const base = useRenderContext(project, "d");
   const [prefs, setPrefs] = useDeckViewPrefs(deck.id);
-  const [query, setQuery] = useState("");
   const captionOf = useCardCaptions(cards, table, req, prefs.stacked);
   const { selected, select, onKeyDown } = useDeckSelection();
   const scope = useDeckScope(project, table, cards.length, req);
   const backs = useBacks(project, deck, cards);
-  const groups = useMemo(
-    () => arrangeDeck(cards, table, req, { ...prefs, query }),
-    [cards, table, req, prefs, query],
-  );
+  const flagged = useRowProblems(project, { deck, table, cards, problems, req });
+  const { filter, groups, tiles } = useArrangedDeck(cards, table, req, prefs, flagged);
   const scroller = useCardSize(prefs.size, setPrefs);
   const chosen = cards.find((c) => c.index === selected);
   const isChosen = (card: DeckCard) =>
     chosen !== undefined &&
     (prefs.stacked ? card.row.id === chosen.row.id : card.index === chosen.index);
-  const tiles = groups.flatMap((g) => g.tiles);
   const tabStop = tiles.find((x) => isChosen(x.card)) ?? tiles[0];
   const viewer = useCardViewer(tiles, select);
   const rowCopies = useRowCopies(deck, table);
@@ -77,8 +75,7 @@ function DeckView({ project, deck }: { project: Project; deck: Deck }) {
       <DeckToolbar
         project={project}
         table={table}
-        query={query}
-        onQuery={setQuery}
+        filter={filter}
         req={req}
         onLocale={choose}
         prefs={prefs}
@@ -115,6 +112,8 @@ function DeckView({ project, deck }: { project: Project; deck: Deck }) {
               onEdit={(index) => commands.run(index, "edit")}
               onMenu={commands.openMenu}
               rowCopies={rowCopies}
+              problems={flagged.get(card.row.id)}
+              edited={hasOwnEdits(deck, card.row.id)}
               side={prefs.side}
               back={backs.get(card.component)}
             />
@@ -149,6 +148,7 @@ function DeckView({ project, deck }: { project: Project; deck: Deck }) {
             req={req}
             actions={commands.actionsOf(chosen)}
             rowCopies={rowCopies}
+            problems={flagged.get(chosen.row.id)}
           />
         )}
         <DeckSettings key={String(!chosen)} project={project} deck={deck} collapsed={!!chosen} />

@@ -456,6 +456,45 @@
   font: var(--text-sm);
 }
 
+/* Marks on a card: a problem (amber) and own edits (accent). */
+.deck-marks {
+  position: absolute;
+  top: var(--sp-1);
+  left: var(--sp-1);
+  display: flex;
+  gap: 2px;
+}
+
+.deck-mark {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-sm);
+  background: var(--bg-content);
+  box-shadow: var(--shadow-1);
+  cursor: help;
+}
+
+.deck-mark.problem {
+  color: var(--warn);
+}
+
+.deck-mark.edited {
+  color: var(--accent);
+}
+
+.deck-card-problems {
+  margin: var(--sp-2) 0 0;
+  padding-left: var(--sp-4);
+  color: var(--warn);
+  font: var(--text-sm);
+}
+
+.deck-problems-toggle[aria-pressed="true"] {
+  background: var(--accent-soft);
+}
+
 /* Large card view: card centred between ← →, its row on the right, a strip below. */
 .cv-body {
   flex: 1;
