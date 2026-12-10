@@ -1,0 +1,152 @@
+import {
+  childrenOf,
+  fastenerHole,
+  jointPose,
+  type Component,
+  type GroupNode,
+  type Node,
+  type Pose,
+} from "@ttb/core";
+import { h, num, type SvgEl } from "./el";
+
+/**
+ * What a moving-parts card shows: assembled with each joint at a value
+ * (editor, Play), the base without its separate parts (print), or one part
+ * alone (the parts sheet).
+ */
+export type MechanicsMode =
+  | { kind: "assembled"; values: Readonly<Record<string, number>> }
+  | { kind: "base" }
+  | { kind: "part"; part: string };
+
+/** Per-node instructions for one render, built once from the component. */
+export interface MechanicsView {
+  /** Nodes not drawn in this mode. */
+  hidden: ReadonlySet<string>;
+  /** Extra transform (the joint pose, in the node's parent coordinates). */
+  poses: ReadonlyMap<string, string>;
+  /** Pivot marks drawn on top of the face. */
+  marks: SvgEl | null;
+}
+
+const HAIRLINE = 0.2;
+const NO_HOLE_CROSS = 1.5;
+
+/** Offset of each node's parent from the face origin (ancestor translations). */
+function parentOffsets(face: GroupNode): Map<string, { x: number; y: number }> {
+  const out = new Map<string, { x: number; y: number }>();
+  const visit = (node: Node, x: number, y: number) => {
+    for (const child of childrenOf(node)) {
+      out.set(child.id, { x, y });
+      visit(child, x + child.transform.x, y + child.transform.y);
+    }
+  };
+  visit(face, face.transform.x, face.transform.y);
+  return out;
+}
+
+function subtreeIds(node: Node, into: Set<string>): Set<string> {
+  into.add(node.id);
+  for (const child of childrenOf(node)) subtreeIds(child, into);
+  return into;
+}
+
+/** Ids of the given nodes, everything inside them and every group around them. */
+function keptIds(face: GroupNode, ids: ReadonlySet<string>): Set<string> {
+  const kept = new Set<string>();
+  const visit = (node: Node, trail: string[]) => {
+    if (ids.has(node.id)) {
+      trail.forEach((id) => kept.add(id));
+      subtreeIds(node, kept);
+      return;
+    }
+    for (const child of childrenOf(node)) visit(child, [...trail, node.id]);
+  };
+  visit(face, []);
+  return kept;
+}
+
+function allIds(face: GroupNode): Set<string> {
+  return subtreeIds(face, new Set());
+}
+
+function poseIn(pose: Pose, offset: { x: number; y: number }): string {
+  if (pose.type === "translate") return `translate(${num(pose.dx)} ${num(pose.dy)})`;
+  return `rotate(${num(pose.angle)} ${num(pose.cx - offset.x)} ${num(pose.cy - offset.y)})`;
+}
+
+function assembledPoses(component: Component, values: Readonly<Record<string, number>>) {
+  const offsets = parentOffsets(component.face);
+  const poses = new Map<string, string>();
+  for (const joint of component.joints) {
+    const part = component.parts.find((p) => p.id === joint.part);
+    const pose = jointPose(joint, values[joint.id] ?? 0);
+    for (const id of part?.nodes ?? [])
+      poses.set(id, poseIn(pose, offsets.get(id) ?? { x: 0, y: 0 }));
+  }
+  return poses;
+}
+
+/** Hole (or a cross for "none") at the pivot of every rotate joint of the given parts. */
+function pivotMarks(component: Component, parts: ReadonlySet<string>): SvgEl | null {
+  const marks = component.joints.flatMap((joint) => {
+    if (joint.type !== "rotate" || !parts.has(joint.part)) return [];
+    const { x, y } = joint.pivot;
+    const d = fastenerHole(joint.fastener);
+    if (d > 0) {
+      return [
+        h("circle", {
+          cx: x,
+          cy: y,
+          r: d / 2,
+          fill: "#fff",
+          stroke: "#000",
+          "stroke-width": HAIRLINE,
+        }),
+      ];
+    }
+    const c = NO_HOLE_CROSS;
+    return [
+      h("path", {
+        d: `M${num(x - c)} ${num(y)}h${num(2 * c)}M${num(x)} ${num(y - c)}v${num(2 * c)}`,
+        stroke: "#000",
+        "stroke-width": HAIRLINE,
+      }),
+    ];
+  });
+  return marks.length ? h("g", { "data-pivot-marks": "true" }, ...marks) : null;
+}
+
+const separateParts = (component: Component) => component.parts.filter((p) => p.separate);
+
+/** Nodes of the given parts and everything inside them (not the groups around them). */
+function partSubtrees(face: GroupNode, parts: readonly { nodes: string[] }[]): Set<string> {
+  const ids = new Set(parts.flatMap((p) => p.nodes));
+  const out = new Set<string>();
+  const visit = (node: Node) => {
+    if (ids.has(node.id)) subtreeIds(node, out);
+    else childrenOf(node).forEach(visit);
+  };
+  visit(face);
+  return out;
+}
+
+/** Builds the per-node instructions of a mode; undefined when the card has no parts. */
+export function mechanicsView(
+  component: Component,
+  mode: MechanicsMode,
+): MechanicsView | undefined {
+  if (!component.parts.length) return undefined;
+  if (mode.kind === "assembled") {
+    return { hidden: new Set(), poses: assembledPoses(component, mode.values), marks: null };
+  }
+  if (mode.kind === "base") {
+    const parts = separateParts(component);
+    const marks = pivotMarks(component, new Set(parts.map((p) => p.id)));
+    return { hidden: partSubtrees(component.face, parts), poses: new Map(), marks };
+  }
+  const part = component.parts.find((p) => p.id === mode.part);
+  const kept = keptIds(component.face, new Set(part?.nodes ?? []));
+  const hidden = new Set([...allIds(component.face)].filter((id) => !kept.has(id)));
+  return { hidden, poses: new Map(), marks: pivotMarks(component, new Set(part ? [part.id] : [])) };
+}

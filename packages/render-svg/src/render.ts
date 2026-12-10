@@ -5,6 +5,7 @@ import { h, num, type SvgEl } from "./el";
 import { NODE_RENDERERS } from "./render-nodes";
 import { renderTextOnPath, textPathOf } from "./render-text-path";
 import { withBoundProps } from "./boundProps";
+import { mechanicsView } from "./mechanics";
 import { Defs, isIncluded, boundString, transformAttr, type RenderState } from "./state";
 
 export { isIncluded } from "./state";
@@ -97,6 +98,11 @@ function filterFor(node: Node, s: RenderState, idSuffix?: string): string | unde
   return `url(#${id})`;
 }
 
+/** A joint pose goes outside the node's own transform (it moves the placed node). */
+function withPose(own: string | undefined, pose: string | undefined): string | undefined {
+  return pose && own ? `${pose} ${own}` : (pose ?? own);
+}
+
 /** Renders one node with its transform, effects and data-node-id for hit testing. */
 export function renderNode(
   designed: Node,
@@ -105,14 +111,14 @@ export function renderNode(
   force = false,
 ): SvgEl | null {
   if (!force && !isIncluded(designed, s.ctx)) return null;
-  if (isHiddenByData(designed, s)) return null;
+  if (isHiddenByData(designed, s) || s.mech?.hidden.has(designed.id)) return null;
   const node = withBoundProps(designed, s.ctx);
   const shape = renderShape(node, s);
   if (!shape) return null;
   return h(
     "g",
     {
-      transform: transformAttr(node),
+      transform: withPose(transformAttr(node), s.mech?.poses.get(node.id)),
       filter: filterFor(node, s, idSuffix),
       "data-node-id": s.ctx.target === "editor" ? node.id : undefined,
     },
@@ -138,8 +144,11 @@ export function renderSide(
   ctx: RenderContext,
 ): RenderedSide {
   const root = side === "face" ? component.face : component.back;
-  const s: RenderState = { ctx, defs: new Defs(), paint: "normal", renderNode };
-  const content = root ? (renderNode(root, s) ?? h("g")) : h("g");
+  const mech =
+    side === "face" && ctx.mechanics ? mechanicsView(component, ctx.mechanics) : undefined;
+  const s: RenderState = { ctx, defs: new Defs(), paint: "normal", renderNode, mech };
+  const drawn = root ? (renderNode(root, s) ?? h("g")) : h("g");
+  const content = mech?.marks ? h("g", {}, drawn, mech.marks) : drawn;
   const bw = ctx.variant === "bw" && ctx.target !== "editor";
   return { defs: s.defs.items, content: bw ? grayscale(content, s) : content };
 }
