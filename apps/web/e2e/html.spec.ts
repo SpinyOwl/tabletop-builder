@@ -56,3 +56,14 @@ test("an HTML card is edited as code and prints to a vector PDF", async ({ page 
     "Проблем в HTML-блоках: 1",
   );
 });
+
+test("the HTML samples preset draws its decks with the HTML engine", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /HTML-шаблоны/ }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Создать" }).click();
+  const tree = page.getByRole("tree", { name: "Проект" });
+  await tree.getByText("Spells", { exact: true }).first().click();
+  await expect(page.getByText("6 карт из 3 строк")).toBeVisible();
+  // Glyphs drawn by Takumi arrive as <use> references inside the card faces.
+  await expect(page.locator(".deck-card svg use").first()).toBeAttached({ timeout: 15_000 });
+});

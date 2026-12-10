@@ -1,4 +1,4 @@
-import type { Component } from "../model/component";
+import type { Component, ComponentKind } from "../model/component";
 import { createComponent, createGroup, createNode, newId } from "../model/factory";
 import type { Markup } from "../model/markup";
 import type { Project } from "../model/project";
@@ -33,18 +33,25 @@ function cardVars(component: Component): Record<string, string> {
   return { "--bleed": `${component.bleed}mm`, "--safe": `${component.safe}mm` };
 }
 
+export interface HtmlCardOptions {
+  kind?: ComponentKind;
+  /** Markup source; the starter card when absent. */
+  html?: string;
+}
+
 /**
- * Adds a markup and a card drawn by it: one html node over the whole card
- * including bleed. Returns both. Mutates the project.
+ * Adds a markup and a component drawn by it: one html node over the whole
+ * side including bleed. Returns both. Mutates the project.
  */
 export function addHtmlCard(
   project: Project,
   name: string,
+  { kind = "card", html = STARTER_MARKUP }: HtmlCardOptions = {},
 ): { component: Component; markup: Markup } {
   const names = new Set([...project.components, ...project.markups].map((x) => x.name));
   const unique = names.has(name) ? nextNumberedName(name, names) : name;
-  const markup: Markup = { id: newId("mk"), name: unique, html: STARTER_MARKUP, folder: undefined };
-  const component = createComponent("card", { name: unique });
+  const markup: Markup = { id: newId("mk"), name: unique, html, folder: undefined };
+  const component = createComponent(kind, { name: unique });
   const b = component.bleed;
   const block = createNode({
     type: "html",
