@@ -1,0 +1,20 @@
+{
+  "name": "@ttb/render-html",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "HTML/CSS markup of html nodes: sanitising, bindings and drawing to SVG.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@ttb/core": "workspace:*",
+    "@ttb/render-svg": "workspace:*",
+    "dom-serializer": "^3.2.0",
+    "domhandler": "^6.0.1",
+    "htmlparser2": "^12.0.0"
+  }
+}
