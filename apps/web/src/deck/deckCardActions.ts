@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router";
 import { addRow, type Deck, type DeckCard, type Project, type Table } from "@ttb/core";
 import { usePreviewRows } from "../editor/preview/previewRowStore";
+import { playPath } from "../play/playState";
 import { useI18n } from "../i18n/useI18n";
 import { usePlatform } from "../platform/context";
 import { useTableUpdate } from "../table/useTableUpdate";
@@ -9,7 +10,16 @@ import type { DeckScope } from "./CardFace";
 import type { RowCopies } from "./useRowCopies";
 
 export type CardActionId =
-  "open" | "edit" | "editCard" | "row" | "copyMore" | "copyLess" | "remove" | "duplicate" | "png";
+  | "open"
+  | "play"
+  | "edit"
+  | "editCard"
+  | "row"
+  | "copyMore"
+  | "copyLess"
+  | "remove"
+  | "duplicate"
+  | "png";
 
 /** Copy count actions, shown as a stepper where there is room for one. */
 export const COPY_ACTIONS: readonly CardActionId[] = ["copyMore", "copyLess"];
@@ -46,7 +56,7 @@ async function saveCardPng(
 ) {
   const { cardPng } = await import("../export/cardPng");
   const cardScope = { ...scope, row: card.row, index: card.index, copy: card.copy };
-  const file = await cardPng(project, card.component, cardScope, captionOf(card), platform.assets);
+  const file = await cardPng(project, card.component, cardScope, captionOf(card), platform);
   await platform.files.saveAs(file.name, file.bytes, file.mime);
 }
 
@@ -90,6 +100,15 @@ export function useDeckCardActions(context: CardContext): (card: DeckCard) => Ca
       hint: "Enter",
       run: () => context.openLarge(card.index),
     },
+    ...(card.component.joints.length
+      ? [
+          {
+            id: "play" as const,
+            label: t("play.open"),
+            run: () => navigate(playPath(project.id, card.component.id, card.row.id)),
+          },
+        ]
+      : []),
     { id: "edit", label: t("deck.editTemplate"), hint: "E", run: () => edit(card, false) },
     { id: "editCard", label: t("deck.editCardOnly"), run: () => edit(card, true) },
     ...(table

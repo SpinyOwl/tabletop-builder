@@ -98,17 +98,32 @@ function RepeatSection({ node: n, set }: { node: NodeOf<"repeat">; set: Setter }
       <SelectField
         label={t("editor.layout")}
         value={n.layout}
-        options={(["row", "column", "arc"] as const).map((v) => ({
+        options={(["row", "column", "arc", "ring"] as const).map((v) => ({
           value: v,
           label: t(`layout.${v}`),
         }))}
         onChange={(v) => set("layout", v)}
       />
-      <NumberField
-        label={t("editor.spacing")}
-        unit="mm"
-        value={n.spacing}
-        onChange={(v) => set("spacing", v)}
+      {n.layout === "ring" ? (
+        <NumberField
+          label={t("editor.ringRadius")}
+          unit="mm"
+          min={0}
+          value={n.radius ?? 0}
+          onChange={(v) => set("radius", v > 0 ? v : undefined)}
+        />
+      ) : (
+        <NumberField
+          label={t("editor.spacing")}
+          unit="mm"
+          value={n.spacing}
+          onChange={(v) => set("spacing", v)}
+        />
+      )}
+      <TextField
+        label={t("editor.items")}
+        value={n.items ?? ""}
+        onChange={(v) => set("items", v || undefined)}
       />
     </Section>
   );

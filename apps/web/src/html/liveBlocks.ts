@@ -1,9 +1,8 @@
 import type { HtmlNode, Project } from "@ttb/core";
-import type { AssetStore } from "@ttb/platform";
-import { HtmlBlocks, type HtmlBlockIssue } from "@ttb/render-html";
+import { HtmlBlocks, type HtmlBlockIssue, type Point } from "@ttb/render-html";
 import type { RenderContext, SvgEl } from "@ttb/render-svg";
 import { assetDataUrls } from "../export/assetUrls";
-import { loadFontLibrary } from "../export/fontLibrary";
+import { loadFontLibrary, type FontSources } from "../export/fontLibrary";
 import { htmlEngine, htmlFontQueries } from "../export/htmlBlocks";
 
 /** Quiet time after the last change before blocks are drawn: typing stays smooth. */
@@ -14,6 +13,8 @@ export interface LiveBlocks {
   lookup(node: HtmlNode, ctx: RenderContext): SvgEl | undefined;
   setProject(project: Project): void;
   currentIssues(nodeId: string): HtmlBlockIssue[];
+  /** Offset in the markup source of the tag drawn at a point (mm from the block's corner). */
+  locate(nodeId: string, point: Point): number | undefined;
 }
 
 /**
@@ -24,7 +25,7 @@ export interface LiveBlocks {
  */
 export function createLiveBlocks(
   initial: Project,
-  assets: AssetStore,
+  sources: FontSources,
   onDrawn: () => void,
 ): LiveBlocks {
   let project = initial;
@@ -39,11 +40,11 @@ export function createLiveBlocks(
 
   const loadImages = async () => {
     imagesOf = project.assets;
-    images = await assetDataUrls(project, assets);
+    images = await assetDataUrls(project, sources.assets);
   };
   const prepare = () =>
     (ready ??= Promise.all([
-      loadFontLibrary(project, htmlFontQueries(project), assets).then((f) =>
+      loadFontLibrary(project, htmlFontQueries(project), sources).then((f) =>
         engine.addFonts(f.files),
       ),
       loadImages(),
@@ -76,5 +77,6 @@ export function createLiveBlocks(
       if (loaded && imagesOf !== next.assets) void loadImages().then(onDrawn);
     },
     currentIssues: (nodeId) => blocks.currentIssues(nodeId),
+    locate: (nodeId, point) => blocks.locate(nodeId, point),
   };
 }

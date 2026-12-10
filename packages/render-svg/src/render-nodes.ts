@@ -1,15 +1,14 @@
-import { nodeSize, type Node } from "@ttb/core";
-import { h, num, type SvgEl } from "./el";
+import type { Node } from "@ttb/core";
+import { h, type SvgEl } from "./el";
+import { renderRepeat } from "./render-repeat";
 import { renderText } from "./render-text";
 import { renderGrid } from "./render-grid";
 import { renderTrack } from "./render-track";
 import { gearPath } from "./shapes";
-import { boundString, paintAttrs, paintColor, type RenderState } from "./state";
+import { paintAttrs, paintColor, type RenderState } from "./state";
 
 type NodeOf<T extends Node["type"]> = Extract<Node, { type: T }>;
 type Renderer<T extends Node["type"]> = (node: NodeOf<T>, s: RenderState) => SvgEl | null;
-
-const MAX_REPEAT = 200;
 
 function renderImage(node: NodeOf<"image">, s: RenderState): SvgEl {
   const href = node.asset ? s.ctx.assetHref(node.asset) : undefined;
@@ -45,34 +44,6 @@ function renderHtml(node: NodeOf<"html">, s: RenderState): SvgEl | null {
 }
 
 /** Number of copies: a bound count from data wins over the fixed one. */
-export function repeatCount(node: NodeOf<"repeat">, s: RenderState): number {
-  const bound = boundString(node, "count", s.ctx);
-  const parsed = bound !== undefined ? Number.parseInt(bound, 10) : Number.NaN;
-  return Math.max(0, Math.min(MAX_REPEAT, Number.isFinite(parsed) ? parsed : node.count));
-}
-
-/** Offset of copy `i` of `count` for the repeater layout. */
-export function repeatOffset(node: NodeOf<"repeat">, i: number, count: number) {
-  const size = nodeSize(node.child);
-  if (node.layout === "row") return { x: i * (size.w + node.spacing), y: 0 };
-  if (node.layout === "column") return { x: 0, y: i * (size.h + node.spacing) };
-  // Arc: spread over 120° around a centre below the first item.
-  const radius = Math.max(size.w, size.h) * 2 + node.spacing * 4;
-  const a = ((count > 1 ? i / (count - 1) : 0.5) - 0.5) * ((Math.PI * 2) / 3);
-  return { x: radius * Math.sin(a), y: radius * (1 - Math.cos(a)) };
-}
-
-function renderRepeat(node: NodeOf<"repeat">, s: RenderState): SvgEl {
-  const count = repeatCount(node, s);
-  const items: SvgEl[] = [];
-  for (let i = 0; i < count; i++) {
-    const child = s.renderNode(node.child, s, `${node.id}_${i}`);
-    const o = repeatOffset(node, i, count);
-    if (child) items.push(h("g", { transform: `translate(${num(o.x)} ${num(o.y)})` }, child));
-  }
-  return h("g", {}, ...items);
-}
-
 function renderDieline(node: NodeOf<"dieline">): SvgEl {
   return h("path", {
     d: node.d,

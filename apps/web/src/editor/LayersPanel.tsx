@@ -15,7 +15,7 @@ import { useProjectStore } from "../state/context";
 import { bindingLabel } from "./bindingLabel";
 import { getComponent, reorder, sideRoot } from "./commands";
 import { useEditor } from "./editorStore";
-import { InsertMenu } from "./InsertMenu";
+import { InsertMenu, type Rig } from "./InsertMenu";
 import { NODE_ICONS } from "./nodeIcons";
 import { DeletedLayers } from "./preview/DeletedLayers";
 import { isAddedHere, type EditTarget } from "./preview/editTarget";
@@ -44,7 +44,7 @@ function layerRows(root: Node): Row[] {
 
 interface Props {
   componentId: string;
-  onInsert(nodes: Node[]): void;
+  onInsert(nodes: Node[], rig?: Rig): void;
   /** What to list instead of the stored component (a variant over its base, one card). */
   shown?: Component | undefined;
   /** Where edits go (a variant's or card's differences while active); the project store by default. */

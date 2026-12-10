@@ -157,3 +157,23 @@ describe("resource tree actions", () => {
     expect((await saved()).components).toHaveLength(1);
   });
 });
+
+describe("token sets in the tree", () => {
+  it("makes a token set from a table's menu and marks it with the token icon", async () => {
+    const { menuFor, saved, project, tree } = await openTree();
+    const table = project.tables[0]!;
+    const tables = within(tree).getByRole("treeitem", { name: /^Таблицы/ });
+    if (tables.getAttribute("aria-expanded") === "false") fireEvent.click(tables.firstChild!);
+    const tableRow = within(tree).getAllByRole("treeitem", { name: table.name }).at(-1)!;
+    fireEvent.click(
+      within(menuFor(tableRow)).getByRole("menuitem", { name: "Набор жетонов из таблицы" }),
+    );
+    await waitFor(async () => expect((await saved()).decks).toHaveLength(2));
+    const p = await saved();
+    const deck = p.decks[1]!;
+    expect(deck).toMatchObject({ name: `Жетоны: ${table.name}`, table: table.id });
+    expect(p.components.find((c) => c.id === deck.template)?.kind).toBe("token");
+    const row = within(tree).getAllByRole("treeitem", { name: deck.name })[0]!;
+    expect(row.querySelector(".lucide-circle-dot")).toBeTruthy();
+  });
+});
