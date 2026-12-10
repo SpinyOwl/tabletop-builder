@@ -48,6 +48,21 @@ describe("table page", () => {
     expect(within(grid).getByText("en · ru")).toBeTruthy();
     expect(grid.querySelectorAll(".tg-missing")).toHaveLength(1);
   });
+
+  it("picks the row named in ?row=", async () => {
+    const platform = createMemoryPlatform();
+    const project = createProject("Spells", "deck");
+    await platform.projects.save(project);
+    const table = project.tables[0]!;
+    const row = table.rows[1]!;
+    renderApp(`/p/${project.id}/t/${table.id}?row=${row.id}`, platform);
+    const grid = await screen.findByRole("grid");
+    await waitFor(() => {
+      const picked = grid.querySelectorAll('tr[aria-selected="true"]');
+      expect(picked).toHaveLength(1);
+      expect(picked[0]!.textContent).toContain(String(row.cells[table.columns[0]!.id]));
+    });
+  });
 });
 
 describe("table page editing", () => {

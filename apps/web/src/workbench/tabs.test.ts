@@ -57,4 +57,10 @@ describe("tabs", () => {
     const deck = project.decks[0]!;
     expect(tabTitle(project, `d/${deck.id}`, (key) => key)).toBe(deck.name);
   });
+
+  it("titles the translations tab", () => {
+    expect(tabTitle(createProject("Spells"), "translations", (key) => key)).toBe(
+      "translations.title",
+    );
+  });
 });

@@ -12,3 +12,4 @@ export * from "./structure";
 export * from "./variants";
 export * from "./deck";
 export * from "./bindings";
+export * from "./projectTexts";
