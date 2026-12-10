@@ -99,4 +99,24 @@ describe("projectDiagnostics", () => {
       { kind: "nameClash", name: "Cost", table: "cards" },
     ]);
   });
+
+  it("lists deck rows with bad counts or variants and broken filters", () => {
+    const p = createProject("Spells", "deck");
+    const deck = p.decks[0]!;
+    const table = p.tables.find((t) => t.id === deck.table)!;
+    const [count, row] = [deck.countColumn!, table.rows[0]!];
+    row.cells[count] = "many";
+    deck.templateColumn = table.columns[0]!.id;
+    deck.filter = { kind: "expr", expr: "Cost >" };
+    expect(projectDiagnostics(p)).toEqual([
+      { kind: "badFilter", deck: deck.id, message: expect.any(String) },
+      { kind: "badCount", deck: deck.id, row: row.id },
+      ...table.rows.map((r) => ({
+        kind: "unknownVariant",
+        deck: deck.id,
+        row: r.id,
+        value: r.cells[table.columns[0]!.id],
+      })),
+    ]);
+  });
 });

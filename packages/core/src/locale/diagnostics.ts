@@ -1,15 +1,23 @@
+import { expandDeck, type DeckProblem } from "../data/deck";
 import type { Table } from "../model/data";
 import type { Project } from "../model/project";
 import { brokenReferences, type BrokenReference } from "../tree/references";
 import { isBlank } from "./localize";
 
+/** Deck problems that a broken reference does not already report. */
+export type DeckDiagnostic = Extract<
+  DeckProblem,
+  { kind: "badCount" | "unknownVariant" | "badFilter" }
+>;
+
 /**
- * A problem shown before export and by the CLI. More kinds (text overflow,
- * missing assets) are added by the stages that can detect them.
+ * A problem shown before export and by the CLI. Problems that need a
+ * renderer (text overflow, a bound image with no file) are found by it.
  */
 export type Diagnostic =
   | { kind: "untranslated"; table: string; row: string; column: string; locale: string }
   | { kind: "nameClash"; name: string; table: string }
+  | DeckDiagnostic
   | BrokenReference;
 
 function untranslatedIn(table: Table, locales: string[]): Diagnostic[] {
@@ -41,6 +49,22 @@ export function nameClashes(project: Project): Diagnostic[] {
   );
 }
 
+const isDeckDiagnostic = (p: DeckProblem): p is DeckDiagnostic =>
+  p.kind !== "noTemplate" && p.kind !== "noTable";
+
+/** Bad copy counts, unknown variants and broken filters of every deck. */
+export function deckDiagnostics(project: Project): Diagnostic[] {
+  const req = { locale: project.defaultLocale, fallback: project.defaultLocale };
+  return project.decks.flatMap((deck) =>
+    expandDeck(project, deck, req).problems.filter(isDeckDiagnostic),
+  );
+}
+
 export function projectDiagnostics(project: Project): Diagnostic[] {
-  return [...brokenReferences(project), ...untranslatedCells(project), ...nameClashes(project)];
+  return [
+    ...brokenReferences(project),
+    ...untranslatedCells(project),
+    ...nameClashes(project),
+    ...deckDiagnostics(project),
+  ];
 }
