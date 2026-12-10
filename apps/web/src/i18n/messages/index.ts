@@ -4,6 +4,7 @@ import { deckMessages } from "./deck";
 import { editorMessages } from "./editor";
 import { inspectorMessages } from "./inspector";
 import { libraryMessages } from "./library";
+import { printMessages } from "./print";
 import { projectMessages } from "./project";
 import { resourcesMessages } from "./resources";
 import { shellMessages } from "./shell";
@@ -22,6 +23,7 @@ const PARTS = [
   tableMessages,
   deckMessages,
   conditionMessages,
+  printMessages,
 ] as const;
 
 type KeysOf<P> = P extends { ru: infer R } ? keyof R : never;

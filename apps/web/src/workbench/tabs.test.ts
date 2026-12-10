@@ -38,6 +38,7 @@ describe("tabs", () => {
     expect(editorPath({ kind: "table", id: "t1" })).toBe("t/t1");
     expect(editorPath({ kind: "component", id: "c1" })).toBe("c/c1");
     expect(editorPath({ kind: "deck", id: "d1" })).toBe("d/d1");
+    expect(editorPath({ kind: "printProfile", id: "p1" })).toBe("p/p1");
     expect(resourceAt("t/t1")).toEqual({ kind: "table", id: "t1" });
     expect(resourceAt("c/c1/extra")).toEqual({ kind: "component", id: "c1" });
     expect(resourceAt("resources/icons")).toBeUndefined();

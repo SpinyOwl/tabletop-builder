@@ -42,8 +42,8 @@ export function cycleTab(tabs: readonly Tab[], active: string, step: 1 | -1): st
 
 type Translate = (key: MessageKey) => string;
 
-/** Path prefix of the kinds edited one resource per tab: "c/<id>", "t/<id>", "d/<id>". */
-const EDITOR_PREFIXES = { component: "c", table: "t", deck: "d" } as const;
+/** Path prefix of the kinds edited one resource per tab: "c/<id>", "t/<id>", "d/<id>", "p/<id>". */
+const EDITOR_PREFIXES = { component: "c", table: "t", deck: "d", printProfile: "p" } as const;
 type EditedKind = keyof typeof EDITOR_PREFIXES;
 
 const PREFIX_KINDS = new Map<string, EditedKind>(
@@ -61,6 +61,7 @@ export function resourceAt(path: string): { kind: EditedKind; id: string } | und
 function editedList(project: Project, kind: EditedKind): readonly { id: string; name: string }[] {
   if (kind === "table") return project.tables;
   if (kind === "deck") return project.decks;
+  if (kind === "printProfile") return project.printProfiles;
   return project.components;
 }
 
