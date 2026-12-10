@@ -168,4 +168,13 @@ describe("prepareMarkup", () => {
     const out = prepare('<div style="color:{{Color}}">x</div>');
     expect(out.html).toContain('style="color:red background: none"');
   });
+
+  it("marks source positions only when asked, never on filled-in values", () => {
+    const source = '<div>\n  <p data-repeat="Level">{{Text}}</p>\n</div>';
+    expect(prepare(source).html).not.toContain("data-src-pos");
+    const marked = prepareMarkup(source, sources, context(), {}, { sourcePositions: true }).html;
+    expect(marked).toContain('<div data-src-pos="0">');
+    expect(marked.match(/<p data-src-pos="8">/g)).toHaveLength(3);
+    expect(marked).toContain("Deal <b>4</b>");
+  });
 });
