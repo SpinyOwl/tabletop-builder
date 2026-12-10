@@ -9,7 +9,7 @@ import { Slot } from "../workbench/slots";
 import { Canvas } from "./Canvas";
 import { addNodes, getComponent } from "./commands";
 import { useEditor } from "./editorStore";
-import { InsertMenu } from "./InsertMenu";
+import { InsertMenu, type Rig } from "./InsertMenu";
 import { Inspector } from "./Inspector";
 import { LayersPanel } from "./LayersPanel";
 import { PartsPanel } from "./parts/PartsPanel";
@@ -81,10 +81,13 @@ function Editor({ componentId }: { componentId: string }) {
   const { t } = useI18n();
   useEditorShortcuts(store, componentId, () => void placeImage(), edits.update, t("parts.newName"));
 
-  const insert = (nodes: Node[]) => {
+  const insert = (nodes: Node[], rig?: Rig) => {
     const { side, selection, select } = useEditor.getState();
+    const target = selection[selection.length - 1];
     edits.update((d) => {
-      addNodes(getComponent(d, componentId)!, side, nodes, selection[selection.length - 1]);
+      const c = getComponent(d, componentId)!;
+      addNodes(c, side, nodes, target);
+      if (rig && side === "face") rig(c, { target });
     });
     select(nodes.map((n) => n.id));
   };

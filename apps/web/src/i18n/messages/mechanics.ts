@@ -38,6 +38,9 @@ export const mechanicsMessages = defineMessages(
     "joint.windows": "Окна",
     "joint.noWindows": "Окон нет: маска «вычесть» на слое делает окно.",
     "parts.showHidden": "Показывать скрытые части",
+    "insert.dial": "Диск",
+    "insert.slider": "Ползунок",
+    "insert.window": "Окно",
   },
   {
     "parts.title": "Parts",
@@ -76,5 +79,8 @@ export const mechanicsMessages = defineMessages(
     "joint.windows": "Windows",
     "joint.noWindows": "No windows: a subtract mask on a layer makes one.",
     "parts.showHidden": "Show hidden parts",
+    "insert.dial": "Dial",
+    "insert.slider": "Slider",
+    "insert.window": "Window",
   },
 );
