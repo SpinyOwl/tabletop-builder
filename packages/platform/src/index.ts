@@ -17,6 +17,11 @@ export interface PlatformCapabilities {
   folders: boolean;
   /** Can write back to the file a project was opened from. */
   saveInPlace: boolean;
+  /**
+   * A project linked to a folder lives only there: autosave writes the folder
+   * and the project store keeps working copies of unsaved projects alone.
+   */
+  projectsInFolders: boolean;
 }
 
 export interface ProjectSummary {

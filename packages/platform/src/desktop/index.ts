@@ -13,7 +13,13 @@ export function createDesktopPlatform(api: DesktopApi = tauriApi): Platform {
   const store = createIdbProjectStore();
   return {
     kind: "desktop",
-    capabilities: { watch: false, systemFonts: false, folders: true, saveInPlace: true },
+    capabilities: {
+      watch: false,
+      systemFonts: false,
+      folders: true,
+      saveInPlace: true,
+      projectsInFolders: true,
+    },
     projects: store,
     assets: createWebAssets(store.assets),
     storage: {
