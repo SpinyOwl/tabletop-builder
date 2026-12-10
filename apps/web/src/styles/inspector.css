@@ -317,3 +317,18 @@
 .card-override .muted {
   overflow-wrap: anywhere;
 }
+
+/* A CSS variable of an html block: its value field and a remove button. */
+.f-var {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 4px;
+}
+
+.f-var > input {
+  min-width: 0;
+  padding: 5px 8px;
+  font-size: 0.8125rem;
+  font-family: var(--mono);
+}

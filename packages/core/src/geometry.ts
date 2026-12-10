@@ -13,6 +13,7 @@ export function nodeSize(node: Node): { w: number; h: number } {
     case "rect":
     case "ellipse":
     case "image":
+    case "html":
       return { w: node.w, h: node.h };
     case "text":
       return { w: node.box.w, h: node.box.h };

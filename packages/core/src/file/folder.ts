@@ -5,6 +5,7 @@ import { parseProject } from "../model/migrations";
 import type { Asset, Project } from "../model/project";
 import { createNamer, safeFileName, splitExtension } from "./names";
 import { rowsFromCsv, tableToCsv } from "./tableCsv";
+import { decodeTextResource, encodeTextResource, type TextFileKind } from "./textResource";
 import type { AssetBytes, UnpackedProject } from "./ttb";
 
 /**
@@ -34,6 +35,13 @@ const RESOURCE_DIRS = {
   decks: "decks",
   printProfiles: "print-profiles",
 } as const;
+
+/** Resources stored as one plain text file each, named after the resource. */
+const TEXT_DIRS = {
+  markups: { dir: "markup", kind: "html", field: "html" },
+  stylesheets: { dir: "styles", kind: "css", field: "css" },
+} as const satisfies Record<string, { dir: string; kind: TextFileKind; field: string }>;
+type TextResourceKey = keyof typeof TEXT_DIRS;
 
 /** Resources stored together in one JSON file. */
 const LIST_FILES = {
@@ -66,6 +74,16 @@ function writeTables(files: ProjectFiles, project: Project) {
   }
 }
 
+function writeTextResources(files: ProjectFiles, key: TextResourceKey, project: Project) {
+  const { dir, kind, field } = TEXT_DIRS[key];
+  const namer = createNamer();
+  for (const item of project[key]) {
+    const text = (item as unknown as Record<string, string>)[field] ?? "";
+    const content = encodeTextResource(kind, item, text);
+    files.set(`${dir}/${fileBase(namer, item)}.${kind}`, strToU8(content));
+  }
+}
+
 function writeAssets(files: ProjectFiles, assets: Asset[], bytes: AssetBytes) {
   const namer = createNamer();
   const entries: AssetEntry[] = assets.map((asset) => {
@@ -95,6 +113,8 @@ export function writeProjectFolder(
     icons,
     keywords,
     fonts,
+    markups: _markups,
+    stylesheets: _stylesheets,
     ...manifest
   } = project;
   files.set(MANIFEST_FILE, encodeJson({ schemaVersion, generator, ...manifest }));
@@ -102,6 +122,9 @@ export function writeProjectFolder(
   writeResources(files, RESOURCE_DIRS.decks, decks);
   writeResources(files, RESOURCE_DIRS.printProfiles, printProfiles);
   writeTables(files, project);
+  for (const key of Object.keys(TEXT_DIRS) as TextResourceKey[]) {
+    writeTextResources(files, key, project);
+  }
   const lists = { variables, icons, keywords, fonts };
   for (const key of Object.keys(LIST_FILES) as (keyof typeof LIST_FILES)[]) {
     files.set(LIST_FILES[key], encodeJson(lists[key]));
@@ -138,12 +161,22 @@ export function projectPaths(files: ProjectFiles): string[] {
     ...Object.values(RESOURCE_DIRS).flatMap((dir) => listDir(files, dir, ".json")),
     ...listDir(files, TABLE_DIR, ".json"),
     ...listDir(files, TABLE_DIR, ".csv"),
+    ...Object.values(TEXT_DIRS).flatMap(({ dir, kind }) => listDir(files, dir, `.${kind}`)),
     ...assets,
   ].filter((path) => files.has(path));
 }
 
 function readResources(files: ProjectFiles, dir: string): unknown[] {
   return listDir(files, dir, ".json").map((path) => readJson(files, path));
+}
+
+function readTextResources(files: ProjectFiles, key: TextResourceKey, makeId: () => string) {
+  const { dir, kind, field } = TEXT_DIRS[key];
+  return listDir(files, dir, `.${kind}`).map((path) => {
+    const { meta, text } = decodeTextResource(kind, strFromU8(files.get(path)!));
+    const name = path.slice(dir.length + 1, -(kind.length + 1));
+    return { ...(meta ?? { id: makeId() }), name, [field]: text };
+  });
 }
 
 interface Locales {
@@ -196,6 +229,8 @@ export function readProjectFolder(
     decks: readResources(files, RESOURCE_DIRS.decks),
     printProfiles: readResources(files, RESOURCE_DIRS.printProfiles),
     tables: readTables(files, locales, makeId),
+    markups: readTextResources(files, "markups", () => newId("mk")),
+    stylesheets: readTextResources(files, "stylesheets", () => newId("css")),
     assets: assets.list,
   };
   for (const [key, path] of Object.entries(LIST_FILES)) {

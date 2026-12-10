@@ -1,4 +1,5 @@
-import type { Binding, RunStyle } from "@ttb/core";
+import type { Binding, HtmlNode, RunStyle } from "@ttb/core";
+import type { SvgEl } from "./el";
 
 /** Width of a string in mm for a font at `size` mm. */
 export type TextMeasurer = (text: string, font: FontSpec) => number;
@@ -57,6 +58,11 @@ export interface RenderContext {
   outline?: TextOutliner | undefined;
   /** Prefix for <defs> ids so several cards can share one document. */
   idPrefix: string;
+  /**
+   * Drawing of an html node for this card, made beforehand by the HTML
+   * engine (async); undefined while it is not drawn yet.
+   */
+  htmlBlock?: ((node: HtmlNode, ctx: RenderContext) => SvgEl | undefined) | undefined;
 }
 
 export function createContext(partial: Partial<RenderContext> = {}): RenderContext {

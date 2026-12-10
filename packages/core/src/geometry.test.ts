@@ -22,6 +22,10 @@ describe("geometry", () => {
     expect(b.h).toBeCloseTo(10);
   });
 
+  it("html block size is its box", () => {
+    expect(nodeSize(createNode({ type: "html", w: 30, h: 12 }))).toEqual({ w: 30, h: 12 });
+  });
+
   it("group size covers its children", () => {
     const g = createGroup([
       createNode({ type: "rect", w: 5, h: 5, transform: T(10, 0) }),
