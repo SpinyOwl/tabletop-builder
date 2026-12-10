@@ -5,3 +5,6 @@ export * from "./backs";
 export * from "./fileNames";
 export * from "./locales";
 export * from "./plan";
+export * from "./marks";
+export * from "./sheetSvg";
+export * from "./pageSvg";
