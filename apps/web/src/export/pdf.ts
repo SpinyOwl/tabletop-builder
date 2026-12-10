@@ -1,5 +1,5 @@
 import {
-  assemblyPages,
+  partsAssemblyPages,
   cutFiles,
   cutSheetSvg,
   flatPageSvg,
@@ -48,8 +48,8 @@ export async function pdfBytes(pages: readonly PdfPage[]): Promise<Uint8Array> {
   return new Uint8Array(doc.output("arraybuffer"));
 }
 
-/** Pages after the sheets; stage 7 adds its board tiling guide here. */
-const EXTRA_PAGES: readonly ExtraPageSource[] = [assemblyPages];
+/** Pages after the sheets: the assembly sheet of cards with moving parts. */
+const EXTRA_PAGES: readonly ExtraPageSource[] = [partsAssemblyPages];
 
 /** The cut page that follows a front sheet, if the profile asks for it and the sheet has cut lines. */
 function cutPage(sheet: Sheet, cards: readonly ExportCard[], profile: PrintProfile): PdfPage[] {

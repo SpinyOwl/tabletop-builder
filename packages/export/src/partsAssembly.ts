@@ -17,7 +17,7 @@ import {
   type RenderContext,
   type SvgEl,
 } from "@ttb/render-svg";
-import { assemblyText, type AssemblyText } from "./assemblyText";
+import { partsAssemblyText, type PartsAssemblyText } from "./partsAssemblyText";
 import type { ExtraPageInput } from "./extraPages";
 import { partComponent } from "./parts";
 import type { ExportCard } from "./plan";
@@ -100,7 +100,7 @@ function partName(component: Component, joint: Joint): string {
 }
 
 /** Numbered steps for one card in the sheet's language. */
-function steps(block: Block, t: AssemblyText): string[] {
+function steps(block: Block, t: PartsAssemblyText): string[] {
   const { component } = block.card;
   const joints = block.parts.flatMap((p) => p.joint ?? []);
   const holes = joints.some((j) => j.type === "rotate" && fastenerHole(j.fastener) > 0);
@@ -141,7 +141,7 @@ function target(item: PartItem): { x: number; y: number } {
 function drawBlock(
   block: Block,
   ctx: RenderContext,
-  t: AssemblyText,
+  t: PartsAssemblyText,
   width: number,
   prefix: string,
 ) {
@@ -199,7 +199,7 @@ function drawBlock(
 }
 
 /** Fasteners for every printed card, by kind and hole size. */
-function fastenerLines(cards: readonly ExportCard[], t: AssemblyText): string[] {
+function fastenerLines(cards: readonly ExportCard[], t: PartsAssemblyText): string[] {
   const counts = new Map<string, { kind: "brad" | "grommet"; hole: number; n: number }>();
   for (const card of cards) {
     if (card.mechanics?.kind !== "base") continue;
@@ -237,10 +237,10 @@ function page(paper: { width: number; height: number }, body: SvgEl[]): SvgEl {
  * goes and numbered steps, then how many fasteners the whole print needs.
  * Nothing when no card has separate parts.
  */
-export function assemblyPages({ cards, locale, paper, ctx }: ExtraPageInput): SvgEl[] {
+export function partsAssemblyPages({ cards, locale, paper, ctx }: ExtraPageInput): SvgEl[] {
   const blocks = blocksOf(cards);
   if (!blocks.length) return [];
-  const t = assemblyText(locale);
+  const t = partsAssemblyText(locale);
   const width = paper.width - 2 * MARGIN;
   const top = MARGIN + TITLE_SIZE + GAP;
   const pages: SvgEl[][] = [];

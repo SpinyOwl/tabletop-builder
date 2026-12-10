@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { createProject, type Component } from "@ttb/core";
 import { createContext, toSvgString } from "@ttb/render-svg";
-import { assemblyPages } from "./assembly";
-import { assemblyText } from "./assemblyText";
+import { partsAssemblyPages } from "./partsAssembly";
+import { partsAssemblyText } from "./partsAssemblyText";
 import { withParts } from "./parts";
 import { planExport } from "./plan";
 
@@ -22,7 +22,7 @@ function heroCards(edit?: (hero: Component) => void, preset: "dial" | "deck" = "
   return withParts(set).cards;
 }
 
-const textOf = (pages: ReturnType<typeof assemblyPages>) =>
+const textOf = (pages: ReturnType<typeof partsAssemblyPages>) =>
   pages
     .map((p) => toSvgString(p))
     .join("")
@@ -31,12 +31,12 @@ const textOf = (pages: ReturnType<typeof assemblyPages>) =>
 describe("assembly sheet", () => {
   it("has no pages when nothing has separate parts", () => {
     expect(
-      assemblyPages({ cards: heroCards(undefined, "deck"), locale: "en", paper, ctx }),
+      partsAssemblyPages({ cards: heroCards(undefined, "deck"), locale: "en", paper, ctx }),
     ).toEqual([]);
   });
 
   it("shows each card design once with numbered steps and the fasteners for every card", () => {
-    const pages = assemblyPages({ cards: heroCards(), locale: "en", paper, ctx });
+    const pages = partsAssemblyPages({ cards: heroCards(), locale: "en", paper, ctx });
     expect(pages).toHaveLength(1);
     const text = textOf(pages);
     expect(text).toContain("Assembly");
@@ -56,7 +56,7 @@ describe("assembly sheet", () => {
       const joint = hero.joints[0]!;
       if (joint.type === "rotate") joint.fastener = { kind: "none" };
     });
-    const text = textOf(assemblyPages({ cards: glued, locale: "ru-RU", paper, ctx }));
+    const text = textOf(partsAssemblyPages({ cards: glued, locale: "ru-RU", paper, ctx }));
     expect(text).toContain("Сборка");
     expect(text).toContain("Приклейте «Health dial» к основе");
     expect(text).not.toContain("Проколите");
@@ -70,7 +70,7 @@ describe("assembly sheet", () => {
         ? { ...c, component: { ...c.component, id: `${c.component.id}2` } }
         : c,
     );
-    const pages = assemblyPages({
+    const pages = partsAssemblyPages({
       cards: [...cards, ...second],
       locale: "en",
       paper: { width: 210, height: 160 },
@@ -83,7 +83,7 @@ describe("assembly sheet", () => {
 
 describe("assembly text", () => {
   it("falls back to English for languages it doesn't have", () => {
-    expect(assemblyText("fr").title).toBe("Assembly");
-    expect(assemblyText("RU").title).toBe("Сборка");
+    expect(partsAssemblyText("fr").title).toBe("Assembly");
+    expect(partsAssemblyText("RU").title).toBe("Сборка");
   });
 });
