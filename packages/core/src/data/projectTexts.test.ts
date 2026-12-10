@@ -43,6 +43,12 @@ describe("projectTexts", () => {
     ]);
   });
 
+  it("names a row by its first cell when the table has no key", () => {
+    const p = project();
+    delete p.tables[0]!.key;
+    expect(projectTexts(p)[0]!.label).toBe("Spells › Fire › Name");
+  });
+
   it("labels a row with no key text by its number", () => {
     const p = project();
     p.tables[0]!.rows[0]!.cells.name = "";

@@ -53,8 +53,10 @@ function textOf(
   return { key: textKey(place), place, label, values };
 }
 
+/** A row's name: its key cell, else its first cell, else its number. */
 function rowLabel(table: Table, index: number, project: Project): string {
-  const key = table.key === undefined ? undefined : table.rows[index]?.cells[table.key];
+  const column = table.key ?? table.columns[0]?.id;
+  const key = column === undefined ? undefined : table.rows[index]?.cells[column];
   const text = ownText(key, project.defaultLocale, project.defaultLocale);
   return text || `#${index + 1}`;
 }
