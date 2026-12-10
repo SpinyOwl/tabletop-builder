@@ -11,6 +11,7 @@ import {
 } from "./commands";
 import { useEditor, type EditorState } from "./editorStore";
 import type { Recipe } from "./preview/editTarget";
+import { makePartFromSelection } from "./parts/partActions";
 import { TOOLS } from "./tools";
 import { fitView, viewportSize } from "./view";
 
@@ -21,6 +22,10 @@ interface ShortcutContext {
   placeImage(): void;
   /** Applies a change: to the component, or to a variant's or card's differences. */
   edit(recipe: Recipe): void;
+  /** The project store itself: part edits always go to the component. */
+  store: ReturnType<ProjectStoreHook["getState"]>;
+  /** Name of a new part in the UI language. */
+  partName: string;
 }
 
 type Action = (ctx: ShortcutContext, e: KeyboardEvent) => void;
@@ -49,6 +54,16 @@ const group: Action = (ctx) => {
   if (id) select([id]);
 };
 
+const makePart: Action = (ctx) => {
+  const { side, selection, select } = ctx.editor;
+  if (side !== "face" || !selection.length) return;
+  let ids = selection;
+  ctx.store.update((d) => {
+    ids = makePartFromSelection(d, ctx.componentId, selection, ctx.partName);
+  });
+  select(ids);
+};
+
 const selectAll: Action = (ctx) => {
   const root = sideRoot(current(ctx), ctx.editor.side);
   ctx.editor.select(root?.children.filter((n) => !n.locked).map((n) => n.id) ?? []);
@@ -67,6 +82,11 @@ const MOD_ACTIONS: Record<string, Action> = {
   g: group,
   a: selectAll,
   "0": fit,
+};
+
+/** Ctrl/Cmd + Shift + key (Ctrl+P stays the app's Export). */
+const MOD_SHIFT_ACTIONS: Record<string, Action> = {
+  p: makePart,
 };
 
 const remove: Action = (ctx) => {
@@ -110,6 +130,9 @@ const PLAIN_ACTIONS: Record<string, Action> = {
 };
 
 function findAction(ctx: ShortcutContext, e: KeyboardEvent): Action | undefined {
+  if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() in MOD_SHIFT_ACTIONS) {
+    return MOD_SHIFT_ACTIONS[e.key.toLowerCase()];
+  }
   if (e.ctrlKey || e.metaKey) return MOD_ACTIONS[e.key.toLowerCase()];
   if (e.altKey) return undefined;
   if (e.key in SELECTION_ACTIONS) {
@@ -130,12 +153,15 @@ export function useEditorShortcuts(
   componentId: string,
   placeImage: () => void,
   edit: (recipe: Recipe) => void,
+  partName: string,
 ) {
   const placeImageRef = useRef(placeImage);
+  const partNameRef = useRef(partName);
   const editRef = useRef(edit);
   useEffect(() => {
     placeImageRef.current = placeImage;
     editRef.current = edit;
+    partNameRef.current = partName;
   });
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -146,6 +172,8 @@ export function useEditorShortcuts(
         componentId,
         placeImage: () => placeImageRef.current(),
         edit: (recipe) => editRef.current(recipe),
+        store: store.getState(),
+        partName: partNameRef.current,
       };
       const action = findAction(ctx, e);
       if (!action) return;

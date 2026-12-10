@@ -12,6 +12,7 @@ import { useEditor } from "./editorStore";
 import { InsertMenu } from "./InsertMenu";
 import { Inspector } from "./Inspector";
 import { LayersPanel } from "./LayersPanel";
+import { PartsPanel } from "./parts/PartsPanel";
 import { CardStrip } from "./preview/CardStrip";
 import { PreviewRowChip } from "./preview/PreviewRowChip";
 import { useCardEdits } from "./preview/useCardEdits";
@@ -77,7 +78,8 @@ function Editor({ componentId }: { componentId: string }) {
       : undefined;
   const placeImage = usePlaceImage(component, edits.update);
   const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null);
-  useEditorShortcuts(store, componentId, () => void placeImage(), edits.update);
+  const { t } = useI18n();
+  useEditorShortcuts(store, componentId, () => void placeImage(), edits.update, t("parts.newName"));
 
   const insert = (nodes: Node[]) => {
     const { side, selection, select } = useEditor.getState();
@@ -91,6 +93,7 @@ function Editor({ componentId }: { componentId: string }) {
     <div className="editor">
       <Slot name="outline">
         <LayersPanel componentId={componentId} onInsert={insert} shown={shown} edits={edits} />
+        {!shown && <PartsPanel componentId={componentId} />}
       </Slot>
       <section className="stage">
         <div className="etool">
