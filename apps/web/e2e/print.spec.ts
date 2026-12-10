@@ -21,7 +21,7 @@ test("a print profile opens from the tree and previews the sheets", async ({ pag
   await expect(page.locator(".sheet-paper svg").first()).toBeVisible();
 });
 
-test("the print tab downloads a PDF with one page per previewed page", async ({ page }) => {
+test("the print tab downloads a PDF with one page per previewed page @webkit", async ({ page }) => {
   await openPrintTab(page);
   await page.getByLabel("Печатать рубашки на обороте").check();
   const count = await page.getByText(/\d+ стр\., \d+ карт/).textContent();

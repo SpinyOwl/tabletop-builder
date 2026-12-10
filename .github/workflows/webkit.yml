@@ -1,0 +1,47 @@
+name: WebKit
+
+# The desktop app renders with WebKit on macOS and Linux. The @webkit e2e
+# subset runs only when rendering, export or the desktop shell change (or by
+# hand from the Actions tab), in parallel with CI. Drafts skip it, as in CI.
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "packages/render-*/**"
+      - "packages/export/**"
+      - "apps/web/src/export/**"
+      - "apps/web/src/html/**"
+      - "apps/desktop/**"
+      - "apps/web/e2e/**"
+      - "apps/web/playwright.config.ts"
+      - ".github/actions/setup-playwright/**"
+      - ".github/workflows/webkit.yml"
+
+concurrency:
+  group: webkit-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  webkit:
+    name: E2E smoke in WebKit
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - uses: ./.github/actions/setup-playwright
+        with:
+          browser: webkit
+      - run: pnpm e2e:webkit
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report-webkit
+          path: apps/web/playwright-report
+          retention-days: 7
