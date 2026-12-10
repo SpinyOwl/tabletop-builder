@@ -32,6 +32,8 @@ export const PrintProfileSchema = z.object({
   bleed: MmSchema.nonnegative().default(3),
   cropMarks: z.boolean().default(true),
   tiling: TilingSchema.default(DEFAULT_TILING),
+  /** tight: circles and hexes nest in offset lines; grid: every shape in a card-like grid. */
+  packing: z.enum(["tight", "grid"]).default("tight"),
   foldMarks: z.boolean().default(false),
   duplex: z
     .object({
