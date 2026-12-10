@@ -163,8 +163,13 @@ export interface RepeatNode extends NodeBase {
   type: "repeat";
   /** Fixed count; a binding on "count" overrides it per card. */
   count: number;
-  layout: "row" | "column" | "arc";
+  /** ring: copies around a full circle, each turned to face outwards (dial numbers). */
+  layout: "row" | "column" | "arc" | "ring";
   spacing: number;
+  /** Ring radius in mm, centre to copy centre; absent = twice the copy size. */
+  radius?: number | undefined;
+  /** Comma-separated values, one per copy, read as {{$item}}; sets the count when given. */
+  items?: string | undefined;
   child: Node;
 }
 /** A block drawn from HTML/CSS markup (a Markup resource) by the HTML engine. */
@@ -259,8 +264,10 @@ export const NodeSchema: z.ZodType<Node> = z.lazy(() =>
       ...base,
       type: z.literal("repeat"),
       count: z.number().int().nonnegative().default(1),
-      layout: z.enum(["row", "column", "arc"]).default("row"),
+      layout: z.enum(["row", "column", "arc", "ring"]).default("row"),
       spacing: MmSchema.default(1),
+      radius: MmSchema.positive().optional(),
+      items: z.string().optional(),
       child: NodeSchema,
     }),
     z.object({

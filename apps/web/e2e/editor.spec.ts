@@ -11,7 +11,7 @@ async function openTemplate(page: Page) {
   await expect(page.getByTestId("canvas")).toBeVisible();
 }
 
-test("draw a rectangle, edit it in the inspector, undo and redo", async ({ page }) => {
+test("draw a rectangle, edit it in the inspector, undo and redo @webkit", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(String(e)));
   await openTemplate(page);
@@ -66,7 +66,7 @@ test("drag moves a layer with snapping", async ({ page }) => {
   expect((after * 2) % 1).toBe(0); // 0.5 mm snap
 });
 
-test("a component opens in the editor and the back side can be added", async ({ page }) => {
+test("a component opens in the editor and the back side can be added @webkit", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(String(e)));
   await page.goto("/");

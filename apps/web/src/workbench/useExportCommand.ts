@@ -36,7 +36,7 @@ export function useExportCommand(project: Project): () => void {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "p") return;
+      if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.key.toLowerCase() !== "p") return;
       e.preventDefault();
       openExport();
     };

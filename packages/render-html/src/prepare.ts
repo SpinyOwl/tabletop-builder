@@ -1,5 +1,6 @@
 import render from "dom-serializer";
 import { parseDocument } from "htmlparser2";
+import { isTag, type ParentNode } from "domhandler";
 import { bindChildren } from "./bind";
 import { IssueList, type MarkupContext, type MarkupIssue, type MarkupSources } from "./context";
 import { sanitize } from "./sanitize";
@@ -14,6 +15,26 @@ export interface PreparedMarkup {
   /** Stylesheets in cascade order: base rules, then the markup's own. */
   css: string[];
   issues: MarkupIssue[];
+}
+
+/** Attribute with the source offset of the tag an element came from. */
+export const SOURCE_POS_ATTR = "data-src-pos";
+
+export interface PrepareOptions {
+  /**
+   * Marks each element with the offset of its tag in the markup source
+   * (`data-src-pos`), for finding a clicked element. Only previews ask for it.
+   */
+  sourcePositions?: boolean;
+}
+
+/** Sets data-src-pos on every element that came from the source (not from a filled field). */
+function markSourcePositions(parent: ParentNode): void {
+  for (const child of parent.children) {
+    if (!isTag(child)) continue;
+    if (child.startIndex !== null) child.attribs[SOURCE_POS_ATTR] = String(child.startIndex);
+    markSourcePositions(child);
+  }
 }
 
 /** Rules every markup starts from: the root fills the node, boxes include padding and border. */
@@ -46,11 +67,13 @@ export function prepareMarkup(
   sources: MarkupSources,
   ctx: MarkupContext,
   vars: Record<string, string> = {},
+  options: PrepareOptions = {},
 ): PreparedMarkup {
   const issues = new IssueList();
-  const doc = parseDocument(html);
+  const doc = parseDocument(html, { withStartIndices: true, withEndIndices: true });
   bindChildren(doc, ctx);
   sanitize(doc, sources, ctx, issues);
+  if (options.sourcePositions) markSourcePositions(doc);
   const css = extractStyles(doc, sources, ctx, issues);
   const style = rootStyle(vars, sources, ctx, issues);
   const body = render(doc, { encodeEntities: "utf8" });

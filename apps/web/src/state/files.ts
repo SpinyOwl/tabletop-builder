@@ -28,6 +28,20 @@ export async function exportProjectFile(platform: Platform, project: Project): P
   );
 }
 
+/**
+ * Reads a .ttb and checks every asset against its SHA-256: damaged ones are
+ * dropped and reported as missing. Throws on a file that is not a project
+ * or comes from a newer app.
+ */
+export async function unpackVerified(data: Uint8Array): Promise<ReturnType<typeof unpackProject>> {
+  const unpacked = unpackProject(data);
+  for (const id of await corruptAssets(unpacked.assets)) {
+    unpacked.assets.delete(id);
+    unpacked.missing.push(id);
+  }
+  return unpacked;
+}
+
 export interface ImportResult {
   project: Project;
   missing: string[];
@@ -43,11 +57,7 @@ export async function importProjectFile(
   platform: Platform,
   data: Uint8Array,
 ): Promise<ImportResult> {
-  const { project, assets, missing } = unpackProject(data);
-  for (const id of await corruptAssets(assets)) {
-    assets.delete(id);
-    missing.push(id);
-  }
+  const { project, assets, missing } = await unpackVerified(data);
   for (const [id, bytes] of assets) {
     if (!(await platform.assets.has(id))) await platform.assets.put(id, bytes);
   }

@@ -2,10 +2,12 @@ import type { Locale } from "../locale";
 import { codeMessages } from "./code";
 import { conditionMessages } from "./conditions";
 import { deckMessages } from "./deck";
+import { desktopMessages } from "./desktop";
 import { editorMessages } from "./editor";
 import { gridMessages } from "./grid";
 import { inspectorMessages } from "./inspector";
 import { libraryMessages } from "./library";
+import { mechanicsMessages } from "./mechanics";
 import { printMessages } from "./print";
 import { projectMessages } from "./project";
 import { resourcesMessages } from "./resources";
@@ -30,6 +32,8 @@ const PARTS = [
   printMessages,
   translationsMessages,
   codeMessages,
+  desktopMessages,
+  mechanicsMessages,
 ] as const;
 
 type KeysOf<P> = P extends { ru: infer R } ? keyof R : never;
