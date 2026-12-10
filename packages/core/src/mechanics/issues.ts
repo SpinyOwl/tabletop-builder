@@ -12,6 +12,20 @@ export type MechanicsIssue =
   | { kind: "pivotOutsidePart"; joint: string }
   | { kind: "windowOverNothing"; node: string };
 
+const isPlain = (n: Node) =>
+  n.transform.rotate === 0 && n.transform.scaleX === 1 && n.transform.scaleY === 1;
+
+/**
+ * Bounds of what a node draws, in its parent's coordinates. A plain group's
+ * own box starts at its origin, so its children's union is tighter.
+ */
+function drawnBounds(node: Node): Rect {
+  const kids = childrenOf(node);
+  if (node.type !== "group" || !kids.length || !isPlain(node)) return nodeBounds(node);
+  const inner = unionBounds(kids.map(drawnBounds));
+  return { ...inner, x: inner.x + node.transform.x, y: inner.y + node.transform.y };
+}
+
 /**
  * Bounds of a node in face coordinates. Ancestors add their offset; their
  * rotation and scale are ignored, which is enough for these checks.
@@ -20,7 +34,7 @@ export function faceBounds(face: GroupNode, id: string): Rect | undefined {
   const visit = (node: Node, dx: number, dy: number): Rect | undefined => {
     for (const child of childrenOf(node)) {
       if (child.id === id) {
-        const b = nodeBounds(child);
+        const b = drawnBounds(child);
         return { ...b, x: b.x + dx, y: b.y + dy };
       }
       const found = visit(child, dx + child.transform.x, dy + child.transform.y);

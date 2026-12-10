@@ -85,3 +85,19 @@ describe("faceBounds", () => {
     expect(windowNodes(heroCard().face)).toEqual(["win"]);
   });
 });
+
+describe("face bounds of a group", () => {
+  it("fits the group's children, not its origin", () => {
+    const disc = createNode({
+      type: "ellipse",
+      id: "d",
+      w: 10,
+      h: 10,
+      transform: { x: 20, y: 30, rotate: 0, scaleX: 1, scaleY: 1 },
+    });
+    const group = createGroup([disc], "G");
+    group.transform.x = 5;
+    const face = createGroup([group], "Face");
+    expect(faceBounds(face, group.id)).toEqual({ x: 25, y: 30, w: 10, h: 10 });
+  });
+});
