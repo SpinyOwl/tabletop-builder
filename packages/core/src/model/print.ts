@@ -13,6 +13,8 @@ export const TilingSchema = z.object({
   assembly: z.boolean().default(true),
   /** Turn the paper when that needs fewer sheets. */
   rotate: z.boolean().default(false),
+  /** For print shops: no tiles, one page the size of the component with its bleed. */
+  fullPage: z.boolean().default(false),
 });
 export type Tiling = z.infer<typeof TilingSchema>;
 

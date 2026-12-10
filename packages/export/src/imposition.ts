@@ -32,6 +32,8 @@ export interface Sheet {
   tile?: Tile;
   /** Set on the assembly page of a tiled component: its art scaled, with the tile map. */
   assembly?: AssemblyMap;
+  /** Set when the paper is the component's own size, bleed included (for print shops). */
+  fullPage?: boolean;
 }
 
 export interface Imposition {
@@ -141,11 +143,26 @@ function tiledSheets(indices: number[], trim: Size, settings: LayoutSettings): S
   });
 }
 
+/** One page per item, the size of its trim plus bleed. */
+function fullPageSheets(indices: number[], trim: Size, bleed: Mm): Sheet[] {
+  const paper = { width: trim.width + 2 * bleed, height: trim.height + 2 * bleed };
+  return indices.map((item) => ({
+    paper,
+    trim,
+    bleed,
+    columns: 1,
+    rows: 1,
+    placements: [{ item, column: 0, row: 0, x: bleed, y: bleed }],
+    fullPage: true,
+  }));
+}
+
 /**
  * Lays cards out on sheets: each card in a cell of its trim size plus bleed,
  * cells `gap` apart, the grid centred inside the margins. Cards of different
  * sizes go on separate sheets, in the order their size first appears. A card
- * larger than the printable area is split into tiles, one per sheet.
+ * larger than the printable area is split into tiles, one per sheet, or with
+ * `tiling.fullPage` gets one page of its own size.
  */
 export function imposeSheets(items: readonly Size[], settings: LayoutSettings): Imposition {
   const paper = orientedPaper(settings);
@@ -159,6 +176,10 @@ export function imposeSheets(items: readonly Size[], settings: LayoutSettings): 
     };
     if (fitGrid(paper, cell, settings.margin, settings.gap).perSheet > 0) {
       sheets.push(...sheetsForGroup(indices, trim, paper, settings));
+      continue;
+    }
+    if (settings.tiling?.fullPage) {
+      sheets.push(...fullPageSheets(indices, trim, settings.bleed));
       continue;
     }
     const tiles = tiledSheets(indices, trim, settings);

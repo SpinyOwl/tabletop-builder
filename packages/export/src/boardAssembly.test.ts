@@ -39,6 +39,7 @@ describe("assembly page", () => {
       marks: true,
       assembly: false,
       rotate: false,
+      fullPage: false,
     };
     expect(imposeSheets([board], { ...a4, tiling }).sheets[0]!.assembly).toBeUndefined();
   });
@@ -68,6 +69,7 @@ describe("tile marks", () => {
       marks: false,
       assembly: false,
       rotate: false,
+      fullPage: false,
     };
     const sheet = imposeSheets([board], { ...a4, tiling }).sheets[0]!;
     expect(toSvgString(sheetSvg(sheet, [art], { cropMarks: false }))).not.toContain("tile-marks");

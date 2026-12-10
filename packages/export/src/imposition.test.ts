@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { DEFAULT_TILING } from "@ttb/core";
 import { imposeSheets, orientedPaper, type LayoutSettings } from "./imposition";
 
 const a4: LayoutSettings = {
@@ -79,6 +80,7 @@ describe("imposeSheets", () => {
       marks: true,
       assembly: false,
       rotate: false,
+      fullPage: false,
     };
     expect(imposeSheets([wide], { ...a4, tiling }).sheets).toHaveLength(3);
     const turned = imposeSheets([wide], { ...a4, tiling: { ...tiling, rotate: true } }).sheets;
@@ -93,7 +95,18 @@ describe("imposeSheets", () => {
       marks: true,
       assembly: true,
       rotate: false,
+      fullPage: false,
     };
     expect(imposeSheets([{ width: 300, height: 400 }], { ...a4, tiling }).unfit).toEqual([0]);
+  });
+
+  it("gives a board its own page for print shops", () => {
+    const board = { width: 457, height: 457 };
+    const settings = { ...a4, bleed: 3, tiling: { ...DEFAULT_TILING, fullPage: true } };
+    const { sheets, unfit } = imposeSheets([poker, board], settings);
+    expect(unfit).toEqual([]);
+    expect(sheets).toHaveLength(2);
+    expect(sheets[1]).toMatchObject({ paper: { width: 463, height: 463 }, fullPage: true });
+    expect(sheets[1]!.placements).toEqual([{ item: 1, column: 0, row: 0, x: 3, y: 3 }]);
   });
 });
