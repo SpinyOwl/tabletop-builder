@@ -1,32 +1,27 @@
-import { MANIFEST_FILE, readProjectFolder, rehashAssets, type Project } from "@ttb/core";
+import { MANIFEST_FILE, type Project } from "@ttb/core";
 import type { FolderRef, Platform } from "@ttb/platform";
 import type { ProjectFolders } from "./folderLinks";
+import type { LoadedFolder } from "./folderSync";
 
-export interface LoadedFolder {
-  project: Project;
-  /** Assets listed in assets.json but absent on disk. */
-  missing: string[];
+/** Links a project to its folder and puts the folder first among the recent ones. */
+function link(folders: ProjectFolders, project: Project, folder: FolderRef) {
+  folders.links.set(project.id, folder);
+  folders.recent.touch({ folder, projectId: project.id, name: project.name });
 }
 
 /**
- * Reads a folder into the library copy and links them. Images edited on disk
- * get new ids. `platform` is the synced one, so the save also brings the
- * folder to the current format.
+ * Reads a folder and links the project to it. `platform` is the synced one,
+ * so the save also brings the folder to the current format.
  */
-async function loadFolder(
+export async function loadFolder(
   platform: Platform,
   folders: ProjectFolders,
   folder: FolderRef,
 ): Promise<LoadedFolder> {
-  const files = await platform.folders!.read(folder);
-  const { project, assets, missing } = await rehashAssets(readProjectFolder(files));
-  for (const [id, bytes] of assets) {
-    if (!(await platform.assets.has(id))) await platform.assets.put(id, bytes);
-  }
-  folders.remember(folder, files);
-  folders.links.set(project.id, folder);
-  await platform.projects.save(project);
-  return { project, missing };
+  const loaded = await folders.read(folder);
+  link(folders, loaded.project, folder);
+  await platform.projects.save(loaded.project);
+  return loaded;
 }
 
 /** Lets the user pick a project folder and opens it. Undefined when cancelled. */
@@ -41,7 +36,8 @@ export async function openProjectFolder(
 /**
  * Before a linked project opens: asks for access to its folder (call from a
  * click) and reloads it, so changes made on disk show up. False when the
- * user denies access; the library copy still opens.
+ * user denies access or the folder is gone; on the web the library copy
+ * still opens.
  */
 export async function refreshFromFolder(
   platform: Platform,
@@ -56,7 +52,7 @@ export async function refreshFromFolder(
 }
 
 /**
- * Links a library project to a folder the user picks and writes it there.
+ * Links a project to a folder the user picks and writes it there.
  * A folder that already holds a project is overwritten only after `confirm`.
  */
 export async function saveProjectToFolder(
@@ -74,7 +70,7 @@ export async function saveProjectToFolder(
     return undefined;
   }
   folders.remember(folder, files);
-  folders.links.set(project.id, folder);
+  link(folders, project, folder);
   await platform.projects.save(project);
   return folder;
 }

@@ -3,6 +3,7 @@ import { defineMessages } from "../locale";
 export const codeMessages = defineMessages(
   {
     "code.preview": "Предпросмотр",
+    "code.previewJump": "Щелчок по элементу показывает его тег в коде",
     "code.problems": "Проблемы разметки",
     "code.unused": "Эту разметку пока не рисует ни один компонент.",
     "code.issue.droppedTag": "Тег удалён:",
@@ -13,12 +14,14 @@ export const codeMessages = defineMessages(
     "code.issue.missingMarkup": "Нет разметки:",
     "code.issue.overflow": "Содержимое не помещается в блок",
     "code.issue.engineError": "Ошибка отрисовки:",
+    "code.issue.unknownField": "Нет такого поля, переменной или ключевого слова:",
     "code.markupNotFound": "Разметка не найдена.",
     "code.stylesheetNotFound": "Стили не найдены.",
     "code.source": "Исходный код: {name}",
   },
   {
     "code.preview": "Preview",
+    "code.previewJump": "Click an element to show its tag in the code",
     "code.problems": "Markup problems",
     "code.unused": "No component draws this markup yet.",
     "code.issue.droppedTag": "Tag removed:",
@@ -29,6 +32,7 @@ export const codeMessages = defineMessages(
     "code.issue.missingMarkup": "No such markup:",
     "code.issue.overflow": "Content doesn't fit the block",
     "code.issue.engineError": "Drawing failed:",
+    "code.issue.unknownField": "No such field, variable or keyword:",
     "code.markupNotFound": "Markup not found.",
     "code.stylesheetNotFound": "Styles not found.",
     "code.source": "Source code: {name}",
