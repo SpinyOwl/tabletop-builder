@@ -55,7 +55,7 @@ describe("project page", () => {
     fireEvent.click(view().getByRole("button", { name: "Колода" }));
     const decks = view().getByRole("region", { name: "Колоды" });
     const link = await within(decks).findByRole("link", { name: /Колода 1/ });
-    expect(link.getAttribute("href")).toMatch(/\/c\//);
+    expect(link.getAttribute("href")).toMatch(/\/d\//);
     expect(within(link).getByText(/строк: \d+ · шаблон/)).toBeTruthy();
   });
 

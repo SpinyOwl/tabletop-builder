@@ -1,0 +1,36 @@
+import { defineMessages } from "../locale";
+
+export const deckMessages = defineMessages(
+  {
+    "deck.notFound": "Колода не найдена — возможно, её удалили.",
+    "deck.tools": "Колода",
+    "deck.count": "{cards} карт из {rows} строк",
+    "deck.empty": "В колоде нет карт: выберите шаблон и таблицу или проверьте фильтр.",
+    "deck.settings": "Колода",
+    "deck.template": "Шаблон",
+    "deck.table": "Таблица",
+    "deck.countColumn": "Число копий",
+    "deck.oneCopy": "По одной",
+    "deck.variantColumn": "Вариант шаблона",
+    "deck.sameTemplate": "Один шаблон",
+    "deck.back": "Рубашка",
+    "deck.noBack": "Нет",
+    "deck.copy": "копия {n}",
+  },
+  {
+    "deck.notFound": "Deck not found — it may have been deleted.",
+    "deck.tools": "Deck",
+    "deck.count": "{cards} cards from {rows} rows",
+    "deck.empty": "The deck has no cards: pick a template and a table or check the filter.",
+    "deck.settings": "Deck",
+    "deck.template": "Template",
+    "deck.table": "Table",
+    "deck.countColumn": "Copies",
+    "deck.oneCopy": "One each",
+    "deck.variantColumn": "Template variant",
+    "deck.sameTemplate": "One template",
+    "deck.back": "Back",
+    "deck.noBack": "None",
+    "deck.copy": "copy {n}",
+  },
+);

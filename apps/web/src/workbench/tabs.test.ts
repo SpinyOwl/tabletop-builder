@@ -37,6 +37,7 @@ describe("tabs", () => {
   it("maps resources to their editor paths and back", () => {
     expect(editorPath({ kind: "table", id: "t1" })).toBe("t/t1");
     expect(editorPath({ kind: "component", id: "c1" })).toBe("c/c1");
+    expect(editorPath({ kind: "deck", id: "d1" })).toBe("d/d1");
     expect(resourceAt("t/t1")).toEqual({ kind: "table", id: "t1" });
     expect(resourceAt("c/c1/extra")).toEqual({ kind: "component", id: "c1" });
     expect(resourceAt("resources/icons")).toBeUndefined();
@@ -48,5 +49,11 @@ describe("tabs", () => {
     const t = (key: string) => key;
     expect(tabTitle(project, `t/${table.id}`, t)).toBe(table.name);
     expect(tabTitle(project, "t/missing", t)).toBeUndefined();
+  });
+
+  it("titles a deck tab with the deck name", () => {
+    const project = createProject("Spells", "deck");
+    const deck = project.decks[0]!;
+    expect(tabTitle(project, `d/${deck.id}`, (key) => key)).toBe(deck.name);
   });
 });
