@@ -9,7 +9,7 @@ interface Props {
   ctx: RenderContext;
   values: PlayValues;
   onChange(id: string, value: number): void;
-  /** The joint arrows and the wheel move when the pointer is over no part. */
+  /** The joint that arrows, the wheel and drags move when the pointer is over no part. */
   active: Joint | undefined;
   onActive(joint: Joint): void;
 }
@@ -56,7 +56,8 @@ export function PlayCard({ component, ctx, values, onChange, active, onActive }:
     jointAt(component.parts, component.joints, hitChain(target));
 
   const down = (e: RPointerEvent<HTMLDivElement>) => {
-    const joint = jointUnder(e.target);
+    // A dial under a cover can be turned from anywhere on the card.
+    const joint = jointUnder(e.target) ?? active;
     if (!joint) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     onActive(joint);
