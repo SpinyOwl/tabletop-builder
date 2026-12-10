@@ -78,6 +78,15 @@ describe("prepareMarkup", () => {
     expect(out.html).toContain("at 10:30:");
   });
 
+  it("draws built-in icons as inline paths in the text colour", () => {
+    const out = prepare("<p>:water: and :nope:</p>");
+    expect(out.html).toMatch(
+      /<svg class="ttb-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.5/,
+    );
+    expect(out.html).toContain(":nope:");
+    expect(out.issues).toEqual([]);
+  });
+
   it("applies data-if and data-repeat with {{$i}}", () => {
     const out = prepare(
       '<b data-if="Rare">rare</b><b data-if="false">no</b><i data-repeat="Level">{{$i}}</i>',

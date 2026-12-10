@@ -20,7 +20,8 @@ export interface PreparedMarkup {
 export const BASE_CSS =
   ".ttb-root{width:100%;height:100%;box-sizing:border-box}" +
   ".ttb-root *{box-sizing:border-box}" +
-  ".ttb-icon{height:1em;width:auto;vertical-align:-0.15em}";
+  ".ttb-icon{height:1em;width:auto;vertical-align:-0.15em}" +
+  "svg.ttb-icon{width:1em}";
 
 function rootStyle(
   vars: Record<string, string>,

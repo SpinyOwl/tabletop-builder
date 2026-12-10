@@ -13,4 +13,10 @@ describe("overflows", () => {
     const child = { width: 10, height: 10, runs: [run(0)] };
     expect(overflows({ width: 100, height: 100, children: [child] })).toBe(true);
   });
+
+  it("allows a little slack for tall line boxes", () => {
+    const heading = { width: 100, height: 10, runs: [{ x: 0, y: -0.5, width: 20, height: 11.5 }] };
+    expect(overflows(heading)).toBe(true);
+    expect(overflows(heading, 2)).toBe(false);
+  });
 });

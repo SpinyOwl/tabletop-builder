@@ -1,4 +1,4 @@
-import { parseRichText, type RichText, type RunStyle } from "@ttb/core";
+import { BUILTIN_ICON_MAP, parseRichText, type RichText, type RunStyle } from "@ttb/core";
 import type { MarkupContext } from "./context";
 
 const PLACEHOLDER = /\{\{([^{}]+)\}\}/g;
@@ -51,12 +51,18 @@ function styledText(text: string, style: RunStyle | undefined): string {
   return style.color ? `<span${styleAttr(style)}>${html}</span>` : html;
 }
 
+/** Project icons are images; built-in ones are inline paths in the text colour. */
 function iconHtml(code: string, ctx: MarkupContext): string | undefined {
   const asset = ctx.icons.get(code);
   const href = asset ? ctx.assetHref(asset) : undefined;
-  if (!href) return undefined;
-  return `<img class="ttb-icon" src="${escapeHtml(href)}" alt="${escapeHtml(code)}">`;
+  if (href) return `<img class="ttb-icon" src="${escapeHtml(href)}" alt="${escapeHtml(code)}">`;
+  const builtin = BUILTIN_ICON_MAP.get(code);
+  if (!builtin) return undefined;
+  return `<svg class="ttb-icon" viewBox="0 0 24 24"><path fill="currentColor" d="${escapeHtml(builtin.d)}"/></svg>`;
 }
+
+const isIcon = (code: string, ctx: MarkupContext) =>
+  ctx.icons.has(code) || BUILTIN_ICON_MAP.has(code);
 
 function keywordHtml(name: string, ctx: MarkupContext): string {
   const style = ctx.keywords.get(name) ?? { bold: true };
@@ -101,7 +107,7 @@ export function markupTextToHtml(text: string, ctx: MarkupContext): string {
   return text
     .split(TOKEN)
     .map((part) => {
-      if (/^:[a-z0-9_+-]+:$/i.test(part) && ctx.icons.has(part.slice(1, -1))) {
+      if (/^:[a-z0-9_+-]+:$/i.test(part) && isIcon(part.slice(1, -1), ctx)) {
         return iconHtml(part.slice(1, -1), ctx) ?? escapeHtml(part);
       }
       if (part.startsWith("{{") && part.endsWith("}}")) return runsToHtml(parseRichText(part), ctx);

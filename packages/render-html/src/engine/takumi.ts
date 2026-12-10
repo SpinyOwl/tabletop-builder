@@ -10,6 +10,8 @@ export type WasmSource = () => Promise<InitInput>;
 /** Drawing scale against Takumi's whole-pixel layout: 4 → edges within 0.07 mm. */
 const RESOLUTION = 4;
 const PX_PER_UNIT = PX_PER_MM * RESOLUTION;
+/** Text may pass its box by this much before it counts as overflow. */
+const OVERFLOW_SLACK_MM = 0.2;
 
 const fontKey = (f: HtmlFont) => `${f.family}|${f.weight}|${f.italic}|${f.bytes.byteLength}`;
 
@@ -57,7 +59,7 @@ export function createTakumiEngine(wasm: WasmSource): HtmlEngine {
       ]);
       return {
         content: svgToGroup(svg, idPrefix, 1 / PX_PER_UNIT),
-        overflow: overflows(measured as MeasuredBox),
+        overflow: overflows(measured as MeasuredBox, OVERFLOW_SLACK_MM * PX_PER_UNIT),
       };
     },
   };
