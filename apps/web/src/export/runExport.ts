@@ -1,0 +1,91 @@
+import type { Component, DeckProblem, PrintProfile, Project } from "@ttb/core";
+import {
+  atlasFiles,
+  bundleFiles,
+  cardImageFiles,
+  fontQueries,
+  planExport,
+  ttsFiles,
+  type Download,
+  type ExportCard,
+  type ExportSet,
+  type ExportTarget,
+  type WrittenFile,
+} from "@ttb/export";
+import type { AssetStore } from "@ttb/platform";
+import type { RenderContext } from "@ttb/render-svg";
+import { assetDataUrls } from "./assetUrls";
+import { exportContext } from "./exportContext";
+import { loadFontLibrary } from "./fontLibrary";
+import { printPdf } from "./pdf";
+import { canvasRasterizer, writeFiles } from "./rasterize";
+
+export type ExportFormat = "pdf" | "cards" | "tts" | "atlas";
+
+export interface ExportJob {
+  project: Project;
+  target: ExportTarget;
+  profile: PrintProfile;
+  format: ExportFormat;
+  /** File name without extension; a ZIP of several files takes it too. */
+  stem: string;
+  date: string;
+}
+
+export interface ExportResult {
+  download: Download | undefined;
+  problems: DeckProblem[];
+  /** Font families with no file: their text stays text. */
+  missingFonts: string[];
+  /** Cards larger than the printable area, left out of the PDF. */
+  unfit: number;
+}
+
+function drawnComponents(sets: readonly ExportSet[]): Component[] {
+  const cards: ExportCard[] = sets.flatMap((s) => s.cards);
+  return [
+    ...new Set(cards.flatMap((c) => (c.back ? [c.component, c.back.component] : [c.component]))),
+  ];
+}
+
+async function setFiles(
+  job: ExportJob,
+  set: ExportSet,
+  base: RenderContext,
+  dir: string,
+): Promise<{ files: WrittenFile[]; unfit: number }> {
+  const { profile, stem } = job;
+  if (job.format === "pdf") {
+    const pdf = await printPdf(set, base, profile, canvasRasterizer(profile.dpi));
+    return { files: [{ path: `${dir}${stem}.pdf`, bytes: pdf.bytes }], unfit: pdf.unfit };
+  }
+  const files =
+    job.format === "cards"
+      ? cardImageFiles(set, base, profile.dpi, dir)
+      : (job.format === "tts" ? ttsFiles : atlasFiles)(set, base, profile.dpi, `${dir}${stem}`);
+  return { files: await writeFiles(files), unfit: 0 };
+}
+
+/** Plans, draws and packs one export: a PDF, PNGs, TTS sheets or an atlas per language. */
+export async function runExport(job: ExportJob, assets: AssetStore): Promise<ExportResult> {
+  const { project, profile } = job;
+  const plan = planExport(project, job.target, profile, job.date);
+  const fonts = await loadFontLibrary(project, fontQueries(drawnComponents(plan.sets)), assets);
+  const images = await assetDataUrls(project, assets);
+  const target = job.format === "pdf" ? "print" : "digital";
+  const base = exportContext(project, profile, fonts.library, images, target);
+  const written: WrittenFile[] = [];
+  let unfit = 0;
+  for (const set of plan.sets) {
+    const dir = plan.sets.length > 1 ? `${set.locale}/` : "";
+    const out = await setFiles(job, set, base, dir);
+    written.push(...out.files);
+    unfit += out.unfit;
+  }
+  return {
+    download: bundleFiles(written, job.stem),
+    problems: plan.problems,
+    missingFonts: fonts.missing,
+    unfit,
+  };
+}
