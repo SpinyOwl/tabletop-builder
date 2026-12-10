@@ -4,6 +4,7 @@ import { createWebAssets } from "../web/opfsAssets";
 import { tauriApi, type DesktopApi } from "./api";
 import { createDesktopFiles } from "./files";
 import { createDesktopFolders } from "./folders";
+import { createDesktopOpens } from "./opens";
 
 /**
  * Platform of the Tauri app: native dialogs and project folders by path.
@@ -44,5 +45,6 @@ export function createDesktopPlatform(api: DesktopApi = tauriApi): Platform {
     dialogs: {
       confirm: (message) => api.dialog.confirm(message, { kind: "warning" }),
     },
+    opens: createDesktopOpens(api),
   };
 }

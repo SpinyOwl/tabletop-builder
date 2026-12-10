@@ -3,6 +3,8 @@ import type { DesktopApi } from "./api";
 /** In-memory stand-in for the Tauri fs and dialog plugins, for tests. */
 export function fakeDesktopApi(files = new Map<string, Uint8Array>()) {
   const picks: (string | string[] | null)[] = [];
+  let queued: string[] = [];
+  const onQueued = new Set<() => void>();
   const isDir = (path: string) => [...files.keys()].some((f) => f.startsWith(`${path}/`));
   const missing = (path: string) => new Error(`No such file or directory: ${path}`);
   const api: DesktopApi = {
@@ -45,8 +47,24 @@ export function fakeDesktopApi(files = new Map<string, Uint8Array>()) {
         return true;
       },
     },
+    opens: {
+      async take() {
+        const taken = queued;
+        queued = [];
+        return taken;
+      },
+      async onQueued(callback) {
+        onQueued.add(callback);
+        return () => onQueued.delete(callback);
+      },
+    },
   };
   /** Queues what the next open or save dialog returns. */
   const answerDialog = (answer: string | string[] | null) => picks.push(answer);
-  return { api, files, answerDialog };
+  /** Queues paths as the Rust side does for a launch or a double-click. */
+  const requestOpen = (...paths: string[]) => {
+    queued.push(...paths);
+    for (const callback of onQueued) callback();
+  };
+  return { api, files, answerDialog, requestOpen };
 }

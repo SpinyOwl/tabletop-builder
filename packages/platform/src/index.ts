@@ -101,6 +101,22 @@ export interface FolderAccess {
   forget(folder: FolderRef): Promise<void>;
 }
 
+/** A file or folder the OS asked the app to open: launch arguments, a second launch, a double-click. */
+export type OpenRequest =
+  | { kind: "folder"; folder: FolderRef }
+  | {
+      kind: "projectFile";
+      name: string;
+      data: Uint8Array;
+      /** Folder next to the file, named after it, where it unpacks by default. */
+      beside: FolderRef;
+    };
+
+export interface OpenRequests {
+  /** Calls `listener` for requests waiting since start-up and every later one. */
+  subscribe(listener: (request: OpenRequest) => void): () => void;
+}
+
 export interface FontProvider {
   listSystemFonts(): Promise<string[]>;
 }
@@ -120,6 +136,8 @@ export interface Platform {
   folders?: FolderAccess;
   fonts: FontProvider;
   dialogs: Dialogs;
+  /** Present where the OS can hand files to the app (desktop). */
+  opens?: OpenRequests;
 }
 
 /** Detects the runtime without importing any Tauri code. */
