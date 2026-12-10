@@ -114,6 +114,7 @@ export function CardTile(props: Props) {
     <li
       ref={ref}
       className="deck-card"
+      data-shape={card.component.shape.kind}
       role="option"
       tabIndex={props.tabStop ? 0 : -1}
       data-index={card.index}

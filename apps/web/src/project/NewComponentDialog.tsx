@@ -1,10 +1,19 @@
-import { COMPONENT_PRESETS, type ComponentKind } from "@ttb/core";
+import { COMPONENT_PRESETS, type Component, type ComponentKind } from "@ttb/core";
 import { Dialog } from "../ui/Dialog";
 import { useI18n } from "../i18n/useI18n";
 
-const BLANK_KINDS: readonly ComponentKind[] = ["card", "character", "board", "token"];
+const BLANK_KINDS: readonly ComponentKind[] = ["card", "character", "board"];
 
-export type ComponentChoice = { preset: string } | { blank: ComponentKind };
+type BlankInit = Partial<Pick<Component, "shape" | "width" | "height" | "radius">>;
+
+/** Blank tokens come in the three common shapes; a hex is regular, 25 mm across its points. */
+const BLANK_TOKENS: readonly { label: "ellipse" | "hexPointy" | "rect"; init: BlankInit }[] = [
+  { label: "ellipse", init: { shape: { kind: "ellipse" } } },
+  { label: "hexPointy", init: { shape: { kind: "hex", orientation: "pointy" }, width: 21.7 } },
+  { label: "rect", init: { shape: { kind: "rect" } } },
+];
+
+export type ComponentChoice = { preset: string } | { blank: ComponentKind; init?: BlankInit };
 
 export function NewComponentDialog({
   onPick,
@@ -40,6 +49,16 @@ export function NewComponentDialog({
         {BLANK_KINDS.map((k) => (
           <button key={k} type="button" className="btn small" onClick={() => onPick({ blank: k })}>
             + {t(`kind.${k}`)}
+          </button>
+        ))}
+        {BLANK_TOKENS.map(({ label, init }) => (
+          <button
+            key={label}
+            type="button"
+            className="btn small"
+            onClick={() => onPick({ blank: "token", init })}
+          >
+            + {t("kind.token")} · {t(`shape.${label}`).toLowerCase()}
           </button>
         ))}
       </div>

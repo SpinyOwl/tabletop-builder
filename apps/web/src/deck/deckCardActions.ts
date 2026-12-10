@@ -46,7 +46,7 @@ async function saveCardPng(
 ) {
   const { cardPng } = await import("../export/cardPng");
   const cardScope = { ...scope, row: card.row, index: card.index, copy: card.copy };
-  const file = await cardPng(project, card.component, cardScope, captionOf(card), platform.assets);
+  const file = await cardPng(project, card.component, cardScope, captionOf(card), platform);
   await platform.files.saveAs(file.name, file.bytes, file.mime);
 }
 

@@ -1,16 +1,26 @@
 import type { TreeNode } from "@ttb/core";
 import type { LucideIcon } from "lucide-react";
 
-/** One choice in the Ctrl+K palette: a resource to open or a command to run. */
-export interface PaletteItem {
+/** Headings of the palette, in the order their items are listed. */
+const GROUPS = ["cards", "resources", "commands"] as const;
+
+/** One choice in the Ctrl+K palette: a resource to open, a command to run or a list to pick from. */
+export type PaletteItem = PaletteEntry & ({ run(): void } | { next: PaletteStep });
+
+interface PaletteEntry {
   key: string;
   label: string;
-  /** Resources are listed before commands, each under its own heading. */
-  group: "resources" | "commands";
+  /** Items are listed by group, each group under its own heading. */
+  group: (typeof GROUPS)[number];
   icon: LucideIcon;
   /** Category of a resource, or the keyboard shortcut of a command, shown dimmed on the right. */
   hint?: string | undefined;
-  run(): void;
+}
+
+/** A second list the palette switches to when its item is chosen, such as the cards to open. */
+export interface PaletteStep {
+  placeholder: string;
+  items(): PaletteItem[];
 }
 
 /** Every resource row of the tree (not categories, folders or deck links). */
@@ -31,8 +41,5 @@ export function filterItems(items: readonly PaletteItem[], query: string): Palet
   const first = words[0];
   const starts = (item: PaletteItem) => !!first && item.label.toLowerCase().startsWith(first);
   const ranked = [...matches.filter(starts), ...matches.filter((item) => !starts(item))];
-  return [
-    ...ranked.filter((item) => item.group === "resources"),
-    ...ranked.filter((item) => item.group === "commands"),
-  ];
+  return GROUPS.flatMap((group) => ranked.filter((item) => item.group === group));
 }
