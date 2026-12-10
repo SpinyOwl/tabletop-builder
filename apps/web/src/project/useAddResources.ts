@@ -3,6 +3,7 @@ import { useStore } from "zustand";
 import {
   addHtmlCard,
   addStarterDeck,
+  buildBoard,
   addTextResource,
   createComponent,
   ensureTranslationTable,
@@ -29,7 +30,9 @@ export function useAddResources(projectId: string) {
     const component =
       "preset" in choice
         ? findComponentPreset(choice.preset)!.build()
-        : createComponent(choice.blank, { name: t(`kind.${choice.blank}`) });
+        : "board" in choice
+          ? buildBoard(choice.board)
+          : createComponent(choice.blank, { name: t(`kind.${choice.blank}`) });
     update((d) => void d.components.push(component));
     void navigate(`/p/${projectId}/c/${component.id}`);
   };
