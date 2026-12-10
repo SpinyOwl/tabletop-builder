@@ -15,6 +15,7 @@ Statuses: **Accepted** (in force), **Accepted, planned** (decided, not implement
 | [0007](0007-content-languages-and-variables.md) | Content languages and variable lookup                     | Accepted          |
 | [0008](0008-cloudflare-pages-direct-upload.md)  | Deploy to Cloudflare Pages by direct upload from CI       | Accepted          |
 | [0009](0009-small-pull-requests.md)             | Small pull requests enforced in CI                        | Accepted          |
+| [0010](0010-filtrex-expressions.md)             | Expressions use the filtrex library                       | Accepted          |
 
 ## Template
 

@@ -2,7 +2,7 @@ import type { Binding } from "../model/binding";
 import type { Scalar } from "../model/common";
 import { translate } from "../locale/localize";
 import { cardField, fieldText, type CardScope } from "./cardFields";
-import { conditionsHold, evaluate, ExprError, parseExpr } from "./expr/index";
+import { compileExpr, conditionsHold, ExprError } from "./expr/index";
 import { lookupValue } from "./lookup";
 
 const PLACEHOLDER = /\{\{([^{}]+)\}\}/g;
@@ -27,7 +27,7 @@ export function fillTemplate(template: string, scope: CardScope): string {
 
 function expressionValue(expr: string, scope: CardScope): Scalar | undefined {
   try {
-    return evaluate(parseExpr(expr), (name) => cardField(scope, name)?.value);
+    return compileExpr(expr)((name) => cardField(scope, name)?.value);
   } catch (error) {
     if (error instanceof ExprError) return undefined;
     throw error;

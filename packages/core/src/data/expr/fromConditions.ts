@@ -1,32 +1,48 @@
 import type { Condition } from "../../model/binding";
 
-const BARE_NAME = /^[A-Za-z_$Ѐ-ӿ][\w$.Ѐ-ӿ]*$/;
-const RESERVED = new Set(["and", "or", "not", "contains", "true", "false", "null"]);
+const BARE_NAME = /^[A-Za-z_$][\w$.]*$/;
+const RESERVED = new Set([
+  "and",
+  "or",
+  "not",
+  "in",
+  "of",
+  "if",
+  "then",
+  "else",
+  "mod",
+  "true",
+  "false",
+  "null",
+]);
 
-const OPERATOR: Record<Exclude<Condition["op"], "empty" | "notEmpty">, string> = {
+const OPERATOR: Record<Exclude<Condition["op"], "empty" | "notEmpty" | "contains">, string> = {
   eq: "==",
   ne: "!=",
   gt: ">",
   gte: ">=",
   lt: "<",
   lte: "<=",
-  contains: "contains",
 };
 
-/** A field as the expression language spells it: bare, or `[With spaces]`. */
-function fieldRef(name: string): string {
-  return BARE_NAME.test(name) && !RESERVED.has(name) ? name : `[${name}]`;
+const escape = (text: string, quote: string) =>
+  text.replace(quote === '"' ? /["\\]/g : /['\\]/g, "\\$&");
+
+/** A field as the expression language spells it: bare, or `'Quoted name'`. */
+export function fieldRef(name: string): string {
+  return BARE_NAME.test(name) && !RESERVED.has(name) ? name : `'${escape(name, "'")}'`;
 }
 
 function literal(value: string | number | undefined): string {
   if (typeof value === "number") return String(value);
-  return `"${(value ?? "").replace(/["\\]/g, "\\$&")}"`;
+  return `"${escape(value ?? "", '"')}"`;
 }
 
 function conditionExpr({ field, op, value }: Condition): string {
   const ref = fieldRef(field);
-  if (op === "empty") return `${ref} == ""`;
-  if (op === "notEmpty") return `${ref} != ""`;
+  if (op === "empty") return `empty(${ref})`;
+  if (op === "notEmpty") return `not empty(${ref})`;
+  if (op === "contains") return `contains(${ref}, ${literal(value)})`;
   return `${ref} ${OPERATOR[op]} ${literal(value)}`;
 }
 

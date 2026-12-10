@@ -25,6 +25,8 @@ describe("binding kinds", () => {
   it("starts each kind from the field the binding already reads", () => {
     const column = { kind: "template" as const, template: "{{Cost}}" };
     expect(bindingOfKind("expr", column, sources)).toEqual({ kind: "expr", expr: "Cost" });
+    const spaced = { kind: "template" as const, template: "{{Card type}}" };
+    expect(bindingOfKind("expr", spaced, sources)).toEqual({ kind: "expr", expr: "'Card type'" });
     expect(bindingOfKind("lookup", undefined, sources)).toEqual({
       kind: "lookup",
       table: "f",

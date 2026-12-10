@@ -1,4 +1,4 @@
-import type { Binding } from "@ttb/core";
+import { fieldRef, type Binding } from "@ttb/core";
 import type { DataSources } from "./useDataFields";
 
 /** How the inspector offers a binding; "column" is a template of one {{field}}. */
@@ -42,7 +42,7 @@ const MAKERS: Record<Exclude<BindingKind, "none">, Maker> = {
   lookup: (_, field, sources) => lookupBinding(field, sources),
   expr: (current, field) => ({
     kind: "expr",
-    expr: current?.kind === "expr" ? current.expr : field,
+    expr: current?.kind === "expr" ? current.expr : fieldRef(field),
   }),
 };
 

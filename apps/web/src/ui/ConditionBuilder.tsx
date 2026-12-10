@@ -1,5 +1,5 @@
 import { Plus } from "lucide-react";
-import { conditionsExpr, ExprError, parseExpr, type Binding, type Condition } from "@ttb/core";
+import { compileExpr, conditionsExpr, ExprError, type Binding, type Condition } from "@ttb/core";
 import { useEditGroup } from "../editor/useEditGroup";
 import { useI18n } from "../i18n/useI18n";
 import { ConditionRow, type ConditionField } from "./ConditionRow";
@@ -17,7 +17,7 @@ interface Props {
 function exprProblem(expr: string): string | undefined {
   if (expr.trim() === "") return undefined;
   try {
-    parseExpr(expr);
+    compileExpr(expr);
     return undefined;
   } catch (error) {
     if (error instanceof ExprError) return error.message;

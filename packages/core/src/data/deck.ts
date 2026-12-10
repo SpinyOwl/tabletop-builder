@@ -4,7 +4,7 @@ import type { Deck, Row, Table } from "../model/data";
 import type { Project } from "../model/project";
 import type { LocaleRequest } from "../locale/localize";
 import { rowField, type CardScope } from "./cardFields";
-import { conditionsHold, evaluate, ExprError, parseExpr, truthy } from "./expr/index";
+import { compileExpr, conditionsHold, ExprError, truthy } from "./expr/index";
 import { withPatches } from "./patches";
 import { findComponent, resolveComponent } from "./variants";
 
@@ -44,8 +44,8 @@ function filterRows(deck: Deck, rows: Row[], scopeOf: RowScope, problems: DeckPr
     return rows.filter((row) => conditionsHold(filter.conditions, filter.combine, reader(row)));
   }
   try {
-    const tree = parseExpr(filter.expr);
-    return rows.filter((row) => truthy(evaluate(tree, reader(row))));
+    const keep = compileExpr(filter.expr);
+    return rows.filter((row) => truthy(keep(reader(row))));
   } catch (error) {
     if (!(error instanceof ExprError)) throw error;
     problems.push({ kind: "badFilter", deck: deck.id, message: error.message });
