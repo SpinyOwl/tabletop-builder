@@ -1,0 +1,52 @@
+import type { DesktopApi } from "./api";
+
+/** In-memory stand-in for the Tauri fs and dialog plugins, for tests. */
+export function fakeDesktopApi(files = new Map<string, Uint8Array>()) {
+  const picks: (string | string[] | null)[] = [];
+  const isDir = (path: string) => [...files.keys()].some((f) => f.startsWith(`${path}/`));
+  const missing = (path: string) => new Error(`No such file or directory: ${path}`);
+  const api: DesktopApi = {
+    fs: {
+      async readDir(path) {
+        if (!isDir(path)) throw missing(path);
+        const names = new Set<string>();
+        for (const f of files.keys()) {
+          if (f.startsWith(`${path}/`)) names.add(f.slice(path.length + 1).split("/")[0]!);
+        }
+        return [...names].map((name) => ({ name, isDirectory: isDir(`${path}/${name}`) }));
+      },
+      async readFile(path) {
+        const data = files.get(path);
+        if (!data) throw missing(path);
+        return data;
+      },
+      async writeFile(path, data) {
+        files.set(path, data);
+      },
+      async mkdir() {
+        // Folders exist implicitly as path prefixes.
+      },
+      async remove(path) {
+        if (!files.delete(path)) throw missing(path);
+      },
+      async exists(path) {
+        return files.has(path) || isDir(path);
+      },
+    },
+    dialog: {
+      async open() {
+        return picks.shift() ?? null;
+      },
+      async save() {
+        const picked = picks.shift();
+        return typeof picked === "string" ? picked : null;
+      },
+      async confirm() {
+        return true;
+      },
+    },
+  };
+  /** Queues what the next open or save dialog returns. */
+  const answerDialog = (answer: string | string[] | null) => picks.push(answer);
+  return { api, files, answerDialog };
+}
