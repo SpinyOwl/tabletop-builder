@@ -6,8 +6,13 @@ import { usePlatform } from "../platform/context";
 import { useTableUpdate } from "../table/useTableUpdate";
 import type { MenuEntry } from "../ui/MenuButton";
 import type { DeckScope } from "./CardFace";
+import type { RowCopies } from "./useRowCopies";
 
-export type CardActionId = "open" | "edit" | "editCard" | "row" | "duplicate" | "png";
+export type CardActionId =
+  "open" | "edit" | "editCard" | "row" | "copyMore" | "copyLess" | "remove" | "duplicate" | "png";
+
+/** Copy count actions, shown as a stepper where there is room for one. */
+export const COPY_ACTIONS: readonly CardActionId[] = ["copyMore", "copyLess"];
 
 export interface CardAction extends MenuEntry {
   id: CardActionId;
@@ -21,6 +26,7 @@ export interface CardContext {
   table: Table | undefined;
   scope: DeckScope;
   captionOf(card: DeckCard): string;
+  copies: RowCopies;
   openLarge(index: number): void;
 }
 
@@ -63,6 +69,19 @@ export function useDeckCardActions(context: CardContext): (card: DeckCard) => Ca
     void navigate(`/p/${project.id}/c/${card.component.id}`);
   };
   const editable = table && table.source.kind !== "gsheet";
+  const copyActions = (card: DeckCard): CardAction[] => {
+    const n = context.copies.of(card.row);
+    const set = (to: number) => () => context.copies.set(card.row, to);
+    return [
+      { id: "copyMore", label: t("deck.copyMore"), hint: "+", separated: true, run: set(n + 1) },
+      ...(n > 0
+        ? [
+            { id: "copyLess" as const, label: t("deck.copyLess"), hint: "−", run: set(n - 1) },
+            { id: "remove" as const, label: t("deck.removeFromDeck"), hint: "Del", run: set(0) },
+          ]
+        : []),
+    ];
+  };
 
   return (card) => [
     {
@@ -97,6 +116,7 @@ export function useDeckCardActions(context: CardContext): (card: DeckCard) => Ca
           },
         ]
       : []),
+    ...(editable ? copyActions(card) : []),
     {
       id: "png",
       label: t("deck.savePng"),

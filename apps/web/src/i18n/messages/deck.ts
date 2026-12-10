@@ -56,6 +56,11 @@ export const deckMessages = defineMessages(
     "deck.showRow": "Строка в таблице",
     "deck.duplicateRow": "Дублировать строку",
     "deck.savePng": "Сохранить PNG карты",
+    "deck.copiesColumn": "Копии",
+    "deck.copiesOf": "Копии карты «{name}»",
+    "deck.copyMore": "Добавить копию",
+    "deck.copyLess": "Убрать копию",
+    "deck.removeFromDeck": "Убрать из колоды",
     "deck.noBackHint": "У колоды нет рубашки: выберите её в настройках колоды",
   },
   {
@@ -113,6 +118,11 @@ export const deckMessages = defineMessages(
     "deck.showRow": "Row in the table",
     "deck.duplicateRow": "Duplicate the row",
     "deck.savePng": "Save the card as PNG",
+    "deck.copiesColumn": "Copies",
+    "deck.copiesOf": 'Copies of "{name}"',
+    "deck.copyMore": "Add a copy",
+    "deck.copyLess": "Remove a copy",
+    "deck.removeFromDeck": "Remove from the deck",
     "deck.noBackHint": "The deck has no back: choose one in the deck settings",
   },
 );

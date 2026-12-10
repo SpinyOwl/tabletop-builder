@@ -3,6 +3,8 @@ import { Maximize2 } from "lucide-react";
 import { useI18n } from "../i18n/useI18n";
 import { Icon } from "../ui/Icon";
 import { CardFace, type DrawnSide, type FaceProps } from "./CardFace";
+import { CopiesStepper } from "./CopiesStepper";
+import type { RowCopies } from "./useRowCopies";
 import type { DeckSide } from "./deckViewPrefs";
 import { useInView } from "./useInView";
 
@@ -22,6 +24,8 @@ interface Props extends FaceProps {
   /** Right click: the card's menu at that point. */
   onMenu(index: number, at: { x: number; y: number }): void;
   side: DeckSide;
+  /** Copy count of the row: a − ×N + on hover and when selected, if the table can be edited. */
+  rowCopies: RowCopies;
   /** What the card's back shows; none = the deck has no back. */
   back: DrawnSide | undefined;
 }
@@ -105,6 +109,14 @@ export function CardTile(props: Props) {
             ),
           )}
         <OpenButton onOpen={() => props.onOpen(card.index)} />
+        {props.rowCopies.editable && (
+          <CopiesStepper
+            row={card.row}
+            copies={props.rowCopies}
+            name={caption}
+            className="deck-tile-copies"
+          />
+        )}
       </div>
       <span className="deck-caption" title={caption}>
         <span className="deck-name">{caption}</span>

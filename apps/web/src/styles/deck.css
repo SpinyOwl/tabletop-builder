@@ -396,6 +396,66 @@
   opacity: 1;
 }
 
+/* − ×N + for a row's copies: on a tile (hover or selected) and in the card sidebar. */
+.copies-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--bg-content);
+  font: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.copies-stepper button {
+  width: 24px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  cursor: pointer;
+}
+
+.copies-stepper button:hover:not(:disabled) {
+  background: var(--bg-hover);
+}
+
+.copies-stepper button:disabled {
+  color: var(--fg-faint);
+  cursor: default;
+}
+
+.copies-stepper output {
+  min-width: 2.5ch;
+  text-align: center;
+}
+
+.deck-tile-copies {
+  position: absolute;
+  bottom: var(--sp-1);
+  left: 50%;
+  translate: -50% 0;
+  box-shadow: var(--shadow-1);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease);
+}
+
+.deck-card:hover .deck-tile-copies,
+.deck-card[aria-selected="true"] .deck-tile-copies {
+  opacity: 1;
+}
+
+.deck-copies-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--sp-2);
+  font: var(--text-sm);
+}
+
 /* Large card view: card centred between ← →, its row on the right, a strip below. */
 .cv-body {
   flex: 1;

@@ -108,3 +108,22 @@ test("a deck card saves as PNG and opens in the editor from its menu", async ({ 
   await first.dblclick();
   await expect(page).toHaveURL(/\/c\/c_/);
 });
+
+test("copies of a deck card change from the tile", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Открыть демо/ }).click();
+  await page
+    .getByRole("tree", { name: "Проект" })
+    .getByText("Deck", { exact: true })
+    .first()
+    .click();
+  const count = page.getByText(/\d+ карт из \d+ строк/);
+  const before = Number((await count.textContent())!.split(" ")[0]);
+  const first = page.getByRole("listbox", { name: "Deck" }).getByRole("option").first();
+  await first.hover();
+  await first.getByRole("button", { name: "Добавить копию" }).click();
+  await expect(count).toHaveText(new RegExp(`^${before + 1} карт`));
+  await first.focus();
+  await page.keyboard.press("-");
+  await expect(count).toHaveText(new RegExp(`^${before} карт`));
+});

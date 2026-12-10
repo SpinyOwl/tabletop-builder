@@ -7,13 +7,21 @@ import {
   type KeyboardEvent,
 } from "react";
 import { Link, useParams } from "react-router";
-import { cardBack, type Deck, type DeckCard, type Project } from "@ttb/core";
+import {
+  cardBack,
+  type Deck,
+  type DeckCard,
+  type LocaleRequest,
+  type Project,
+  type Table,
+} from "@ttb/core";
 import { useRenderContext } from "../editor/useRenderContext";
 import type { I18n } from "../i18n/context";
 import { useI18n } from "../i18n/useI18n";
 import { useOpenProject } from "../state/useOpenProject";
 import { Slot } from "../workbench/slots";
 import { arrangeDeck, type DeckTile } from "./arrangeDeck";
+import type { DeckScope } from "./CardFace";
 import { CardInspector } from "./CardInspector";
 import { CardViewer } from "./CardViewer";
 import { CardTile } from "./CardTile";
@@ -32,6 +40,7 @@ import { DeckToolbar } from "./DeckToolbar";
 import { useCtrlWheel } from "./useCtrlWheel";
 import { useDeckSelection } from "./useDeckSelection";
 import { useDeckView } from "./useDeckView";
+import { useRowCopies } from "./useRowCopies";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -43,10 +52,7 @@ function DeckView({ project, deck }: { project: Project; deck: Deck }) {
   const [query, setQuery] = useState("");
   const captionOf = useCardCaptions(cards, table, req, prefs.stacked);
   const { selected, select, onKeyDown } = useDeckSelection();
-  const scope = useMemo(
-    () => ({ project, table, total: cards.length, date: today(), req }),
-    [project, table, cards.length, req],
-  );
+  const scope = useDeckScope(project, table, cards.length, req);
   const backs = useBacks(project, deck, cards);
   const groups = useMemo(
     () => arrangeDeck(cards, table, req, { ...prefs, query }),
@@ -59,10 +65,10 @@ function DeckView({ project, deck }: { project: Project; deck: Deck }) {
     (prefs.stacked ? card.row.id === chosen.row.id : card.index === chosen.index);
   const tiles = groups.flatMap((g) => g.tiles);
   const tabStop = tiles.find((x) => isChosen(x.card)) ?? tiles[0];
-  const copiesOf = (card: DeckCard) => cards.filter((c) => c.row.id === card.row.id).length;
   const viewer = useCardViewer(tiles, select);
+  const rowCopies = useRowCopies(deck, table);
   const commands = useTileCommands(
-    { project, deck, cards, table, scope, captionOf, openLarge: viewer.open },
+    { project, deck, cards, table, scope, captionOf, copies: rowCopies, openLarge: viewer.open },
     onKeyDown,
   );
 
@@ -108,6 +114,7 @@ function DeckView({ project, deck }: { project: Project; deck: Deck }) {
               onOpen={viewer.open}
               onEdit={(index) => commands.run(index, "edit")}
               onMenu={commands.openMenu}
+              rowCopies={rowCopies}
               side={prefs.side}
               back={backs.get(card.component)}
             />
@@ -136,11 +143,12 @@ function DeckView({ project, deck }: { project: Project; deck: Deck }) {
             project={project}
             table={table}
             card={chosen}
-            copies={copiesOf(chosen)}
+            copies={rowCopies.of(chosen.row)}
             total={cards.length}
             caption={captionOf(chosen)}
             req={req}
             actions={commands.actionsOf(chosen)}
+            rowCopies={rowCopies}
           />
         )}
         <DeckSettings key={String(!chosen)} project={project} deck={deck} collapsed={!!chosen} />
@@ -217,13 +225,27 @@ interface CardMenu {
   items: CardAction[];
 }
 
-/** Keys on a focused tile: Enter or Space open it large, E edits it, the menu key opens its menu. */
+const KEY_ACTIONS: Record<string, CardActionId> = {
+  Enter: "open",
+  " ": "open",
+  e: "edit",
+  E: "edit",
+  у: "edit",
+  У: "edit",
+  "+": "copyMore",
+  "=": "copyMore",
+  "-": "copyLess",
+  Delete: "remove",
+};
+
+/**
+ * Keys on a focused tile: Enter or Space open it large, E edits it, + − Del
+ * change its copies, the menu key opens its menu.
+ */
 function tileKeyAction(e: KeyboardEvent<HTMLElement>): CardActionId | "menu" | undefined {
   if (e.ctrlKey || e.metaKey || e.altKey) return undefined;
-  if (e.key === "Enter" || e.key === " ") return "open";
-  if (e.key === "e" || e.key === "E" || e.key === "у" || e.key === "У") return "edit";
   if (e.key === "ContextMenu" || (e.shiftKey && e.key === "F10")) return "menu";
-  return undefined;
+  return KEY_ACTIONS[e.key];
 }
 
 /** Runs card actions by deck index: from a double click, the keys or the context menu. */
@@ -283,6 +305,19 @@ function useCardSize(size: number, setPrefs: (patch: { size: number }) => void) 
   );
   useCtrlWheel(scroller, stepSize);
   return scroller;
+}
+
+/** What every card of the deck shares when it is drawn. */
+function useDeckScope(
+  project: Project,
+  table: Table | undefined,
+  total: number,
+  req: LocaleRequest,
+): DeckScope {
+  return useMemo(
+    () => ({ project, table, total, date: today(), req }),
+    [project, table, total, req],
+  );
 }
 
 /** Each component's back, so that cards of one component share the same object. */

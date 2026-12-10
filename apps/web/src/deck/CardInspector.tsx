@@ -4,7 +4,9 @@ import { Section } from "../editor/fields";
 import { useI18n } from "../i18n/useI18n";
 import { useTableActions } from "../table/useTableActions";
 import { MenuButton } from "../ui/MenuButton";
-import type { CardAction, CardActionId } from "./deckCardActions";
+import { CopiesStepper } from "./CopiesStepper";
+import { COPY_ACTIONS, type CardAction, type CardActionId } from "./deckCardActions";
+import type { RowCopies } from "./useRowCopies";
 import { RowFields } from "./RowFields";
 
 interface Props {
@@ -18,6 +20,7 @@ interface Props {
   caption: string;
   req: LocaleRequest;
   actions: CardAction[];
+  rowCopies: RowCopies;
 }
 
 /** Shown as buttons; the other actions go in the ⋯ menu. */
@@ -28,7 +31,7 @@ function CardActions({ actions }: { actions: CardAction[] }) {
   const { t } = useI18n();
   const jumps = actions.filter((a) => JUMPS.includes(a.id));
   const rest = actions
-    .filter((a) => !JUMPS.includes(a.id))
+    .filter((a) => !JUMPS.includes(a.id) && !COPY_ACTIONS.includes(a.id))
     .map((a) => ({ ...a, separated: false }));
   return (
     <div className="deck-card-actions">
@@ -50,7 +53,7 @@ function CardActions({ actions }: { actions: CardAction[] }) {
 
 /** Sidebar of the selected deck card: where it is in the deck, and its row's cells. */
 export function CardInspector(props: Props) {
-  const { project, table, card, copies, total, caption, req, actions } = props;
+  const { project, table, card, copies, total, caption, req, actions, rowCopies } = props;
   const { t } = useI18n();
   const tableActions = useTableActions(project, table, req.locale);
   const linked = table.source.kind === "gsheet";
@@ -65,6 +68,12 @@ export function CardInspector(props: Props) {
           </span>
           <span className="muted">{t("deck.cardTemplate", { name: card.component.name })}</span>
         </div>
+        {rowCopies.editable && (
+          <label className="deck-copies-field">
+            <span>{t("deck.copies")}</span>
+            <CopiesStepper row={card.row} copies={rowCopies} name={caption} />
+          </label>
+        )}
         <CardActions actions={actions} />
       </Section>
       <Section title={t("deck.rowData")} summary={table.name}>
