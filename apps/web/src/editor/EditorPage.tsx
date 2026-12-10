@@ -89,7 +89,8 @@ function Editor({ componentId }: { componentId: string }) {
       addNodes(c, side, nodes, target);
       if (rig && side === "face") rig(c, { target });
     });
-    select(nodes.map((n) => n.id));
+    // A rigged preset leads with its moving part (or window): select that.
+    select(rig ? [nodes[0]!.id] : nodes.map((n) => n.id));
   };
 
   return (
