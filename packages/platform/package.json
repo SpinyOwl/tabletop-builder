@@ -6,12 +6,16 @@
   "description": "Platform abstraction: storage, files, fonts, dialogs for web and desktop.",
   "exports": {
     ".": "./src/index.ts",
-    "./web": "./src/web/index.ts"
+    "./web": "./src/web/index.ts",
+    "./desktop": "./src/desktop/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-dialog": "^2.9.0",
+    "@tauri-apps/plugin-fs": "^2.8.0",
     "@ttb/core": "workspace:*",
     "idb": "^8.0.4"
   },
