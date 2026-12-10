@@ -1,6 +1,6 @@
 import type { Condition } from "../../model/binding";
 import { isBlank } from "../../locale/localize";
-import { compareValues, valueText, type FieldReader } from "./evaluate";
+import { compareValues, valueText, type FieldReader } from "./values";
 
 function holds(condition: Condition, read: FieldReader): boolean {
   const value = read(condition.field) ?? null;

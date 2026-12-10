@@ -59,7 +59,7 @@ describe("expandDeck", () => {
       "Fireball",
       "Ice wall",
     ]);
-    deck.filter = { kind: "expr", expr: 'Name contains "heal"' };
+    deck.filter = { kind: "expr", expr: 'contains(Name, "heal")' };
     expect(names(expandDeck(project, deck, req).cards, col("Name"))).toEqual(["Heal"]);
   });
 

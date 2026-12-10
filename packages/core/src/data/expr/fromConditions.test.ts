@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { Condition } from "../../model/binding";
 import { conditionsHold } from "./conditions";
-import { evaluate, truthy } from "./evaluate";
+import { compileExpr } from "./compile";
 import { conditionsExpr } from "./fromConditions";
-import { parseExpr } from "./parse";
+import { truthy } from "./values";
 
 const rows = [
   { Name: "Fireball", Cost: 3, "School of magic": "fire" },
@@ -12,10 +12,10 @@ const rows = [
 ];
 
 function sameRows(conditions: Condition[], combine: "and" | "or") {
-  const tree = parseExpr(conditionsExpr(conditions, combine));
+  const keep = compileExpr(conditionsExpr(conditions, combine));
   for (const row of rows) {
     const read = (name: string) => row[name as keyof typeof row] ?? null;
-    expect(truthy(evaluate(tree, read))).toBe(conditionsHold(conditions, combine, read));
+    expect(truthy(keep(read))).toBe(conditionsHold(conditions, combine, read));
   }
 }
 
@@ -26,10 +26,13 @@ describe("conditionsExpr", () => {
         { field: "Cost", op: "gte", value: 2 },
         { field: "School of magic", op: "notEmpty" },
         { field: "and", op: "contains", value: 'a"b' },
+        { field: "it's", op: "empty" },
       ],
       "and",
     );
-    expect(expr).toBe('Cost >= 2 and [School of magic] != "" and [and] contains "a\\"b"');
+    expect(expr).toBe(
+      `Cost >= 2 and not empty('School of magic') and contains('and', "a\\"b") and empty('it\\'s')`,
+    );
   });
 
   it("keeps the meaning of every operator", () => {

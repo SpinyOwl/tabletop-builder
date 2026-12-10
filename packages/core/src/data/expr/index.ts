@@ -1,5 +1,5 @@
-export { ExprError } from "./tokens";
-export { parseExpr, type ExprNode } from "./parse";
-export { evaluate, truthy, type FieldReader } from "./evaluate";
+export { ExprError } from "./errors";
+export { compileExpr, type Compiled } from "./compile";
+export { truthy, type FieldReader } from "./values";
 export { conditionsHold } from "./conditions";
-export { conditionsExpr } from "./fromConditions";
+export { conditionsExpr, fieldRef } from "./fromConditions";
