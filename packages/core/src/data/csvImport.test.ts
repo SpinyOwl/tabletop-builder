@@ -26,7 +26,7 @@ describe("tableFromCsv", () => {
   it("builds typed columns, merging Name@en and Name@ru", () => {
     const t = tableFromCsv(
       "Spells",
-      "spells.csv",
+      { name: "spells.csv", kind: "csv" },
       "Name@en,Name@ru,Cost,Rare,Note\nFire,Огонь,3,true,\nIce,,4,false,x",
       l,
       AT,
@@ -40,6 +40,19 @@ describe("tableFromCsv", () => {
     expect(t.rows).toHaveLength(2);
     expect(t.rows[0]!.cells[t.columns[0]!.id]).toEqual({ en: "Fire", ru: "Огонь" });
     expect(t.source).toEqual({ kind: "csv", fileName: "spells.csv", importedAt: AT });
+  });
+
+  it("builds a table from spreadsheet records", () => {
+    const records = [
+      ["Name", "Cost"],
+      ["Fire", "3"],
+    ];
+    const t = tableFromCsv("Spells", { name: "spells.xlsx", kind: "xlsx" }, records, l, AT);
+    expect(t.columns.map((c) => [c.name, c.type])).toEqual([
+      ["Name", "text"],
+      ["Cost", "number"],
+    ]);
+    expect(t.source).toEqual({ kind: "xlsx", fileName: "spells.xlsx", importedAt: AT });
   });
 });
 

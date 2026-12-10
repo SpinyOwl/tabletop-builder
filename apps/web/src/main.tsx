@@ -1,9 +1,11 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter } from "react-router";
+import { detectRuntime } from "@ttb/platform";
 import { createWebPlatform } from "@ttb/platform/web";
 import { AppRoot } from "./app/AppRoot";
 import { routes } from "./app/routes";
+import { UpdatePrompt } from "./app/UpdatePrompt";
 import "./fonts";
 import "./styles/tokens.css";
 import "./styles/base.css";
@@ -30,6 +32,8 @@ const router = createBrowserRouter(routes);
 
 createRoot(root).render(
   <StrictMode>
-    <AppRoot platform={platform} router={router} />
+    <AppRoot platform={platform} router={router}>
+      {import.meta.env.PROD && detectRuntime(globalThis) === "web" && <UpdatePrompt />}
+    </AppRoot>
   </StrictMode>,
 );

@@ -6,6 +6,7 @@ import { PrintProfilePage } from "../print/PrintProfilePage";
 import { ProjectPage } from "../project/ProjectPage";
 import { ResourcesPage } from "../resources/ResourcesPage";
 import { TablePage } from "../table/TablePage";
+import { TranslationsPage } from "../translations/TranslationsPage";
 import { Workbench } from "../workbench/Workbench";
 import { NotFound, Shell } from "./Shell";
 
@@ -23,6 +24,7 @@ export const routes: RouteObject[] = [
           { path: "t/:tableId", element: <TablePage /> },
           { path: "d/:deckId", element: <DeckPage /> },
           { path: "p/:profileId", element: <PrintProfilePage /> },
+          { path: "translations", element: <TranslationsPage /> },
           { path: "resources/:section?", element: <ResourcesPage /> },
         ],
       },

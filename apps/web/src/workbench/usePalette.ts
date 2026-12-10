@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { buildResourceTree, type Project } from "@ttb/core";
 import {
+  Languages,
   LayoutDashboard,
   Printer,
   Redo2,
@@ -13,7 +14,7 @@ import { useI18n } from "../i18n/useI18n";
 import { RESOURCE_TABS } from "../resources/resourceTabs";
 import { useProjectStore } from "../state/context";
 import { resourceRows, type PaletteItem } from "./paletteItems";
-import { editorPath } from "./tabs";
+import { editorPath, TRANSLATIONS_TAB } from "./tabs";
 import { useTabs } from "./tabsStore";
 import { categoriesByKey } from "./useTreeDrag";
 import { CATEGORY_ICONS, RESOURCE_ICONS } from "./treeIcons";
@@ -63,6 +64,7 @@ export function usePalette(project: Project, toggleProblems: () => void, openExp
       ...RESOURCE_TABS.map((tab) =>
         command(tab, t(`tree.${tab}`), CATEGORY_ICONS[tab], go(`resources/${tab}`)),
       ),
+      command("translations", t("translations.title"), Languages, go(TRANSLATIONS_TAB)),
       command("problems", t("problems.title"), TriangleAlert, toggleProblems),
       command("export", t("print.export"), Printer, openExport, "Ctrl+P"),
       command("undo", t("editor.undo"), Undo2, () => store.getState().undo(), "Ctrl+Z"),
