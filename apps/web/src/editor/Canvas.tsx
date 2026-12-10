@@ -10,6 +10,7 @@ import { toReact } from "./toReact";
 import { normBox, sizeOf, type Box, type Pt } from "./canvas/geometry";
 import { useElementSize, useSpaceHeld, useWheelNavigation } from "./canvas/hooks";
 import { Guides, SelectionLayer } from "./canvas/Overlays";
+import { SelectedJointHandles } from "./canvas/JointHandles";
 import { SnapLines } from "./canvas/SnapLines";
 import { MAT_FILL, MatDefs } from "./canvas/Mat";
 import { AtFrame, OtherSide, OtherSidesOverlay, Paper } from "./canvas/SideFrames";
@@ -154,6 +155,7 @@ export function Canvas(props: Props) {
           <AtFrame frame={active}>
             {showGuides && <Guides component={component} px={px} />}
             <SelectionLayer boxes={boxes} handles={handles} marquee={marquee} px={px} />
+            <SelectedJointHandles {...{ component, side, selection, px }} hidden={!!drag} />
             {(drag?.kind === "move" || drag?.kind === "resize") && (
               <SnapLines guides={drag.guides} component={component} px={px} />
             )}

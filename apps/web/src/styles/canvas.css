@@ -70,6 +70,18 @@
   stroke: var(--selection);
 }
 
+.canvas .joint-guide,
+.canvas .joint-track {
+  fill: none;
+  stroke: var(--selection);
+}
+
+.canvas .joint-handle {
+  fill: var(--selection);
+  stroke: var(--bg-content);
+  cursor: move;
+}
+
 .canvas .snap-lines line {
   stroke: var(--snap);
 }
