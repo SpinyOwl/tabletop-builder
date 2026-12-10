@@ -6,6 +6,8 @@ export interface FontFile {
   weight: number;
   italic: boolean;
   bytes: Uint8Array;
+  /** The face to take when `bytes` is a collection (.ttc). */
+  postscriptName?: string | undefined;
 }
 
 interface Face {
@@ -39,7 +41,7 @@ export class FontLibrary {
   add(file: FontFile): boolean {
     let font: Font;
     try {
-      font = createFont(file.bytes);
+      font = createFont(file.bytes, file.postscriptName);
     } catch {
       return false;
     }

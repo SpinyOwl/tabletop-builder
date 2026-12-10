@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { hasHtml, type Project } from "@ttb/core";
-import type { AssetStore } from "@ttb/platform";
 import type { RenderContext } from "@ttb/render-svg";
+import type { FontSources } from "../export/fontLibrary";
 import { usePlatform } from "../platform/context";
 import type { LiveBlocks } from "./liveBlocks";
 
@@ -32,11 +32,11 @@ function bump(store: Store): void {
 }
 
 /** Loads the engine side once per project; renders pick it up on the bump. */
-function start(store: Store, project: Project, assets: AssetStore): void {
+function start(store: Store, project: Project, sources: FontSources): void {
   if (store.started) return;
   store.started = true;
   void import("./liveBlocks").then(({ createLiveBlocks }) => {
-    store.live = createLiveBlocks(project, assets, () => bump(store));
+    store.live = createLiveBlocks(project, sources, () => bump(store));
     bump(store);
   });
 }
@@ -66,7 +66,7 @@ export function useHtmlBlocks(project: Project): HtmlBlocksHandle {
   );
 
   useEffect(() => {
-    if (needed) start(store, project, platform.assets);
+    if (needed) start(store, project, platform);
   }, [needed, store, project, platform]);
 
   // Renders below read the project through the blocks, so it must be current now.
