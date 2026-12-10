@@ -77,3 +77,36 @@
   margin: var(--sp-1) 0;
   background: var(--border);
 }
+
+/* The ☰ app menu opens from the left edge of the title bar. */
+.app-menu {
+  right: auto;
+  left: 0;
+  min-width: 260px;
+}
+
+.menu-heading {
+  padding: 6px var(--sp-2) 2px;
+  color: var(--fg-faint);
+  font: var(--w-medium) var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.menu-heading.sub {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.menu-item.sub {
+  padding-left: var(--sp-4);
+}
+
+.menu-item:disabled {
+  color: var(--fg-faint);
+  cursor: default;
+}
+
+.menu-item:disabled:hover {
+  background: none;
+}

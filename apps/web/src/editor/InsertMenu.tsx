@@ -1,9 +1,28 @@
 import { useRef, useState } from "react";
-import { createNode, parseRichText, type Node } from "@ttb/core";
-import { ChevronDown, Plus, Spline, type LucideIcon } from "lucide-react";
+import {
+  createNode,
+  dialPreset,
+  parseRichText,
+  sliderPreset,
+  windowPreset,
+  type Component,
+  type MechanicsPreset,
+  type Node,
+  type RigOptions,
+} from "@ttb/core";
+import {
+  ChevronDown,
+  CircleDot,
+  Plus,
+  RectangleHorizontal,
+  SlidersHorizontal,
+  Spline,
+  type LucideIcon,
+} from "lucide-react";
 import { useI18n } from "../i18n/useI18n";
 import { Icon } from "../ui/Icon";
 import { useDismiss } from "../ui/useDismiss";
+import { useEditor } from "./editorStore";
 import { NODE_ICONS } from "./nodeIcons";
 
 const AT = { x: 5, y: 5, rotate: 0, scaleX: 1, scaleY: 1 };
@@ -72,6 +91,20 @@ const INSERTABLE: {
   },
 ];
 
+/** Moving-part presets: layers plus a rig that makes the part and its joint (face only). */
+const MECHANICS: {
+  label: "insert.dial" | "insert.slider" | "insert.window";
+  icon: LucideIcon;
+  make(): MechanicsPreset;
+}[] = [
+  { label: "insert.dial", icon: CircleDot, make: () => dialPreset(AT) },
+  { label: "insert.slider", icon: SlidersHorizontal, make: () => sliderPreset(AT) },
+  { label: "insert.window", icon: RectangleHorizontal, make: () => windowPreset(AT) },
+];
+
+/** Rigs inserted layers on the component; the caller supplies where they went. */
+export type Rig = (component: Component, options: Omit<RigOptions, "name">) => void;
+
 const ARC_WIDTH = 50;
 
 /** A guide-only arc with a text node laid along it. */
@@ -106,7 +139,7 @@ function textOnArc(): Node[] {
 }
 
 interface InsertMenuProps {
-  onInsert(nodes: Node[]): void;
+  onInsert(nodes: Node[], rig?: Rig): void;
   /** A bare "+" icon instead of the labelled button, e.g. in a panel header. */
   compact?: boolean;
 }
@@ -119,6 +152,11 @@ export function InsertMenu({ onInsert, compact = false }: InsertMenuProps) {
   const close = () => setOpen(false);
   useDismiss(root, open, close);
   const label = t("editor.insert");
+  const onFace = useEditor((s) => s.side === "face");
+  const pick = (nodes: Node[], rig?: Rig) => {
+    onInsert(nodes, rig);
+    close();
+  };
   return (
     <div ref={root} className={compact ? "insert compact" : "insert"}>
       <button
@@ -146,14 +184,26 @@ export function InsertMenu({ onInsert, compact = false }: InsertMenuProps) {
               type="button"
               role="menuitem"
               className="btn small"
-              onClick={() => {
-                onInsert(item.make());
-                close();
-              }}
+              onClick={() => pick(item.make())}
             >
               <Icon of={item.icon} /> {t(item.label)}
             </button>
           ))}
+          {onFace &&
+            MECHANICS.map((item) => (
+              <button
+                key={item.label}
+                type="button"
+                role="menuitem"
+                className="btn small"
+                onClick={() => {
+                  const preset = item.make();
+                  pick(preset.nodes, (c, o) => preset.rig(c, { ...o, name: t(item.label) }));
+                }}
+              >
+                <Icon of={item.icon} /> {t(item.label)}
+              </button>
+            ))}
         </div>
       )}
     </div>

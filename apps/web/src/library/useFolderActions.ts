@@ -3,7 +3,13 @@ import type { ProjectSummary } from "@ttb/platform";
 import { useI18n } from "../i18n/useI18n";
 import { usePlatform } from "../platform/context";
 import { useProjectFolders } from "../state/folderLinks";
-import { openProjectFolder, refreshFromFolder, saveProjectToFolder } from "../state/projectFolders";
+import {
+  loadFolder,
+  openProjectFolder,
+  refreshFromFolder,
+  saveProjectToFolder,
+} from "../state/projectFolders";
+import type { RecentFolder } from "../state/recentFolders";
 
 /** Library commands for projects kept in folders on disk. */
 export function useFolderActions(refresh: () => void, setToast: (message: string) => void) {
@@ -41,5 +47,23 @@ export function useFolderActions(refresh: () => void, setToast: (message: string
     refresh();
   };
 
-  return { openFolder, openLinked, saveToFolder };
+  const openRecent = async ({ folder }: RecentFolder) => {
+    try {
+      if (!(await platform.folders?.ensureAccess(folder))) {
+        setToast(t("library.folderGone", { folder: folder.id }));
+        return;
+      }
+      const loaded = await loadFolder(platform, folders, folder);
+      navigate(`/p/${loaded.project.id}`);
+    } catch (e) {
+      setToast(t("library.folderFailed", { error: (e as Error).message }));
+    }
+  };
+
+  const forgetRecent = ({ folder }: RecentFolder) => {
+    folders.recent.remove(folder.id);
+    refresh();
+  };
+
+  return { openFolder, openLinked, saveToFolder, openRecent, forgetRecent };
 }
