@@ -1,8 +1,7 @@
 import { useMemo } from "react";
 import {
   expandDeck,
-  fieldText,
-  rowField,
+  rowName,
   shownLocale,
   type Component,
   type Deck,
@@ -71,11 +70,8 @@ export function usePreviewCard(project: Project, component: Component, base: Ren
 
   const title = useMemo(() => {
     const table = project.tables.find((t) => t.id === deck?.table);
-    const first = table?.columns[0];
-    if (!card || !first) return "";
-    const req = { locale, fallback: project.defaultLocale };
-    const scope = { project, table, row: card.row, index: 0, copy: 1, total: 0, date: "", req };
-    return fieldText(rowField(scope, first.name));
+    if (!card || !table) return "";
+    return rowName(table, card.row, { locale, fallback: project.defaultLocale }) ?? "";
   }, [card, deck, locale, project]);
 
   const pickDeck = (id: string | null) =>

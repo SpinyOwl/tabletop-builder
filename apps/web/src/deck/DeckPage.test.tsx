@@ -25,6 +25,20 @@ describe("deck page", () => {
     expect(within(grid).getAllByText("Fireball")).toHaveLength(2);
   });
 
+  it("captions cards with the row name and the copy number of repeated rows", async () => {
+    await openDeck();
+    await screen.findByText("6 карт из 3 строк");
+    const captions = [...document.querySelectorAll(".deck-caption")].map((el) => el.textContent);
+    expect(captions).toEqual([
+      "Fireball (1)",
+      "Fireball (2)",
+      "Heal (1)",
+      "Heal (2)",
+      "Heal (3)",
+      "Ice wall",
+    ]);
+  });
+
   it("drops the copies column and saves the deck", async () => {
     const { saved } = await openDeck();
     fireEvent.change(await screen.findByLabelText("Число копий"), { target: { value: "" } });

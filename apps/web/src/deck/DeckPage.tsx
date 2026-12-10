@@ -7,6 +7,7 @@ import { useOpenProject } from "../state/useOpenProject";
 import { LocaleSwitch } from "../ui/LocaleSwitch";
 import { Slot } from "../workbench/slots";
 import { CardTile } from "./CardTile";
+import { useCardCaptions } from "./useCardCaptions";
 import { DeckSettings } from "./DeckSettings";
 import { useDeckView } from "./useDeckView";
 
@@ -16,6 +17,7 @@ function DeckView({ project, deck }: { project: Project; deck: Deck }) {
   const { t } = useI18n();
   const { req, choose, table, cards } = useDeckView(project, deck);
   const base = useRenderContext(project, "d");
+  const captionOf = useCardCaptions(cards, table, req);
   const [params] = useSearchParams();
   const focused = Number(params.get("card")) || undefined;
   const scope = useMemo(
@@ -41,6 +43,7 @@ function DeckView({ project, deck }: { project: Project; deck: Deck }) {
               <CardTile
                 key={`${card.row.id}:${card.copy}`}
                 card={card}
+                caption={captionOf(card)}
                 base={base}
                 scope={scope}
                 focused={card.index === focused}

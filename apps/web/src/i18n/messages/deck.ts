@@ -15,7 +15,6 @@ export const deckMessages = defineMessages(
     "deck.sameTemplate": "Один шаблон",
     "deck.back": "Рубашка",
     "deck.noBack": "Нет",
-    "deck.copy": "копия {n}",
     "deck.filter": "Какие строки в колоде",
   },
   {
@@ -32,7 +31,6 @@ export const deckMessages = defineMessages(
     "deck.sameTemplate": "One template",
     "deck.back": "Back",
     "deck.noBack": "None",
-    "deck.copy": "copy {n}",
     "deck.filter": "Rows in the deck",
   },
 );
