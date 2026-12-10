@@ -2,7 +2,13 @@ import init, { Renderer, type InitInput } from "@takumi-rs/wasm";
 import { rootFontCss, scaleLengths, scaleStyleAttributes } from "./lengths";
 import { overflows, type MeasuredBox } from "./overflow";
 import { svgToGroup } from "./svgTree";
-import { PX_PER_MM, type HtmlEngine, type HtmlFont, type HtmlRenderRequest } from "./types";
+import {
+  PX_PER_MM,
+  type HtmlEngine,
+  type HtmlFont,
+  type HtmlRenderRequest,
+  type LayoutBox,
+} from "./types";
 
 /** Where the wasm module comes from: a URL in the browser, bytes in Node. */
 export type WasmSource = () => Promise<InitInput>;
@@ -12,6 +18,32 @@ const RESOLUTION = 4;
 const PX_PER_UNIT = PX_PER_MM * RESOLUTION;
 /** Text may pass its box by this much before it counts as overflow. */
 const OVERFLOW_SLACK_MM = 0.2;
+
+/** What Takumi measures: boxes placed by a transform from the viewport origin. */
+interface MeasuredNode extends MeasuredBox {
+  transform: readonly number[];
+  runs: { text: string; x: number; y: number; width: number; height: number }[];
+  children: MeasuredNode[];
+}
+
+/** The measured tree in mm; Takumi's transforms are absolute, runs relative to their box. */
+function toLayout(node: MeasuredNode): LayoutBox {
+  const mm = (px: number) => px / PX_PER_UNIT;
+  return {
+    x: mm(node.transform[4] ?? 0),
+    y: mm(node.transform[5] ?? 0),
+    width: mm(node.width),
+    height: mm(node.height),
+    runs: node.runs.map((r) => ({
+      text: r.text,
+      x: mm(r.x),
+      y: mm(r.y),
+      width: mm(r.width),
+      height: mm(r.height),
+    })),
+    children: node.children.map(toLayout),
+  };
+}
 
 const fontKey = (f: HtmlFont) => `${f.family}|${f.weight}|${f.italic}|${f.bytes.byteLength}`;
 
@@ -59,7 +91,8 @@ export function createTakumiEngine(wasm: WasmSource): HtmlEngine {
       ]);
       return {
         content: svgToGroup(svg, idPrefix, 1 / PX_PER_UNIT),
-        overflow: overflows(measured as MeasuredBox, OVERFLOW_SLACK_MM * PX_PER_UNIT),
+        overflow: overflows(measured, OVERFLOW_SLACK_MM * PX_PER_UNIT),
+        layout: toLayout(measured as MeasuredNode),
       };
     },
   };

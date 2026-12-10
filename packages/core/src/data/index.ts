@@ -12,6 +12,7 @@ export * from "./structure";
 export * from "./variants";
 export * from "./deck";
 export * from "./deckCopies";
+export * from "./dealHand";
 export * from "./backs";
 export * from "./bindings";
 export * from "./projectTexts";
