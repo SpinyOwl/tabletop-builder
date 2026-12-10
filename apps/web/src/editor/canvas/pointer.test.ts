@@ -12,7 +12,7 @@ import {
   type PointerContext,
   type PointerInput,
 } from "./pointer";
-import { handlePoint, resizeBox, snapBox } from "./geometry";
+import { handlePoint, makeNode, resizeBox, snapBox } from "./geometry";
 
 function setup() {
   let project: Project = createProject("P", "deck");
@@ -32,7 +32,15 @@ function setup() {
     commit: vi.fn(),
     onPlaceImage: vi.fn(),
   });
-  return { ctx, root, getDrag: () => drag };
+  /** Adds two rects at the same spot on top of everything: [lower, upper]. */
+  const stacked = () => {
+    const ids = [0, 1].map(() => makeNode("rect", { x: 100, y: 100, w: 10, h: 10 })!);
+    project = produce(project, (d) => {
+      sideRoot(d.components[0]!, "face")!.children.push(...ids);
+    });
+    return ids.map((n) => n.id) as [string, string];
+  };
+  return { ctx, root, getDrag: () => drag, stacked };
 }
 
 function input(p: { x: number; y: number }, extra: Partial<PointerInput> = {}): PointerInput {
@@ -44,6 +52,8 @@ function input(p: { x: number; y: number }, extra: Partial<PointerInput> = {}): 
     detail: 1,
     shiftKey: false,
     altKey: false,
+    ctrlKey: false,
+    metaKey: false,
     target: null,
     ...extra,
   };
@@ -175,6 +185,43 @@ describe("pointer gestures", () => {
     expect(cursorFor(null, "select", true)).toBe("grab");
     expect(cursorFor(null, "select", false)).toBe("default");
     expect(cursorFor(null, "rect", false)).toBe("crosshair");
+  });
+});
+
+describe("stacked layers", () => {
+  it("drags the selected layer when another layer covers it", () => {
+    const { ctx, root, stacked } = setup();
+    const [lower, upper] = stacked();
+    useEditor.getState().select([lower]);
+    pointerDown(ctx(), input({ x: 105, y: 105 }, { target: target(upper) }));
+    pointerMove(ctx(), input({ x: 108, y: 109 }, { altKey: true }));
+    pointerUp(ctx());
+    expect(useEditor.getState().selection).toEqual([lower]);
+    expect(findNode(root(), lower)!.transform).toMatchObject({ x: 103, y: 104 });
+    expect(findNode(root(), upper)!.transform).toMatchObject({ x: 100, y: 100 });
+  });
+
+  it("selects the covering layer on a click without a drag", () => {
+    const { ctx, root, stacked } = setup();
+    const [lower, upper] = stacked();
+    useEditor.getState().select([lower]);
+    pointerDown(ctx(), input({ x: 105, y: 105 }, { target: target(upper) }));
+    pointerUp(ctx());
+    expect(useEditor.getState().selection).toEqual([upper]);
+    expect(findNode(root(), lower)!.transform).toMatchObject({ x: 100, y: 100 });
+  });
+
+  it("cycles down through stacked layers with Ctrl-click", () => {
+    const { ctx, stacked } = setup();
+    const [lower, upper] = stacked();
+    const click = (mods: Partial<PointerInput>) => {
+      pointerDown(ctx(), input({ x: 105, y: 105 }, { target: target(upper), ...mods }));
+      pointerUp(ctx());
+      return useEditor.getState().selection;
+    };
+    expect(click({ ctrlKey: true })).toEqual([upper]);
+    expect(click({ metaKey: true })).toEqual([lower]);
+    expect(click({ ctrlKey: true })[0]).not.toBe(lower);
   });
 });
 

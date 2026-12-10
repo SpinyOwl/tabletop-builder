@@ -14,6 +14,7 @@ import {
   type Pt,
 } from "./geometry";
 import { snapMove, snapResize, snapTargets, type AxisTargets, type SnapGuide } from "./snapGuides";
+import { nextBelow, onSelection } from "./stack";
 
 /** Smart-snap state of a move or resize: what it can line up with and what it did. */
 interface SnapState {
@@ -28,6 +29,8 @@ export type Drag =
       orig: Map<string, Pt>;
       moved: boolean;
       box: Box | undefined;
+      /** Layer to select instead if the press ends without moving. */
+      pick?: string | undefined;
     } & SnapState)
   | ({ kind: "resize"; id: string; handle: Handle; box: Box; origin: Pt; offset: Pt } & SnapState)
   | { kind: "create"; tool: Tool; start: Pt; current: Pt }
@@ -58,6 +61,8 @@ export interface PointerInput {
   detail: number;
   shiftKey: boolean;
   altKey: boolean;
+  ctrlKey: boolean;
+  metaKey: boolean;
   target: EventTarget | null;
 }
 
@@ -129,9 +134,38 @@ function startResize(ctx: PointerContext, handle: Handle, p: Pt): void {
   ctx.setDrag({ kind: "resize", id: n.id, handle, box, origin: p, offset, targets, guides: [] });
 }
 
+function startMove(ctx: PointerContext, ids: string[], start: Pt, pick?: string): void {
+  const { root } = ctx;
+  const orig = new Map<string, Pt>();
+  for (const id of ids) {
+    const n = findNode(root, id);
+    if (n && !n.locked) orig.set(id, { x: n.transform.x, y: n.transform.y });
+  }
+  ctx.begin();
+  const box = unionBox(boundsOf(root, orig.keys()));
+  const targets = targetsExcept(ctx, ids);
+  ctx.setDrag({ kind: "move", start, orig, moved: false, box, targets, guides: [], pick });
+}
+
+/** Ctrl/Cmd-click: selects the next layer down under the pointer, cycling to the top. */
+function selectBelow(ctx: PointerContext, p: Pt): void {
+  const id = nextBelow(ctx.root, ctx.editor.selection, p);
+  ctx.editor.select(id ? [id] : []);
+  if (id) startMove(ctx, [id], p);
+}
+
 function startSelect(ctx: PointerContext, e: PointerInput): void {
   const { editor, root } = ctx;
-  const target = pickTarget(root, hitChain(e.target), e.detail >= 2);
+  if (e.ctrlKey || e.metaKey) return selectBelow(ctx, e.p);
+  const deep = e.detail >= 2;
+  const target = pickTarget(root, hitChain(e.target), deep);
+  // A press inside the selection drags it even when another layer is drawn on top;
+  // a plain click there still picks the layer under the pointer.
+  if (!e.shiftKey && !deep && onSelection(root, editor.selection, e.p)) {
+    const pick = target && !editor.selection.includes(target) ? target : undefined;
+    startMove(ctx, editor.selection, e.p, pick);
+    return;
+  }
   if (!target) {
     ctx.setDrag({ kind: "marquee", start: e.p, current: e.p, additive: e.shiftKey });
     if (!e.shiftKey) editor.select([]);
@@ -143,15 +177,7 @@ function startSelect(ctx: PointerContext, e: PointerInput): void {
   }
   const ids = editor.selection.includes(target) ? editor.selection : [target];
   if (ids !== editor.selection) editor.select(ids);
-  const orig = new Map<string, Pt>();
-  for (const id of ids) {
-    const n = findNode(root, id);
-    if (n && !n.locked) orig.set(id, { x: n.transform.x, y: n.transform.y });
-  }
-  ctx.begin();
-  const box = unionBox(boundsOf(root, orig.keys()));
-  const targets = targetsExcept(ctx, ids);
-  ctx.setDrag({ kind: "move", start: e.p, orig, moved: false, box, targets, guides: [] });
+  startMove(ctx, ids, e.p);
 }
 
 export function pointerDown(ctx: PointerContext, e: PointerInput): void {
@@ -285,6 +311,7 @@ function finishMarquee(ctx: PointerContext, drag: Extract<Drag, { kind: "marquee
 export function pointerUp(ctx: PointerContext): void {
   const { drag } = ctx;
   if (drag?.kind === "move" || drag?.kind === "resize") ctx.commit();
+  if (drag?.kind === "move" && !drag.moved && drag.pick) ctx.editor.select([drag.pick]);
   if (drag?.kind === "create") finishCreate(ctx, drag);
   if (drag?.kind === "marquee") finishMarquee(ctx, drag);
   ctx.setDrag(null);
