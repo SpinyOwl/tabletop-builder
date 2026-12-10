@@ -1,20 +1,35 @@
 import { useState, type KeyboardEvent } from "react";
 import { useI18n } from "../i18n/useI18n";
 import { Icon } from "../ui/Icon";
-import { filterItems, type PaletteItem } from "./paletteItems";
+import { useEditorItems } from "./editorCommands";
+import { filterItems, type PaletteItem, type PaletteStep } from "./paletteItems";
 
 const LIMIT = 50;
 
-/** Ctrl+K: type to find a resource or a command, Enter runs it, Escape closes. */
+/**
+ * Ctrl+K: type to find a resource or a command (the open editor's own first),
+ * Enter runs it or shows the list it leads to, Escape closes.
+ */
 export function CommandPalette({ items, onClose }: { items: PaletteItem[]; onClose(): void }) {
   const { t } = useI18n();
+  const [step, setStep] = useState<{ placeholder: string; items: PaletteItem[] }>();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
-  const found = filterItems(items, query).slice(0, LIMIT);
+  const editorItems = useEditorItems();
+  const found = filterItems(step?.items ?? [...editorItems, ...items], query).slice(0, LIMIT);
   const current = Math.min(active, found.length - 1);
 
+  const search = (text: string) => {
+    setQuery(text);
+    setActive(0);
+  };
+  const enter = (next: PaletteStep) => {
+    setStep({ placeholder: next.placeholder, items: next.items() });
+    search("");
+  };
   const run = (item: PaletteItem | undefined) => {
     if (!item) return;
+    if ("next" in item) return enter(item.next);
     onClose();
     item.run();
   };
@@ -42,13 +57,10 @@ export function CommandPalette({ items, onClose }: { items: PaletteItem[]; onClo
           aria-controls="palette-list"
           aria-activedescendant={found[current] && `palette-${current}`}
           aria-label={t("palette.title")}
-          placeholder={t("palette.placeholder")}
+          placeholder={step?.placeholder ?? t("palette.placeholder")}
           value={query}
           autoFocus
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setActive(0);
-          }}
+          onChange={(e) => search(e.target.value)}
           onKeyDown={onKey}
         />
         <ul id="palette-list" role="listbox" className="palette-list">

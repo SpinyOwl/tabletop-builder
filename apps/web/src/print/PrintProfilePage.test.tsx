@@ -37,6 +37,20 @@ describe("print profile page", () => {
     );
   });
 
+  it("prints large boards on one page of their size for print shops", async () => {
+    const { saved } = await openProfile();
+    expect(await screen.findByLabelText("Полоса клея")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Если не помещается"), {
+      target: { value: "fullPage" },
+    });
+    await waitFor(async () => expect((await saved()).tiling.fullPage).toBe(true));
+    expect(screen.queryByLabelText("Полоса клея")).toBeNull();
+    fireEvent.change(screen.getByLabelText("Если не помещается"), { target: { value: "butt" } });
+    await waitFor(async () =>
+      expect((await saved()).tiling).toMatchObject({ fullPage: false, join: "butt" }),
+    );
+  });
+
   it("exports one chosen language", async () => {
     const { saved } = await openProfile();
     fireEvent.change(await screen.findByLabelText("Языки"), { target: { value: "en" } });

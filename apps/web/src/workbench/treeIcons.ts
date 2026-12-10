@@ -1,6 +1,7 @@
 import type { ResourceCategory, ResourceKind } from "@ttb/core";
 import {
   Braces,
+  CircleDot,
   CodeXml,
   FileCode,
   Folder,
@@ -42,3 +43,6 @@ export const CATEGORY_ICONS: Record<ResourceCategory, LucideIcon> = {
 };
 
 export const FOLDER_ICON = Folder;
+
+/** A deck whose template is a token: a token set. */
+export const TOKEN_SET_ICON = CircleDot;
