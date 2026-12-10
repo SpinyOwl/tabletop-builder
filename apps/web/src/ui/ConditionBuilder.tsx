@@ -25,7 +25,14 @@ function exprProblem(expr: string): string | undefined {
   }
 }
 
-function ExpressionEditor({ expr, onChange }: { expr: string; onChange(expr: string): void }) {
+/** A free expression with its parse error under it. */
+export function ExpressionEditor({
+  expr,
+  onChange,
+}: {
+  expr: string;
+  onChange(expr: string): void;
+}) {
   const { t } = useI18n();
   const group = useEditGroup();
   const problem = exprProblem(expr);

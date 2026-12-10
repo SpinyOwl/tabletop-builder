@@ -11,6 +11,8 @@ import {
   SelectField,
   TextField,
 } from "../fields";
+import { DataSection, type BindingSetter } from "../data/DataSection";
+import type { DataSources } from "../data/useDataFields";
 import { TextPathSection } from "./TextLinkFields";
 import { EffectsSection, SizeFields, TypeSections } from "./TypeSections";
 import type { Setter } from "./types";
@@ -195,9 +197,11 @@ interface Props {
   root: GroupNode;
   nodes: Node[];
   set: Setter;
+  sources: DataSources;
+  bind: BindingSetter;
 }
 
-export function NodeInspector({ root, nodes, set }: Props) {
+export function NodeInspector({ root, nodes, set, sources, bind }: Props) {
   const n = nodes[0]!;
   const single = nodes.length === 1;
   const common = commonOf(nodes);
@@ -208,6 +212,7 @@ export function NodeInspector({ root, nodes, set }: Props) {
       <TransformSection nodes={nodes} common={common} set={set} />
       {nodes.every((x) => "style" in x) && <StyleSection nodes={nodes} common={common} set={set} />}
       {single && <TypeSections node={n} set={set} />}
+      {single && <DataSection node={n} sources={sources} bind={bind} />}
       {single && n.type === "text" && paths.length > 0 && (
         <TextPathSection node={n} paths={paths} set={set} />
       )}

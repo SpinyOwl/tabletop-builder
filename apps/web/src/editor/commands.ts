@@ -9,6 +9,7 @@ import {
   removeNode,
   reorderNode,
   walk,
+  type Binding,
   type Component,
   type GroupNode,
   type Node,
@@ -187,5 +188,23 @@ export function setNodeProp(
   for (const id of ids) {
     const n = findNode(root, id);
     if (n) setPath(n, path, value);
+  }
+}
+
+/** Binds a property of every selected node to data, or unbinds it (undefined). */
+export function setNodeBinding(
+  c: Component,
+  side: Side,
+  ids: string[],
+  prop: string,
+  binding: Binding | undefined,
+): void {
+  const root = sideRoot(c, side);
+  if (!root) return;
+  for (const id of ids) {
+    const n = findNode(root, id);
+    if (!n) continue;
+    if (binding) n.bind[prop] = binding;
+    else Reflect.deleteProperty(n.bind, prop);
   }
 }
