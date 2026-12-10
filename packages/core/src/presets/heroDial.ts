@@ -1,4 +1,5 @@
 import { createComponent, createGroup, createNode } from "../model/factory";
+import { TextStyleSchema } from "../model/node";
 import type { Project } from "../model/project";
 import { parseRichText } from "../model/richtext";
 import { updateJoint } from "../mechanics/edit";
@@ -37,6 +38,7 @@ export function addHeroDial(project: Project): void {
           transform: at(6, 7),
           box: { w: size.width - 12, h: 8, fit: "shrink" },
           content: parseRichText("{{Name}}"),
+          textStyle: TextStyleSchema.parse({ font: "Noto Serif", size: 6, weight: 700 }),
           bind: { text: { kind: "template", template: "{{Name}}" } },
         }),
         createNode({
@@ -45,6 +47,7 @@ export function addHeroDial(project: Project): void {
           transform: at(6, 18),
           box: { w: size.width - 12, h: 12, fit: "shrink" },
           content: parseRichText("Turn the dial to track health."),
+          textStyle: TextStyleSchema.parse({ size: 3.2, fill: "#5b5b66" }),
         }),
       ],
       "Face",
