@@ -43,3 +43,17 @@ describe("print profile page", () => {
     await waitFor(async () => expect((await saved()).locales).toEqual(["en"]));
   });
 });
+
+describe("print profile preview", () => {
+  it("lays out the first deck's cards on sheets", async () => {
+    await openProfile();
+    expect(await screen.findByText("1 стр., 6 карт")).toBeTruthy();
+    expect(screen.getByText("Стр. 1 · лицо")).toBeTruthy();
+  });
+
+  it("adds a back page after each front with double-sided printing", async () => {
+    await openProfile();
+    fireEvent.click(await screen.findByLabelText("Печатать рубашки на обороте"));
+    expect(await screen.findByText("Стр. 2 · оборот")).toBeTruthy();
+  });
+});

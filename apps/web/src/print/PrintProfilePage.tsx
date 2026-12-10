@@ -1,13 +1,75 @@
-import { Link, useParams } from "react-router";
+import { useMemo, useState } from "react";
+import { Link, useParams, useSearchParams } from "react-router";
 import type { PrintProfile, Project } from "@ttb/core";
+import { useRenderContext } from "../editor/useRenderContext";
 import { useI18n } from "../i18n/useI18n";
 import { useOpenProject } from "../state/useOpenProject";
+import { LocaleSwitch } from "../ui/LocaleSwitch";
 import { Slot } from "../workbench/slots";
+import { defaultTarget, parseTarget, targetOptions, targetValue } from "./exportTargets";
 import { PrintSettings } from "./PrintSettings";
+import { SheetPreview } from "./SheetPreview";
+import { usePrintPreview } from "./usePrintPreview";
+
+/** The target picked in the tool bar, kept in the tab's URL (?of=deck:<id>). */
+function useTarget(project: Project) {
+  const [params, setParams] = useSearchParams();
+  const value = params.get("of");
+  const target = value ? parseTarget(project, value) : defaultTarget(project);
+  const choose = (next: string) => setParams({ of: next }, { replace: true });
+  return { target, choose };
+}
 
 function PrintProfileView({ project, profile }: { project: Project; profile: PrintProfile }) {
+  const { t } = useI18n();
+  const { target, choose } = useTarget(project);
+  const [locale, setLocale] = useState(project.defaultLocale);
+  const { pages, cards, unfit } = usePrintPreview(project, profile, target, locale);
+  const editorBase = useRenderContext(project, "s");
+  const base = useMemo(
+    () => ({ ...editorBase, target: "print" as const, variant: profile.variant }),
+    [editorBase, profile.variant],
+  );
+
   return (
-    <div className="print-view">
+    <div className="deck-view">
+      <div className="etool" role="toolbar" aria-label={t("print.tools")}>
+        <select
+          aria-label={t("print.target")}
+          value={targetValue(target)}
+          onChange={(e) => choose(e.target.value)}
+        >
+          {targetOptions(project, t("print.wholeProject")).map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+        <LocaleSwitch locales={project.locales} value={locale} onChange={setLocale} />
+        <span className="grow" />
+        <span className="muted">
+          {t("print.count", { pages: pages.length, cards: cards.length })}
+        </span>
+      </div>
+      <div className="deck-scroll">
+        {unfit > 0 && <p className="note-warn">{t("print.unfit", { n: unfit })}</p>}
+        {pages.length === 0 ? (
+          <p className="muted deck-empty">{t("print.empty")}</p>
+        ) : (
+          <ul className="sheet-grid">
+            {pages.map((page, i) => (
+              <SheetPreview
+                key={i}
+                page={page}
+                index={i}
+                cards={cards}
+                base={base}
+                cropMarks={profile.cropMarks}
+              />
+            ))}
+          </ul>
+        )}
+      </div>
       <Slot name="properties">
         <PrintSettings project={project} profile={profile} />
       </Slot>
