@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createNode, type GridNode, type GroupNode } from "@ttb/core";
-import { fillArea, gridAt, gridLocal, hasGrid, paintCell } from "./brush";
+import { toNodeSpace } from "../canvas/nodeSpace";
+import { fillArea, gridAt, hasGrid, paintCell } from "./brush";
 import { OFF } from "./terrains";
 
 const square = (init: Record<string, unknown> = {}) =>
@@ -11,10 +12,10 @@ const rootOf = (...children: GridNode[]) =>
 describe("map brush geometry", () => {
   it("maps component points into a moved and rotated grid", () => {
     const grid = square({ transform: { x: 100, y: 50, rotate: 90 } });
-    const p = gridLocal(rootOf(grid), grid, { x: 125, y: 75 });
+    const p = toNodeSpace(rootOf(grid), grid, { x: 125, y: 75 });
     expect(p.x).toBeCloseTo(25);
     expect(p.y).toBeCloseTo(15);
-    const turned = gridLocal(rootOf(grid), grid, { x: 135, y: 55 });
+    const turned = toNodeSpace(rootOf(grid), grid, { x: 135, y: 55 });
     expect(turned.x).toBeCloseTo(5);
     expect(turned.y).toBeCloseTo(5);
   });

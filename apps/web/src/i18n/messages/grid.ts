@@ -41,6 +41,8 @@ export const gridMessages = defineMessages(
     "track.highlightEvery": "Выделять каждую",
     "track.rotateLabels": "Повернуть числа по пути",
     "track.highlight": "Выделенные",
+    "track.space": "Клетка {number}",
+    "track.spaceLabel": "Подпись вместо числа",
   },
   {
     "terrain.title": "Terrain",
@@ -81,5 +83,7 @@ export const gridMessages = defineMessages(
     "track.highlightEvery": "Highlight every",
     "track.rotateLabels": "Turn numbers along the path",
     "track.highlight": "Highlighted",
+    "track.space": "Space {number}",
+    "track.spaceLabel": "Text instead of the number",
   },
 );

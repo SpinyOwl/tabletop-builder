@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createNode, createProject, type GridNode } from "@ttb/core";
 import { produce } from "immer";
 import { sideRoot } from "../commands";
-import { gridLocal, gridToComponent } from "./brush";
+import { fromNodeSpace, toNodeSpace } from "../canvas/nodeSpace";
 import { cellSnapShift } from "./snapToCells";
 
 describe("snapping to cells", () => {
@@ -34,7 +34,7 @@ describe("snapping to cells", () => {
     }) as GridNode;
     const root = createNode({ type: "group", children: [g] }) as never;
     const p = { x: 12.5, y: 8.25 };
-    const back = gridToComponent(root, g, gridLocal(root, g, p));
+    const back = fromNodeSpace(root, g, toNodeSpace(root, g, p));
     expect(back.x).toBeCloseTo(p.x);
     expect(back.y).toBeCloseTo(p.y);
   });

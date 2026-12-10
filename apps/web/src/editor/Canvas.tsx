@@ -12,6 +12,7 @@ import { Guides, SelectionLayer } from "./canvas/Overlays";
 import { CellTip } from "./canvas/CellTip";
 import { isMapTool } from "./canvas/paint";
 import { SnapLines } from "./canvas/SnapLines";
+import { TrackHandles } from "./canvas/TrackHandles";
 import { MAT_FILL, MatDefs } from "./canvas/Mat";
 import { AtFrame, OtherSide, OtherSidesOverlay, Paper } from "./canvas/SideFrames";
 import { frameAt, type SideFrame } from "./canvas/sides";
@@ -160,6 +161,7 @@ export function Canvas(props: Props) {
             {showGuides && <Guides component={component} px={px} />}
             <SelectionLayer boxes={boxes} handles={handles} marquee={marquee} px={px} />
             <CellTip root={root} at={hover} px={px} />
+            <TrackHandles root={root} selection={selection} px={px} />
             {(drag?.kind === "move" || drag?.kind === "resize") && (
               <SnapLines guides={drag.guides} component={component} px={px} />
             )}

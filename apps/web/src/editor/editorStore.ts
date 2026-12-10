@@ -8,6 +8,10 @@ export interface ActiveCell {
   col: number;
   row: number;
 }
+export interface ActiveSpace {
+  trackId: string;
+  index: number;
+}
 /** Which sides the canvas shows; in "both" the edited one is `side`. */
 export type SideView = Side | "both";
 
@@ -28,6 +32,8 @@ export interface EditorState {
   snapToCells: boolean;
   /** The map cell edited in the inspector, picked with the label tool. */
   activeCell: ActiveCell | null;
+  /** The track space edited in the inspector, picked by clicking a selected track. */
+  activeSpace: ActiveSpace | null;
   select(ids: string[]): void;
   toggle(id: string): void;
   setTool(tool: Tool): void;
@@ -39,6 +45,7 @@ export interface EditorState {
   setBrush(brush: string): void;
   setSnapToCells(v: boolean): void;
   setActiveCell(cell: ActiveCell | null): void;
+  setActiveSpace(space: ActiveSpace | null): void;
   reset(): void;
 }
 
@@ -57,6 +64,7 @@ const initial = {
   brush: "",
   snapToCells: false,
   activeCell: null as ActiveCell | null,
+  activeSpace: null as ActiveSpace | null,
 };
 
 /** UI state of the editor; never saved into the document. */
@@ -83,5 +91,6 @@ export const useEditor = create<EditorState>()((set) => ({
   setBrush: (brush) => set({ brush }),
   setSnapToCells: (snapToCells) => set({ snapToCells }),
   setActiveCell: (activeCell) => set({ activeCell }),
+  setActiveSpace: (activeSpace) => set({ activeSpace }),
   reset: () => set({ ...initial }),
 }));

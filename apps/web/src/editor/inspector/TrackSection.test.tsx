@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
-import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { createProject, type Project, type TrackNode } from "@ttb/core";
 import { createMemoryPlatform } from "@ttb/platform";
 import { stubLayoutApis } from "../../test/layout";
@@ -46,5 +46,16 @@ describe("track inspector", () => {
       expect(await saved()).toMatchObject({ path: "custom", d: "M5 55 C5 5 55 55 55 5" }),
     );
     expect(screen.getByLabelText("Путь (SVG)")).toBeTruthy();
+  });
+
+  it("gives one picked space its own text", async () => {
+    const saved = await insertTrack();
+    const trackId = useEditor.getState().selection[0]!;
+    act(() => useEditor.getState().setActiveSpace({ trackId, index: 3 }));
+    fireEvent.change(await screen.findByLabelText("Подпись вместо числа"), {
+      target: { value: "Старт" },
+    });
+    await waitFor(async () => expect((await saved()).labels).toEqual(["", "", "", "Старт"]));
+    expect(screen.getByRole("heading", { name: "Клетка 3" })).toBeTruthy();
   });
 });

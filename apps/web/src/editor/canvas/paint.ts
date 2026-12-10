@@ -1,5 +1,6 @@
 import { cellAt, cellKey, findNode, type Cell, type GridNode, type Project } from "@ttb/core";
-import { brushValueOf, fillArea, gridAt, gridLocal, paintCell, type GridHit } from "../grid/brush";
+import { brushValueOf, fillArea, gridAt, paintCell, type GridHit } from "../grid/brush";
+import { toNodeSpace } from "./nodeSpace";
 import { OFF } from "../grid/terrains";
 import type { Tool } from "../editorStore";
 import { withRoot, type Drag, type PointerContext, type PointerInput } from "./pointer";
@@ -56,7 +57,7 @@ export function startPaint(ctx: PointerContext, e: PointerInput): void {
 /** Paints each new cell the pointer enters on the grid the stroke began on. */
 export function dragPaint(ctx: PointerContext, drag: PaintDrag, e: PointerInput): void {
   const grid = findNode(ctx.root, drag.gridId) as GridNode | undefined;
-  const cell = grid && cellAt(grid, gridLocal(ctx.root, grid, e.p));
+  const cell = grid && cellAt(grid, toNodeSpace(ctx.root, grid, e.p));
   if (!cell || cellKey(cell) === drag.last) return;
   paintCells(ctx, drag.gridId, [cell]);
   ctx.setDrag({ ...drag, last: cellKey(cell) });

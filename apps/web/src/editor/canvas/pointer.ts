@@ -14,7 +14,9 @@ import {
   type Pt,
 } from "./geometry";
 import { cellSnapShift } from "../grid/snapToCells";
+import type { PointKey } from "../track/trackPath";
 import { dragPaint, isMapTool, startPaint } from "./paint";
+import { dragTrackPoint, pickSpace, startTrackPoint } from "./trackGestures";
 import { snapMove, snapResize, snapTargets, type AxisTargets, type SnapGuide } from "./snapGuides";
 
 /** Smart-snap state of a move or resize: what it can line up with and what it did. */
@@ -35,7 +37,8 @@ export type Drag =
   | { kind: "create"; tool: Tool; start: Pt; current: Pt }
   | { kind: "marquee"; start: Pt; current: Pt; additive: boolean }
   | { kind: "pan"; startScreen: Pt; pan: Pt }
-  | { kind: "paint"; gridId: string; last: string };
+  | { kind: "paint"; gridId: string; last: string }
+  | { kind: "trackPoint"; id: string; seg: number; key: PointKey };
 
 type MoveDrag = Extract<Drag, { kind: "move" }>;
 
@@ -146,6 +149,7 @@ function startSelect(ctx: PointerContext, e: PointerInput): void {
     editor.toggle(target);
     return;
   }
+  pickSpace(ctx, target, e);
   const ids = editor.selection.includes(target) ? editor.selection : [target];
   if (ids !== editor.selection) editor.select(ids);
   const orig = new Map<string, Pt>();
@@ -165,7 +169,7 @@ export function pointerDown(ctx: PointerContext, e: PointerInput): void {
     ctx.setDrag({ kind: "pan", startScreen: { x: e.clientX, y: e.clientY }, pan });
     return;
   }
-  if (e.button !== 0) return;
+  if (e.button !== 0 || startTrackPoint(ctx, e)) return;
   const handle = e.target instanceof Element ? e.target.getAttribute("data-handle") : null;
   if (handle && ctx.editor.selection.length === 1) startResize(ctx, handle as Handle, e.p);
   else if (handle) return;
@@ -278,6 +282,9 @@ export function pointerMove(ctx: PointerContext, e: PointerInput): void {
     case "paint":
       dragPaint(ctx, drag, e);
       break;
+    case "trackPoint":
+      dragTrackPoint(ctx, drag, e);
+      break;
     case "create":
     case "marquee":
       ctx.setDrag({ ...drag, current: e.p });
@@ -316,9 +323,12 @@ function finishMarquee(ctx: PointerContext, drag: Extract<Drag, { kind: "marquee
   editor.select(drag.additive ? [...new Set([...editor.selection, ...hits])] : hits);
 }
 
+/** Drags that edit the document as one undo step. */
+const EDITS = new Set<Drag["kind"]>(["move", "resize", "paint", "trackPoint"]);
+
 export function pointerUp(ctx: PointerContext): void {
   const { drag } = ctx;
-  if (drag?.kind === "move" || drag?.kind === "resize" || drag?.kind === "paint") ctx.commit();
+  if (drag && EDITS.has(drag.kind)) ctx.commit();
   if (drag?.kind === "create") finishCreate(ctx, drag);
   if (drag?.kind === "marquee") finishMarquee(ctx, drag);
   ctx.setDrag(null);
