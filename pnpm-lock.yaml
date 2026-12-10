@@ -68,6 +68,9 @@ importers:
       '@ttb/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@ttb/export':
+        specifier: workspace:*
+        version: link:../../packages/export
       '@ttb/platform':
         specifier: workspace:*
         version: link:../../packages/platform
