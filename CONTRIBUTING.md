@@ -23,7 +23,7 @@ A pull request changes at most 8 large or 16 small implementation files (small =
 
 ## Checks
 
-`pnpm check` runs the same gates as CI: Prettier, ESLint (typescript-eslint strict + stylistic), type check and unit tests. CI adds build, e2e, bundle budget, the PR size check, a dependency audit, CodeQL (results checked in the job: any error or warning fails it) and deploy; the desktop job runs by hand. See [docs/development.md](docs/development.md#what-ci-checks) for when each job runs.
+`pnpm check` runs the same gates as CI: Prettier, ESLint (typescript-eslint strict + stylistic), type check and unit tests. CI adds build, e2e, bundle budget, the PR size check, a dependency audit, CodeQL (results checked in the job: any error or warning fails it) and deploy; the desktop job runs only when `apps/desktop` changes. See [docs/development.md](docs/development.md#what-ci-checks) for when each job runs.
 
 ## Git
 
