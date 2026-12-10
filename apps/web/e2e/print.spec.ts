@@ -43,3 +43,20 @@ test("the duplex calibration sheet downloads as a two-page PDF", async ({ page }
   const pdf = await readFile(await (await download).path(), "latin1");
   expect(pdf.match(/\/Type \/Page\b/g)).toHaveLength(2);
 });
+
+test("a printed page opens large and zooms", async ({ page }) => {
+  await openPrintTab(page);
+  await page
+    .getByRole("button", { name: /^Открыть крупно/ })
+    .first()
+    .click();
+  const viewer = page.getByRole("dialog");
+  await expect(viewer.locator(".viewer-paper svg")).toBeVisible();
+  const before = (await viewer.locator(".viewer-paper").boundingBox())!.width;
+  await viewer.getByRole("button", { name: "Крупнее" }).click();
+  await viewer.getByRole("button", { name: "Крупнее" }).click();
+  const after = (await viewer.locator(".viewer-paper").boundingBox())!.width;
+  expect(after).toBeGreaterThan(before * 1.5);
+  await page.keyboard.press("Escape");
+  await expect(viewer).toHaveCount(0);
+});

@@ -1,0 +1,60 @@
+/* Print profile tab: a printed page full-window, zoomed and panned. */
+.viewer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-dialog);
+  display: flex;
+  flex-direction: column;
+  background: var(--mat);
+}
+
+.viewer-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  height: 44px;
+  padding: 0 var(--sp-3);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-content);
+}
+
+.viewer-title,
+.viewer-zoom {
+  font: var(--text-md);
+  font-variant-numeric: tabular-nums;
+}
+
+.viewer-zoom {
+  min-width: 4.5ch;
+  text-align: center;
+  color: var(--fg-muted);
+}
+
+.viewer-area {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  padding: var(--sp-6);
+  container-type: size;
+  cursor: grab;
+  user-select: none;
+}
+
+.viewer-area:active {
+  cursor: grabbing;
+}
+
+/* At zoom 1 the page fits the window; zoom multiplies that width. */
+.viewer-paper {
+  margin: auto;
+  width: calc(min(100cqw, 100cqh * var(--ratio)) * var(--zoom));
+  background: #fff;
+  box-shadow: var(--shadow-2);
+}
+
+.viewer-paper > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
