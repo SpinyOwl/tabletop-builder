@@ -173,3 +173,58 @@
 .preview-title {
   color: var(--fg-muted);
 }
+
+/* Card strip under the canvas: the preview deck's cards, click to preview one. */
+.card-strip {
+  flex: none;
+  display: flex;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: var(--sp-2) var(--sp-3);
+  list-style: none;
+  overflow-x: auto;
+  border-top: 1px solid var(--border);
+  background: var(--bg-panel);
+}
+
+.strip-card {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 78px;
+  padding: 2px;
+  border: 1px solid transparent;
+  border-radius: var(--r-xs);
+  background: none;
+  cursor: pointer;
+}
+
+.strip-card:hover {
+  border-color: var(--border);
+}
+
+.strip-card[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.strip-card > svg {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+}
+
+.strip-problem {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--warn);
+  color: var(--bg-content);
+}

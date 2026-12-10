@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
-import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
-import { createProject } from "@ttb/core";
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { createProject, type Project } from "@ttb/core";
 import { createMemoryPlatform } from "@ttb/platform";
 import { stubLayoutApis } from "../../test/layout";
 import { renderApp } from "../../test/renderApp";
@@ -15,9 +15,10 @@ afterEach(() => {
   usePreviewRows.setState({ picks: {} });
 });
 
-async function openTemplate() {
+async function openTemplate(prepare?: (project: Project) => void) {
   const platform = createMemoryPlatform();
   const project = createProject("Spells", "deck");
+  prepare?.(project);
   await platform.projects.save(project);
   renderApp(`/p/${project.id}/c/${project.decks[0]!.template}`, platform);
   await screen.findByRole("button", { name: "Отменить" });
@@ -50,5 +51,23 @@ describe("preview row", () => {
     fireEvent.change(screen.getByLabelText("Колода для просмотра"), { target: { value: "" } });
     expect(screen.queryByText("1 / 6")).toBeNull();
     await waitFor(() => expect(canvas.textContent).not.toContain("Fireball"));
+  });
+
+  it("lists the deck's cards under the canvas and previews the clicked one", async () => {
+    const { canvas } = await openTemplate((project) => {
+      const table = project.tables[0]!;
+      const text = table.columns.find((c) => c.name === "Text")!;
+      table.rows[2]!.cells[text.id] = "Endless words. ".repeat(300);
+    });
+    const strip = screen.getByRole("list", { name: "Карты колоды" });
+    const thumbs = within(strip).getAllByRole("button");
+    expect(thumbs).toHaveLength(6);
+    expect(thumbs[0]!.getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(within(strip).getByRole("button", { name: "#6" }));
+    expect(screen.getByText("6 / 6")).toBeTruthy();
+    await waitFor(() => expect(canvas.textContent).toMatch(/Ice\s*wall/));
+    await waitFor(() =>
+      expect(within(strip).getAllByTitle(/У карты есть проблемы/)).toHaveLength(1),
+    );
   });
 });

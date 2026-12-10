@@ -10,6 +10,7 @@ import {
   type Project,
 } from "@ttb/core";
 import { cardContext, type RenderContext } from "@ttb/render-svg";
+import type { DeckScope } from "../../deck/CardFace";
 import { usePreviewLocale } from "../../state/previewLocale";
 import { usePreviewRows, type PreviewPick } from "./previewRowStore";
 
@@ -55,14 +56,18 @@ export function usePreviewCard(project: Project, component: Component, base: Ren
   const card = picked?.entry.cards[picked.at];
   const deck = picked?.entry.deck;
 
-  const renderCtx = useMemo(() => {
-    if (!card || !deck) return base;
+  const scope = useMemo((): DeckScope | undefined => {
+    if (!deck) return undefined;
     const req = { locale, fallback: project.defaultLocale };
     const table = project.tables.find((t) => t.id === deck.table);
     const total = expandDeck(project, deck, req).cards.length;
-    const scope = { project, table, row: card.row, index: card.index, copy: card.copy };
-    return cardContext(base, { ...scope, total, date: today(), req });
-  }, [base, card, deck, locale, project]);
+    return { project, table, total, date: today(), req };
+  }, [deck, locale, project]);
+
+  const renderCtx = useMemo(() => {
+    if (!card || !scope) return base;
+    return cardContext(base, { ...scope, row: card.row, index: card.index, copy: card.copy });
+  }, [base, card, scope]);
 
   const title = useMemo(() => {
     const table = project.tables.find((t) => t.id === deck?.table);
@@ -75,22 +80,29 @@ export function usePreviewCard(project: Project, component: Component, base: Ren
 
   const pickDeck = (id: string | null) =>
     setPick(component.id, id === null ? null : { deck: id, index: 1 });
+  /** Shows the card at a 1-based position among the deck's cards of this component. */
+  const pickCard = (position: number) => {
+    if (picked) setPick(component.id, { deck: picked.entry.deck.id, index: position });
+  };
   const step = (by: 1 | -1) => {
     if (!picked) return;
     const count = picked.entry.cards.length;
-    const at = (picked.at + by + count) % count;
-    setPick(component.id, { deck: picked.entry.deck.id, index: at + 1 });
+    pickCard(((picked.at + by + count) % count) + 1);
   };
 
   return {
     decks,
     deck,
+    cards: picked?.entry.cards ?? [],
+    base,
+    scope,
     position: picked && { at: picked.at + 1, of: picked.entry.cards.length },
     title,
     renderCtx,
     locale,
     chooseLocale: choose,
     pickDeck,
+    pickCard,
     step,
   };
 }

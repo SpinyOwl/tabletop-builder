@@ -12,6 +12,7 @@ import { useEditor } from "./editorStore";
 import { InsertMenu } from "./InsertMenu";
 import { Inspector } from "./Inspector";
 import { LayersPanel } from "./LayersPanel";
+import { CardStrip } from "./preview/CardStrip";
 import { PreviewRowChip } from "./preview/PreviewRowChip";
 import { usePreviewCard } from "./preview/usePreviewCard";
 import { SideSwitch } from "./SideSwitch";
@@ -88,13 +89,16 @@ function Editor({ componentId }: { componentId: string }) {
           <PreviewRowChip project={project} preview={preview} />
           <SideSwitch component={component} />
         </div>
-        <Canvas
-          componentId={componentId}
-          renderCtx={preview.renderCtx}
-          onPlaceImage={(p) => void placeImage(p)}
-          onCursor={setCursor}
-        />
-        <MatLegend />
+        <div className="stage-body">
+          <Canvas
+            componentId={componentId}
+            renderCtx={preview.renderCtx}
+            onPlaceImage={(p) => void placeImage(p)}
+            onCursor={setCursor}
+          />
+          <MatLegend />
+        </div>
+        <CardStrip preview={preview} />
       </section>
       <Slot name="properties">
         <Inspector componentId={componentId} />
