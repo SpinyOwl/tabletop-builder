@@ -1,4 +1,6 @@
+import type { Component } from "../model/component";
 import type { Project } from "../model/project";
+import { walk } from "../model/tree";
 import type { ResourceRef } from "./resourceTree";
 
 /** A resource that points at one which no longer exists. */
@@ -14,7 +16,21 @@ const broken = (from: ResourceRef, to: ResourceRef): BrokenReference => ({
   to,
 });
 
-/** Decks without their template or table, variants of a deleted base, icons without a file. */
+/** Markup ids that html nodes of a component point at but the project lacks. */
+function missingMarkups(project: Project, component: Component): Set<string> {
+  const ids = new Set<string>();
+  for (const side of [component.face, component.back]) {
+    if (!side) continue;
+    walk(side, (n) => {
+      if (n.type === "html" && n.markup && !project.markups.some((m) => m.id === n.markup)) {
+        ids.add(n.markup);
+      }
+    });
+  }
+  return ids;
+}
+
+/** Decks without their template or table, variants of a deleted base, html blocks without markup, icons without a file. */
 export function brokenReferences(project: Project): BrokenReference[] {
   const has = (list: readonly { id: string }[], id: string) => list.some((x) => x.id === id);
   const out: BrokenReference[] = [];
@@ -28,6 +44,9 @@ export function brokenReferences(project: Project): BrokenReference[] {
   for (const c of project.components) {
     if (c.extends && !has(project.components, c.extends)) {
       out.push(broken({ kind: "component", id: c.id }, { kind: "component", id: c.extends }));
+    }
+    for (const markup of missingMarkups(project, c)) {
+      out.push(broken({ kind: "component", id: c.id }, { kind: "markup", id: markup }));
     }
   }
   for (const icon of project.icons) {
