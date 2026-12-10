@@ -16,9 +16,8 @@ function setUp(projectsInFolders = false) {
   const memory = createMemoryPlatform();
   const base = { ...memory, capabilities: { ...memory.capabilities, projectsInFolders } };
   const links = localFolderLinks();
-  const sync = withFolderSync(base, links);
-  const folders = { links, recent: localRecentFolders(), remember: sync.remember, read: sync.read };
-  return { base, platform: sync.platform, folders };
+  const { platform, ...access } = withFolderSync(base, links);
+  return { base, platform, folders: { ...access, links, recent: localRecentFolders() } };
 }
 
 const manifestName = (files: Map<string, Uint8Array>) =>

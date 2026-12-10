@@ -31,7 +31,7 @@ export function localFolderLinks(storage: Storage = localStorage): FolderLinks {
 }
 
 /** Folder links, recently opened folders and the sync that reads and writes them. */
-export interface ProjectFolders extends Pick<FolderSync, "remember" | "read"> {
+export interface ProjectFolders extends Omit<FolderSync, "platform"> {
   links: FolderLinks;
   recent: RecentFolders;
 }

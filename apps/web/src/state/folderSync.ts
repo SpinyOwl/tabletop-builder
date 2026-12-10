@@ -29,6 +29,19 @@ export interface FolderSync {
    * get new ids) and remembers the files, so the next save writes only changes.
    */
   read(folder: FolderRef): Promise<LoadedFolder>;
+  /** Like `read`, from files already read; remembers nothing. */
+  parse(files: ProjectFiles): Promise<LoadedFolder>;
+  /** The project's own files as last read from or written to the folder. */
+  known(folder: FolderRef): ProjectFiles | undefined;
+  /** The files a project is written as. */
+  filesOf(project: Project): Promise<ProjectFiles>;
+  /** Resolves once the writes queued so far are done. */
+  idle(): Promise<void>;
+  /**
+   * Stops writing to the folder, e.g. while the user decides a conflict with
+   * the disk; the returned function resumes. Saves meanwhile still update `load`.
+   */
+  hold(folder: FolderRef): () => void;
 }
 
 /**
@@ -43,6 +56,7 @@ export function withFolderSync(platform: Platform, links: FolderLinks): FolderSy
   /** Last saved state of projects kept only in folders, by project id. */
   const latest = new Map<string, Project>();
   const inFolders = platform.capabilities.projectsInFolders;
+  const held = new Set<string>();
   let queue: Promise<unknown> = Promise.resolve();
 
   const remember = (folder: FolderRef, files: ProjectFiles) => {
@@ -50,14 +64,19 @@ export function withFolderSync(platform: Platform, links: FolderLinks): FolderSy
     onDisk.set(folder.id, new Map([...files].filter(([path]) => own.has(path))));
   };
 
-  const read = async (folder: FolderRef): Promise<LoadedFolder> => {
-    const files = await platform.folders!.read(folder);
+  const parse = async (files: ProjectFiles): Promise<LoadedFolder> => {
     const { project, assets, missing } = await rehashAssets(readProjectFolder(files));
     for (const [id, bytes] of assets) {
       if (!(await platform.assets.has(id))) await platform.assets.put(id, bytes);
     }
-    remember(folder, files);
     return { project, missing };
+  };
+
+  const read = async (folder: FolderRef): Promise<LoadedFolder> => {
+    const files = await platform.folders!.read(folder);
+    const loaded = await parse(files);
+    remember(folder, files);
+    return loaded;
   };
 
   const assetBytes = async (project: Project): Promise<AssetBytes> => {
@@ -69,11 +88,14 @@ export function withFolderSync(platform: Platform, links: FolderLinks): FolderSy
     return assetCache;
   };
 
+  const filesOf = async (project: Project) =>
+    writeProjectFolder(project, await assetBytes(project), GENERATOR);
+
   const writeFolder = async (project: Project, folder: FolderRef) => {
     const folders = platform.folders;
-    if (!folders) return;
+    if (!folders || held.has(folder.id)) return;
     if (!onDisk.has(folder.id)) remember(folder, await folders.read(folder));
-    const files = writeProjectFolder(project, await assetBytes(project), GENERATOR);
+    const files = await filesOf(project);
     const changes = diffFiles(onDisk.get(folder.id)!, files);
     if (changes.write.size || changes.remove.length) await folders.write(folder, changes);
     onDisk.set(folder.id, files);
@@ -118,5 +140,13 @@ export function withFolderSync(platform: Platform, links: FolderLinks): FolderSy
     },
     remember,
     read,
+    parse,
+    known: (folder) => onDisk.get(folder.id),
+    filesOf,
+    idle: () => queue.then(() => undefined),
+    hold(folder) {
+      held.add(folder.id);
+      return () => held.delete(folder.id);
+    },
   };
 }

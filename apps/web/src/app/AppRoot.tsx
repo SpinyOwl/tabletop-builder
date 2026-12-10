@@ -19,12 +19,11 @@ interface Props {
 /** Platform whose saves also reach linked project folders, plus those links. */
 function setUp(platform: Platform) {
   const links = localFolderLinks();
-  const sync = withFolderSync(platform, links);
-  const recent = localRecentFolders();
+  const { platform: synced, ...sync } = withFolderSync(platform, links);
   return {
-    platform: sync.platform,
-    folders: { links, recent, remember: sync.remember, read: sync.read },
-    store: createProjectStore(sync.platform),
+    platform: synced,
+    folders: { ...sync, links, recent: localRecentFolders() },
+    store: createProjectStore(synced),
   };
 }
 
