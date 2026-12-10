@@ -21,6 +21,7 @@ tauri-plugin-dialog = "2"
 tauri-plugin-fs = { version = "2", features = ["watch"] }
 tauri-plugin-persisted-scope = "2"
 tauri-plugin-single-instance = "2"
+fontdb = "0.23"
 
 [profile.release]
 codegen-units = 1

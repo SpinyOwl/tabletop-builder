@@ -1,3 +1,4 @@
+mod fonts;
 mod opens;
 
 use std::path::Path;
@@ -15,7 +16,12 @@ pub fn run() {
         // After fs: keeps folders picked in a dialog reachable after a restart.
         .plugin(tauri_plugin_persisted_scope::init())
         .manage(opens::OpenRequests::default())
-        .invoke_handler(tauri::generate_handler![opens::take_open_requests])
+        .invoke_handler(tauri::generate_handler![
+            opens::take_open_requests,
+            fonts::system_font_families,
+            fonts::system_font_face,
+            fonts::system_font_file,
+        ])
         .setup(|app| {
             let args: Vec<String> = std::env::args().collect();
             let paths = opens::paths_from_args(&args, &std::env::current_dir()?);
