@@ -15,11 +15,23 @@ Source of truth: zod schemas in `packages/core/src/model`. Types come from them;
 | `Folder`       | `project.ts`   | User folder inside one fixed tree category (`RESOURCE_CATEGORIES`); `parent` nests folders. Resources point to it via `folder`.                                                          |
 | `Asset`        | `project.ts`   | Image or font addressed by SHA-256.                                                                                                                                                      |
 
-Variable lookup for `{{x}}`: this card's override → row column → project variable. System variables start with `$` (`$index`, `$copy`, `$total`, `$date`). `{{row.x}}` and `{{project.x}}` are explicit.
+Field lookup for `{{x}}` (`cardField` in `packages/core/src/data/cardFields.ts`): row column → project variable. A card's own edits are node patches (`Deck.overrides`) applied over the bound template, so they win without a field step. System fields start with `$` (`$index`, `$copy`, `$total`, `$date`, `$locale`). `{{row.x}}` and `{{project.x}}` pick one source. The `lookup` binding (`lookupValue`) finds a lookup table by id or name, the row whose key column equals the key as text, and reads a column by id or name.
 
 ## Table edits
 
 `packages/core/src/data` holds table edits as functions that mutate a `Table`, so the web store runs them inside its immer recipe and undo keeps working: add, rename and move rows and columns, `setCell` (one language of a translatable cell), `deleteRows` to `trash` and `restoreRows`, `setColumnType` (converts the values: `"3,5"` → `3.5`, `"да"` → `true`, unreadable → `null`) and `setTranslatable` (plain value ↔ default-language text; turning it off keeps the default language, else the first filled one).
+
+## Deck expansion
+
+`expandDeck(project, deck, req)` (`packages/core/src/data/deck.ts`) lists every card in order: rows kept by `Deck.filter` (`when` or `expr`; a broken expression keeps all rows and is reported), each repeated by `countColumn` (blank = 1, 0 skips the row, anything but a whole number = 1 + problem), drawn with the row's variant from `templateColumn` (component name or id) or the deck template, then the card's own edits from `Deck.overrides`. Variants (`Component.extends`) resolve through `resolveComponent`: the base's sides with the variant's `patches` on top, chains allowed, a cycle or missing base stops. Node patches map a node id to property paths (`"style.opacity"`). Problems (`noTemplate`, `noTable`, `badCount`, `unknownVariant`, `badFilter`) come back with the cards.
+
+## Expressions
+
+The `expr` binding and the "advanced" deck filter use a small language parsed by `parseExpr` (`packages/core/src/data/expr`) into a tree that `evaluate` walks; no JavaScript runs. Fields are bare names (`cost`, `row.Name`, `$index`, Cyrillic allowed) or `[Name with spaces]`; literals are numbers, `"text"`/`'text'`, `true`, `false`, `null`. Operators, loosest first: `or`/`||`, `and`/`&&`, `not`/`!`, comparisons `= == != < <= > >= contains` (not chained), `+ -`, `* / %`, unary `-`. Comparisons and arithmetic treat both sides as numbers when both read as numbers (`"4,5"` counts), else as text; `+` then joins text; `contains` ignores case. A missing field is `null`; `null`, `""`, `0` and `false` are false. Errors are `ExprError` with the position. The condition builder (`when`) is checked by `conditionsHold` with the same comparison rules.
+
+## Bindings on a card
+
+`evaluateBinding(binding, scope)` (`packages/core/src/data/bindings.ts`) gives a bound property's value on one card: `template` fills `{{field}}` and `{{t:key}}` (unknown placeholders stay), `lookup` fills its key template then reads the lookup table, `expr` evaluates (a broken one gives undefined, so the designed value stays), `when` gives true/false. In `@ttb/render-svg`, `cardContext(base, scope)` wires this into a `RenderContext`; any bound path other than `text`, `visible` and `count` (e.g. `style.fill`, `w`, `asset`) is set on a shallow copy of the node before it renders, numbers stay numbers, and a bound image may name an asset by file name.
 
 ## Content languages
 
