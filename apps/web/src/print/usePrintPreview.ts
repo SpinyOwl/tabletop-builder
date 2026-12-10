@@ -7,6 +7,7 @@ import {
   type ExportCard,
   type ExportTarget,
   type Page,
+  withParts,
 } from "@ttb/export";
 
 export interface PrintPreview {
@@ -18,7 +19,10 @@ export interface PrintPreview {
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-/** The pages a profile prints for a target in one language, as the PDF will lay them out. */
+/**
+ * The pages a profile prints for a target in one language, as the PDF will
+ * lay them out: cards with moving parts as their base, then the parts.
+ */
 export function usePrintPreview(
   project: Project,
   profile: PrintProfile,
@@ -27,7 +31,8 @@ export function usePrintPreview(
 ): PrintPreview {
   return useMemo(() => {
     const plan = planExport(project, target, { ...profile, locales: [locale] }, today());
-    const cards = plan.sets[0]?.cards ?? [];
+    const set = plan.sets[0];
+    const cards = set ? withParts(set).cards : [];
     const items = cards.map((c) => c.component);
     const { sheets, unfit } = imposeSheets(items, profile);
     return { pages: printPages(sheets, profile.duplex), cards, unfit: unfit.length };

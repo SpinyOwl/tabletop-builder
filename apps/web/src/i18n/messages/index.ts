@@ -6,6 +6,7 @@ import { desktopMessages } from "./desktop";
 import { editorMessages } from "./editor";
 import { inspectorMessages } from "./inspector";
 import { libraryMessages } from "./library";
+import { mechanicsMessages } from "./mechanics";
 import { printMessages } from "./print";
 import { projectMessages } from "./project";
 import { resourcesMessages } from "./resources";
@@ -30,6 +31,7 @@ const PARTS = [
   translationsMessages,
   codeMessages,
   desktopMessages,
+  mechanicsMessages,
 ] as const;
 
 type KeysOf<P> = P extends { ru: infer R } ? keyof R : never;

@@ -11,3 +11,4 @@ export * from "./tree/folders";
 export * from "./tree/references";
 export * from "./tree/markupLinks";
 export * from "./data/index";
+export * from "./mechanics/index";

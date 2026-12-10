@@ -16,12 +16,14 @@ interface Props {
   cards: readonly ExportCard[];
   base: RenderContext;
   cropMarks: boolean;
+  cutLines: boolean;
   onIndex(index: number): void;
   onClose(): void;
 }
 
 /** A printed page full-window: zoom with buttons, Ctrl+wheel or keys, drag to pan, page through. */
-export function SheetViewer({ pages, index, cards, base, cropMarks, onIndex, onClose }: Props) {
+export function SheetViewer(props: Props) {
+  const { pages, index, cards, base, cropMarks, cutLines, onIndex, onClose } = props;
   const { t } = useI18n();
   const { zoom, zoomIn, zoomOut, fit, canZoomIn, canZoomOut } = useZoom();
   const pan = usePan();
@@ -116,7 +118,14 @@ export function SheetViewer({ pages, index, cards, base, cropMarks, onIndex, onC
             } as CSSProperties
           }
         >
-          <PageArt page={page} index={index} cards={cards} base={base} cropMarks={cropMarks} />
+          <PageArt
+            page={page}
+            index={index}
+            cards={cards}
+            base={base}
+            cropMarks={cropMarks}
+            cutLines={cutLines}
+          />
         </div>
       </div>
     </div>
