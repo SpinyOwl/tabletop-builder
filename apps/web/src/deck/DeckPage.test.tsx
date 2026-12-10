@@ -1,10 +1,13 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { createProject, type Project } from "@ttb/core";
+import { createComponent, createProject, type Project } from "@ttb/core";
 import { createMemoryPlatform } from "@ttb/platform";
 import { renderApp } from "../test/renderApp";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
 
 async function openDeck(prepare?: (project: Project) => void) {
   const platform = createMemoryPlatform();
@@ -75,6 +78,38 @@ describe("deck page", () => {
     fireEvent.click(screen.getByRole("button", { name: "RU" }));
     const first = () => screen.getAllByRole("listitem")[0]!.textContent;
     await waitFor(() => expect(first()).toMatch(/Огненный\s*шар/));
+  });
+
+  it("shows the backs, or says the deck has none", async () => {
+    await openDeck();
+    await screen.findByText("6 карт из 3 строк");
+    fireEvent.click(screen.getByRole("button", { name: "Рубашка" }));
+    expect(await screen.findAllByText("Нет рубашки")).toHaveLength(6);
+    expect(document.querySelectorAll(".deck-face svg")).toHaveLength(0);
+  });
+
+  it("draws the face and the deck's back side by side", async () => {
+    await openDeck((project) => {
+      project.components.push(createComponent("card", { id: "back", name: "Back" }));
+      project.decks[0]!.back = "back";
+    });
+    await screen.findByText("6 карт из 3 строк");
+    fireEvent.click(screen.getByRole("button", { name: "Обе" }));
+    await waitFor(() => expect(document.querySelectorAll(".deck-face svg")).toHaveLength(12));
+    expect(screen.getByRole("list").dataset.side).toBe("both");
+  });
+
+  it("sizes the cards with the slider and Ctrl + wheel", async () => {
+    await openDeck();
+    await screen.findByText("6 карт из 3 строк");
+    const scroller = document.querySelector<HTMLElement>(".deck-scroll")!;
+    fireEvent.change(screen.getByLabelText("Размер карт"), { target: { value: "204" } });
+    expect(scroller.style.getPropertyValue("--card-size")).toBe("204px");
+    fireEvent.wheel(scroller, { deltaY: -100, ctrlKey: true });
+    expect(scroller.style.getPropertyValue("--card-size")).toBe("216px");
+    fireEvent.wheel(scroller, { deltaY: 100 });
+    expect(scroller.style.getPropertyValue("--card-size")).toBe("216px");
+    expect(screen.getByLabelText<HTMLInputElement>("Размер карт").value).toBe("216");
   });
 
   it("says when the deck is gone", async () => {

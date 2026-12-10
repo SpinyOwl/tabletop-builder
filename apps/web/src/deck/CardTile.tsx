@@ -1,5 +1,7 @@
 import { useEffect } from "react";
-import { CardFace, type FaceProps } from "./CardFace";
+import { useI18n } from "../i18n/useI18n";
+import { CardFace, type DrawnSide, type FaceProps } from "./CardFace";
+import type { DeckSide } from "./deckViewPrefs";
 import { useInView } from "./useInView";
 
 interface Props extends FaceProps {
@@ -7,19 +9,54 @@ interface Props extends FaceProps {
   caption: string;
   /** Opened from a problem: scrolled to and marked. */
   focused: boolean;
+  side: DeckSide;
+  /** What the card's back shows; none = the deck has no back. */
+  back: DrawnSide | undefined;
+}
+
+/** The sides a tile shows, left to right; null = a back that does not exist. */
+function shownSides(side: DeckSide, face: DrawnSide, back: DrawnSide | undefined) {
+  if (side === "face") return [face];
+  if (side === "back") return [back ?? null];
+  return [face, back ?? null];
+}
+
+/** Grey card-sized box in place of a missing back. */
+function NoBack({ aspect }: { aspect: string }) {
+  const { t } = useI18n();
+  return (
+    <div className="deck-noback" style={{ aspectRatio: aspect }} title={t("deck.noBackHint")}>
+      {t("deck.noBackShort")}
+    </div>
+  );
 }
 
 /** One card of the deck grid; drawn once it scrolls into view. */
 export function CardTile(props: Props) {
   const [ref, seen] = useInView<HTMLLIElement>();
-  const { card, caption, focused } = props;
+  const { card, caption, focused, side, back } = props;
   useEffect(() => {
     if (focused) ref.current?.scrollIntoView?.({ block: "center" });
   }, [focused, ref]);
+  const face: DrawnSide = { component: card.component, side: "face" };
+  const aspect = `${card.component.width} / ${card.component.height}`;
   return (
     <li ref={ref} className="deck-card" aria-label={caption} aria-current={focused || undefined}>
       <div className="deck-face">
-        {seen && <CardFace card={card} base={props.base} scope={props.scope} />}
+        {seen &&
+          shownSides(side, face, back).map((drawn, i) =>
+            drawn ? (
+              <CardFace
+                key={drawn.side + i}
+                card={card}
+                base={props.base}
+                scope={props.scope}
+                drawn={drawn}
+              />
+            ) : (
+              <NoBack key={`none${i}`} aspect={aspect} />
+            ),
+          )}
       </div>
       <span className="deck-caption" title={caption}>
         {caption}

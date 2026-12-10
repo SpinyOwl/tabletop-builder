@@ -10,3 +10,20 @@ test("a deck opens from the project tree and shows its cards", async ({ page }) 
   await expect(page.locator(".deck-face svg").first()).toBeVisible();
   await expect(page.getByRole("combobox", { name: /^Шаблон/ })).toBeVisible();
 });
+
+test("the deck tab shows backs and resizes its cards", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Открыть демо/ }).click();
+  await page
+    .getByRole("tree", { name: "Проект" })
+    .getByText("Deck", { exact: true })
+    .first()
+    .click();
+  const toolbar = page.getByRole("toolbar", { name: "Колода" });
+  await toolbar.getByRole("button", { name: "Обе" }).click();
+  await expect(page.locator('.deck-grid[data-side="both"]')).toBeVisible();
+  const first = page.locator(".deck-card").first();
+  const before = (await first.boundingBox())!.width;
+  await toolbar.getByLabel("Размер карт").fill("252");
+  await expect.poll(async () => (await first.boundingBox())!.width).toBeGreaterThan(before);
+});

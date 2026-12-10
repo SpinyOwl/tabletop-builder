@@ -8,20 +8,40 @@
   background: var(--bg-content);
 }
 
+/* Cards lie on the cutting mat, like the editor canvas: 10 mm and 2 mm lines. */
 .deck-scroll {
+  --card-size: 150px;
   flex: 1;
   min-height: 0;
   overflow: auto;
   padding: var(--sp-4);
+  background-color: var(--mat);
+  background-image:
+    linear-gradient(var(--mat-grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--mat-grid-major) 1px, transparent 1px),
+    linear-gradient(var(--mat-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--mat-grid) 1px, transparent 1px);
+  background-size:
+    60px 60px,
+    60px 60px,
+    12px 12px,
+    12px 12px;
+  background-attachment: local;
 }
 
 .deck-grid {
+  --tile: var(--card-size);
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(var(--tile), 1fr));
   gap: var(--sp-4);
+}
+
+/* Face and back side by side: a tile is two cards wide. */
+.deck-grid[data-side="both"] {
+  --tile: calc(2 * var(--card-size) + var(--sp-1));
 }
 
 .deck-card {
@@ -33,6 +53,9 @@
 
 .deck-face {
   display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: var(--sp-1);
   place-items: center;
 }
 
@@ -46,6 +69,29 @@
   width: 100%;
   height: auto;
   box-shadow: var(--shadow-1);
+}
+
+/* In place of a back the deck does not have. */
+.deck-noback {
+  width: 100%;
+  display: grid;
+  place-items: center;
+  padding: var(--sp-2);
+  text-align: center;
+  font: var(--text-sm);
+  color: var(--fg-faint);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--r-sm);
+  background: var(--bg-sunken);
+}
+
+.deck-count {
+  font-variant-numeric: tabular-nums;
+}
+
+.deck-size {
+  width: 96px;
+  accent-color: var(--accent);
 }
 
 .deck-caption {

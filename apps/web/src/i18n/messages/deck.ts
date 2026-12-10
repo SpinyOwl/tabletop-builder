@@ -16,6 +16,10 @@ export const deckMessages = defineMessages(
     "deck.back": "Рубашка",
     "deck.noBack": "Нет",
     "deck.filter": "Какие строки в колоде",
+    "deck.size": "Размер карт",
+    "deck.sizeHint": "Размер карт (Ctrl + колесо)",
+    "deck.noBackShort": "Нет рубашки",
+    "deck.noBackHint": "У колоды нет рубашки: выберите её в настройках колоды",
   },
   {
     "deck.notFound": "Deck not found — it may have been deleted.",
@@ -32,5 +36,9 @@ export const deckMessages = defineMessages(
     "deck.back": "Back",
     "deck.noBack": "None",
     "deck.filter": "Rows in the deck",
+    "deck.size": "Card size",
+    "deck.sizeHint": "Card size (Ctrl + wheel)",
+    "deck.noBackShort": "No back",
+    "deck.noBackHint": "The deck has no back: choose one in the deck settings",
   },
 );

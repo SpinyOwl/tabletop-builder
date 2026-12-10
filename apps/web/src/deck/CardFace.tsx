@@ -1,10 +1,13 @@
 import { useMemo } from "react";
-import type { CardScope, DeckCard } from "@ttb/core";
+import type { BackFace, CardScope, DeckCard } from "@ttb/core";
 import { cardContext, renderComponentSvg, type RenderContext } from "@ttb/render-svg";
 import { toReact } from "../editor/toReact";
 
 /** Card scope shared by every card of a deck; each card adds its row and place. */
 export type DeckScope = Omit<CardScope, "row" | "index" | "copy">;
+
+/** A side of some component to draw: the card's face, or whatever its back is. */
+export type DrawnSide = BackFace;
 
 export interface FaceProps {
   card: DeckCard;
@@ -12,14 +15,15 @@ export interface FaceProps {
   scope: DeckScope;
 }
 
-/** Face of one deck card, filled from its row. */
-export function CardFace({ card, base, scope }: FaceProps) {
+/** One side of one deck card (its face unless `drawn` says otherwise), filled from its row. */
+export function CardFace({ card, base, scope, drawn }: FaceProps & { drawn?: DrawnSide }) {
   const svg = useMemo(() => {
+    const { component, side } = drawn ?? { component: card.component, side: "face" };
     const ctx = cardContext(
-      { ...base, idPrefix: `${base.idPrefix}k${card.index}_` },
+      { ...base, idPrefix: `${base.idPrefix}k${card.index}${side[0]}_` },
       { ...scope, row: card.row, index: card.index, copy: card.copy },
     );
-    return renderComponentSvg(card.component, "face", ctx, { bleed: false });
-  }, [card, base, scope]);
+    return renderComponentSvg(component, side, ctx, { bleed: false });
+  }, [card, base, scope, drawn]);
   return toReact(svg);
 }
