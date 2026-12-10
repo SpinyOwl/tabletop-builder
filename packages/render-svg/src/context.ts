@@ -23,6 +23,16 @@ export const approximateMeasure: TextMeasurer = (text, font) => {
   return w * font.size * (font.weight >= 600 ? 1.06 : 1);
 };
 
+/**
+ * Outline of a run of text as an SVG path in mm, origin at the baseline
+ * start; undefined when no font file covers it (the text stays <text>).
+ */
+export type TextOutliner = (
+  text: string,
+  font: FontSpec,
+  letterSpacing: number,
+) => string | undefined;
+
 export type RenderTarget = "editor" | "print" | "digital";
 
 export interface RenderContext {
@@ -43,6 +53,8 @@ export interface RenderContext {
   icons: ReadonlyMap<string, string>;
   keywords: ReadonlyMap<string, RunStyle>;
   measure: TextMeasurer;
+  /** Exports draw text as curves so files need no fonts; absent in the editor. */
+  outline?: TextOutliner | undefined;
   /** Prefix for <defs> ids so several cards can share one document. */
   idPrefix: string;
 }

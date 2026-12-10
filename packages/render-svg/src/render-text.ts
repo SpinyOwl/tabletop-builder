@@ -2,7 +2,7 @@ import { BUILTIN_ICON_MAP, type TextNode, type TextStyle } from "@ttb/core";
 import type { RenderContext } from "./context";
 import { h, num, type SvgEl } from "./el";
 import { boundString, paintColor, type RenderState } from "./state";
-import { layoutText, type LaidItem, type TextLayout } from "./text";
+import { fontOf, layoutText, type LaidItem, type TextLayout } from "./text";
 
 type TextItem = Extract<LaidItem, { kind: "text" }>;
 type IconItem = Extract<LaidItem, { kind: "icon" }>;
@@ -37,6 +37,26 @@ function textSpan(item: TextItem, ts: TextStyle, s: RenderState): SvgEl {
       fill: item.style.color && s.paint === "normal" ? item.style.color : undefined,
     },
     item.text,
+  );
+}
+
+/** A text item as curves, or undefined when the outliner has no font for it. */
+function outlinedItem(item: TextItem, node: TextNode, size: number, fill: string, s: RenderState) {
+  const d = s.ctx.outline?.(
+    item.text,
+    fontOf(node, size, item.style),
+    node.textStyle.letterSpacing,
+  );
+  if (d === undefined) return undefined;
+  const color = item.style.color && s.paint === "normal" ? item.style.color : fill;
+  const underline =
+    item.style.underline &&
+    h("rect", { x: 0, y: size * 0.1, width: item.w, height: size * 0.06, fill: color });
+  return h(
+    "g",
+    { transform: `translate(${num(item.x)} ${num(item.y)})`, fill: color },
+    h("path", { d }),
+    underline,
   );
 }
 
@@ -111,14 +131,15 @@ export function renderText(source: TextNode, s: RenderState): SvgEl {
   const ts = source.textStyle;
   const fill = paintColor(ts.fill, s.paint);
   const items = layout.lines.flat();
-  const spans = items
-    .filter((i): i is TextItem => i.kind === "text")
-    .map((i) => textSpan(i, ts, s));
+  const texts = items.filter((i): i is TextItem => i.kind === "text");
+  const outlined = texts.map((i) => outlinedItem(i, node, layout.size, fill, s));
+  const spans = texts.filter((_, k) => !outlined[k]).map((i) => textSpan(i, ts, s));
   const icons = items
     .filter((i): i is IconItem => i.kind === "icon")
     .map((i) => iconElement(i, i.y - layout.size * 0.8, fill, ctx));
   const children: SvgEl[] = [];
   if (ctx.target === "editor") children.push(hitBox(source, layout));
+  children.push(...outlined.filter((el): el is SvgEl => !!el));
   if (spans.length) children.push(textElement(spans, ts, layout.size, fill));
   children.push(...icons);
   return h("g", {}, ...children);

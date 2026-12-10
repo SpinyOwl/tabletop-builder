@@ -81,7 +81,7 @@ export function atomize(runs: RichText, ctx: RenderContext, depth = 0): Atom[] {
   return atoms;
 }
 
-function fontOf(node: TextNode, size: number, style: RunStyle): FontSpec {
+export function fontOf(node: TextNode, size: number, style: RunStyle): FontSpec {
   return {
     family: node.textStyle.font,
     size,
