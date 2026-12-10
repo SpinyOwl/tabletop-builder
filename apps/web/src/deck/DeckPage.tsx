@@ -42,6 +42,7 @@ import { DeckToolbar } from "./DeckToolbar";
 import { useCtrlWheel } from "./useCtrlWheel";
 import { useDeckSelection } from "./useDeckSelection";
 import { useDeckView } from "./useDeckView";
+import { usePaletteCommands } from "./usePaletteCommands";
 import { useRowCopies } from "./useRowCopies";
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -69,6 +70,7 @@ function DeckView({ project, deck }: { project: Project; deck: Deck }) {
     { project, deck, cards, table, scope, captionOf, copies: rowCopies, openLarge: viewer.open },
     onKeyDown,
   );
+  usePaletteCommands({ viewer, actionsOf: commands.actionsOf, captionOf, filter, chosen });
 
   return (
     <div className="deck-view">

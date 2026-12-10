@@ -127,3 +127,28 @@ test("copies of a deck card change from the tile", async ({ page }) => {
   await page.keyboard.press("-");
   await expect(count).toHaveText(new RegExp(`^${before} карт`));
 });
+
+test("the palette opens a deck card by name and adds a copy to it", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Открыть демо/ }).click();
+  await page
+    .getByRole("tree", { name: "Проект" })
+    .getByText("Deck", { exact: true })
+    .first()
+    .click();
+  const count = page.getByText(/\d+ карт из \d+ строк/);
+  const before = Number((await count.textContent())!.split(" ")[0]);
+  const palette = page.getByRole("combobox", { name: "Найти ресурс или команду" });
+  await page.keyboard.press("Control+k");
+  await palette.fill("открыть карту");
+  await palette.press("Enter");
+  await palette.fill("heal");
+  await palette.press("Enter");
+  const viewer = page.getByRole("dialog", { name: /Heal/ });
+  await expect(viewer.locator(".cv-front > svg")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Control+k");
+  await palette.fill("добавить копию");
+  await palette.press("Enter");
+  await expect(count).toHaveText(new RegExp(`^${before + 1} карт`));
+});
