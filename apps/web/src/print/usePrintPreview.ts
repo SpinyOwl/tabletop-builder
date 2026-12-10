@@ -33,8 +33,8 @@ export function usePrintPreview(
     const plan = planExport(project, target, { ...profile, locales: [locale] }, today());
     const set = plan.sets[0];
     const cards = set ? withParts(set).cards : [];
-    const sizes = cards.map((c) => ({ width: c.component.width, height: c.component.height }));
-    const { sheets, unfit } = imposeSheets(sizes, profile);
+    const items = cards.map((c) => c.component);
+    const { sheets, unfit } = imposeSheets(items, profile);
     return { pages: printPages(sheets, profile.duplex), cards, unfit: unfit.length };
   }, [project, profile, target, locale]);
 }
