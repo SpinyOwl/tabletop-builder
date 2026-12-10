@@ -24,8 +24,8 @@ describe("palette items", () => {
     expect(filterItems(items, "  ")).toHaveLength(3);
   });
 
-  it("lists resources before commands", () => {
-    const items = [item("Undo", "commands"), item("Fire bolt")];
-    expect(filterItems(items, "").map((i) => i.label)).toEqual(["Fire bolt", "Undo"]);
+  it("lists cards, then resources, then commands", () => {
+    const items = [item("Undo", "commands"), item("Fire bolt"), item("Heal", "cards")];
+    expect(filterItems(items, "").map((i) => i.label)).toEqual(["Heal", "Fire bolt", "Undo"]);
   });
 });
