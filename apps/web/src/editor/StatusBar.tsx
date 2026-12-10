@@ -1,6 +1,7 @@
 import type { Component, Terrain } from "@ttb/core";
 import { Grid3x3, Hexagon, Minus, Plus, Ruler } from "lucide-react";
 import { MenuButton } from "../app/MenuButton";
+import { BoardPrintHint } from "./BoardPrintHint";
 import { useI18n } from "../i18n/useI18n";
 import { sideRoot } from "./commands";
 import { Icon } from "../ui/Icon";
@@ -111,6 +112,7 @@ export function StatusBar(props: Props) {
       <span className="sb-text">
         {component.name} · {formatSizeMm(component.width, component.height, t)}
       </span>
+      <BoardPrintHint component={component} />
       <span className="sb-text">
         {cursor ? formatMm(`${cursor.x.toFixed(1)}, ${cursor.y.toFixed(1)}`, t) : ""}
       </span>

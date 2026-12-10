@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { toSvgString } from "@ttb/render-svg";
+import { locateSource } from "../locate";
 import { createTakumiEngine } from "./takumi";
 import { PX_PER_MM } from "./types";
 
@@ -52,4 +53,23 @@ describe("Takumi engine", () => {
     });
     expect(overflow).toBe(true);
   }, 20_000);
+
+  it("lays out boxes and text lines in mm, which locate the tag at a point", async () => {
+    const html =
+      '<div class="ttb-root"><div data-src-pos="0" style="padding:2mm">' +
+      '<p data-src-pos="10" style="margin:0;height:6mm">Title</p>' +
+      '<p data-src-pos="40" style="margin:0">Some <b data-src-pos="50">bold</b> text</p></div></div>';
+    const { layout } = await engine.render({ html, css, width: 40, height: 30, idPrefix: "" });
+    const title = layout.children[0]!.children[0]!;
+    expect(title.x).toBeCloseTo(2, 1);
+    expect(title.y).toBeCloseTo(2, 1);
+    expect(title.height).toBeCloseTo(6, 1);
+    expect(title.runs[0]!.text).toBe("Title");
+    expect(locateSource(html, layout, { x: 3, y: 3.5 })).toBe(10);
+    expect(locateSource(html, layout, { x: 30, y: 5 })).toBe(10);
+    const bold = layout.children[0]!.children[1]!.runs.find((r) => r.text === "bold")!;
+    const boldAt = { x: 2 + bold.x + bold.width / 2, y: 8 + bold.y + bold.height / 2 };
+    expect(locateSource(html, layout, boldAt)).toBe(50);
+    expect(locateSource(html, layout, { x: 3, y: 9.5 })).toBe(40);
+  });
 });

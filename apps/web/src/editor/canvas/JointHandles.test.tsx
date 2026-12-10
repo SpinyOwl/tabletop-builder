@@ -1,0 +1,41 @@
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { act, cleanup, fireEvent, screen, within } from "@testing-library/react";
+import { createProject } from "@ttb/core";
+import { createMemoryPlatform } from "@ttb/platform";
+import { stubLayoutApis } from "../../test/layout";
+import { renderApp } from "../../test/renderApp";
+import { useEditor } from "../editorStore";
+
+beforeAll(stubLayoutApis);
+
+afterEach(() => {
+  cleanup();
+  useEditor.getState().reset();
+});
+
+async function openPart() {
+  const platform = createMemoryPlatform();
+  const project = createProject("Heroes", "deck");
+  await platform.projects.save(project);
+  renderApp(`/p/${project.id}/c/${project.components[0]!.id}`, platform);
+  const tree = await screen.findByRole("tree", { name: "Слои" });
+  fireEvent.click(within(tree).getAllByRole("treeitem")[0]!);
+  fireEvent.click(screen.getByRole("button", { name: "Сделать частью" }));
+  act(() => useEditor.getState().setView(4, { x: 0, y: 0 }));
+}
+
+const handles = () =>
+  [...screen.getByTestId("canvas").querySelectorAll("[data-joint-handle]")].map((h) =>
+    h.getAttribute("data-joint-handle"),
+  );
+
+describe("joint handles on the canvas", () => {
+  it("shows the pivot of a selected dial and both ends of a slide", async () => {
+    await openPart();
+    expect(handles()).toEqual(["pivot"]);
+    fireEvent.change(screen.getByLabelText("Тип"), { target: { value: "slide" } });
+    expect(handles()).toEqual(["from", "to"]);
+    act(() => useEditor.getState().select([]));
+    expect(handles()).toEqual([]);
+  });
+});
