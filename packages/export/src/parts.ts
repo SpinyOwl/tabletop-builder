@@ -3,7 +3,8 @@ import type { ExportCard, ExportSet } from "./plan";
 
 /**
  * A part alone as a component of its own size: everything moved so the
- * part's box starts at 0,0. The part mode then draws only the part.
+ * part's box starts at 0,0. The part mode then draws only the part; its
+ * box is a plain rectangle so the card's own shape doesn't clip it.
  */
 export function partComponent(component: Component, part: Part, box: Rect): Component {
   const c = structuredClone(component);
@@ -21,6 +22,7 @@ export function partComponent(component: Component, part: Part, box: Rect): Comp
     width: box.w,
     height: box.h,
     radius: 0,
+    shape: { kind: "rect" },
     back: undefined,
   };
 }
