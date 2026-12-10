@@ -1,9 +1,12 @@
 // Fails the build when the web bundle grows past its budget (gzip bytes).
+// JavaScript counts twice: what the first page load fetches (the entry
+// scripts and their preloads in index.html) and chunks loaded on demand,
+// such as the PDF writer and font parser that load only for an export.
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { gzipSync } from "node:zlib";
 
-const BUDGET = { js: 400 * 1024, css: 40 * 1024 };
+const BUDGET = { js: 400 * 1024, lazyJs: 800 * 1024, css: 40 * 1024 };
 const dir = process.argv[2] ?? "apps/web/dist";
 
 function walk(d) {
@@ -13,13 +16,30 @@ function walk(d) {
   });
 }
 
-const totals = { js: 0, css: 0 };
+/** Paths (relative to `dir`) of the scripts index.html loads up front. */
+function initialScripts() {
+  const html = readFileSync(join(dir, "index.html"), "utf8");
+  const refs = html.matchAll(
+    /<(?:script[^>]*\ssrc|link[^>]*rel="modulepreload"[^>]*\shref)="\/?([^"]+\.js)"/g,
+  );
+  return new Set([...refs].map((m) => m[1]));
+}
+
+const initial = initialScripts();
+const totals = { js: 0, lazyJs: 0, css: 0 };
 for (const file of walk(dir)) {
-  const ext = file.endsWith(".js") ? "js" : file.endsWith(".css") ? "css" : null;
-  if (ext) totals[ext] += gzipSync(readFileSync(file)).length;
+  const rel = relative(dir, file).split("\\").join("/");
+  const kind = file.endsWith(".css")
+    ? "css"
+    : !file.endsWith(".js")
+      ? null
+      : initial.has(rel)
+        ? "js"
+        : "lazyJs";
+  if (kind) totals[kind] += gzipSync(readFileSync(file)).length;
 }
 if (totals.js === 0) {
-  console.error(`No JavaScript found in ${dir}: was the app built?`);
+  console.error(`No entry JavaScript found in ${dir}: was the app built?`);
   process.exit(1);
 }
 let failed = false;

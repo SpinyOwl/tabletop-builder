@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createComponent, createGroup, createNode, createProject } from "@ttb/core";
 import { createContext, toSvgString } from "@ttb/render-svg";
-import { pageSvg } from "./pageSvg";
+import { flatPageSvg, pageSvg } from "./pageSvg";
 import type { ExportCard } from "./plan";
 import type { Sheet } from "./imposition";
 
@@ -53,5 +53,29 @@ describe("pageSvg", () => {
       }),
     );
     expect(svg).not.toContain("translate(");
+  });
+});
+
+describe("flatPageSvg", () => {
+  it("draws the page through the flat card art", async () => {
+    const shadowed = createComponent("card", {
+      face: createGroup([
+        createNode({
+          type: "rect",
+          w: 10,
+          h: 10,
+          effects: [{ type: "shadow", dx: 1, dy: 1, blur: 1, color: "#000" }],
+        }),
+      ]),
+    });
+    const svg = toSvgString(
+      await flatPageSvg({ sheet, side: "front" }, [{ ...card, component: shadowed }], base, {
+        cropMarks: false,
+        pageIndex: 0,
+        rasterize: async () => "data:baked",
+      }),
+    );
+    expect(svg).toContain('href="data:baked"');
+    expect(svg).not.toContain("<filter");
   });
 });

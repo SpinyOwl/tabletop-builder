@@ -12,6 +12,11 @@
   },
   "dependencies": {
     "@ttb/core": "workspace:*",
-    "@ttb/render-svg": "workspace:*"
+    "@ttb/render-svg": "workspace:*",
+    "fflate": "^0.8.4",
+    "fontkit": "^3.0.0"
+  },
+  "devDependencies": {
+    "@fontsource/noto-sans": "^5.3.1"
   }
 }
