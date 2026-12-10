@@ -1,10 +1,16 @@
 import {
+  cutFiles,
+  cutSheetSvg,
   flatPageSvg,
   imposeSheets,
   printPages,
+  sheetCuts,
   withParts,
+  type ExportCard,
   type ExportSet,
   type Rasterizer,
+  type Sheet,
+  type WrittenFile,
 } from "@ttb/export";
 import type { PrintProfile, Size } from "@ttb/core";
 import { toSvgString, type RenderContext, type SvgEl } from "@ttb/render-svg";
@@ -38,13 +44,25 @@ export async function pdfBytes(pages: readonly PdfPage[]): Promise<Uint8Array> {
   return new Uint8Array(doc.output("arraybuffer"));
 }
 
-/** One language's cards (moving parts printed apart) laid out on sheets, backs after fronts with duplex, as a PDF. */
+/** The cut page that follows a front sheet, if the profile asks for it and the sheet has cut lines. */
+function cutPage(sheet: Sheet, cards: readonly ExportCard[], profile: PrintProfile): PdfPage[] {
+  if (!profile.cut.pdfPage) return [];
+  const lines = sheetCuts(sheet, cards);
+  return lines.length ? [{ svg: cutSheetSvg(lines, sheet.paper), paper: sheet.paper }] : [];
+}
+
+/**
+ * One language's cards (moving parts printed apart) laid out on sheets, backs
+ * after fronts with duplex, and cut pages if asked, as a PDF; plus the cut
+ * files of each sheet (`<path>.cut.svg`/`.cut.dxf`) when the profile wants them.
+ */
 export async function printPdf(
   set: ExportSet,
   base: RenderContext,
   profile: PrintProfile,
   rasterize: Rasterizer,
-): Promise<{ bytes: Uint8Array; unfit: number }> {
+  path: string,
+): Promise<{ bytes: Uint8Array; unfit: number; cutFiles: WrittenFile[] }> {
   const { cards } = withParts(set);
   const sizes = cards.map((c) => ({ width: c.component.width, height: c.component.height }));
   const { sheets, unfit } = imposeSheets(sizes, profile);
@@ -52,6 +70,11 @@ export async function printPdf(
   for (const [pageIndex, page] of printPages(sheets, profile.duplex).entries()) {
     const options = { cropMarks: profile.cropMarks, pageIndex, rasterize };
     pages.push({ svg: await flatPageSvg(page, cards, base, options), paper: page.sheet.paper });
+    if (page.side === "front") pages.push(...cutPage(page.sheet, cards, profile));
   }
-  return { bytes: await pdfBytes(pages), unfit: unfit.length };
+  return {
+    bytes: await pdfBytes(pages),
+    unfit: unfit.length,
+    cutFiles: profile.cut.files ? cutFiles(sheets, cards, path) : [],
+  };
 }

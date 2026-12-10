@@ -66,8 +66,12 @@ async function setFiles(
 ): Promise<{ files: WrittenFile[]; unfit: number }> {
   const { profile, stem } = job;
   if (job.format === "pdf") {
-    const pdf = await printPdf(set, base, profile, canvasRasterizer(profile.dpi));
-    return { files: [{ path: `${dir}${stem}.pdf`, bytes: pdf.bytes }], unfit: pdf.unfit };
+    const path = `${dir}${stem}`;
+    const pdf = await printPdf(set, base, profile, canvasRasterizer(profile.dpi), path);
+    return {
+      files: [{ path: `${path}.pdf`, bytes: pdf.bytes }, ...pdf.cutFiles],
+      unfit: pdf.unfit,
+    };
   }
   const files =
     job.format === "cards"
