@@ -57,7 +57,7 @@ test("an HTML card is edited as code and prints to a vector PDF", async ({ page 
   );
 });
 
-test("the HTML samples preset draws its decks with the HTML engine", async ({ page }) => {
+test("the HTML samples preset draws its decks with the HTML engine @webkit", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: /HTML-шаблоны/ }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Создать" }).click();
@@ -103,4 +103,23 @@ test("markup problems are underlined in the code with their messages", async ({ 
   await expect(editor.locator(".marker-widget")).toContainText("Тег удалён: script");
   await page.keyboard.press("F8");
   await expect(editor.locator(".marker-widget")).toContainText("Нет такого поля");
+});
+
+test("an HTML deck prints to a PDF with Takumi glyph outlines @webkit", async ({ page }) => {
+  await page.addInitScript(() => {
+    delete (window as { showSaveFilePicker?: unknown }).showSaveFilePicker;
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: /HTML-шаблоны/ }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Создать" }).click();
+  const tree = page.getByRole("tree", { name: "Проект" });
+  await tree.getByText("Профили печати").click();
+  await tree.getByText("A4", { exact: true }).click();
+  const count = await page.getByText(/\d+ стр\., \d+ карт/).textContent();
+  const pages = Number(/(\d+) стр\./.exec(count ?? "")?.[1]);
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Скачать", exact: true }).click();
+  const pdf = await readFile(await (await download).path(), "latin1");
+  expect(pdf.match(/\/Type \/Page\b/g)).toHaveLength(pages);
+  expect(curveCount(pdf)).toBeGreaterThan(100);
 });
