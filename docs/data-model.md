@@ -27,6 +27,7 @@ Variable lookup for `{{x}}`: this card's override → row column → project var
 - A `translatable` column keeps one value per language in each cell: `{ "en": "Fireball", "ru": "Огненный шар" }`. `{{Name}}` reads the current language and falls back to the default one.
 - CSV: headers `Name@en`, `Name@ru` merge into one translatable column on import (a plain `Name` counts as the default language) and split back on export (`groupHeaders`, `groupCell`, `columnHeaders`).
 - Short shared phrases live in the translation table (`Project.translationTable`): a key column plus one translatable text column, used as `{{t:ui.attack}}`. «+ → Таблица переводов» creates it (`ensureTranslationTable`).
+- CSV import (`packages/core/src/data/csvImport.ts`): `tableFromCsv` guesses column types (number, yes/no, text); `planCsvImport` merges rows by `#id` (missing rows stay) or replaces (missing rows go to the trash), adds columns for new headers and reports counts before `applyCsvImport`, which also records `source: csv`.
 - Translator CSV, per language (`translationCsv`, `applyTranslationCsv`): `#id`, then `Name@<default>` (source) and `Name@<target>` for each translatable column. Import writes only filled target cells of rows found by id; a plain cell value is kept as default-language text.
 - Variables and keyword reminders hold `Localized` values as well.
 - `Project.fallbackFonts` names a font per language for scripts the chosen font lacks.
