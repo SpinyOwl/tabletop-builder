@@ -48,6 +48,7 @@ describe("printPages", () => {
       rows: 1,
       region: { x: 0, y: 0, width: 100, height: 88 },
       glue: { right: 10, bottom: 0 },
+      marks: false,
     };
     expect(printPages([{ ...sheet, tile }], duplex).map((p) => p.side)).toEqual(["front"]);
   });

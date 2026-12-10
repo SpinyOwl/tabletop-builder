@@ -20,6 +20,8 @@ export interface Tile {
   region: Region;
   /** Width of the glue strip at the right and bottom edges (0: none), mm. */
   glue: { right: Mm; bottom: Mm };
+  /** Draw the glue strips, registration marks and the tile's name. */
+  marks: boolean;
 }
 
 /** Where tiles start along one axis and how long each is. */
@@ -81,6 +83,7 @@ export function tileComponent(
         right: column < xs.count - 1 ? overlap : 0,
         bottom: row < ys.count - 1 ? overlap : 0,
       },
+      marks: tiling.marks,
     })),
   );
 }

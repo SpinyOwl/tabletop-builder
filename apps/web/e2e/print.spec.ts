@@ -61,7 +61,7 @@ test("a printed page opens large and zooms", async ({ page }) => {
   await expect(viewer).toHaveCount(0);
 });
 
-test("a board larger than the paper prints as tiles", async ({ page }) => {
+test("a board larger than the paper prints as tiles after its assembly page", async ({ page }) => {
   page.on("dialog", (dialog) => void dialog.accept());
   await page.goto("/");
   await page.locator("button", { hasText: "500 × 500" }).click();
@@ -69,7 +69,7 @@ test("a board larger than the paper prints as tiles", async ({ page }) => {
   const tree = page.getByRole("tree", { name: "Проект" });
   await tree.getByText("Профили печати").click();
   await tree.getByText("A4", { exact: true }).click();
-  await expect(page.getByText("6 стр., 1 карт")).toBeVisible();
-  await expect(page.locator(".sheet-grid .sheet")).toHaveCount(6);
+  await expect(page.getByText("7 стр., 1 карт")).toBeVisible();
+  await expect(page.locator(".sheet-grid .sheet")).toHaveCount(7);
   await expect(page.locator(".sheet-paper svg").first()).toBeVisible();
 });

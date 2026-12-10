@@ -57,14 +57,16 @@ describe("imposeSheets", () => {
       [2],
       [2],
       [2],
+      [2],
     ]);
-    expect(sheets.slice(2).map((s) => s.tile?.id)).toEqual(["A1", "A2", "B1", "B2"]);
+    expect(sheets[2]!.assembly?.tiles.map((t) => t.id)).toEqual(["A1", "A2", "B1", "B2"]);
+    expect(sheets.slice(3).map((s) => s.tile?.id)).toEqual(["A1", "A2", "B1", "B2"]);
     expect(unfit).toEqual([]);
   });
 
   it("centres each tile on its sheet", () => {
     const { sheets } = imposeSheets([{ width: 300, height: 400 }], { ...a4, bleed: 3 });
-    const { tile, placements, paper } = sheets[0]!;
+    const { tile, placements, paper } = sheets[1]!;
     const left = placements[0]!.x + tile!.region.x;
     expect(left).toBeCloseTo((paper.width - tile!.region.width) / 2);
   });
@@ -75,7 +77,7 @@ describe("imposeSheets", () => {
       join: "butt" as const,
       overlap: 0,
       marks: true,
-      assembly: true,
+      assembly: false,
       rotate: false,
     };
     expect(imposeSheets([wide], { ...a4, tiling }).sheets).toHaveLength(3);

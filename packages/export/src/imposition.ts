@@ -1,5 +1,6 @@
 import { DEFAULT_TILING, type Mm, type PrintProfile, type Size } from "@ttb/core";
 import { fitGrid } from "./grid";
+import { assemblySheet, type AssemblyMap } from "./boardAssembly";
 import { tileComponent, type Tile } from "./tiling";
 
 /** What the layout needs from a print profile; tiling defaults to the profile default. */
@@ -29,6 +30,8 @@ export interface Sheet {
   placements: Placement[];
   /** Set when the sheet holds one piece of a component larger than the paper. */
   tile?: Tile;
+  /** Set on the assembly page of a tiled component: its art scaled, with the tile map. */
+  assembly?: AssemblyMap;
 }
 
 export interface Imposition {
@@ -125,13 +128,17 @@ function bestTiling(trim: Size, settings: LayoutSettings) {
   return own;
 }
 
-/** Sheets for items too large for one sheet: each split into tiles. */
+/** Sheets for items too large for one sheet: each split into tiles, after its assembly page if asked. */
 function tiledSheets(indices: number[], trim: Size, settings: LayoutSettings): Sheet[] | undefined {
   const tiling = bestTiling(trim, settings);
   if (!tiling) return undefined;
-  return indices.flatMap((item) =>
-    tiling.tiles.map((tile) => tileSheet(item, trim, tile, tiling.paper, settings.bleed)),
-  );
+  const withAssembly = (settings.tiling ?? DEFAULT_TILING).assembly;
+  return indices.flatMap((item) => {
+    const tiles = tiling.tiles.map((tile) =>
+      tileSheet(item, trim, tile, tiling.paper, settings.bleed),
+    );
+    return withAssembly ? [assemblySheet(tiles), ...tiles] : tiles;
+  });
 }
 
 /**

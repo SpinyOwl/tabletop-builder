@@ -1,11 +1,15 @@
 import { h, num, type SvgEl } from "@ttb/render-svg";
 import type { Sheet } from "./imposition";
+import { assemblyOverlay, type AssemblyText } from "./boardAssembly";
 import { cropMarks } from "./marks";
+import { tileMarks } from "./tileMarks";
 
 export interface SheetOptions {
   cropMarks: boolean;
   /** Prefix for the sheet's own <defs> ids. */
   idPrefix?: string;
+  /** Title and steps of an assembly page. */
+  assemblyText?: AssemblyText | undefined;
 }
 
 /**
@@ -28,7 +32,9 @@ function placedCard(art: SvgEl, sheet: Sheet, index: number, prefix: string): Sv
       };
   return h(
     "g",
-    { transform: `translate(${num(x)} ${num(y)})` },
+    {
+      transform: `translate(${num(x)} ${num(y)})${sheet.assembly ? ` scale(${num(sheet.assembly.scale)})` : ""}`,
+    },
     h("defs", {}, h("clipPath", { id: clipId }, h("rect", cell))),
     h("g", { "clip-path": `url(#${clipId})` }, ...art.children),
   );
@@ -58,6 +64,15 @@ export function sheetSvg(
     },
     h("rect", { x: 0, y: 0, width, height, fill: "#fff" }),
     ...cards,
-    options.cropMarks && sheet.placements.length > 0 ? cropMarks(sheet) : null,
+    ...overlays(sheet, options, prefix),
   );
+}
+
+/** Crop marks, tile marks or the assembly map, whichever the sheet takes. */
+function overlays(sheet: Sheet, options: SheetOptions, prefix: string): SvgEl[] {
+  if (sheet.assembly) return [assemblyOverlay(sheet, options.assemblyText)];
+  const out: SvgEl[] = [];
+  if (sheet.tile?.marks) out.push(tileMarks(sheet, sheet.tile, prefix));
+  if (options.cropMarks && sheet.placements.length > 0) out.push(cropMarks(sheet));
+  return out;
 }

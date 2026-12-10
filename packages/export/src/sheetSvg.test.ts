@@ -53,6 +53,7 @@ describe("cropMarks", () => {
       rows: 1,
       region: { x: 90, y: -3, width: 100, height: 106 },
       glue: { right: 0, bottom: 0 },
+      marks: false,
     };
     const tiled: Sheet = {
       ...sheet,
