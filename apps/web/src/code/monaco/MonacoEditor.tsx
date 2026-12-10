@@ -1,11 +1,29 @@
 import { useEffect, useRef } from "react";
 import type { editor } from "monaco-editor/editor/editor.api";
 import type { CodeEditorProps } from "../CodeEditor";
+import type { CodeMarker } from "../codeMarkers";
 import { monaco } from "./monaco";
 import { registerCompletions, setCatalog } from "./completions";
 import { applyTheme, currentTheme, watchTheme } from "./theme";
 
 registerCompletions(monaco);
+
+const MARKER_OWNER = "ttb";
+const NO_MARKERS: readonly CodeMarker[] = [];
+
+/** A problem as a Monaco marker: a warning squiggle with its message on hover. */
+const toMarker = (model: editor.ITextModel) => (marker: CodeMarker) => {
+  const start = model.getPositionAt(marker.start);
+  const end = model.getPositionAt(marker.end);
+  return {
+    severity: monaco.MarkerSeverity.Warning,
+    message: marker.message,
+    startLineNumber: start.lineNumber,
+    startColumn: start.column,
+    endLineNumber: end.lineNumber,
+    endColumn: end.column,
+  };
+};
 
 /** Monaco on a model of its own; the source text stays owned by the project. */
 export default function MonacoEditor({
@@ -14,6 +32,8 @@ export default function MonacoEditor({
   label,
   catalog,
   onChange,
+  reveal,
+  markers = NO_MARKERS,
 }: CodeEditorProps) {
   const host = useRef<HTMLDivElement>(null);
   const instance = useRef<editor.IStandaloneCodeEditor>(null);
@@ -55,6 +75,25 @@ export default function MonacoEditor({
   }, [value]);
 
   useEffect(() => setCatalog(catalog), [catalog]);
+
+  // Set again only when they change, as setting them closes an open hover.
+  const markersKey = JSON.stringify(markers);
+  useEffect(() => {
+    const model = instance.current?.getModel();
+    const list = JSON.parse(markersKey) as CodeMarker[];
+    if (model) monaco.editor.setModelMarkers(model, MARKER_OWNER, list.map(toMarker(model)));
+  }, [markersKey]);
+
+  useEffect(() => {
+    const ed = instance.current;
+    const model = ed?.getModel();
+    if (!ed || !model || !reveal) return;
+    const start = model.getPositionAt(reveal.start);
+    const end = model.getPositionAt(reveal.end);
+    ed.setSelection(monaco.Selection.fromPositions(start, end));
+    ed.revealPositionInCenter(start);
+    ed.focus();
+  }, [reveal]);
 
   return <div ref={host} className="code-monaco" data-testid="monaco" />;
 }

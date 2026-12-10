@@ -3,6 +3,7 @@ import { CodePage } from "../code/CodePage";
 import { DeckPage } from "../deck/DeckPage";
 import { EditorPage } from "../editor/EditorPage";
 import { LibraryPage } from "../library/LibraryPage";
+import { PlayPage } from "../play/PlayPage";
 import { PrintProfilePage } from "../print/PrintProfilePage";
 import { ProjectPage } from "../project/ProjectPage";
 import { ResourcesPage } from "../resources/ResourcesPage";
@@ -22,6 +23,7 @@ export const routes: RouteObject[] = [
         children: [
           { index: true, element: <ProjectPage /> },
           { path: "c/:componentId", element: <EditorPage /> },
+          { path: "play/:componentId", element: <PlayPage /> },
           { path: "t/:tableId", element: <TablePage /> },
           { path: "d/:deckId", element: <DeckPage /> },
           { path: "p/:profileId", element: <PrintProfilePage /> },

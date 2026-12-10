@@ -184,3 +184,15 @@
 .layer .icon-btn.on {
   color: var(--fg-muted);
 }
+
+/* Parts of a moving-parts card, under the layers. */
+.parts-panel {
+  flex: none;
+  max-height: 40%;
+  overflow: auto;
+  border-top: 1px solid var(--border);
+}
+
+.part-row {
+  cursor: pointer;
+}

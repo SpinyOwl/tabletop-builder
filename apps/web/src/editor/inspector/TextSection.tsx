@@ -1,7 +1,7 @@
 import { parseRichText, richTextToMarkup, type Node } from "@ttb/core";
 import { useI18n } from "../../i18n/useI18n";
 import { ColorField, NumberField, Section, SelectField, TextField } from "../fields";
-import { FONTS } from "../fonts";
+import { FontField } from "./FontField";
 import { IconInsertField } from "./TextLinkFields";
 import type { Setter } from "./types";
 
@@ -18,12 +18,7 @@ export function TextSection({ node, set }: { node: Extract<Node, { type: "text" 
       />
       <p className="muted small">{t("editor.markupHint")}</p>
       <IconInsertField node={node} set={set} />
-      <SelectField
-        label={t("editor.font")}
-        value={ts.font}
-        options={FONTS.map((f) => ({ value: f, label: f }))}
-        onChange={(v) => set("textStyle.font", v)}
-      />
+      <FontField value={ts.font} onChange={(v) => set("textStyle.font", v)} />
       <div className="f-pair">
         <NumberField
           label={t("editor.fontSize")}

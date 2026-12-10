@@ -79,11 +79,13 @@ export function sanitize(
   ctx: MarkupContext,
   issues: IssueList,
 ): void {
-  parent.children = parent.children.filter((child) => keep(child, issues));
+  parent.children = parent.children.filter((child) =>
+    issues.within(child.startIndex, () => keep(child, issues)),
+  );
   relink(parent);
   parent.children.forEach((child) => {
     if (!isTag(child)) return;
-    cleanAttributes(child, sources, ctx, issues);
+    issues.within(child.startIndex, () => cleanAttributes(child, sources, ctx, issues));
     sanitize(child, sources, ctx, issues);
   });
 }
