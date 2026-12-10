@@ -5,6 +5,7 @@ import { useI18n } from "../i18n/useI18n";
 import { useItemUpdate } from "../state/useItemUpdate";
 import { useOpenProject } from "../state/useOpenProject";
 import { CodeEditor } from "./CodeEditor";
+import { MarkupPreview } from "./MarkupPreview";
 
 export type CodeKind = "markup" | "stylesheet";
 
@@ -42,6 +43,7 @@ function CodeView({ kind, item, project }: CodeViewProps) {
         catalog={catalog}
         onChange={change}
       />
+      {"html" in item && <MarkupPreview project={project} markup={item} />}
     </div>
   );
 }

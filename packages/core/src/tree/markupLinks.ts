@@ -1,9 +1,21 @@
+import type { Component } from "../model/component";
 import type { Project } from "../model/project";
 import { walk } from "../model/tree";
 import type { ResourceRef } from "./resourceTree";
 
 function linksTo(html: string, name: string): boolean {
   return [name, encodeURI(name)].some((n) => html.includes(`styles/${n}.css`));
+}
+
+/** Whether any of the components has an html node, so needs the HTML engine. */
+export function hasHtml(components: readonly Component[]): boolean {
+  let found = false;
+  for (const component of components) {
+    for (const side of [component.face, component.back]) {
+      if (side) walk(side, (n) => !(found ||= n.type === "html"));
+    }
+  }
+  return found;
 }
 
 /** Components with an html node that draws this markup. */

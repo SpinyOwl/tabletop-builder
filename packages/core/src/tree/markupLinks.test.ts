@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createProject } from "../model/factory";
 import { htmlCardFixture } from "../test/htmlCard";
+import { hasHtml } from "./markupLinks";
 import { brokenReferences } from "./references";
 import { deleteResource, findUsages, renameResource } from "./resourceActions";
 
@@ -40,5 +41,14 @@ describe("markup links", () => {
         to: { kind: "markup", id: markup.id },
       },
     ]);
+  });
+});
+
+describe("hasHtml", () => {
+  it("finds html nodes on either side", () => {
+    const { p, component } = project();
+    const plain = p.components.filter((c) => c !== component);
+    expect(hasHtml(plain)).toBe(false);
+    expect(hasHtml([...plain, component])).toBe(true);
   });
 });

@@ -1,4 +1,4 @@
-import { walk, type Component, type Project } from "@ttb/core";
+import type { Project } from "@ttb/core";
 import type { ExportSet, FontFile, FontQuery } from "@ttb/export";
 import { createTakumiEngine, HtmlBlocks, type HtmlEngine } from "@ttb/render-html";
 import { cardContext, renderComponentSvg, type RenderContext } from "@ttb/render-svg";
@@ -11,16 +11,6 @@ export function htmlEngine(): HtmlEngine {
   return (shared ??= createTakumiEngine(() =>
     import("@takumi-rs/wasm/takumi_wasm_bg.wasm?url").then((m) => m.default),
   ));
-}
-
-export function hasHtml(components: readonly Component[]): boolean {
-  let found = false;
-  for (const component of components) {
-    for (const side of [component.face, component.back]) {
-      if (side) walk(side, (n) => !(found ||= n.type === "html"));
-    }
-  }
-  return found;
 }
 
 /**

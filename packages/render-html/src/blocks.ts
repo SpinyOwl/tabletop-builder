@@ -14,6 +14,9 @@ export interface HtmlBlockIssue {
   issue: MarkupIssue | { kind: "overflow" | "missingMarkup" | "engineError"; detail: string };
 }
 
+/** Drawn blocks kept before the cache starts over; live previews make many. */
+const CACHE_LIMIT = 500;
+
 /** FNV-1a, 32-bit, as hex: a short id for a block's content. */
 function hash(text: string): string {
   let h = 0x811c9dc5;
@@ -36,11 +39,19 @@ export class HtmlBlocks {
   private readonly found = new Map<string, HtmlBlockIssue>();
   /** The node that first asked for each block, to name it in problems. */
   private readonly owners = new Map<string, HtmlNode>();
+  /** Issues of each block's content, and the content each node showed last. */
+  private readonly keyIssues = new Map<string, HtmlBlockIssue[]>();
+  private readonly lastKey = new Map<string, string>();
 
   constructor(
-    private readonly project: HtmlProject,
+    private project: HtmlProject,
     private readonly engine: HtmlEngine,
   ) {}
+
+  /** Live previews keep one instance while the project is edited. */
+  setProject(project: HtmlProject): void {
+    this.project = project;
+  }
 
   /** For RenderContext.htmlBlock. */
   readonly lookup = (node: HtmlNode, ctx: RenderContext): SvgEl | undefined => {
@@ -50,9 +61,10 @@ export class HtmlBlocks {
       return undefined;
     }
     const prepared = prepareMarkup(markup.html, this.project, ctx, node.vars);
-    for (const issue of prepared.issues) this.report(node, issue);
     const content = JSON.stringify([prepared.html, prepared.css, node.w, node.h]);
     const key = hash(content) + content.length.toString(16);
+    this.lastKey.set(node.id, key);
+    for (const issue of prepared.issues) this.report(node, issue, key);
     const drawn = this.drawn.get(key);
     if (drawn) return drawn;
     if (!this.owners.has(key)) this.owners.set(key, node);
@@ -74,6 +86,7 @@ export class HtmlBlocks {
   async drawPending(): Promise<void> {
     const requests = [...this.pending];
     this.pending.clear();
+    if (this.drawn.size + requests.length > CACHE_LIMIT) this.drawn.clear();
     for (const [key, request] of requests) {
       try {
         const result = await this.engine.render(request);
@@ -85,17 +98,30 @@ export class HtmlBlocks {
     }
   }
 
+  /** Every issue any render met, for the export's problems. */
   get issues(): HtmlBlockIssue[] {
     return [...this.found.values()];
   }
 
-  private report(node: HtmlNode, issue: HtmlBlockIssue["issue"]): void {
+  /** Issues of what the node shows now, for a live preview. */
+  currentIssues(nodeId: string): HtmlBlockIssue[] {
+    const key = this.lastKey.get(nodeId);
+    return (key && this.keyIssues.get(key)) || [];
+  }
+
+  private report(node: HtmlNode, issue: HtmlBlockIssue["issue"], key?: string): void {
+    const found = { node: node.id, markup: node.markup, issue };
     const id = `${node.id}|${issue.kind}|${issue.detail}`;
-    this.found.set(id, { node: node.id, markup: node.markup, issue });
+    this.found.set(id, found);
+    if (!key) return;
+    const list = this.keyIssues.get(key) ?? [];
+    if (!list.some((i) => i.issue.kind === issue.kind && i.issue.detail === issue.detail)) {
+      this.keyIssues.set(key, [...list, found]);
+    }
   }
 
   private reportKey(key: string, issue: HtmlBlockIssue["issue"]): void {
     const node = this.owners.get(key);
-    if (node) this.report(node, issue);
+    if (node) this.report(node, issue, key);
   }
 }

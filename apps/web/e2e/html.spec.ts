@@ -35,6 +35,12 @@ test("an HTML card is edited as code and prints to a vector PDF", async ({ page 
   await expect(page.locator(".suggest-widget")).toContainText("$index");
   await page.keyboard.press("Escape");
 
+  // The preview draws the card and lists what the sanitiser removed.
+  const preview = page.getByRole("region", { name: "Предпросмотр" });
+  await expect(preview.locator("svg use").first()).toBeAttached();
+  await page.keyboard.type("<script>x</script>");
+  await expect(preview).toContainText("Тег удалён:script");
+
   const tree = page.getByRole("tree", { name: "Проект" });
   await tree.getByText("Профили печати").click();
   await tree.getByText("A4", { exact: true }).click();

@@ -1,4 +1,10 @@
-import type { Component, DeckProblem, PrintProfile, Project } from "@ttb/core";
+import {
+  hasHtml,
+  type Component,
+  type DeckProblem,
+  type PrintProfile,
+  type Project,
+} from "@ttb/core";
 import {
   atlasFiles,
   bundleFiles,
@@ -17,7 +23,7 @@ import type { RenderContext } from "@ttb/render-svg";
 import { assetDataUrls } from "./assetUrls";
 import { exportContext } from "./exportContext";
 import { loadFontLibrary } from "./fontLibrary";
-import { drawHtmlBlocks, hasHtml, htmlFontQueries } from "./htmlBlocks";
+import { drawHtmlBlocks, htmlFontQueries } from "./htmlBlocks";
 import type { HtmlBlockIssue } from "@ttb/render-html";
 import { printPdf } from "./pdf";
 import { canvasRasterizer, writeFiles } from "./rasterize";

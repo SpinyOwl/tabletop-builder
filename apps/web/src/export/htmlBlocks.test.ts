@@ -3,7 +3,7 @@ import { createComponent, createGroup, createNode, createProject } from "@ttb/co
 import type { ExportSet } from "@ttb/export";
 import type { HtmlEngine } from "@ttb/render-html";
 import { cardContext, createContext, renderComponentSvg, toSvgString } from "@ttb/render-svg";
-import { drawHtmlBlocks, hasHtml, htmlFontQueries } from "./htmlBlocks";
+import { drawHtmlBlocks, htmlFontQueries } from "./htmlBlocks";
 
 const project = createProject("p");
 project.markups.push({ id: "mk", name: "Card", html: "<b>{{$index}}</b>", folder: undefined });
@@ -44,11 +44,6 @@ function fakeEngine(): HtmlEngine {
 }
 
 describe("export HTML blocks", () => {
-  it("finds html nodes on either side", () => {
-    expect(hasHtml([plain])).toBe(false);
-    expect(hasHtml([plain, htmlCard])).toBe(true);
-  });
-
   it("asks for every bundled family and the project's fonts", () => {
     const families = new Set(htmlFontQueries(project).map((q) => q.family));
     expect(families).toContain("Hand");

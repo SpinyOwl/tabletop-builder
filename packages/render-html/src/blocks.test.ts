@@ -77,4 +77,16 @@ describe("HtmlBlocks", () => {
     await blocks.drawPending();
     expect(blocks.issues[0]!.issue).toEqual({ kind: "engineError", detail: "Error: boom" });
   });
+
+  it("follows project edits and shows only the current content's issues", async () => {
+    const { engine } = fakeEngine();
+    const bad = { ...markup, html: "<script>x</script>{{Name}}" };
+    const blocks = new HtmlBlocks({ ...project, markups: [bad] }, engine);
+    draw(blocks, "A");
+    expect(blocks.currentIssues(node.id).map((i) => i.issue.kind)).toEqual(["droppedTag"]);
+    blocks.setProject(project);
+    draw(blocks, "A");
+    expect(blocks.currentIssues(node.id)).toEqual([]);
+    expect(blocks.issues).toHaveLength(1);
+  });
 });
