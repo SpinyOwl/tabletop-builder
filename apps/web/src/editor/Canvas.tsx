@@ -9,6 +9,8 @@ import { toReact } from "./toReact";
 import { normBox, sizeOf, type Box, type Pt } from "./canvas/geometry";
 import { useElementSize, useSpaceHeld, useWheelNavigation } from "./canvas/hooks";
 import { Guides, SelectionLayer } from "./canvas/Overlays";
+import { CellTip } from "./canvas/CellTip";
+import { isMapTool } from "./canvas/paint";
 import { SnapLines } from "./canvas/SnapLines";
 import { MAT_FILL, MatDefs } from "./canvas/Mat";
 import { AtFrame, OtherSide, OtherSidesOverlay, Paper } from "./canvas/SideFrames";
@@ -66,6 +68,7 @@ export function Canvas(props: Props) {
   const size = useElementSize(wrap);
   const spaceHeld = useSpaceHeld();
   const [drag, setDrag] = useState<Drag | null>(null);
+  const [hover, setHover] = useState<Pt | null>(null);
   useWheelNavigation(svg, zoom > 0);
 
   const { frames, active, others } = useSideLayout(component, size);
@@ -124,10 +127,14 @@ export function Canvas(props: Props) {
           onPointerMove={(e) => {
             const i = input(e);
             onCursor(i.p);
+            setHover(isMapTool(editor.tool) ? i.p : null);
             pointerMove(ctx, i);
           }}
           onPointerUp={() => pointerUp(ctx)}
-          onPointerLeave={() => onCursor(null)}
+          onPointerLeave={() => {
+            onCursor(null);
+            setHover(null);
+          }}
           data-testid="canvas"
         >
           <defs>
@@ -152,6 +159,7 @@ export function Canvas(props: Props) {
           <AtFrame frame={active}>
             {showGuides && <Guides component={component} px={px} />}
             <SelectionLayer boxes={boxes} handles={handles} marquee={marquee} px={px} />
+            <CellTip root={root} at={hover} px={px} />
             {(drag?.kind === "move" || drag?.kind === "resize") && (
               <SnapLines guides={drag.guides} component={component} px={px} />
             )}

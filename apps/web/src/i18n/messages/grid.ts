@@ -23,6 +23,8 @@ export const gridMessages = defineMessages(
     "cell.title": "Клетка {name}",
     "cell.label": "Метка",
     "cell.terrain": "Тип местности",
+    "cell.snap": "К клеткам",
+    "cell.snapHint": "Перемещённые узлы встают в центр клетки",
   },
   {
     "terrain.title": "Terrain",
@@ -45,5 +47,7 @@ export const gridMessages = defineMessages(
     "cell.title": "Cell {name}",
     "cell.label": "Label",
     "cell.terrain": "Terrain type",
+    "cell.snap": "To cells",
+    "cell.snapHint": "Moved nodes land on the centre of a cell",
   },
 );

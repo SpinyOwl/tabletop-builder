@@ -1,5 +1,6 @@
 import {
   cellAt,
+  cellCenter,
   cellKey,
   cellNeighbours,
   nodePivot,
@@ -28,17 +29,30 @@ export interface GridHit {
   cell: Cell;
 }
 
+const rotation = (t: GridNode["transform"], sign: 1 | -1) => {
+  const a = (sign * t.rotate * Math.PI) / 180;
+  return (x: number, y: number): Pt => ({
+    x: x * Math.cos(a) - y * Math.sin(a),
+    y: x * Math.sin(a) + y * Math.cos(a),
+  });
+};
+
 /** Component point → the grid's own coordinates (group rotation ignored, as elsewhere in the editor). */
 export function gridLocal(root: GroupNode, grid: GridNode, p: Pt): Pt {
   const o = ancestorOffset(root, grid.id);
   const t = grid.transform;
   const pivot = nodePivot(grid);
-  const x = p.x - o.x - t.x - pivot.x;
-  const y = p.y - o.y - t.y - pivot.y;
-  const a = (-t.rotate * Math.PI) / 180;
-  const rx = x * Math.cos(a) - y * Math.sin(a);
-  const ry = x * Math.sin(a) + y * Math.cos(a);
-  return { x: rx / t.scaleX + pivot.x, y: ry / t.scaleY + pivot.y };
+  const r = rotation(t, -1)(p.x - o.x - t.x - pivot.x, p.y - o.y - t.y - pivot.y);
+  return { x: r.x / t.scaleX + pivot.x, y: r.y / t.scaleY + pivot.y };
+}
+
+/** The grid's own point → component coordinates; inverse of gridLocal. */
+export function gridToComponent(root: GroupNode, grid: GridNode, p: Pt): Pt {
+  const o = ancestorOffset(root, grid.id);
+  const t = grid.transform;
+  const pivot = nodePivot(grid);
+  const r = rotation(t, 1)((p.x - pivot.x) * t.scaleX, (p.y - pivot.y) * t.scaleY);
+  return { x: r.x + pivot.x + t.x + o.x, y: r.y + pivot.y + t.y + o.y };
 }
 
 /** Visible, unlocked grids, topmost first. */
@@ -50,9 +64,10 @@ function editableGrids(root: GroupNode): GridNode[] {
   return grids.reverse();
 }
 
-/** The topmost grid cell under a component point. */
-export function gridAt(root: GroupNode, p: Pt): GridHit | undefined {
+/** The topmost grid cell under a component point, leaving out the `skip` nodes. */
+export function gridAt(root: GroupNode, p: Pt, skip: readonly string[] = []): GridHit | undefined {
   for (const grid of editableGrids(root)) {
+    if (skip.includes(grid.id)) continue;
     const cell = cellAt(grid, gridLocal(root, grid, p));
     if (cell) return { grid, cell };
   }
@@ -88,4 +103,9 @@ export function fillArea(grid: GridNode, start: Cell): Cell[] {
     }
   }
   return queue;
+}
+
+/** Centre of a grid cell in component coordinates. */
+export function cellCentreIn(root: GroupNode, hit: GridHit): Pt {
+  return gridToComponent(root, hit.grid, cellCenter(hit.grid, hit.cell));
 }

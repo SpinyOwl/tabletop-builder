@@ -13,6 +13,7 @@ import {
   type Handle,
   type Pt,
 } from "./geometry";
+import { cellSnapShift } from "../grid/snapToCells";
 import { dragPaint, isMapTool, startPaint } from "./paint";
 import { snapMove, snapResize, snapTargets, type AxisTargets, type SnapGuide } from "./snapGuides";
 
@@ -35,6 +36,8 @@ export type Drag =
   | { kind: "marquee"; start: Pt; current: Pt; additive: boolean }
   | { kind: "pan"; startScreen: Pt; pan: Pt }
   | { kind: "paint"; gridId: string; last: string };
+
+type MoveDrag = Extract<Drag, { kind: "move" }>;
 
 /** Everything the pointer gestures read or change. */
 export interface PointerContext {
@@ -181,11 +184,36 @@ const snappedAxes = (guides: SnapGuide[]) => ({
   y: guides.some((g) => g.axis === "y"),
 });
 
+/** Moves the dragged nodes by exactly (dx, dy) from where the drag began. */
+function moveExactly(ctx: PointerContext, drag: MoveDrag, dx: number, dy: number) {
+  ctx.update((d) => {
+    const r = withRoot(ctx, d);
+    for (const [id, o] of drag.orig) {
+      const n = findNode(r, id);
+      if (!n) continue;
+      n.transform.x = o.x + dx;
+      n.transform.y = o.y + dy;
+    }
+  });
+}
+
+/** With "snap to cells" on, puts the moved box's centre on a map cell; false when none is beneath. */
+function snapToCell(ctx: PointerContext, drag: MoveDrag, moved: Box, delta: Pt): boolean {
+  const shift = ctx.editor.snapToCells
+    ? cellSnapShift(ctx.root, moved, [...drag.orig.keys()])
+    : undefined;
+  if (!shift) return false;
+  ctx.setDrag({ ...drag, moved: true, guides: [] });
+  moveExactly(ctx, drag, delta.x + shift.x, delta.y + shift.y);
+  return true;
+}
+
 function dragMove(ctx: PointerContext, drag: Extract<Drag, { kind: "move" }>, e: PointerInput) {
   const dx = e.p.x - drag.start.x;
   const dy = e.p.y - drag.start.y;
   if (!drag.moved && Math.hypot(dx, dy) * ctx.editor.zoom < DRAG_THRESHOLD_PX) return;
   const moved = drag.box && { ...drag.box, x: drag.box.x + dx, y: drag.box.y + dy };
+  if (moved && !e.altKey && snapToCell(ctx, drag, moved, { x: dx, y: dy })) return;
   const smart =
     moved && !e.altKey ? snapMove(moved, drag.targets, SNAP_PX / ctx.editor.zoom) : undefined;
   const guides = smart?.guides ?? [];

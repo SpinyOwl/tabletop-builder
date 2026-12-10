@@ -24,6 +24,8 @@ export interface EditorState {
   showGuides: boolean;
   /** Terrain id the map brush paints with, "off" to remove cells, "" for the first terrain. */
   brush: string;
+  /** Moved nodes land on the centre of the map cell beneath them. */
+  snapToCells: boolean;
   /** The map cell edited in the inspector, picked with the label tool. */
   activeCell: ActiveCell | null;
   select(ids: string[]): void;
@@ -35,6 +37,7 @@ export interface EditorState {
   setSnap(step: number): void;
   setShowGuides(v: boolean): void;
   setBrush(brush: string): void;
+  setSnapToCells(v: boolean): void;
   setActiveCell(cell: ActiveCell | null): void;
   reset(): void;
 }
@@ -52,6 +55,7 @@ const initial = {
   snap: 0.5,
   showGuides: true,
   brush: "",
+  snapToCells: false,
   activeCell: null as ActiveCell | null,
 };
 
@@ -77,6 +81,7 @@ export const useEditor = create<EditorState>()((set) => ({
   setSnap: (snap) => set({ snap }),
   setShowGuides: (showGuides) => set({ showGuides }),
   setBrush: (brush) => set({ brush }),
+  setSnapToCells: (snapToCells) => set({ snapToCells }),
   setActiveCell: (activeCell) => set({ activeCell }),
   reset: () => set({ ...initial }),
 }));
