@@ -67,3 +67,17 @@ test("the HTML samples preset draws its decks with the HTML engine", async ({ pa
   // Glyphs drawn by Takumi arrive as <use> references inside the card faces.
   await expect(page.locator(".deck-card svg use").first()).toBeAttached({ timeout: 15_000 });
 });
+
+test("a click on the markup preview shows the clicked tag in the code", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Открыть демо/ }).click();
+  const sidebar = page.getByRole("complementary", { name: "Проект" });
+  await sidebar.getByRole("button", { name: "Добавить" }).click();
+  await sidebar.getByRole("menuitem", { name: "HTML-карта" }).click();
+  const editor = page.getByTestId("monaco");
+  await expect(editor.locator(".view-lines")).toContainText('class="card"');
+  const preview = page.getByRole("region", { name: "Предпросмотр" });
+  // The first glyph drawn is the title's: <h1 class="title"> on line 18.
+  await preview.locator("svg use").first().click({ force: true });
+  await expect(editor.locator(".active-line-number")).toHaveText("18");
+});

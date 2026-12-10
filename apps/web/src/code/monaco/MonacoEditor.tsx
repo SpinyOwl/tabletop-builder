@@ -14,6 +14,7 @@ export default function MonacoEditor({
   label,
   catalog,
   onChange,
+  reveal,
 }: CodeEditorProps) {
   const host = useRef<HTMLDivElement>(null);
   const instance = useRef<editor.IStandaloneCodeEditor>(null);
@@ -55,6 +56,17 @@ export default function MonacoEditor({
   }, [value]);
 
   useEffect(() => setCatalog(catalog), [catalog]);
+
+  useEffect(() => {
+    const ed = instance.current;
+    const model = ed?.getModel();
+    if (!ed || !model || !reveal) return;
+    const start = model.getPositionAt(reveal.start);
+    const end = model.getPositionAt(reveal.end);
+    ed.setSelection(monaco.Selection.fromPositions(start, end));
+    ed.revealPositionInCenter(start);
+    ed.focus();
+  }, [reveal]);
 
   return <div ref={host} className="code-monaco" data-testid="monaco" />;
 }

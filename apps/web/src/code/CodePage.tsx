@@ -1,10 +1,10 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router";
 import { fieldCatalog, type Markup, type Project, type Stylesheet } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
 import { useItemUpdate } from "../state/useItemUpdate";
 import { useOpenProject } from "../state/useOpenProject";
-import { CodeEditor } from "./CodeEditor";
+import { CodeEditor, type SourceReveal } from "./CodeEditor";
 import { MarkupPreview } from "./MarkupPreview";
 
 export type CodeKind = "markup" | "stylesheet";
@@ -19,6 +19,12 @@ function findSource(project: Project, kind: CodeKind, id: string) {
 
 const textOf = (item: Markup | Stylesheet) => ("html" in item ? item.html : item.css);
 
+/** The opening tag that starts at `start`, as far as its closing ">". */
+function openingTag(html: string, start: number): SourceReveal {
+  const close = html.indexOf(">", start);
+  return { start, end: close < 0 ? start : close + 1 };
+}
+
 interface CodeViewProps {
   kind: CodeKind;
   item: Markup | Stylesheet;
@@ -29,6 +35,7 @@ function CodeView({ kind, item, project }: CodeViewProps) {
   const { t } = useI18n();
   const catalog = useMemo(() => fieldCatalog(project), [project]);
   const update = useItemUpdate(LIST[kind], item.id);
+  const [reveal, setReveal] = useState<SourceReveal>();
   const change = (text: string) =>
     update((x) => {
       if ("html" in x) x.html = text;
@@ -42,8 +49,15 @@ function CodeView({ kind, item, project }: CodeViewProps) {
         value={textOf(item)}
         catalog={catalog}
         onChange={change}
+        reveal={reveal}
       />
-      {"html" in item && <MarkupPreview project={project} markup={item} />}
+      {"html" in item && (
+        <MarkupPreview
+          project={project}
+          markup={item}
+          onLocate={(offset) => setReveal(openingTag(item.html, offset))}
+        />
+      )}
     </div>
   );
 }

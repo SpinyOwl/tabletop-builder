@@ -3,6 +3,7 @@ import { defineMessages } from "../locale";
 export const codeMessages = defineMessages(
   {
     "code.preview": "Предпросмотр",
+    "code.previewJump": "Щелчок по элементу показывает его тег в коде",
     "code.problems": "Проблемы разметки",
     "code.unused": "Эту разметку пока не рисует ни один компонент.",
     "code.issue.droppedTag": "Тег удалён:",
@@ -19,6 +20,7 @@ export const codeMessages = defineMessages(
   },
   {
     "code.preview": "Preview",
+    "code.previewJump": "Click an element to show its tag in the code",
     "code.problems": "Markup problems",
     "code.unused": "No component draws this markup yet.",
     "code.issue.droppedTag": "Tag removed:",
