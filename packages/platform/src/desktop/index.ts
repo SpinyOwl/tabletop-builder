@@ -16,7 +16,7 @@ export function createDesktopPlatform(api: DesktopApi = tauriApi): Platform {
     kind: "desktop",
     capabilities: {
       watch: true,
-      systemFonts: false,
+      systemFonts: true,
       folders: true,
       saveInPlace: true,
       projectsInFolders: true,
@@ -38,8 +38,12 @@ export function createDesktopPlatform(api: DesktopApi = tauriApi): Platform {
     files: createDesktopFiles(api),
     folders: createDesktopFolders(api),
     fonts: {
-      async listSystemFonts() {
-        return [];
+      listSystemFonts: () => api.fonts.families(),
+      async loadSystemFont(face) {
+        const postscriptName = await api.fonts.nearest(face);
+        return postscriptName
+          ? { postscriptName, bytes: await api.fonts.file(postscriptName) }
+          : undefined;
       },
     },
     dialogs: {

@@ -122,8 +122,27 @@ export interface OpenRequests {
   subscribe(listener: (request: OpenRequest) => void): () => void;
 }
 
+/** A face of an installed font, as export asks for it. */
+export interface FontFace {
+  family: string;
+  weight: number;
+  italic: boolean;
+}
+
+/** The file of an installed face. */
+export interface SystemFontFile {
+  bytes: Uint8Array;
+  /** Picks the face when `bytes` is a collection (.ttc). */
+  postscriptName: string;
+}
+
 export interface FontProvider {
   listSystemFonts(): Promise<string[]>;
+  /**
+   * The file of the installed face nearest to `face`, so export can draw its
+   * text as curves. Present where the platform can read system font files.
+   */
+  loadSystemFont?(face: FontFace): Promise<SystemFontFile | undefined>;
 }
 
 export interface Dialogs {

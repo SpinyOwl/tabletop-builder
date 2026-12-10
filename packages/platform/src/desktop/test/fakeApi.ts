@@ -52,6 +52,17 @@ export function fakeDesktopApi(files = new Map<string, Uint8Array>()) {
         return true;
       },
     },
+    fonts: {
+      async families() {
+        return ["Georgia", "Segoe UI"];
+      },
+      async nearest(face) {
+        return face.family === "Georgia" ? (face.weight >= 600 ? "Georgia-Bold" : "Georgia") : null;
+      },
+      async file(postscriptName) {
+        return new TextEncoder().encode(postscriptName);
+      },
+    },
     opens: {
       async take() {
         const taken = queued;
