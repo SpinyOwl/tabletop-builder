@@ -6,6 +6,8 @@ import type { ComponentPreset } from "./components";
 import { ACCENT, background, text } from "./presetNodes";
 
 const BLEED = 2;
+/** Hex points grow by bleed / cos 30° (~1.15 × bleed): the fill reaches a bit past the bleed box. */
+const FILL_REACH = BLEED * 1.2;
 const WOUNDED = "#8a2a22";
 
 /** One token preset: its trim size and outline. */
@@ -72,7 +74,7 @@ function tokenSide(spec: TokenSpec, fill: string, name: string, extra: Node[] = 
     align: "center",
     valign: "middle",
   });
-  return createGroup([background(w, h, fill, BLEED), ring, label, ...extra], name);
+  return createGroup([background(w, h, fill, FILL_REACH), ring, label, ...extra], name);
 }
 
 function buildToken(spec: TokenSpec, back?: GroupNode): Component {
