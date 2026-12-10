@@ -27,7 +27,8 @@ function pageArts<T>(
   return page.sheet.placements.map((p, i) => {
     const card = cards[p.item]!;
     const ctx = cardContext({ ...base, idPrefix: `${prefix}c${i}_` }, card.scope);
-    if (page.side === "front") return draw(card.component, "face", ctx);
+    if (page.side === "front")
+      return draw(card.component, "face", { ...ctx, mechanics: card.mechanics });
     return card.back && draw(card.back.component, card.back.side, ctx);
   });
 }
