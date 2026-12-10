@@ -11,6 +11,7 @@ A `.ttb` file is a zip archive (`application/vnd.tabletop-builder+zip`) of exact
 - Assets listed but absent are reported as `missing`; the project still opens. On import the app also checks every asset against its SHA-256 (`corruptAssets`); a damaged one is skipped and reported as missing.
 - Importing a project whose `id` already exists in the library creates a copy with a new id and the name `<name> (2)`.
 - File name on export: `safeFileName(project.name)` plus `.ttb`.
+- The desktop app registers the `.ttb` extension. Opening one there unpacks it into a project folder (next to the file by default, never into a folder that already holds files) and opens that folder; the `.ttb` itself stays unchanged.
 - The app records itself as `generator` (`Tabletop Builder` and the app version).
 
 ## Project folder

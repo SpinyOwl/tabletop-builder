@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Lets Linux file managers recognise .ttb files and open them with the app. -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/vnd.tabletop-builder+zip">
+    <comment>Tabletop Builder project</comment>
+    <sub-class-of type="application/zip"/>
+    <glob pattern="*.ttb"/>
+  </mime-type>
+</mime-info>
