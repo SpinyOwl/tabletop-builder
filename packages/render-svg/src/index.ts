@@ -3,6 +3,7 @@ export * from "./context";
 export * from "./text";
 export * from "./shapes";
 export * from "./render";
+export * from "./card";
 
 import { num } from "./el";
 

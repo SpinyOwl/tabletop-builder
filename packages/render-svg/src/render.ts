@@ -4,6 +4,7 @@ import { effectFilter } from "./effects";
 import { h, num, type SvgEl } from "./el";
 import { NODE_RENDERERS } from "./render-nodes";
 import { renderTextOnPath, textPathOf } from "./render-text-path";
+import { withBoundProps } from "./boundProps";
 import { Defs, isIncluded, boundString, transformAttr, type RenderState } from "./state";
 
 export { isIncluded } from "./state";
@@ -98,13 +99,14 @@ function filterFor(node: Node, s: RenderState, idSuffix?: string): string | unde
 
 /** Renders one node with its transform, effects and data-node-id for hit testing. */
 export function renderNode(
-  node: Node,
+  designed: Node,
   s: RenderState,
   idSuffix?: string,
   force = false,
 ): SvgEl | null {
-  if (!force && !isIncluded(node, s.ctx)) return null;
-  if (isHiddenByData(node, s)) return null;
+  if (!force && !isIncluded(designed, s.ctx)) return null;
+  if (isHiddenByData(designed, s)) return null;
+  const node = withBoundProps(designed, s.ctx);
   const shape = renderShape(node, s);
   if (!shape) return null;
   return h(
