@@ -18,15 +18,21 @@ export const HANDLES: Handle[] = ["nw", "n", "ne", "e", "se", "s", "sw", "w"];
 
 const MIN_SIZE = 0.5;
 
+type BoxNode = Extract<Node, { type: "rect" | "ellipse" | "image" | "html" }>;
+
+const BOX_TYPES = new Set<Node["type"]>(["rect", "ellipse", "image", "html"]);
+/** Nodes sized by their own w and h. */
+export const isBoxNode = (n: Node): n is BoxNode => BOX_TYPES.has(n.type);
+
 /** Local size fields of a resizable node. */
 export function sizeOf(n: Node): { w: number; h: number } | undefined {
-  if (n.type === "rect" || n.type === "ellipse" || n.type === "image") return { w: n.w, h: n.h };
+  if (isBoxNode(n)) return { w: n.w, h: n.h };
   if (n.type === "text") return { w: n.box.w, h: n.box.h };
   return undefined;
 }
 
 export function applySize(n: Node, w: number, h: number): void {
-  if (n.type === "rect" || n.type === "ellipse" || n.type === "image") {
+  if (isBoxNode(n)) {
     n.w = w;
     n.h = h;
   } else if (n.type === "text") {

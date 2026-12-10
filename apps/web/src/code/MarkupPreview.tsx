@@ -7,26 +7,14 @@ import {
   type Markup,
   type Project,
 } from "@ttb/core";
-import type { HtmlBlockIssue } from "@ttb/render-html";
 import { h, renderComponentSvg, type SvgEl } from "@ttb/render-svg";
 import { PreviewRowChip } from "../editor/preview/PreviewRowChip";
 import { usePreviewCard } from "../editor/preview/usePreviewCard";
 import { toReact } from "../editor/toReact";
 import { useRenderContext } from "../editor/useRenderContext";
+import { HtmlIssueList } from "../html/HtmlIssueList";
 import { useHtmlBlocks } from "../html/useHtmlBlocks";
 import { useI18n } from "../i18n/useI18n";
-import type { MessageKey } from "../i18n/messages";
-
-const ISSUE_TEXT: Record<HtmlBlockIssue["issue"]["kind"], MessageKey> = {
-  droppedTag: "code.issue.droppedTag",
-  droppedAttribute: "code.issue.droppedAttribute",
-  externalResource: "code.issue.externalResource",
-  missingStylesheet: "code.issue.missingStylesheet",
-  missingAsset: "code.issue.missingAsset",
-  missingMarkup: "code.issue.missingMarkup",
-  overflow: "code.issue.overflow",
-  engineError: "code.issue.engineError",
-};
 
 /** Trim and safe-area lines over a rendered side (viewBox in mm, origin at the trim). */
 function withGuides(svg: SvgEl, c: Component): SvgEl {
@@ -57,21 +45,6 @@ function htmlNodeIds(component: Component, markupId: string): string[] {
   return ids;
 }
 
-function IssueList({ issues }: { issues: HtmlBlockIssue[] }) {
-  const { t } = useI18n();
-  if (!issues.length) return null;
-  return (
-    <ul className="markup-issues" aria-label={t("code.problems")}>
-      {issues.map(({ issue }) => (
-        <li key={`${issue.kind}|${issue.detail}`}>
-          {t(ISSUE_TEXT[issue.kind])}
-          {issue.detail && <code>{issue.detail}</code>}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 function CardPreview({ project, component, markup }: PreviewProps & { component: Component }) {
   const { t } = useI18n();
   const preview = usePreviewCard(project, component, useRenderContext(project, "mp"));
@@ -91,7 +64,7 @@ function CardPreview({ project, component, markup }: PreviewProps & { component:
         <PreviewRowChip project={project} preview={preview} />
       </header>
       <div className="markup-preview-card">{toReact(svg)}</div>
-      <IssueList issues={issues} />
+      <HtmlIssueList issues={issues} />
     </section>
   );
 }
