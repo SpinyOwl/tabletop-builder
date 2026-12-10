@@ -80,6 +80,7 @@ export function createWebPlatform(): Platform {
       systemFonts: "queryLocalFonts" in globalThis,
       folders: picker !== undefined,
       saveInPlace: "showSaveFilePicker" in globalThis,
+      projectsInFolders: false,
     },
     projects: store,
     assets: createWebAssets(store.assets),

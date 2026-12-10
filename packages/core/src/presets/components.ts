@@ -1,7 +1,8 @@
 import type { Component, ComponentKind } from "../model/component";
 import { createComponent, createGroup, createNode } from "../model/factory";
-import type { Node, TextStyle } from "../model/node";
-import { parseRichText } from "../model/richtext";
+import type { Node } from "../model/node";
+import { ACCENT, INK, PAPER, T, background, text } from "./presetNodes";
+import { TOKEN_PRESETS } from "./tokens";
 
 /** Component presets offered when adding a component. */
 export interface ComponentPreset {
@@ -9,54 +10,6 @@ export interface ComponentPreset {
   kind: ComponentKind;
   name: { ru: string; en: string };
   build(): Component;
-}
-
-const T = (x: number, y: number, rotate = 0) => ({ x, y, rotate, scaleX: 1, scaleY: 1 });
-
-const INK = "#1b1b1f";
-const ACCENT = "#34588c";
-const PAPER = "#f4efe4";
-
-/** Text frame position and size in mm: x, y, width, height. */
-type Frame = readonly [x: number, y: number, w: number, h: number];
-
-function text(
-  name: string,
-  markup: string,
-  [x, y, w, h]: Frame,
-  style: Partial<TextStyle> = {},
-  fit: "none" | "shrink" | "grow" = "shrink",
-): Node {
-  return createNode({
-    type: "text",
-    name,
-    transform: T(x, y),
-    box: { w, h, fit },
-    content: parseRichText(markup),
-    textStyle: {
-      font: "Noto Sans",
-      size: 3.2,
-      weight: 400,
-      fill: INK,
-      align: "start",
-      valign: "top",
-      lineHeight: 1.25,
-      letterSpacing: 0,
-      ...style,
-    },
-  });
-}
-
-/** Background covering trim + bleed. */
-function background(w: number, h: number, fill: string, bleed = 3): Node {
-  return createNode({
-    type: "rect",
-    name: "Background",
-    transform: T(-bleed, -bleed),
-    w: w + 2 * bleed,
-    h: h + 2 * bleed,
-    style: { fill },
-  });
 }
 
 function artSlot(x: number, y: number, w: number, h: number, radius = 1.5): Node {
@@ -286,47 +239,7 @@ export const COMPONENT_PRESETS: readonly ComponentPreset[] = [
         4,
       ),
   },
-  {
-    id: "token",
-    kind: "token",
-    name: { ru: "Круглый жетон", en: "Round token" },
-    build: () =>
-      createComponent("token", {
-        name: "Token",
-        width: 25,
-        height: 25,
-        radius: 12.5,
-        bleed: 2,
-        face: createGroup(
-          [
-            createNode({
-              type: "ellipse",
-              name: "Disc",
-              transform: T(-2, -2),
-              w: 29,
-              h: 29,
-              style: { fill: ACCENT },
-            }),
-            createNode({
-              type: "ellipse",
-              name: "Ring",
-              transform: T(2, 2),
-              w: 21,
-              h: 21,
-              style: { stroke: "#fff", strokeWidth: 0.6 },
-            }),
-            text(
-              "Icon",
-              ":star:",
-              [5, 5, 15, 15],
-              { size: 12, fill: "#fff", align: "center", valign: "middle" },
-              "none",
-            ),
-          ],
-          "Face",
-        ),
-      }),
-  },
+  ...TOKEN_PRESETS,
   {
     id: "character",
     kind: "character",
