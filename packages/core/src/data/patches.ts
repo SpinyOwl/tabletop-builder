@@ -1,6 +1,7 @@
 import type { Component } from "../model/component";
 import type { Node, NodePatch } from "../model/node";
 import { findNode } from "../model/tree";
+import { applyStructure, diffStructure, isStructuralKey } from "./structure";
 
 /** Deep copy of plain JSON data (documents hold no functions, dates or cycles). */
 export function cloneJson<T>(value: T): T {
@@ -22,13 +23,15 @@ function setPath(target: Record<string, unknown>, path: string, value: unknown):
 
 function patchNode(node: Node, patch: NodePatch): void {
   for (const [path, value] of Object.entries(patch)) {
+    if (isStructuralKey(path)) continue;
     setPath(node as unknown as Record<string, unknown>, path, value);
   }
 }
 
 /**
- * Applies node patches (node id → property path → value) to a copy of the
- * component's sides. Patches for nodes that no longer exist are skipped.
+ * Applies node patches (node id → property path → value, plus the structural
+ * `$node`/`$at`/`$deleted` keys) to a copy of the component's sides.
+ * Property patches for nodes that no longer exist are skipped.
  */
 export function withPatches(
   component: Component,
@@ -36,6 +39,7 @@ export function withPatches(
 ): Component {
   if (Object.keys(patches).length === 0) return component;
   const out = cloneJson(component);
+  applyStructure(out, patches);
   for (const [id, patch] of Object.entries(patches)) {
     const node = findNode(out.face, id) ?? (out.back && findNode(out.back, id));
     if (node) patchNode(node, patch);
@@ -68,8 +72,9 @@ export function nodePatch(template: Node, edited: Node): NodePatch {
 }
 
 /**
- * The patches that turn the template into the edited copy, for nodes both
- * have (node id → property path → value); the inverse of withPatches.
+ * The patches that turn the template into the edited copy: changed
+ * properties of nodes both have, plus added, moved and deleted layers;
+ * the inverse of withPatches.
  */
 export function diffPatches(template: Component, edited: Component): Record<string, NodePatch> {
   const out: Record<string, NodePatch> = {};
@@ -84,5 +89,6 @@ export function diffPatches(template: Component, edited: Component): Record<stri
   };
   visit(edited.face);
   if (edited.back) visit(edited.back);
+  diffStructure(template, edited, out);
   return out;
 }

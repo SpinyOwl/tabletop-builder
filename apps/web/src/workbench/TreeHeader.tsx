@@ -10,6 +10,7 @@ import { exportProjectFile } from "../state/files";
 import { Icon } from "../ui/Icon";
 import { MenuButton } from "../ui/MenuButton";
 import { LanguagesDialog } from "./LanguagesDialog";
+import { TRANSLATIONS_TAB } from "./tabs";
 
 function IconButton({
   icon,
@@ -76,6 +77,10 @@ export function TreeHeader({
           {
             label: t("tree.languages"),
             run: () => setDialog(<LanguagesDialog onClose={() => setDialog(null)} />),
+          },
+          {
+            label: t("translations.title"),
+            run: () => navigate(`/p/${project.id}/${TRANSLATIONS_TAB}`),
           },
           { label: t("library.export"), run: () => exportProjectFile(platform, project) },
         ]}

@@ -39,7 +39,10 @@ export function addColumn(table: Table, name: string, type: ColumnType = "text")
 }
 
 /** Per-language values of a cell; a plain value counts as `plainLocale` text. */
-function languageValues(cell: Localized | undefined, plainLocale: string): Record<string, Scalar> {
+export function languageValues(
+  cell: Localized | undefined,
+  plainLocale: string,
+): Record<string, Scalar> {
   if (cell !== null && typeof cell === "object") return cell;
   return cell === undefined || cell === null || cell === "" ? {} : { [plainLocale]: cell };
 }

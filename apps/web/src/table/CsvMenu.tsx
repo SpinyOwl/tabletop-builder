@@ -5,11 +5,10 @@ import { useI18n } from "../i18n/useI18n";
 import { usePlatform } from "../platform/context";
 import { MenuButton } from "../ui/MenuButton";
 import { CsvImportDialog } from "./CsvImportDialog";
+import { pickTableFile, type TableFile } from "./tableFile";
 import { useTableUpdate } from "./useTableUpdate";
 
-const CSV = [".csv", "text/csv"];
-
-/** CSV of the whole table: download it, load a file after a preview, or follow a Google Sheet. */
+/** CSV of the whole table: download it, load a CSV or XLSX file after a preview, or follow a Google Sheet. */
 interface Props {
   project: Project;
   table: Table;
@@ -20,7 +19,7 @@ export function CsvMenu({ project, table, onLinkSheet }: Props) {
   const { t } = useI18n();
   const platform = usePlatform();
   const edit = useTableUpdate(table.id);
-  const [file, setFile] = useState<{ name: string; text: string } | null>(null);
+  const [file, setFile] = useState<TableFile | null>(null);
 
   const exportCsv = () =>
     platform.files.saveAs(
@@ -28,10 +27,7 @@ export function CsvMenu({ project, table, onLinkSheet }: Props) {
       new TextEncoder().encode(tableToCsv(table, project)),
       "text/csv",
     );
-  const pickCsv = async () => {
-    const [picked] = await platform.files.pick({ accept: CSV });
-    if (picked) setFile({ name: picked.name, text: new TextDecoder().decode(picked.data) });
-  };
+  const pickFile = async () => setFile((await pickTableFile(platform)) ?? null);
 
   return (
     <MenuButton
@@ -39,7 +35,7 @@ export function CsvMenu({ project, table, onLinkSheet }: Props) {
       label="CSV"
       items={[
         { label: t("csv.export"), run: exportCsv },
-        { label: t("csv.import"), run: pickCsv },
+        { label: t("csv.import"), run: pickFile },
         { label: t("sheet.linkMenu"), run: onLinkSheet, separated: true },
       ]}
       after={
@@ -47,13 +43,12 @@ export function CsvMenu({ project, table, onLinkSheet }: Props) {
           <CsvImportDialog
             project={project}
             table={table}
-            fileName={file.name}
-            text={file.text}
+            file={file}
             onClose={() => setFile(null)}
             onApply={(plan) => {
               edit((tb) =>
                 applyCsvImport(tb, plan, {
-                  kind: "csv",
+                  kind: file.kind,
                   fileName: file.name,
                   importedAt: new Date().toISOString(),
                 }),

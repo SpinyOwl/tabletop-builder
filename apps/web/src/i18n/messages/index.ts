@@ -9,6 +9,7 @@ import { projectMessages } from "./project";
 import { resourcesMessages } from "./resources";
 import { shellMessages } from "./shell";
 import { tableMessages } from "./table";
+import { translationsMessages } from "./translations";
 import { workbenchMessages } from "./workbench";
 
 /** Messages split by app area; each area adds its part here. */
@@ -24,6 +25,7 @@ const PARTS = [
   deckMessages,
   conditionMessages,
   printMessages,
+  translationsMessages,
 ] as const;
 
 type KeysOf<P> = P extends { ru: infer R } ? keyof R : never;

@@ -10,9 +10,10 @@ import {
 import { useI18n } from "../i18n/useI18n";
 import { usePlatform } from "../platform/context";
 import { useProjectStore } from "../state/context";
+import { pickTableFile, tableName } from "../table/tableFile";
 import type { ComponentChoice } from "./NewComponentDialog";
 
-/** Adds decks, components and tables (translations, from CSV); a new component or table opens in its tab. */
+/** Adds decks, components and tables (translations, from CSV or XLSX); a new component or table opens in its tab. */
 export function useAddResources(projectId: string) {
   const update = useStore(useProjectStore(), (s) => s.update);
   const navigate = useNavigate();
@@ -38,15 +39,15 @@ export function useAddResources(projectId: string) {
     void navigate(`/p/${projectId}/t/${id}`);
   };
 
-  /** Picks a CSV file and opens it as a new table. */
+  /** Picks a CSV or XLSX file (first sheet) and opens it as a new table. */
   const addCsvTable = async () => {
-    const [file] = await platform.files.pick({ accept: [".csv", "text/csv"] });
-    if (!file) return;
-    const text = new TextDecoder().decode(file.data);
-    const name = file.name.replace(/\.csv$/i, "");
+    const file = await pickTableFile(platform);
+    const records = file?.sheets[0]?.records;
+    if (!file || !records) return;
+    const at = new Date().toISOString();
     let id = "";
     update((d) => {
-      const table = tableFromCsv(name, file.name, text, d, new Date().toISOString());
+      const table = tableFromCsv(tableName(file.name), file, records, d, at);
       d.tables.push(table);
       id = table.id;
     });

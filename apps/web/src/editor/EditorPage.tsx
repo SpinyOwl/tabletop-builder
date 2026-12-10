@@ -75,13 +75,13 @@ function Editor({ componentId }: { componentId: string }) {
     : variantEdits.active
       ? component
       : undefined;
-  const placeImage = usePlaceImage(component);
+  const placeImage = usePlaceImage(component, edits.update);
   const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null);
-  useEditorShortcuts(store, componentId, () => void placeImage());
+  useEditorShortcuts(store, componentId, () => void placeImage(), edits.update);
 
   const insert = (nodes: Node[]) => {
     const { side, selection, select } = useEditor.getState();
-    store.getState().update((d) => {
+    edits.update((d) => {
       addNodes(getComponent(d, componentId)!, side, nodes, selection[selection.length - 1]);
     });
     select(nodes.map((n) => n.id));
@@ -90,12 +90,7 @@ function Editor({ componentId }: { componentId: string }) {
   return (
     <div className="editor">
       <Slot name="outline">
-        <LayersPanel
-          componentId={componentId}
-          onInsert={insert}
-          shown={shown}
-          edit={edits.update}
-        />
+        <LayersPanel componentId={componentId} onInsert={insert} shown={shown} edits={edits} />
       </Slot>
       <section className="stage">
         <div className="etool">
