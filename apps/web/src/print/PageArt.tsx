@@ -15,13 +15,13 @@ export interface PageArtProps {
   cutLines: boolean;
 }
 
-/** A printed page drawn as the PDF will lay it out. */
+/** A printed page drawn as the PDF will lay it out; cut lines on top when asked or when shapes are packed. */
 export function PageArt({ page, index, cards, base, cropMarks, cutLines }: PageArtProps) {
   const { t } = useI18n();
   const svg = useMemo(() => {
     const options = { cropMarks, pageIndex: index, assemblyText: assemblyText(t) };
     const art = pageSvg(page, cards, base, options);
-    if (!cutLines || page.side !== "front") return art;
+    if (!(cutLines || page.sheet.packed) || page.side !== "front") return art;
     const cuts = cutSheetSvg(sheetCuts(page.sheet, cards), page.sheet.paper);
     return { ...art, children: [...art.children, ...cuts.children] };
   }, [page, cards, base, cropMarks, cutLines, index, t]);

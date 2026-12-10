@@ -32,6 +32,11 @@ describe("sheetSvg", () => {
   it("adds crop marks when asked", () => {
     expect(toSvgString(sheetSvg(sheet, [art, art], { cropMarks: true }))).toContain("<line");
   });
+
+  it("leaves crop marks off a packed sheet: its shapes are cut along their outlines", () => {
+    const packed = { ...sheet, packed: true };
+    expect(toSvgString(sheetSvg(packed, [art, art], { cropMarks: true }))).not.toContain("<line");
+  });
 });
 
 describe("cropMarks", () => {
