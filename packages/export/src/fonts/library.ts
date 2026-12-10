@@ -1,4 +1,4 @@
-import { create, type Font } from "fontkit";
+import { createFont, type Font } from "./fontkit";
 
 /** A font file for one family, weight and style. */
 export interface FontFile {
@@ -39,7 +39,7 @@ export class FontLibrary {
   add(file: FontFile): boolean {
     let font: Font;
     try {
-      font = create(file.bytes);
+      font = createFont(file.bytes);
     } catch {
       return false;
     }

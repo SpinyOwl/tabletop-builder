@@ -1,4 +1,4 @@
-import type { Font, PathCommand } from "fontkit";
+import type { Font, PathCommand } from "./fontkit";
 import { num, type FontSpec, type TextMeasurer, type TextOutliner } from "@ttb/render-svg";
 import type { FontLibrary } from "./library";
 
