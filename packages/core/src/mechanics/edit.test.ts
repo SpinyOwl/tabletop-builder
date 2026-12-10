@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { createComponent, createGroup, createNode } from "../model/factory";
-import { isWholePart, makePart, partOf, removePart, updatePart } from "./edit";
+import {
+  clearJoint,
+  defaultJoint,
+  isWholePart,
+  makePart,
+  partOf,
+  removePart,
+  setJointType,
+  updateJoint,
+  updatePart,
+} from "./edit";
 
 function card() {
   const disc = createNode({
@@ -51,5 +61,33 @@ describe("part commands", () => {
     const id = makePart(c, ["disc"], "A");
     updatePart(c, id, { name: "Health", separate: false, outline: "disc" });
     expect(c.parts[0]).toMatchObject({ name: "Health", separate: false, outline: "disc" });
+  });
+});
+
+describe("joint commands", () => {
+  it("switches between rotate and slide, keeping the start value", () => {
+    const c = card();
+    const id = makePart(c, ["disc"], "A");
+    updateJoint(c, id, { start: "{{Health}}", min: 0, max: 90 });
+    expect(c.joints[0]).toMatchObject({ start: "{{Health}}", min: 0, max: 90 });
+    updateJoint(c, id, { min: undefined, max: undefined });
+    expect(c.joints[0]).not.toHaveProperty("min");
+    setJointType(c, id, "slide");
+    expect(c.joints).toMatchObject([
+      { type: "slide", part: id, to: { x: -30, y: 0 }, steps: 5, start: "{{Health}}" },
+    ]);
+    setJointType(c, id, "rotate");
+    expect(c.joints[0]).toMatchObject({ type: "rotate", pivot: { x: 30, y: 100 } });
+    clearJoint(c, id);
+    expect(c.joints).toEqual([]);
+    setJointType(c, id, "slide");
+    expect(c.joints).toHaveLength(1);
+  });
+
+  it("builds default joints", () => {
+    expect(defaultJoint("p", "rotate", { x: 1, y: 2 })).toMatchObject({
+      pivot: { x: 1, y: 2 },
+      steps: 12,
+    });
   });
 });
