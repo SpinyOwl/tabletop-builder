@@ -2,8 +2,8 @@ import {
   flatPageSvg,
   imposeSheets,
   printPages,
-    const options = { cropMarks: profile.cropMarks, pageIndex, ...draw };
-    pages.push({ svg: await flatPageSvg(page, cards, base, options), paper: page.sheet.paper });
+  withParts,
+  type AssemblyText,
   type ExportSet,
   type Rasterizer,
 } from "@ttb/export";
@@ -51,13 +51,8 @@ export async function printPdf(
   const { sheets, unfit } = imposeSheets(sizes, profile);
   const pages: PdfPage[] = [];
   for (const [pageIndex, page] of printPages(sheets, profile.duplex).entries()) {
-<<<<<<< HEAD
-    const options = { cropMarks: profile.cropMarks, pageIndex, rasterize };
-    pages.push({ svg: await flatPageSvg(page, cards, base, options), paper: page.sheet.paper });
-=======
     const options = { cropMarks: profile.cropMarks, pageIndex, ...draw };
-    pages.push({ svg: await flatPageSvg(page, set.cards, base, options), paper: page.sheet.paper });
->>>>>>> feat/play-entry
+    pages.push({ svg: await flatPageSvg(page, cards, base, options), paper: page.sheet.paper });
   }
   return { bytes: await pdfBytes(pages), unfit: unfit.length };
 }
