@@ -3,6 +3,11 @@ import { defineMessages } from "../locale";
 export const shellMessages = defineMessages(
   {
     "app.title": "Tabletop Builder",
+    "app.offlineReady": "Приложение сохранено: теперь работает и без интернета.",
+    "app.updateReady": "Есть новая версия приложения.",
+    "app.update": "Обновить",
+    "app.later": "Позже",
+    "app.ok": "Понятно",
     "app.tagline": "Редактор ассетов для настольных игр: колоды, карты персонажей, поля и жетоны.",
     "theme.auto": "Авто",
     "theme.light": "Светлая",
@@ -30,6 +35,11 @@ export const shellMessages = defineMessages(
   },
   {
     "app.title": "Tabletop Builder",
+    "app.offlineReady": "The app is saved: it now works without internet too.",
+    "app.updateReady": "A new version of the app is available.",
+    "app.update": "Reload",
+    "app.later": "Later",
+    "app.ok": "Got it",
     "app.tagline": "An asset editor for tabletop games: decks, character cards, boards and tokens.",
     "theme.auto": "Auto",
     "theme.light": "Light",
