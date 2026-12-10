@@ -1,11 +1,10 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Languages } from "lucide-react";
 import { applyTranslationCsv, translationCsv, type Project, type Table } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
 import { usePlatform } from "../platform/context";
 import { Toast } from "../ui/Toast";
-import { Icon } from "../ui/Icon";
-import { useDismiss } from "../ui/useDismiss";
+import { MenuButton } from "../ui/MenuButton";
 import { useTableUpdate } from "./useTableUpdate";
 
 interface Props {
@@ -23,9 +22,6 @@ export function TranslationMenu({ project, table, target }: Props) {
   const platform = usePlatform();
   const [note, setNote] = useState<string | null>(null);
   const edit = useTableUpdate(table.id);
-  const [open, setOpen] = useState(false);
-  const root = useRef<HTMLDivElement>(null);
-  useDismiss(root, open, () => setOpen(false));
   const source = project.defaultLocale;
   if (target === source || !table.columns.some((c) => c.translatable)) return null;
   const code = target.toUpperCase();
@@ -46,39 +42,15 @@ export function TranslationMenu({ project, table, target }: Props) {
       t("table.translationImported", { written: result.written, unknown: result.unknownRows }),
     );
   };
-  const item = (label: string, run: () => unknown) => (
-    <button
-      type="button"
-      role="menuitem"
-      className="menu-item"
-      onClick={() => {
-        setOpen(false);
-        void run();
-      }}
-    >
-      {label}
-    </button>
-  );
-
   return (
-    <div className="menu-root" ref={root}>
-      <button
-        type="button"
-        className="btn small"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
-      >
-        <Icon of={Languages} size={14} />
-        {t("table.translation", { code })}
-      </button>
-      {open && (
-        <div className="menu" role="menu" aria-label={t("table.translation", { code })}>
-          {item(t("table.exportTranslation", { code }), exportCsv)}
-          {item(t("table.importTranslation", { code }), importCsv)}
-        </div>
-      )}
-      {note && <Toast message={note} onDone={() => setNote(null)} />}
-    </div>
+    <MenuButton
+      icon={Languages}
+      label={t("table.translation", { code })}
+      items={[
+        { label: t("table.exportTranslation", { code }), run: exportCsv },
+        { label: t("table.importTranslation", { code }), run: importCsv },
+      ]}
+      after={note && <Toast message={note} onDone={() => setNote(null)} />}
+    />
   );
 }
