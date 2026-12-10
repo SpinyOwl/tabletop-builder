@@ -26,9 +26,11 @@ function RunStatus({ state }: { state: RunState }) {
     return <span className="note-error">{t("print.failed", { message: state.message })}</span>;
   }
   const fonts = state.missingFonts.join(", ");
+  const warn = fonts || state.htmlProblems > 0;
   return (
-    <span className={fonts ? "note-warn" : "muted"} role="status">
+    <span className={warn ? "note-warn" : "muted"} role="status">
       {fonts ? t("print.missingFonts", { fonts }) : t("print.saved", { file: state.file })}
+      {state.htmlProblems > 0 && ` ${t("print.htmlProblems", { n: state.htmlProblems })}`}
     </span>
   );
 }

@@ -56,6 +56,22 @@ describe("workbench", () => {
     expect(await within(tree).findAllByRole("treeitem", { name: /^Колода 2/ })).not.toHaveLength(0);
   });
 
+  it("adds an HTML card and opens its markup, and adds a stylesheet", async () => {
+    const { sidebar, router } = await openWorkbench();
+    const add = (name: string) => {
+      fireEvent.click(within(sidebar).getByRole("button", { name: "Добавить" }));
+      fireEvent.click(within(sidebar).getByRole("menuitem", { name }));
+    };
+    add("HTML-карта");
+    expect(router.state.location.pathname).toMatch(/\/m\/mk_/);
+    expect(await screen.findByLabelText("Исходный код: HTML-карта")).toBeTruthy();
+    const tree = within(sidebar).getByRole("tree", { name: "Проект" });
+    expect(within(tree).getAllByRole("treeitem", { name: "HTML-карта" })).not.toHaveLength(0);
+    add("Стили CSS");
+    expect(router.state.location.pathname).toMatch(/\/s\/css_/);
+    expect(await screen.findByLabelText("Исходный код: Стили")).toBeTruthy();
+  });
+
   it("opens a resource category's tab from the tree", async () => {
     const { sidebar, router, project } = await openWorkbench();
     const icons = within(sidebar).getByRole("treeitem", { name: /^Иконки/ });

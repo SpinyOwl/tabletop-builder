@@ -147,6 +147,16 @@ export interface RepeatNode extends NodeBase {
   spacing: number;
   child: Node;
 }
+/** A block drawn from HTML/CSS markup (a Markup resource) by the HTML engine. */
+export interface HtmlNode extends NodeBase {
+  type: "html";
+  w: number;
+  h: number;
+  /** Markup resource id; absent = empty block. */
+  markup?: Id | undefined;
+  /** CSS custom properties set on the block root: "--accent" → "{{Color}}". */
+  vars: Record<string, string>;
+}
 export interface DielineNode extends NodeBase {
   type: "dieline";
   d: string;
@@ -163,6 +173,7 @@ export type Node =
   | GearNode
   | GridNode
   | RepeatNode
+  | HtmlNode
   | DielineNode;
 export type NodeType = Node["type"];
 
@@ -227,6 +238,14 @@ export const NodeSchema: z.ZodType<Node> = z.lazy(() =>
       layout: z.enum(["row", "column", "arc"]).default("row"),
       spacing: MmSchema.default(1),
       child: NodeSchema,
+    }),
+    z.object({
+      ...base,
+      type: z.literal("html"),
+      w: MmSchema.positive(),
+      h: MmSchema.positive(),
+      markup: IdSchema.optional(),
+      vars: z.record(z.string().regex(/^--[\w-]+$/), z.string()).default({}),
     }),
     z.object({
       ...base,
