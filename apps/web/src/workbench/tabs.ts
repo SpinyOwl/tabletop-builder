@@ -45,8 +45,15 @@ type Translate = (key: MessageKey) => string;
 /** Path of the Translations tab (every project text, S13). */
 export const TRANSLATIONS_TAB = "translations";
 
-/** Path prefix of the kinds edited one resource per tab: "c/<id>", "t/<id>", "d/<id>", "p/<id>". */
-const EDITOR_PREFIXES = { component: "c", table: "t", deck: "d", printProfile: "p" } as const;
+/** Path prefix of the kinds edited one resource per tab: "c/<id>", "t/<id>", "m/<id>"… */
+const EDITOR_PREFIXES = {
+  component: "c",
+  table: "t",
+  deck: "d",
+  printProfile: "p",
+  markup: "m",
+  stylesheet: "s",
+} as const;
 type EditedKind = keyof typeof EDITOR_PREFIXES;
 
 const PREFIX_KINDS = new Map<string, EditedKind>(
@@ -65,6 +72,8 @@ function editedList(project: Project, kind: EditedKind): readonly { id: string; 
   if (kind === "table") return project.tables;
   if (kind === "deck") return project.decks;
   if (kind === "printProfile") return project.printProfiles;
+  if (kind === "markup") return project.markups;
+  if (kind === "stylesheet") return project.stylesheets;
   return project.components;
 }
 

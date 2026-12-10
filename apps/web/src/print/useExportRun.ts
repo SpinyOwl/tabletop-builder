@@ -7,7 +7,7 @@ import type { ExportFormat } from "../export/runExport";
 export type RunState =
   | { kind: "idle" }
   | { kind: "running" }
-  | { kind: "done"; file: string; missingFonts: string[] }
+  | { kind: "done"; file: string; missingFonts: string[]; htmlProblems: number }
   | { kind: "failed"; message: string };
 
 /** File name of an export: the deck's, component's or project's name. */
@@ -41,7 +41,12 @@ export function useExportRun(project: Project, profile: PrintProfile, target: Ex
       const result = await runExport(job, platform.assets);
       const file = result.download;
       if (file) await platform.files.saveAs(file.name, file.bytes, file.mime);
-      setState({ kind: "done", file: file?.name ?? "", missingFonts: result.missingFonts });
+      setState({
+        kind: "done",
+        file: file?.name ?? "",
+        missingFonts: result.missingFonts,
+        htmlProblems: result.htmlIssues.length,
+      });
     } catch (error) {
       setState({ kind: "failed", message: error instanceof Error ? error.message : String(error) });
     }

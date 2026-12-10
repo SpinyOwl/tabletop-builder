@@ -22,6 +22,7 @@ import "./styles/resources.css";
 import "./styles/table.css";
 import "./styles/deck.css";
 import "./styles/print.css";
+import "./styles/code.css";
 import "./styles/workbench.css";
 
 const root = document.getElementById("root");

@@ -1,15 +1,18 @@
 import { z } from "zod";
 import { ComponentSchema, type Component } from "./component";
 import { IdSchema, LocaleSchema, FolderIdSchema } from "./common";
+import { MarkupSchema, StylesheetSchema } from "./markup";
 import { DeckSchema, IconSchema, KeywordSchema, TableSchema, VariableSchema } from "./data";
 import { PrintProfileSchema } from "./print";
 
-export const CURRENT_SCHEMA_VERSION = 2;
+export const CURRENT_SCHEMA_VERSION = 3;
 
 /** Fixed top-level groups of the project tree, in display order. */
 export const RESOURCE_CATEGORIES = [
   "decks",
   "components",
+  "markups",
+  "stylesheets",
   "tables",
   "variables",
   "icons",
@@ -77,6 +80,10 @@ export const ProjectSchema = z.object({
   assets: z.array(AssetSchema).default([]),
   fonts: z.array(FontSchema).default([]),
   printProfiles: z.array(PrintProfileSchema).default([]),
+  /** HTML templates drawn by `html` nodes. */
+  markups: z.array(MarkupSchema).default([]),
+  /** Shared CSS files that markups link to by file name. */
+  stylesheets: z.array(StylesheetSchema).default([]),
   folders: z.array(FolderSchema).default([]),
 });
 export type Project = Omit<z.infer<typeof ProjectSchema>, "components"> & {

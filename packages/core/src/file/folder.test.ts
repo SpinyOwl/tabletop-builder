@@ -91,6 +91,35 @@ describe("project folder", () => {
     expect(projectPaths(files).sort()).toEqual(own);
   });
 
+  it("stores markups and stylesheets as plain .html and .css files", () => {
+    const { project, assets } = projectWithAsset();
+    project.folders.push({ id: "f1", category: "components", name: "Cards" });
+    project.markups.push({ id: "mk1", name: "Spell", folder: "f1", html: "<div>{{Name}}</div>\n" });
+    project.stylesheets.push({ id: "css1", name: "base", folder: undefined, css: ".a{}" });
+    const files = writeProjectFolder(project, assets, generator);
+    expect(strFromU8(files.get("markup/Spell.html")!)).toBe(
+      '<!-- ttb {"id":"mk1","folder":"f1"} -->\n<div>{{Name}}</div>\n',
+    );
+    expect(strFromU8(files.get("styles/base.css")!)).toBe('/* ttb {"id":"css1"} */\n.a{}');
+    expect(projectPaths(files)).toEqual(
+      expect.arrayContaining(["markup/Spell.html", "styles/base.css"]),
+    );
+    const back = readProjectFolder(files).project;
+    expect(back.markups).toEqual([
+      { id: "mk1", name: "Spell", folder: "f1", html: "<div>{{Name}}</div>\n" },
+    ]);
+    expect(back.stylesheets).toEqual([{ id: "css1", name: "base", css: ".a{}" }]);
+  });
+
+  it("reads markup files added by hand, without a header", () => {
+    const { project, assets } = projectWithAsset();
+    const files = writeProjectFolder(project, assets, generator);
+    files.set("markup/Token.html", strToU8("<b>{{Name}}</b>"));
+    const [markup] = readProjectFolder(files).project.markups;
+    expect(markup).toMatchObject({ name: "Token", html: "<b>{{Name}}</b>" });
+    expect(markup!.id).toMatch(/^mk/);
+  });
+
   it("rejects a folder without project.json", () => {
     expect(() => readProjectFolder(new Map())).toThrow(/project.json/);
   });
