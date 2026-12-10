@@ -29,18 +29,30 @@ export function boardCount(pages: readonly Page[]): number {
   return boards.size;
 }
 
-/** "7 стр., 1 поле", or with cards too: "9 стр., 18 карт, 1 поле". */
+/** Items on sheets packed in offset lines: the round and hex tokens. */
+export function tokenCount(pages: readonly Page[]): number {
+  return pages
+    .filter((p) => p.side === "front" && p.sheet.packed)
+    .reduce((n, p) => n + p.sheet.placements.length, 0);
+}
+
+type Counted = "board" | "token";
+
+/** "{n} поле", "{n} жетонов": a count with the word in its plural form. */
+function plural(t: T, locale: Locale, what: Counted, n: number): string {
+  const kind = new Intl.PluralRules(locale).select(n);
+  const form = kind === "one" || kind === "few" || kind === "many" ? kind : "other";
+  return t(`print.${what}.${form}`, { n });
+}
+
+/** "7 стр., 1 поле", or with cards and tokens too: "9 стр., 18 карт, 60 жетонов, 1 поле". */
 export function printCount(t: T, locale: Locale, pages: readonly Page[], items: number): string {
   const boards = boardCount(pages);
-  if (boards === 0) return t("print.count", { pages: pages.length, cards: items });
-  const kind = new Intl.PluralRules(locale).select(boards);
-  const word = t(
-    `print.board.${kind === "one" || kind === "few" || kind === "many" ? kind : "other"}`,
-    {
-      n: boards,
-    },
-  );
-  const cards = items - boards;
-  if (cards === 0) return t("print.countBoards", { pages: pages.length, boards: word });
-  return t("print.countMixed", { pages: pages.length, cards, boards: word });
+  const tokens = tokenCount(pages);
+  const cards = items - boards - tokens;
+  const parts = [t("print.countPages", { n: pages.length })];
+  if (cards > 0 || items === 0) parts.push(t("print.countCards", { n: cards }));
+  if (tokens > 0) parts.push(plural(t, locale, "token", tokens));
+  if (boards > 0) parts.push(plural(t, locale, "board", boards));
+  return parts.join(", ");
 }
