@@ -152,3 +152,28 @@ test("the palette opens a deck card by name and adds a copy to it", async ({ pag
   await palette.press("Enter");
   await expect(count).toHaveText(new RegExp(`^${before + 1} карт`));
 });
+
+test("a dealt hand repeats by its seed and deals again", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Открыть демо/ }).click();
+  await page
+    .getByRole("tree", { name: "Проект" })
+    .getByText("Deck", { exact: true })
+    .first()
+    .click();
+  await page.getByRole("button", { name: "Раздать руку" }).click();
+  const hand = page.getByRole("dialog", { name: "Рука" });
+  await hand.getByLabel("Карт в руке").fill("3");
+  await expect(hand.locator(".hand-card > svg")).toHaveCount(3);
+  const seed = hand.getByLabel("Сид");
+  await seed.fill("2024");
+  const names = () =>
+    hand.locator(".hand-card").evaluateAll((els) => els.map((el) => el.ariaLabel));
+  const first = await names();
+  await hand.getByRole("button", { name: "Раздать ещё" }).click();
+  await expect(seed).not.toHaveValue("2024");
+  await seed.fill("2024");
+  await expect.poll(names).toEqual(first);
+  await page.keyboard.press("Escape");
+  await expect(hand).toBeHidden();
+});

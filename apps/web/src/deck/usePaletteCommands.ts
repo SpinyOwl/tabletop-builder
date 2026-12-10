@@ -1,6 +1,7 @@
 import type { DeckCard } from "@ttb/core";
 import {
   Copy,
+  Hand,
   ImageDown,
   Maximize2,
   Minus,
@@ -29,16 +30,18 @@ interface PaletteContext {
   filter: DeckFilter;
   actionsOf(card: DeckCard): CardAction[];
   captionOf(card: DeckCard): string;
+  /** «Deal a hand». */
+  hand: { show(): void };
 }
 
 /**
  * The deck tab's Ctrl+K commands: open a card found by name, the selected
- * card's actions and the "only cards with problems" filter.
+ * card's actions, «deal a hand» and the "only cards with problems" filter.
  */
 export function usePaletteCommands(context: PaletteContext) {
   const { t } = useI18n();
   useOfferCommands((): PaletteItem[] => {
-    const { viewer, chosen, filter, actionsOf, captionOf } = context;
+    const { viewer, chosen, filter, actionsOf, captionOf, hand } = context;
     const openCard = (card: DeckCard): PaletteItem => ({
       key: `card:${card.index}`,
       label: captionOf(card),
@@ -69,6 +72,17 @@ export function usePaletteCommands(context: PaletteContext) {
         },
       },
       ...cardCommands,
+      ...(viewer.cards.length > 0
+        ? [
+            {
+              key: "deck:deal",
+              label: t("deck.dealHand"),
+              group: "commands" as const,
+              icon: Hand,
+              run: hand.show,
+            },
+          ]
+        : []),
       ...(filter.flagged > 0 || filter.onlyProblems
         ? [
             {

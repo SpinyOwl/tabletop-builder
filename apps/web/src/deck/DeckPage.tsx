@@ -26,6 +26,7 @@ import { useArrangedDeck } from "./useArrangedDeck";
 import type { DeckScope } from "./CardFace";
 import { CardInspector } from "./CardInspector";
 import { CardViewer } from "./CardViewer";
+import { HandViewer, type CardDrawing } from "./HandViewer";
 import { CardTile } from "./CardTile";
 import { PopupMenu } from "../ui/PopupMenu";
 import { useCardCaptions } from "./useCardCaptions";
@@ -70,7 +71,8 @@ function DeckView({ project, deck }: { project: Project; deck: Deck }) {
     { project, deck, cards, table, scope, captionOf, copies: rowCopies, openLarge: viewer.open },
     onKeyDown,
   );
-  usePaletteCommands({ viewer, actionsOf: commands.actionsOf, captionOf, filter, chosen });
+  const hand = useHandShown();
+  usePaletteCommands({ viewer, actionsOf: commands.actionsOf, captionOf, filter, chosen, hand });
 
   return (
     <div className="deck-view">
@@ -83,6 +85,7 @@ function DeckView({ project, deck }: { project: Project; deck: Deck }) {
         prefs={prefs}
         onPrefs={setPrefs}
         count={countText(t, cards.length, table?.rows.length ?? 0, tiles)}
+        onDeal={cards.length > 0 ? hand.show : undefined}
       />
       <div
         className="deck-scroll"
@@ -122,21 +125,20 @@ function DeckView({ project, deck }: { project: Project; deck: Deck }) {
           )}
         />
       </div>
-      {viewer.at !== undefined && (
-        <CardViewer
-          cards={viewer.cards}
-          at={viewer.at}
-          table={table}
-          req={req}
-          base={base}
-          scope={scope}
-          backOf={(card) => backs.get(card.component)}
-          captionOf={captionOf}
-          actions={commands.actionsOf(viewer.cards[viewer.at]!).filter((a) => a.id !== "open")}
-          onAt={viewer.setAt}
-          onClose={viewer.close}
-        />
-      )}
+      <LargeViews
+        viewer={viewer}
+        hand={hand}
+        cards={cards}
+        drawing={{
+          table,
+          req,
+          base,
+          scope,
+          backOf: (card) => backs.get(card.component),
+          captionOf,
+        }}
+        actionsOf={commands.actionsOf}
+      />
       <TileMenu commands={commands} />
       <Slot name="properties">
         {chosen && table && (
@@ -164,6 +166,51 @@ function DeckView({ project, deck }: { project: Project; deck: Deck }) {
         />
       </Slot>
     </div>
+  );
+}
+
+/** Whether «deal a hand» is open. */
+function useHandShown() {
+  const [shown, setShown] = useState(false);
+  const show = useCallback(() => setShown(true), []);
+  const close = useCallback(() => setShown(false), []);
+  return { shown, show, close };
+}
+
+type HandShown = ReturnType<typeof useHandShown>;
+
+interface LargeViewsProps {
+  viewer: ReturnType<typeof useCardViewer>;
+  hand: HandShown;
+  cards: readonly DeckCard[];
+  drawing: CardDrawing;
+  actionsOf(card: DeckCard): CardAction[];
+}
+
+/** The large card view and the dealt hand, while open; both offer the card's actions. */
+function LargeViews({ viewer, hand, cards, drawing, actionsOf }: LargeViewsProps) {
+  const viewerActions = (card: DeckCard) => actionsOf(card).filter((a) => a.id !== "open");
+  return (
+    <>
+      {viewer.at !== undefined && (
+        <CardViewer
+          {...drawing}
+          cards={viewer.cards}
+          at={viewer.at}
+          actions={viewerActions(viewer.cards[viewer.at]!)}
+          onAt={viewer.setAt}
+          onClose={viewer.close}
+        />
+      )}
+      {hand.shown && (
+        <HandViewer
+          cards={cards}
+          drawing={drawing}
+          actionsOf={viewerActions}
+          onClose={hand.close}
+        />
+      )}
+    </>
   );
 }
 

@@ -67,6 +67,12 @@ describe("deck commands in the palette", () => {
     expect(screen.getByText("Ничего не найдено.")).toBeTruthy();
   });
 
+  it("deals a hand", async () => {
+    await openDeck();
+    runCommand("раздать руку");
+    expect(screen.getByRole("dialog", { name: "Рука" })).toBeTruthy();
+  });
+
   it("toggles the cards with problems", async () => {
     await openDeck((p) => {
       const table = p.tables[0]!;
