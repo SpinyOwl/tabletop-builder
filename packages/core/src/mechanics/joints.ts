@@ -3,7 +3,9 @@ import type { Joint, RotateJoint, SlideJoint } from "../model/component";
 
 /**
  * Joint values are counted in steps. A joint without steps moves freely and
- * counts in degrees (rotate) or millimetres (slide).
+ * counts in degrees (rotate) or millimetres (slide). A dial turns
+ * counter-clockwise as its value grows, so numbers laid clockwise around it
+ * (a ring repeater) pass under a fixed window in order: value 3 shows "3".
  */
 
 /** Where a part sits for a joint value: an SVG-style rotation or a shift. */
@@ -55,7 +57,7 @@ export function snapValue(joint: Joint, value: number): number {
 export function jointPose(joint: Joint, value: number): Pose {
   const v = clampValue(joint, value);
   if (joint.type === "rotate") {
-    const angle = (joint.min ?? 0) + v * stepSize(joint);
+    const angle = -((joint.min ?? 0) + v * stepSize(joint));
     return { type: "rotate", angle, cx: joint.pivot.x, cy: joint.pivot.y };
   }
   const length = slideLength(joint);
@@ -95,7 +97,7 @@ export function valueFromDrag(
   if (joint.type === "rotate") {
     return clampValue(
       joint,
-      startValue + turnBetween(joint.pivot, start, current) / stepSize(joint),
+      startValue - turnBetween(joint.pivot, start, current) / stepSize(joint),
     );
   }
   const length = slideLength(joint);

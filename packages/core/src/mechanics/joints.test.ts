@@ -59,9 +59,9 @@ describe("joint steps", () => {
 });
 
 describe("jointPose", () => {
-  it("turns a dial around its pivot from its first stop", () => {
-    expect(jointPose(dial(), 2)).toEqual({ type: "rotate", angle: 60, cx: 10, cy: 10 });
-    expect(jointPose(dial({ min: -45, max: 45, steps: 3 }), 1)).toMatchObject({ angle: -15 });
+  it("turns a dial counter-clockwise around its pivot from its first stop", () => {
+    expect(jointPose(dial(), 2)).toEqual({ type: "rotate", angle: -60, cx: 10, cy: 10 });
+    expect(jointPose(dial({ min: -45, max: 45, steps: 3 }), 1)).toMatchObject({ angle: 15 });
   });
 
   it("moves a slider along its travel", () => {
@@ -71,9 +71,9 @@ describe("jointPose", () => {
 });
 
 describe("valueFromDrag", () => {
-  it("follows the angle around the pivot", () => {
-    const v = valueFromDrag(dial(), 0, { x: 20, y: 10 }, { x: 10, y: 20 });
-    expect(v).toBeCloseTo(3);
+  it("follows the angle around the pivot: a clockwise drag lowers the value", () => {
+    expect(valueFromDrag(dial(), 0, { x: 10, y: 20 }, { x: 20, y: 10 })).toBeCloseTo(3);
+    expect(valueFromDrag(dial(), 5, { x: 20, y: 10 }, { x: 10, y: 20 })).toBeCloseTo(2);
   });
 
   it("projects the pointer on the slide travel", () => {
