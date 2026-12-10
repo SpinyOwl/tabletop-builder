@@ -4,8 +4,9 @@ import { VitePWA } from "vite-plugin-pwa";
 
 /**
  * Offline: the service worker precaches the app, its lazy chunks and the export fonts
- * (.woff), and caches UI font subsets (.woff2) on first use. The page asks before it
- * switches to a new version (registerType "prompt", see app/UpdatePrompt.tsx).
+ * (.woff), and caches UI font subsets (.woff2) and the HTML engine (.wasm, over the
+ * precache size limit) on first use. The page asks before it switches to a new
+ * version (registerType "prompt", see app/UpdatePrompt.tsx).
  */
 const pwa = VitePWA({
   registerType: "prompt",
@@ -30,6 +31,11 @@ const pwa = VitePWA({
         urlPattern: ({ url }) => url.pathname.endsWith(".woff2"),
         handler: "CacheFirst",
         options: { cacheName: "ui-fonts", expiration: { maxEntries: 200 } },
+      },
+      {
+        urlPattern: ({ url }) => url.pathname.endsWith(".wasm"),
+        handler: "CacheFirst",
+        options: { cacheName: "wasm", expiration: { maxEntries: 4 } },
       },
     ],
   },
