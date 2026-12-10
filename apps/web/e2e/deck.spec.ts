@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 
 test("a deck opens from the project tree and shows its cards", async ({ page }) => {
@@ -7,6 +8,122 @@ test("a deck opens from the project tree and shows its cards", async ({ page }) 
   await tree.getByText("Deck", { exact: true }).first().click();
   await expect(page).toHaveURL(/\/d\/d_/);
   await expect(page.getByText(/\d+ карт из \d+ строк/)).toBeVisible();
-  await expect(page.locator(".deck-face svg").first()).toBeVisible();
+  await expect(page.locator(".deck-face > svg").first()).toBeVisible();
   await expect(page.getByRole("combobox", { name: /^Шаблон/ })).toBeVisible();
+});
+
+test("the deck tab shows backs and resizes its cards", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Открыть демо/ }).click();
+  await page
+    .getByRole("tree", { name: "Проект" })
+    .getByText("Deck", { exact: true })
+    .first()
+    .click();
+  const toolbar = page.getByRole("toolbar", { name: "Колода" });
+  await toolbar.getByRole("button", { name: "Обе" }).click();
+  await expect(page.locator('.deck-grid[data-side="both"]')).toBeVisible();
+  const first = page.locator(".deck-card").first();
+  const before = (await first.boundingBox())!.width;
+  await toolbar.getByLabel("Размер карт").fill("252");
+  await expect.poll(async () => (await first.boundingBox())!.width).toBeGreaterThan(before);
+});
+
+test("the deck tab finds and groups cards", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Открыть демо/ }).click();
+  await page
+    .getByRole("tree", { name: "Проект" })
+    .getByText("Deck", { exact: true })
+    .first()
+    .click();
+  await expect(page.locator(".deck-card")).toHaveCount(3);
+  await page.getByLabel("Найти карту").fill("heal");
+  await expect(page.locator(".deck-card")).toHaveCount(1);
+  await page.getByLabel("Найти карту").fill("");
+  await page.getByLabel("Группы").selectOption({ label: "Cost" });
+  await expect(page.locator(".deck-group")).toHaveCount(3);
+});
+
+test("a selected deck card shows its row, and arrows move the selection", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Открыть демо/ }).click();
+  await page
+    .getByRole("tree", { name: "Проект" })
+    .getByText("Deck", { exact: true })
+    .first()
+    .click();
+  const cards = page.getByRole("listbox", { name: "Deck" });
+  await cards.getByRole("option").first().click();
+  await expect(page.getByText("Данные строки")).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(cards.getByRole("option").nth(1)).toHaveAttribute("aria-selected", "true");
+  await expect(page).toHaveURL(/card=3/);
+});
+
+test("a deck card opens large and turns over when dragged", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Открыть демо/ }).click();
+  await page
+    .getByRole("tree", { name: "Проект" })
+    .getByText("Deck", { exact: true })
+    .first()
+    .click();
+  const first = page.getByRole("listbox", { name: "Deck" }).getByRole("option").first();
+  await first.click();
+  await page.keyboard.press("Enter");
+  const viewer = page.getByRole("dialog");
+  await expect(viewer.locator(".cv-front > svg")).toBeVisible();
+  const box = (await viewer.locator(".cv-card").boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 150, box.y + box.height / 2, { steps: 5 });
+  await page.mouse.up();
+  await expect(viewer.getByRole("button", { name: "Рубашка" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.keyboard.press("Escape");
+  await expect(viewer).toBeHidden();
+});
+
+test("a deck card saves as PNG and opens in the editor from its menu", async ({ page }) => {
+  await page.addInitScript(() => {
+    delete (window as { showSaveFilePicker?: unknown }).showSaveFilePicker;
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: /Открыть демо/ }).click();
+  await page
+    .getByRole("tree", { name: "Проект" })
+    .getByText("Deck", { exact: true })
+    .first()
+    .click();
+  const first = page.getByRole("listbox", { name: "Deck" }).getByRole("option").first();
+  await first.click({ button: "right" });
+  const download = page.waitForEvent("download");
+  await page.getByRole("menuitem", { name: "Сохранить PNG карты" }).click();
+  const file = await (await download).path();
+  const bytes = await readFile(file);
+  expect(bytes.subarray(1, 4).toString()).toBe("PNG");
+  await first.dblclick();
+  await expect(page).toHaveURL(/\/c\/c_/);
+});
+
+test("copies of a deck card change from the tile", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Открыть демо/ }).click();
+  await page
+    .getByRole("tree", { name: "Проект" })
+    .getByText("Deck", { exact: true })
+    .first()
+    .click();
+  const count = page.getByText(/\d+ карт из \d+ строк/);
+  const before = Number((await count.textContent())!.split(" ")[0]);
+  const first = page.getByRole("listbox", { name: "Deck" }).getByRole("option").first();
+  await first.hover();
+  await first.getByRole("button", { name: "Добавить копию" }).click();
+  await expect(count).toHaveText(new RegExp(`^${before + 1} карт`));
+  await first.focus();
+  await page.keyboard.press("-");
+  await expect(count).toHaveText(new RegExp(`^${before} карт`));
 });

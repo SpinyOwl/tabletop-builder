@@ -16,8 +16,15 @@ function columnOptions(table: Table | undefined, none: string) {
 /** Component kinds that come in decks: cards and tokens. */
 const DECK_KINDS = new Set(["card", "token"]);
 
+interface Props {
+  project: Project;
+  deck: Deck;
+  /** Folded under a selected card's details. */
+  collapsed?: boolean;
+}
+
 /** Deck sidebar: template, table, copies and variant columns, back. */
-export function DeckSettings({ project, deck }: { project: Project; deck: Deck }) {
+export function DeckSettings({ project, deck, collapsed = false }: Props) {
   const { t } = useI18n();
   const edit = useItemUpdate("decks", deck.id);
   const table = project.tables.find((x) => x.id === deck.table);
@@ -31,7 +38,7 @@ export function DeckSettings({ project, deck }: { project: Project; deck: Deck }
 
   return (
     <div className="inspector">
-      <Section title={t("deck.settings")}>
+      <Section title={t("deck.settings")} defaultOpen={!collapsed}>
         <SelectField
           label={t("deck.template")}
           value={deck.template}
@@ -69,7 +76,7 @@ export function DeckSettings({ project, deck }: { project: Project; deck: Deck }
           onChange={setOptional("back")}
         />
       </Section>
-      <Section title={t("deck.filter")}>
+      <Section title={t("deck.filter")} defaultOpen={!collapsed}>
         <ConditionBuilder
           value={
             deck.filter?.kind === "when" || deck.filter?.kind === "expr" ? deck.filter : undefined

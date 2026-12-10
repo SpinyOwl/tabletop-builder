@@ -274,7 +274,8 @@
   border-top: 1px solid var(--line);
 }
 
-.tree-menu {
+.tree-menu,
+.popup-menu {
   position: fixed;
   right: auto;
 }

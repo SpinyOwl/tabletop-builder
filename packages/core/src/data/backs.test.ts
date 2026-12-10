@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createComponent, createGroup, createProject } from "@ttb/core";
+import { createComponent, createGroup, createProject } from "../model/factory";
 import { cardBack } from "./backs";
 
 const project = createProject("p");

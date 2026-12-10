@@ -2,6 +2,7 @@ import type { Binding } from "../model/binding";
 import type { Component } from "../model/component";
 import type { Deck, Row, Table } from "../model/data";
 import type { Project } from "../model/project";
+import { parseCopies } from "./deckCopies";
 import type { LocaleRequest } from "../locale/localize";
 import { rowField, type CardScope } from "./cardFields";
 import { compileExpr, conditionsHold, ExprError, truthy } from "./expr/index";
@@ -56,10 +57,8 @@ function filterRows(deck: Deck, rows: Row[], scopeOf: RowScope, problems: DeckPr
 function copiesOf(deck: Deck, table: Table, row: Row, problems: DeckProblem[]): number {
   const column = table.columns.find((c) => c.id === deck.countColumn);
   if (!column) return 1;
-  const value = row.cells[column.id];
-  if (value === undefined || value === null || value === "") return 1;
-  const n = typeof value === "number" ? value : Number(value);
-  if (Number.isInteger(n) && n >= 0) return n;
+  const n = parseCopies(row.cells[column.id]);
+  if (n !== undefined) return n;
   problems.push({ kind: "badCount", deck: deck.id, row: row.id });
   return 1;
 }

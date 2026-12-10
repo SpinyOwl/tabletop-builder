@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { Icon } from "./Icon";
+import { MenuItems } from "./PopupMenu";
 import { useDismiss } from "./useDismiss";
 
 export interface MenuEntry {
@@ -11,6 +12,8 @@ export interface MenuEntry {
   title?: string;
   /** Draws a separator above the entry. */
   separated?: boolean;
+  /** Keyboard shortcut shown dimmed on the right. */
+  hint?: string;
 }
 
 interface Props {
@@ -46,22 +49,7 @@ export function MenuButton({ icon, label, items, iconOnly, disabled, after }: Pr
       </button>
       {open && (
         <div className="menu" role="menu" aria-label={label}>
-          {items.map((item, i) => [
-            item.separated && <div key={`sep${i}`} className="menu-sep" role="separator" />,
-            <button
-              key={`${i}:${item.label}`}
-              type="button"
-              role="menuitem"
-              className={item.danger ? "menu-item danger" : "menu-item"}
-              title={item.title}
-              onClick={() => {
-                setOpen(false);
-                void item.run();
-              }}
-            >
-              {item.label}
-            </button>,
-          ])}
+          <MenuItems items={items} onPick={() => setOpen(false)} />
         </div>
       )}
       {after}

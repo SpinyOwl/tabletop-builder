@@ -11,6 +11,8 @@ export * from "./patches";
 export * from "./structure";
 export * from "./variants";
 export * from "./deck";
+export * from "./deckCopies";
+export * from "./backs";
 export * from "./bindings";
 export * from "./projectTexts";
 export * from "./fieldCatalog";
