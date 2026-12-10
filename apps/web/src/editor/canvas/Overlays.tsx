@@ -1,4 +1,4 @@
-import type { Component } from "@ttb/core";
+import { outlinePath, type Component } from "@ttb/core";
 import { useI18n } from "../../i18n/useI18n";
 import { formatSizeMm } from "../units";
 import { HANDLES, handlePoint, type Box } from "./geometry";
@@ -8,16 +8,6 @@ const HANDLE_PX = 8;
 const CROP_GAP_PX = 3;
 const CROP_LEN_PX = 14;
 const LABEL_PX = { font: 11, gap: 6, height: 18, charWidth: 6.4 };
-
-/** Rectangle with rounded corners as a path, so it can cut a hole with evenodd. */
-function roundedRect(x: number, y: number, w: number, h: number, r: number): string {
-  const k = Math.min(r, w / 2, h / 2);
-  return (
-    `M${x + k} ${y}H${x + w - k}A${k} ${k} 0 0 1 ${x + w} ${y + k}V${y + h - k}` +
-    `A${k} ${k} 0 0 1 ${x + w - k} ${y + h}H${x + k}A${k} ${k} 0 0 1 ${x} ${y + h - k}` +
-    `V${y + k}A${k} ${k} 0 0 1 ${x + k} ${y}Z`
-  );
-}
 
 /** Printer's crop marks: the trim lines continued outside the bleed at each corner. */
 function cropMarks(W: number, H: number, b: number, px: number): string {
@@ -40,7 +30,7 @@ export function Guides({ component, px }: { component: Component; px: number }) 
     <g className="guides" pointerEvents="none" strokeWidth={px}>
       <path
         className="bleed"
-        d={`M${-b} ${-b}h${W + 2 * b}v${H + 2 * b}h${-W - 2 * b}Z ${roundedRect(0, 0, W, H, component.radius)}`}
+        d={`${outlinePath(component, b)} ${outlinePath(component)}`}
         fill={`url(#${HATCH_FILL})`}
         fillRule="evenodd"
       />

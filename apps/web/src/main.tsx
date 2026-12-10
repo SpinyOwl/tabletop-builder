@@ -1,9 +1,8 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter } from "react-router";
-import { detectRuntime } from "@ttb/platform";
-import { createWebPlatform } from "@ttb/platform/web";
 import { AppRoot } from "./app/AppRoot";
+import { createPlatform } from "./platform/createPlatform";
 import { routes } from "./app/routes";
 import { UpdatePrompt } from "./app/UpdatePrompt";
 import "./fonts";
@@ -21,6 +20,7 @@ import "./styles/inspector.css";
 import "./styles/resources.css";
 import "./styles/table.css";
 import "./styles/deck.css";
+import "./styles/play.css";
 import "./styles/print.css";
 import "./styles/code.css";
 import "./styles/workbench.css";
@@ -28,13 +28,13 @@ import "./styles/workbench.css";
 const root = document.getElementById("root");
 if (!root) throw new Error("#root not found");
 
-const platform = createWebPlatform();
+const platform = await createPlatform();
 const router = createBrowserRouter(routes);
 
 createRoot(root).render(
   <StrictMode>
     <AppRoot platform={platform} router={router}>
-      {import.meta.env.PROD && detectRuntime(globalThis) === "web" && <UpdatePrompt />}
+      {import.meta.env.PROD && platform.kind === "web" && <UpdatePrompt />}
     </AppRoot>
   </StrictMode>,
 );

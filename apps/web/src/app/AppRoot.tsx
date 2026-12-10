@@ -7,6 +7,7 @@ import { ProjectStoreContext } from "../state/context";
 import { localFolderLinks, ProjectFoldersContext } from "../state/folderLinks";
 import { withFolderSync } from "../state/folderSync";
 import { createProjectStore } from "../state/projectStore";
+import { localRecentFolders } from "../state/recentFolders";
 
 interface Props {
   platform: Platform;
@@ -18,11 +19,11 @@ interface Props {
 /** Platform whose saves also reach linked project folders, plus those links. */
 function setUp(platform: Platform) {
   const links = localFolderLinks();
-  const sync = withFolderSync(platform, links);
+  const { platform: synced, ...sync } = withFolderSync(platform, links);
   return {
-    platform: sync.platform,
-    folders: { links, remember: sync.remember },
-    store: createProjectStore(sync.platform),
+    platform: synced,
+    folders: { ...sync, links, recent: localRecentFolders() },
+    store: createProjectStore(synced),
   };
 }
 
