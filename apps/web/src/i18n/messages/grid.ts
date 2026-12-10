@@ -1,6 +1,6 @@
 import { defineMessages } from "../locale";
 
-/** Map grids: terrains, brush tools, cells. */
+/** Map grids (terrains, brush tools, cells) and tracks. */
 export const gridMessages = defineMessages(
   {
     "terrain.title": "Местность",
@@ -25,6 +25,22 @@ export const gridMessages = defineMessages(
     "cell.terrain": "Тип местности",
     "cell.snap": "К клеткам",
     "cell.snapHint": "Перемещённые узлы встают в центр клетки",
+    "track.path": "Путь дорожки",
+    "track.edge": "По краю",
+    "track.snake": "Змейка",
+    "track.custom": "Свой путь",
+    "track.d": "Путь (SVG)",
+    "track.count": "Клеток",
+    "track.size": "Размер",
+    "track.shape": "Форма клетки",
+    "track.square": "Квадрат",
+    "track.circle": "Круг",
+    "track.hex": "Гекс",
+    "track.start": "Начать с",
+    "track.step": "Шаг",
+    "track.highlightEvery": "Выделять каждую",
+    "track.rotateLabels": "Повернуть числа по пути",
+    "track.highlight": "Выделенные",
   },
   {
     "terrain.title": "Terrain",
@@ -49,5 +65,21 @@ export const gridMessages = defineMessages(
     "cell.terrain": "Terrain type",
     "cell.snap": "To cells",
     "cell.snapHint": "Moved nodes land on the centre of a cell",
+    "track.path": "Track path",
+    "track.edge": "Around the edge",
+    "track.snake": "Snake",
+    "track.custom": "Own path",
+    "track.d": "Path (SVG)",
+    "track.count": "Spaces",
+    "track.size": "Size",
+    "track.shape": "Space shape",
+    "track.square": "Square",
+    "track.circle": "Circle",
+    "track.hex": "Hex",
+    "track.start": "Start at",
+    "track.step": "Step",
+    "track.highlightEvery": "Highlight every",
+    "track.rotateLabels": "Turn numbers along the path",
+    "track.highlight": "Highlighted",
   },
 );

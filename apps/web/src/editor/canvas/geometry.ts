@@ -18,9 +18,9 @@ export const HANDLES: Handle[] = ["nw", "n", "ne", "e", "se", "s", "sw", "w"];
 
 const MIN_SIZE = 0.5;
 
-type BoxNode = Extract<Node, { type: "rect" | "ellipse" | "image" | "html" }>;
+type BoxNode = Extract<Node, { type: "rect" | "ellipse" | "image" | "html" | "track" }>;
 
-const BOX_TYPES = new Set<Node["type"]>(["rect", "ellipse", "image", "html"]);
+const BOX_TYPES = new Set<Node["type"]>(["rect", "ellipse", "image", "html", "track"]);
 /** Nodes sized by their own w and h. */
 export const isBoxNode = (n: Node): n is BoxNode => BOX_TYPES.has(n.type);
 

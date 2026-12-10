@@ -6,6 +6,7 @@ import { EffectsSection } from "./EffectsSection";
 import { CellSection } from "./CellSection";
 import { GridSection } from "./GridSection";
 import { TerrainSection } from "./TerrainSection";
+import { TrackSection } from "./TrackSection";
 import { HtmlSection } from "./HtmlSection";
 import { TextSection } from "./TextSection";
 import type { Setter } from "./types";
@@ -162,6 +163,8 @@ export function TypeSections({ node, set }: { node: Node; set: Setter }) {
           <TerrainSection node={node} />
         </>
       );
+    case "track":
+      return <TrackSection node={node} set={set} />;
     case "html":
       return <HtmlSection node={node} set={set} />;
     default:
