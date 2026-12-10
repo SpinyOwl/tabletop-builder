@@ -8,6 +8,7 @@ import { LocaleSwitch } from "../ui/LocaleSwitch";
 import { Slot } from "../workbench/slots";
 import { ColumnMenu } from "./ColumnMenu";
 import { missingCells } from "./cellText";
+import { CsvMenu } from "./CsvMenu";
 import { TableGrid } from "./TableGrid";
 import { TableToolbar } from "./TableToolbar";
 import { TranslationMenu } from "./TranslationMenu";
@@ -74,6 +75,7 @@ function TableView({ project, table }: { project: Project; table: Table }) {
         end={
           <>
             <TranslationMenu project={project} table={table} target={req.locale} />
+            <CsvMenu project={project} table={table} />
             <TrashMenu
               table={table}
               req={req}
