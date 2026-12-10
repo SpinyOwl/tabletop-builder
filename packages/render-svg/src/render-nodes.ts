@@ -24,10 +24,12 @@ function renderImage(node: NodeOf<"image">, s: RenderState): SvgEl {
 }
 
 /**
- * Outline of an HTML block. The markup itself is drawn by the HTML engine in a
- * separate async pass; until it is ready the block shows as a dashed frame.
+ * An HTML block. The markup is drawn by the HTML engine in a separate async
+ * pass; until it is ready the editor shows a dashed frame.
  */
-function renderHtmlFrame(node: NodeOf<"html">, s: RenderState): SvgEl | null {
+function renderHtml(node: NodeOf<"html">, s: RenderState): SvgEl | null {
+  const drawn = s.paint === "normal" ? s.ctx.htmlBlock?.(node, s.ctx) : undefined;
+  if (drawn) return drawn;
   if (s.ctx.target !== "editor") return null;
   return h("rect", {
     width: node.w,
@@ -133,7 +135,7 @@ export const NODE_RENDERERS: { [T in Exclude<Node["type"], "group">]: Renderer<T
   path: (n, s) => h("path", { d: n.d, ...paintAttrs(n.style, s.paint) }),
   text: renderText,
   image: renderImage,
-  html: renderHtmlFrame,
+  html: renderHtml,
   gear: (n, s) =>
     h("path", { d: gearPath(n.teeth, n.outerR, n.innerR), ...paintAttrs(n.style, s.paint) }),
   grid: renderGrid,

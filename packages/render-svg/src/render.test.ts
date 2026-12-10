@@ -40,6 +40,13 @@ describe("renderComponentSvg", () => {
     expect(svg(c, createContext({ target: "print" }))).not.toContain("data-pending");
   });
 
+  it("draws an HTML block from the engine's drawing when it is ready", () => {
+    const c = card([createNode({ type: "html", w: 20, h: 10 })]);
+    const htmlBlock = () => ({ tag: "path", attrs: { d: "M0 0" }, children: [] });
+    const out = svg(c, createContext({ target: "print", htmlBlock }));
+    expect(out).toContain('<path d="M0 0"/>');
+  });
+
   it("filters nodes by export flags", () => {
     const guide = createNode({
       type: "rect",
