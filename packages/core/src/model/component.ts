@@ -5,6 +5,19 @@ import { NodeSchema, type GroupNode, type Node } from "./node";
 export const ComponentKindSchema = z.enum(["card", "character", "board", "token", "sheet", "box"]);
 export type ComponentKind = z.infer<typeof ComponentKindSchema>;
 
+/** Outline the component is cut along; the trim box is width × height. */
+export const ShapeSchema = z.discriminatedUnion("kind", [
+  /** Rectangle with the component's corner radius. */
+  z.object({ kind: z.literal("rect") }),
+  /** Circle or ellipse inscribed in the trim box. */
+  z.object({ kind: z.literal("ellipse") }),
+  /** Hexagon inscribed in the trim box; pointy = vertices at top and bottom. */
+  z.object({ kind: z.literal("hex"), orientation: z.enum(["pointy", "flat"]).default("pointy") }),
+  /** Custom outline in trim coordinates (origin at the trim corner). */
+  z.object({ kind: z.literal("path"), d: z.string().min(1) }),
+]);
+export type Shape = z.infer<typeof ShapeSchema>;
+
 /** A part is a node group printed on its own (dials, sliders). */
 export const PartSchema = z.object({
   id: IdSchema,
@@ -47,6 +60,7 @@ export const ComponentSchema = z.object({
   width: MmSchema.positive(),
   height: MmSchema.positive(),
   radius: MmSchema.nonnegative().default(0),
+  shape: ShapeSchema.default({ kind: "rect" }),
   bleed: MmSchema.nonnegative().default(3),
   safe: MmSchema.nonnegative().default(3),
   face: SideSchema,

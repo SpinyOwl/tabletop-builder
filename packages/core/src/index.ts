@@ -1,6 +1,7 @@
 export * from "./units";
 export * from "./presets/index";
 export * from "./geometry";
+export * from "./outline";
 export * from "./model";
 export * from "./file";
 export * from "./locale";

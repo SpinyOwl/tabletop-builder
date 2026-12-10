@@ -1,4 +1,11 @@
-import { nodeSize, type Component, type GroupNode, type Node } from "@ttb/core";
+import {
+  isRectShape,
+  nodeSize,
+  outlinePath,
+  type Component,
+  type GroupNode,
+  type Node,
+} from "@ttb/core";
 import type { RenderContext } from "./context";
 import { effectFilter } from "./effects";
 import { h, num, type SvgEl } from "./el";
@@ -144,7 +151,14 @@ export function renderSide(
   return { defs: s.defs.items, content: bw ? grayscale(content, s) : content };
 }
 
-/** Standalone SVG of a side including bleed, clipped to the bleed box. */
+/** The bleed box for rectangles; any other shape is cut to its outline grown by the bleed. */
+function bleedClip(component: Component, bleed: number, box: Record<string, number>): SvgEl {
+  return isRectShape(component.shape)
+    ? h("rect", box)
+    : h("path", { d: outlinePath(component, bleed) });
+}
+
+/** Standalone SVG of a side including bleed, clipped to the bleed box or the shape's outline. */
 export function renderComponentSvg(
   component: Component,
   side: "face" | "back",
@@ -163,7 +177,7 @@ export function renderComponentSvg(
       height: `${num(box.height)}mm`,
       viewBox: `${num(box.x)} ${num(box.y)} ${num(box.width)} ${num(box.height)}`,
     },
-    h("defs", {}, h("clipPath", { id: clipId }, h("rect", box)), ...defs),
+    h("defs", {}, h("clipPath", { id: clipId }, bleedClip(component, b, box)), ...defs),
     h("g", { "clip-path": `url(#${clipId})` }, content),
   );
 }

@@ -72,6 +72,12 @@
   box-shadow: var(--shadow-1);
 }
 
+/* Round, hex and custom shapes: the shadow follows the outline, not the box. */
+.deck-card:not([data-shape="rect"]) .deck-face > svg {
+  box-shadow: none;
+  filter: drop-shadow(0 1px 1px rgb(16 20 28 / 0.14)) drop-shadow(0 3px 6px rgb(16 20 28 / 0.12));
+}
+
 /* In place of a back the deck does not have. */
 .deck-noback {
   width: 100%;
@@ -105,6 +111,16 @@
 
 .deck-stack::before {
   transform: translate(4px, 4px) rotate(1.5deg);
+}
+
+.deck-card[data-shape="ellipse"] .deck-stack::before,
+.deck-card[data-shape="ellipse"] .deck-stack::after {
+  border-radius: 50%;
+}
+
+.deck-card[data-shape="hex"] .deck-stack::before,
+.deck-card[data-shape="hex"] .deck-stack::after {
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 }
 
 .deck-stack::after {
@@ -262,6 +278,12 @@
 .deck-card[aria-selected="true"] .deck-noback {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
+}
+
+/* A shaped card is marked by a ring along its outline instead of a box. */
+.deck-card[aria-selected="true"]:not([data-shape="rect"]) .deck-face > svg {
+  outline: none;
+  filter: drop-shadow(0 0 1px var(--accent)) drop-shadow(0 0 2px var(--accent));
 }
 
 .deck-card:focus-visible .deck-face > svg,

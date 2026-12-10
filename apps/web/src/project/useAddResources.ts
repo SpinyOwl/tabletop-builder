@@ -29,7 +29,7 @@ export function useAddResources(projectId: string) {
     const component =
       "preset" in choice
         ? findComponentPreset(choice.preset)!.build()
-        : createComponent(choice.blank, { name: t(`kind.${choice.blank}`) });
+        : createComponent(choice.blank, { name: t(`kind.${choice.blank}`), ...choice.init });
     update((d) => void d.components.push(component));
     void navigate(`/p/${projectId}/c/${component.id}`);
   };
