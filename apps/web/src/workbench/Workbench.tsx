@@ -6,6 +6,7 @@ import { useI18n } from "../i18n/useI18n";
 import { useOpenProject } from "../state/useOpenProject";
 import { Icon } from "../ui/Icon";
 import { CommandPalette } from "./CommandPalette";
+import { FolderWatch } from "./FolderWatch";
 import { ProblemsPanel } from "./ProblemsPanel";
 import { useProblems } from "./problemText";
 import { ResourceTree } from "./ResourceTree";
@@ -82,6 +83,7 @@ function WorkbenchLayout({ project }: { project: Project }) {
           </Sidebar>
         </div>
         {palette.open && <CommandPalette items={palette.items} onClose={palette.close} />}
+        <FolderWatch project={project} />
         <WorkbenchStatus
           project={project}
           onProblems={() => toggleProblems(!problemsOpen)}

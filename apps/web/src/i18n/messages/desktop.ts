@@ -15,6 +15,15 @@ export const desktopMessages = defineMessages(
     "unpack.failed": "Не удалось прочитать «{name}»: {error}",
     "unpack.notEmpty": "В этой папке уже есть файлы. Выбери пустую или новую папку.",
     "unpack.submit": "Распаковать и открыть",
+    "watch.reloaded": "Обновлено с диска: {files}",
+    "watch.conflictTitle": "Файл изменён на диске",
+    "watch.conflictText":
+      "Эти файлы изменились снаружи (например, git pull), а в редакторе есть правки к ним, которые ещё не записаны:",
+    "watch.conflictHint":
+      "«Сохранить мои копией» сохранит ваш вариант проекта в файл .ttb и возьмёт версию с диска.",
+    "watch.keepMine": "Оставить мои",
+    "watch.saveCopy": "Сохранить мои копией",
+    "watch.takeDisk": "Взять с диска",
   },
   {
     "unpack.title": 'Open "{name}"',
@@ -29,5 +38,14 @@ export const desktopMessages = defineMessages(
     "unpack.failed": 'Could not read "{name}": {error}',
     "unpack.notEmpty": "This folder already holds files. Choose an empty or a new folder.",
     "unpack.submit": "Unpack and open",
+    "watch.reloaded": "Reloaded from disk: {files}",
+    "watch.conflictTitle": "File changed on disk",
+    "watch.conflictText":
+      "These files changed outside the app (a git pull, say) while the editor has edits to them not yet written:",
+    "watch.conflictHint":
+      '"Save mine as a copy" saves your version of the project to a .ttb file and takes the disk version.',
+    "watch.keepMine": "Keep mine",
+    "watch.saveCopy": "Save mine as a copy",
+    "watch.takeDisk": "Take the disk version",
   },
 );

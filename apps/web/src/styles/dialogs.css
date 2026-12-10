@@ -228,3 +228,8 @@
   margin: 0;
   color: var(--bad);
 }
+
+.conflict-paths {
+  margin: 0;
+  padding-left: var(--sp-5);
+}
