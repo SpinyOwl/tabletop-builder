@@ -31,6 +31,7 @@ function PrintProfileView({ project, profile }: { project: Project; profile: Pri
   const { pages, cards, unfit } = usePrintPreview(project, profile, target, locale);
   const problems = useProblems(project).length + unfit;
   const [viewing, setViewing] = useState<number | null>(null);
+  const cutLines = profile.cut.files || profile.cut.pdfPage;
   const editorBase = useRenderContext(project, "s");
   const base = useMemo(
     () => ({ ...editorBase, target: "print" as const, variant: profile.variant }),
@@ -70,6 +71,7 @@ function PrintProfileView({ project, profile }: { project: Project; profile: Pri
                 cards={cards}
                 base={base}
                 cropMarks={profile.cropMarks}
+                cutLines={cutLines}
                 onOpen={setViewing}
               />
             ))}
@@ -83,6 +85,7 @@ function PrintProfileView({ project, profile }: { project: Project; profile: Pri
           cards={cards}
           base={base}
           cropMarks={profile.cropMarks}
+          cutLines={cutLines}
           onIndex={setViewing}
           onClose={() => setViewing(null)}
         />
