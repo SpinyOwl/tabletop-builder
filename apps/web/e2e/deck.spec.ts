@@ -1,7 +1,26 @@
 import { readFile } from "node:fs/promises";
+import { inflateSync } from "node:zlib";
 import { expect, test } from "@playwright/test";
 
-test("a deck opens from the project tree and shows its cards", async ({ page }) => {
+/** Size and number of distinct byte values of a PNG's pixel data: a blank image has very few. */
+function pngSummary(png: Buffer): { width: number; height: number; distinctBytes: number } {
+  const chunks: Buffer[] = [];
+  for (let at = 8; at < png.length;) {
+    const length = png.readUInt32BE(at);
+    if (png.toString("latin1", at + 4, at + 8) === "IDAT") {
+      chunks.push(png.subarray(at + 8, at + 8 + length));
+    }
+    at += length + 12;
+  }
+  const pixels = inflateSync(Buffer.concat(chunks));
+  return {
+    width: png.readUInt32BE(16),
+    height: png.readUInt32BE(20),
+    distinctBytes: new Set(pixels).size,
+  };
+}
+
+test("a deck opens from the project tree and shows its cards @webkit", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: /Открыть демо/ }).click();
   const tree = page.getByRole("tree", { name: "Проект" });
@@ -87,7 +106,7 @@ test("a deck card opens large and turns over when dragged", async ({ page }) => 
   await expect(viewer).toBeHidden();
 });
 
-test("a deck card saves as PNG and opens in the editor from its menu", async ({ page }) => {
+test("a deck card saves as PNG and opens in the editor from its menu @webkit", async ({ page }) => {
   await page.addInitScript(() => {
     delete (window as { showSaveFilePicker?: unknown }).showSaveFilePicker;
   });
@@ -105,6 +124,10 @@ test("a deck card saves as PNG and opens in the editor from its menu", async ({ 
   const file = await (await download).path();
   const bytes = await readFile(file);
   expect(bytes.subarray(1, 4).toString()).toBe("PNG");
+  const png = pngSummary(bytes);
+  expect(png.height).toBeGreaterThan(png.width); // a portrait card at print DPI
+  expect(png.width).toBeGreaterThan(500);
+  expect(png.distinctBytes).toBeGreaterThan(32); // drawn, not blank
   await first.dblclick();
   await expect(page).toHaveURL(/\/c\/c_/);
 });
