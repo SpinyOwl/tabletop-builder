@@ -7,6 +7,8 @@ import { useInView } from "./useInView";
 interface Props extends FaceProps {
   /** Text under the card: its name and copy number. */
   caption: string;
+  /** Copies the tile stands for: more than one draws a stack. */
+  copies: number;
   /** Opened from a problem: scrolled to and marked. */
   focused: boolean;
   side: DeckSide;
@@ -34,15 +36,20 @@ function NoBack({ aspect }: { aspect: string }) {
 /** One card of the deck grid; drawn once it scrolls into view. */
 export function CardTile(props: Props) {
   const [ref, seen] = useInView<HTMLLIElement>();
-  const { card, caption, focused, side, back } = props;
+  const { card, caption, copies, focused, side, back } = props;
   useEffect(() => {
     if (focused) ref.current?.scrollIntoView?.({ block: "center" });
   }, [focused, ref]);
   const face: DrawnSide = { component: card.component, side: "face" };
   const aspect = `${card.component.width} / ${card.component.height}`;
   return (
-    <li ref={ref} className="deck-card" aria-label={caption} aria-current={focused || undefined}>
-      <div className="deck-face">
+    <li
+      ref={ref}
+      className="deck-card"
+      aria-label={copies > 1 ? `${caption} ×${copies}` : caption}
+      aria-current={focused || undefined}
+    >
+      <div className={copies > 1 ? "deck-face deck-stack" : "deck-face"}>
         {seen &&
           shownSides(side, face, back).map((drawn, i) =>
             drawn ? (
@@ -59,7 +66,8 @@ export function CardTile(props: Props) {
           )}
       </div>
       <span className="deck-caption" title={caption}>
-        {caption}
+        <span className="deck-name">{caption}</span>
+        {copies > 1 && <span className="deck-copies">×{copies}</span>}
       </span>
     </li>
   );

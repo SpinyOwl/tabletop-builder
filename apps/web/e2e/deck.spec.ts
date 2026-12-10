@@ -27,3 +27,19 @@ test("the deck tab shows backs and resizes its cards", async ({ page }) => {
   await toolbar.getByLabel("Размер карт").fill("252");
   await expect.poll(async () => (await first.boundingBox())!.width).toBeGreaterThan(before);
 });
+
+test("the deck tab finds and groups cards", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Открыть демо/ }).click();
+  await page
+    .getByRole("tree", { name: "Проект" })
+    .getByText("Deck", { exact: true })
+    .first()
+    .click();
+  await expect(page.locator(".deck-card")).toHaveCount(3);
+  await page.getByLabel("Найти карту").fill("heal");
+  await expect(page.locator(".deck-card")).toHaveCount(1);
+  await page.getByLabel("Найти карту").fill("");
+  await page.getByLabel("Группы").selectOption({ label: "Cost" });
+  await expect(page.locator(".deck-group")).toHaveCount(3);
+});

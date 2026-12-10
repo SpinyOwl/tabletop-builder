@@ -9,11 +9,22 @@ export interface DeckViewPrefs {
   side: DeckSide;
   /** Width of one card in CSS pixels. */
   size: number;
+  /** One tile per row with its copies stacked. */
+  stacked: boolean;
+  /** Column ids to order and group by; null = deck order / no groups. */
+  sortBy: string | null;
+  groupBy: string | null;
 }
 
 export const CARD_SIZE = { min: 96, max: 300, step: 12 } as const;
 
-export const DEFAULT_PREFS: DeckViewPrefs = { side: "face", size: 150 };
+export const DEFAULT_PREFS: DeckViewPrefs = {
+  side: "face",
+  size: 150,
+  stacked: true,
+  sortBy: null,
+  groupBy: null,
+};
 
 const SIDES: readonly DeckSide[] = ["face", "back", "both"];
 
@@ -31,7 +42,15 @@ export function parsePrefs(raw: string | null): DeckViewPrefs {
   }
   const side = SIDES.find((s) => s === stored.side) ?? DEFAULT_PREFS.side;
   const size = typeof stored.size === "number" ? clampSize(stored.size) : DEFAULT_PREFS.size;
-  return { side, size };
+  const stacked = typeof stored.stacked === "boolean" ? stored.stacked : DEFAULT_PREFS.stacked;
+  const columnId = (v: unknown) => (typeof v === "string" ? v : null);
+  return {
+    side,
+    size,
+    stacked,
+    sortBy: columnId(stored.sortBy),
+    groupBy: columnId(stored.groupBy),
+  };
 }
 
 const keyOf = (deckId: string) => `deck-view:${deckId}`;

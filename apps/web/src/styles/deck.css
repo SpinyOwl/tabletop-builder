@@ -85,16 +85,154 @@
   background: var(--bg-sunken);
 }
 
+/* Several copies of one row: two sheets peek out from under the card. */
+.deck-stack {
+  position: relative;
+  isolation: isolate;
+}
+
+.deck-stack::before,
+.deck-stack::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--r-sm);
+  background: var(--bg-content);
+  box-shadow: var(--shadow-1);
+}
+
+.deck-stack::before {
+  transform: translate(4px, 4px) rotate(1.5deg);
+}
+
+.deck-stack::after {
+  transform: translate(8px, 7px) rotate(3deg);
+  opacity: 0.7;
+}
+
+.deck-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.deck-copies {
+  margin-left: auto;
+  color: var(--fg-faint);
+}
+
+/* Tool bar: search, column pickers, then the view switches. */
+.deck-toolbar {
+  overflow-x: auto;
+}
+
+.deck-find {
+  height: var(--ctl-md);
+  width: 180px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--bg-content);
+  color: var(--fg-faint);
+}
+
+.deck-find:focus-within {
+  border-color: var(--accent);
+}
+
+.deck-find input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--fg);
+  font: var(--text-md);
+}
+
+.deck-pick {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  font: var(--text-sm);
+}
+
+.deck-pick select {
+  height: var(--ctl-md);
+  max-width: 140px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--fg);
+  font: var(--w-medium) var(--text-sm);
+  cursor: pointer;
+}
+
+.deck-pick select:hover {
+  background: var(--bg-hover);
+}
+
+.deck-vsep {
+  flex: none;
+  width: 1px;
+  height: 18px;
+  background: var(--border);
+}
+
+/* A group of cards sharing one value; the title sticks while its cards scroll. */
+.deck-group + .deck-group {
+  margin-top: var(--sp-4);
+}
+
+.deck-group-head {
+  position: sticky;
+  top: calc(-1 * var(--sp-4));
+  z-index: 1;
+  width: calc(100% + 2 * var(--sp-4));
+  height: 32px;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: calc(-1 * var(--sp-2)) calc(-1 * var(--sp-4)) var(--sp-2);
+  padding: 0 var(--sp-4);
+  border: 0;
+  background: color-mix(in srgb, var(--mat) 90%, transparent);
+  color: var(--fg);
+  font: var(--text-md);
+  text-align: left;
+  cursor: pointer;
+}
+
+.deck-group-label {
+  font-weight: var(--w-strong);
+}
+
+.deck-group-count {
+  font: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
 .deck-count {
+  flex: none;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
 .deck-size {
+  flex: none;
   width: 96px;
   accent-color: var(--accent);
 }
 
 .deck-caption {
+  display: flex;
+  gap: var(--sp-1);
   font: var(--text-sm);
   color: var(--fg-muted);
   font-variant-numeric: tabular-nums;

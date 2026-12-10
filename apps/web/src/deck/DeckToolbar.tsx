@@ -1,5 +1,7 @@
-import type { LocaleRequest, Project } from "@ttb/core";
+import { Layers, LayoutGrid, Search } from "lucide-react";
+import type { LocaleRequest, Project, Table } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
+import { Icon } from "../ui/Icon";
 import { LocaleSwitch } from "../ui/LocaleSwitch";
 import { CARD_SIZE, type DeckSide, type DeckViewPrefs } from "./deckViewPrefs";
 
@@ -7,19 +9,77 @@ const SIDES: readonly DeckSide[] = ["face", "back", "both"];
 
 interface Props {
   project: Project;
+  table: Table | undefined;
+  query: string;
+  onQuery(query: string): void;
   req: LocaleRequest;
   onLocale(code: string): void;
   prefs: DeckViewPrefs;
   onPrefs(patch: Partial<DeckViewPrefs>): void;
-  /** "6 cards from 3 rows". */
+  /** "6 cards from 3 rows" or "2 of 6 cards". */
   count: string;
 }
 
-/** Deck tab tool bar: language, side, card count and card size. */
-export function DeckToolbar({ project, req, onLocale, prefs, onPrefs, count }: Props) {
+interface ColumnPickProps {
+  label: string;
+  none: string;
+  table: Table | undefined;
+  value: string | null;
+  onChange(value: string | null): void;
+}
+
+/** A compact column picker: "<label>: <column>" with a "none" first option. */
+function ColumnPick({ label, none, table, value, onChange }: ColumnPickProps) {
+  return (
+    <label className="deck-pick">
+      <span className="muted">{label}</span>
+      <select
+        aria-label={label}
+        value={value ?? ""}
+        onChange={(e) => onChange(e.target.value || null)}
+      >
+        <option value="">{none}</option>
+        {table?.columns.map((c) => (
+          <option key={c.id} value={c.id}>
+            {c.name}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+/** Deck tab tool bar: search, order, groups, language, side, stacks, card count and size. */
+export function DeckToolbar(props: Props) {
+  const { project, table, query, onQuery, req, onLocale, prefs, onPrefs, count } = props;
   const { t } = useI18n();
   return (
-    <div className="etool" role="toolbar" aria-label={t("deck.tools")}>
+    <div className="etool deck-toolbar" role="toolbar" aria-label={t("deck.tools")}>
+      <label className="deck-find">
+        <Icon of={Search} size={14} />
+        <input
+          type="search"
+          value={query}
+          placeholder={t("deck.find")}
+          aria-label={t("deck.find")}
+          onChange={(e) => onQuery(e.target.value)}
+        />
+      </label>
+      <ColumnPick
+        label={t("deck.groupBy")}
+        none={t("deck.noGroups")}
+        table={table}
+        value={prefs.groupBy}
+        onChange={(groupBy) => onPrefs({ groupBy })}
+      />
+      <ColumnPick
+        label={t("deck.sortBy")}
+        none={t("deck.deckOrder")}
+        table={table}
+        value={prefs.sortBy}
+        onChange={(sortBy) => onPrefs({ sortBy })}
+      />
+      <span className="deck-vsep" />
       <LocaleSwitch locales={project.locales} value={req.locale} onChange={onLocale} />
       <div className="seg" role="group" aria-label={t("editor.side")}>
         {SIDES.map((side) => (
@@ -32,6 +92,28 @@ export function DeckToolbar({ project, req, onLocale, prefs, onPrefs, count }: P
             {t(`side.${side}`)}
           </button>
         ))}
+      </div>
+      <div className="seg" role="group" aria-label={t("deck.copies")}>
+        <button
+          type="button"
+          className="tool"
+          aria-pressed={prefs.stacked}
+          title={t("deck.stacked")}
+          aria-label={t("deck.stacked")}
+          onClick={() => onPrefs({ stacked: true })}
+        >
+          <Icon of={Layers} />
+        </button>
+        <button
+          type="button"
+          className="tool"
+          aria-pressed={!prefs.stacked}
+          title={t("deck.separate")}
+          aria-label={t("deck.separate")}
+          onClick={() => onPrefs({ stacked: false })}
+        >
+          <Icon of={LayoutGrid} />
+        </button>
       </div>
       <span className="grow" />
       <span className="muted deck-count">{count}</span>

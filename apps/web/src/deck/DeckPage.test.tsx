@@ -20,17 +20,23 @@ async function openDeck(prepare?: (project: Project) => void) {
 }
 
 describe("deck page", () => {
-  it("draws every copy of every row", async () => {
+  it("stacks the copies of each row by default", async () => {
     await openDeck();
     expect(await screen.findByText("6 карт из 3 строк")).toBeTruthy();
-    const grid = screen.getByRole("list");
-    expect(within(grid).getAllByRole("listitem")).toHaveLength(6);
-    expect(within(grid).getAllByText("Fireball")).toHaveLength(2);
+    const tiles = within(screen.getByRole("list")).getAllByRole("listitem");
+    expect(tiles.map((tile) => tile.getAttribute("aria-label"))).toEqual([
+      "Fireball ×2",
+      "Heal ×3",
+      "Ice wall",
+    ]);
   });
 
-  it("captions cards with the row name and the copy number of repeated rows", async () => {
+  it("draws every copy apart and captions it with its copy number", async () => {
     await openDeck();
     await screen.findByText("6 карт из 3 строк");
+    fireEvent.click(screen.getByRole("button", { name: "Каждая копия отдельно" }));
+    const grid = screen.getByRole("list");
+    expect(within(grid).getAllByRole("listitem")).toHaveLength(6);
     const captions = [...document.querySelectorAll(".deck-caption")].map((el) => el.textContent);
     expect(captions).toEqual([
       "Fireball (1)",
@@ -80,11 +86,21 @@ describe("deck page", () => {
     await waitFor(() => expect(first()).toMatch(/Огненный\s*шар/));
   });
 
+  it("says when the deck is gone", async () => {
+    const platform = createMemoryPlatform();
+    const project = createProject("Spells", "deck");
+    await platform.projects.save(project);
+    renderApp(`/p/${project.id}/d/nope`, platform);
+    expect(await screen.findByText(/Колода не найдена/)).toBeTruthy();
+  });
+});
+
+describe("deck view settings", () => {
   it("shows the backs, or says the deck has none", async () => {
     await openDeck();
     await screen.findByText("6 карт из 3 строк");
     fireEvent.click(screen.getByRole("button", { name: "Рубашка" }));
-    expect(await screen.findAllByText("Нет рубашки")).toHaveLength(6);
+    expect(await screen.findAllByText("Нет рубашки")).toHaveLength(3);
     expect(document.querySelectorAll(".deck-face svg")).toHaveLength(0);
   });
 
@@ -95,7 +111,7 @@ describe("deck page", () => {
     });
     await screen.findByText("6 карт из 3 строк");
     fireEvent.click(screen.getByRole("button", { name: "Обе" }));
-    await waitFor(() => expect(document.querySelectorAll(".deck-face svg")).toHaveLength(12));
+    await waitFor(() => expect(document.querySelectorAll(".deck-face svg")).toHaveLength(6));
     expect(screen.getByRole("list").dataset.side).toBe("both");
   });
 
@@ -112,11 +128,28 @@ describe("deck page", () => {
     expect(screen.getByLabelText<HTMLInputElement>("Размер карт").value).toBe("216");
   });
 
-  it("says when the deck is gone", async () => {
-    const platform = createMemoryPlatform();
-    const project = createProject("Spells", "deck");
-    await platform.projects.save(project);
-    renderApp(`/p/${project.id}/d/nope`, platform);
-    expect(await screen.findByText(/Колода не найдена/)).toBeTruthy();
+  it("finds, orders and groups the cards without changing the deck", async () => {
+    const { saved } = await openDeck();
+    await screen.findByText("6 карт из 3 строк");
+    const labels = () =>
+      screen.getAllByRole("listitem").map((tile) => tile.getAttribute("aria-label"));
+    fireEvent.change(screen.getByLabelText("Порядок"), {
+      target: { value: (await saved()).countColumn },
+    });
+    expect(labels()).toEqual(["Ice wall", "Fireball ×2", "Heal ×3"]);
+    fireEvent.change(screen.getByLabelText("Найти карту"), { target: { value: "hp" } });
+    expect(labels()).toEqual(["Heal ×3"]);
+    expect(screen.getByText("3 из 6 карт")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Найти карту"), { target: { value: "zzz" } });
+    expect(screen.getByText("Ни одна карта не подходит под поиск.")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Найти карту"), { target: { value: "" } });
+    fireEvent.change(screen.getByLabelText("Группы"), {
+      target: { value: (await saved()).countColumn },
+    });
+    const heads = [...document.querySelectorAll<HTMLElement>(".deck-group-head")];
+    expect(heads.map((h) => h.textContent)).toEqual(["1карт: 1", "2карт: 2", "3карт: 3"]);
+    fireEvent.click(heads[0]!);
+    expect(labels()).toEqual(["Fireball ×2", "Heal ×3"]);
+    expect((await saved()).filter).toBeUndefined();
   });
 });
