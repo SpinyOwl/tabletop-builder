@@ -1,7 +1,7 @@
 import { newId } from "../model/factory";
 import type { Column, ColumnType, Row, Table } from "../model/data";
 import { groupHeaders } from "../locale/columns";
-import { parseCsv } from "../file/csv";
+import { csvRecords, type CsvSource } from "../file/csv";
 import { ROW_ID_HEADER, rowsFromCsv } from "../file/tableCsv";
 
 interface Locales {
@@ -22,8 +22,8 @@ function guessType(values: string[]): ColumnType {
 }
 
 /** Columns for CSV headers the table doesn't have yet ("Name@ru" + "Name@en" make one). */
-function newColumns(text: string, existing: readonly Column[]): Column[] {
-  const [header = [], ...records] = parseCsv(text);
+function newColumns(source: CsvSource, existing: readonly Column[]): Column[] {
+  const [header = [], ...records] = csvRecords(source);
   const known = new Set([ROW_ID_HEADER, ...existing.map((c) => c.name)]);
   return groupHeaders(header)
     .filter((g) => !known.has(g.name))
@@ -56,13 +56,14 @@ const sameCells = (a: Row, b: Row) => JSON.stringify(a.cells) === JSON.stringify
  */
 export function planCsvImport(
   table: Table,
-  text: string,
+  source: CsvSource,
   l: Locales,
   mode: CsvImportMode,
   makeId: () => string = () => newId("r"),
 ): CsvImportPlan {
-  const columns = [...table.columns, ...newColumns(text, table.columns)];
-  const incoming = rowsFromCsv(text, columns, l, makeId);
+  const records = csvRecords(source);
+  const columns = [...table.columns, ...newColumns(records, table.columns)];
+  const incoming = rowsFromCsv(records, columns, l, makeId);
   const byId = new Map(table.rows.map((r) => [r.id, r]));
   const merged = incoming.map((row) => {
     const old = byId.get(row.id);
@@ -87,13 +88,14 @@ export function applyCsvImport(table: Table, plan: CsvImportPlan, source?: Table
   if (source) table.source = source;
 }
 
-/** A new table built from a CSV file. */
+/** A new table built from a CSV file or a spreadsheet sheet. */
 export function tableFromCsv(
   name: string,
   fileName: string,
-  text: string,
+  source: CsvSource,
   l: Locales,
   at: string,
+  kind: "csv" | "xlsx" = "csv",
 ): Table {
   const table: Table = {
     id: newId("t"),
@@ -103,8 +105,8 @@ export function tableFromCsv(
     source: { kind: "local" },
     trash: [],
   };
-  applyCsvImport(table, planCsvImport(table, text, l, "replace"), {
-    kind: "csv",
+  applyCsvImport(table, planCsvImport(table, source, l, "replace"), {
+    kind,
     fileName,
     importedAt: at,
   });

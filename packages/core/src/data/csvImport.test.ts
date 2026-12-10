@@ -41,6 +41,19 @@ describe("tableFromCsv", () => {
     expect(t.rows[0]!.cells[t.columns[0]!.id]).toEqual({ en: "Fire", ru: "Огонь" });
     expect(t.source).toEqual({ kind: "csv", fileName: "spells.csv", importedAt: AT });
   });
+
+  it("builds a table from spreadsheet records", () => {
+    const records = [
+      ["Name", "Cost"],
+      ["Fire", "3"],
+    ];
+    const t = tableFromCsv("Spells", "spells.xlsx", records, l, AT, "xlsx");
+    expect(t.columns.map((c) => [c.name, c.type])).toEqual([
+      ["Name", "text"],
+      ["Cost", "number"],
+    ]);
+    expect(t.source).toEqual({ kind: "xlsx", fileName: "spells.xlsx", importedAt: AT });
+  });
 });
 
 describe("planCsvImport", () => {
