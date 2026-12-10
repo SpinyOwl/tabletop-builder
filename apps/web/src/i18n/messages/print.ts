@@ -22,6 +22,11 @@ export const printMessages = defineMessages(
     "print.cropMarks": "Метки реза",
     "print.duplex": "Двусторонняя печать",
     "print.duplexOn": "Печатать рубашки на обороте",
+    "print.cut": "Резка",
+    "print.cutFiles": "Файлы реза для плоттера (.svg, .dxf)",
+    "print.cutPage": "Страница реза после каждого листа",
+    "print.cutHint":
+      "Контур, окна, отверстия осей и слои «линия реза». На превью линии видны, пока включён любой пункт.",
     "print.flip": "Переворот листа",
     "print.flipLong": "По длинному краю",
     "print.flipShort": "По короткому краю",
@@ -96,6 +101,11 @@ export const printMessages = defineMessages(
     "print.cropMarks": "Crop marks",
     "print.duplex": "Double-sided",
     "print.duplexOn": "Print backs on the reverse",
+    "print.cut": "Cutting",
+    "print.cutFiles": "Cut files for a plotter (.svg, .dxf)",
+    "print.cutPage": "Cut page after each sheet",
+    "print.cutHint":
+      "Outline, windows, pivot holes and dieline layers. The preview shows the lines while either option is on.",
     "print.flip": "Sheet flip",
     "print.flipLong": "Long edge",
     "print.flipShort": "Short edge",

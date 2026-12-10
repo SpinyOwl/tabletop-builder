@@ -6,9 +6,9 @@ import { renderApp } from "../test/renderApp";
 
 afterEach(cleanup);
 
-async function openProfile() {
+async function openProfile(preset: "deck" | "dial" = "deck") {
   const platform = createMemoryPlatform();
-  const project = createProject("Spells", "deck");
+  const project = createProject("Spells", preset);
   await platform.projects.save(project);
   renderApp(`/p/${project.id}/p/${project.printProfiles[0]!.id}`, platform);
   const saved = async () =>
@@ -55,6 +55,26 @@ describe("print profile preview", () => {
     await openProfile();
     fireEvent.click(await screen.findByLabelText("Печатать рубашки на обороте"));
     expect(await screen.findByText("Стр. 2 · оборот")).toBeTruthy();
+  });
+});
+
+describe("cutting", () => {
+  it("saves the cut files and cut page switches", async () => {
+    const { saved } = await openProfile();
+    fireEvent.click(await screen.findByLabelText("Файлы реза для плоттера (.svg, .dxf)"));
+    fireEvent.click(screen.getByLabelText("Страница реза после каждого листа"));
+    await waitFor(async () => expect((await saved()).cut).toEqual({ files: true, pdfPage: true }));
+  });
+
+  it("previews cards with moving parts as bases and parts, with cut lines when cutting is on", async () => {
+    await openProfile("dial");
+    // Three hero bases, then their three dials on a sheet of their own.
+    expect(await screen.findByText("2 стр., 6 карт")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Открыть крупно: Стр. 1 · лицо" }));
+    const viewer = await screen.findByRole("dialog");
+    expect(viewer.querySelector("g#cut")).toBeNull();
+    fireEvent.click(screen.getByLabelText("Страница реза после каждого листа"));
+    await waitFor(() => expect(viewer.querySelectorAll("g#cut path").length).toBe(9));
   });
 });
 
