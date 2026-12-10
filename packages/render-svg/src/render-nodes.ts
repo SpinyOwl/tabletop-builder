@@ -2,6 +2,7 @@ import { nodeSize, type Node } from "@ttb/core";
 import { h, num, type SvgEl } from "./el";
 import { renderText } from "./render-text";
 import { renderGrid } from "./render-grid";
+import { renderTrack } from "./render-track";
 import { gearPath } from "./shapes";
 import { boundString, paintAttrs, paintColor, type RenderState } from "./state";
 
@@ -101,6 +102,7 @@ export const NODE_RENDERERS: { [T in Exclude<Node["type"], "group">]: Renderer<T
   gear: (n, s) =>
     h("path", { d: gearPath(n.teeth, n.outerR, n.innerR), ...paintAttrs(n.style, s.paint) }),
   grid: renderGrid,
+  track: renderTrack,
   repeat: renderRepeat,
   dieline: renderDieline,
 };
