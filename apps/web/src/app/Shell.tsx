@@ -4,6 +4,7 @@ import { useI18n } from "../i18n/useI18n";
 import { usePlatform } from "../platform/context";
 import { AppCommands } from "./AppCommands";
 import { AppMenu } from "./AppMenu";
+import { DesktopUpdates } from "./DesktopUpdates";
 import { NativeWindow } from "./NativeWindow";
 import { OpenRequestHandler } from "./OpenRequestHandler";
 import { LanguageMenu, ThemeMenu } from "./SettingsMenus";
@@ -36,6 +37,7 @@ export function Shell() {
       <OpenRequestHandler />
       <AppCommands />
       {platform.window && <NativeWindow window={platform.window} />}
+      {platform.updates && <DesktopUpdates updates={platform.updates} />}
     </div>
   );
 }

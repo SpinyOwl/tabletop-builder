@@ -2,7 +2,8 @@ name: Release desktop
 
 # Pushing a tag such as v0.3.0 builds the installers on all three systems and
 # attaches them to a draft GitHub Release, ready to check and publish by hand.
-# The version comes from the tag. Regular CI never runs this.
+# The version comes from the tag. Regular CI never runs this. Needs the
+# TAURI_SIGNING_PRIVATE_KEY secret (see docs/deployment.md).
 on:
   push:
     tags: ["v*"]
@@ -63,6 +64,9 @@ jobs:
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Signs the update bundles; tauri-action then uploads latest.json for the updater.
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           projectPath: apps/desktop
           tauriScript: pnpm tauri

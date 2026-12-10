@@ -78,6 +78,11 @@ export function fakeDesktopApi(files = new Map<string, Uint8Array>()) {
         shown.title = title;
       },
     },
+    updates: {
+      async check() {
+        return null;
+      },
+    },
     opens: {
       async take() {
         const taken = queued;

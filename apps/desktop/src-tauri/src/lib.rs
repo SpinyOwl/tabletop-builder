@@ -17,6 +17,9 @@ pub fn run() {
         .plugin(tauri_plugin_persisted_scope::init())
         // Reopens the window where and as large as it was left.
         .plugin(tauri_plugin_window_state::Builder::default().build())
+        // Updates from GitHub Releases (latest.json), signed with the release key.
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .manage(opens::OpenRequests::default())
         .invoke_handler(tauri::generate_handler![
             opens::take_open_requests,

@@ -49,6 +49,18 @@
           "/usr/share/mime/packages/tabletop-builder.xml": "linux/tabletop-builder-mime.xml"
         }
       }
+    },
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEI1Q0I3RDVEOEY0RDBGRjQKUldUMEQwMlBYWDNMdFphWXhFeTlidDJtbUlNSUJiTFNHRUlqanhUZCtFNC90NG1LSlF1aER1UmkK",
+      "endpoints": [
+        "https://github.com/SpinyOwl/tabletop-builder/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
     }
   }
 }

@@ -51,5 +51,6 @@ export function createDesktopPlatform(api: DesktopApi = tauriApi): Platform {
     },
     opens: createDesktopOpens(api),
     window: api.window,
+    updates: api.updates,
   };
 }

@@ -172,6 +172,20 @@ export interface AppWindow {
   setTitle(title: string): Promise<void>;
 }
 
+/** A newer release of the app, found by `AppUpdates.check`. */
+export interface AvailableUpdate {
+  version: string;
+  notes?: string | undefined;
+  /** Downloads and installs the update, then restarts the app. */
+  install(): Promise<void>;
+}
+
+/** Updates of an installed app (desktop). */
+export interface AppUpdates {
+  /** The newest release when it is newer than this one; rejects when offline. */
+  check(): Promise<AvailableUpdate | null>;
+}
+
 export interface Platform {
   kind: RuntimeKind;
   capabilities: PlatformCapabilities;
@@ -187,6 +201,8 @@ export interface Platform {
   opens?: OpenRequests;
   /** Present where the app has a native window (desktop). */
   window?: AppWindow;
+  /** Present where the app updates itself (desktop). */
+  updates?: AppUpdates;
 }
 
 /** Detects the runtime without importing any Tauri code. */

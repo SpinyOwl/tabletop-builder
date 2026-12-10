@@ -2,7 +2,8 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import * as dialog from "@tauri-apps/plugin-dialog";
 import * as fs from "@tauri-apps/plugin-fs";
-import type { AppWindow, FontFace } from "../index";
+import type { AppUpdates, AppWindow, FontFace } from "../index";
+import { tauriUpdates } from "./updates";
 import { tauriWindow } from "./window";
 
 /** The parts of Tauri's fs plugin the desktop platform uses; faked in tests. */
@@ -58,6 +59,7 @@ export interface DesktopApi {
   opens: DesktopOpens;
   fonts: DesktopFonts;
   window: AppWindow;
+  updates: AppUpdates;
 }
 
 const opens: DesktopOpens = {
@@ -72,4 +74,11 @@ const fonts: DesktopFonts = {
     new Uint8Array(await invoke<ArrayBuffer>("system_font_file", { postscriptName })),
 };
 
-export const tauriApi: DesktopApi = { fs, dialog, opens, fonts, window: tauriWindow };
+export const tauriApi: DesktopApi = {
+  fs,
+  dialog,
+  opens,
+  fonts,
+  window: tauriWindow,
+  updates: tauriUpdates,
+};
