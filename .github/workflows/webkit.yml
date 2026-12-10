@@ -29,7 +29,10 @@ jobs:
   webkit:
     name: E2E smoke in WebKit
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
-    runs-on: ubuntu-latest
+    # Pinned: Playwright's WebKit system packages don't exist on ubuntu-26.04,
+    # which ubuntu-latest sometimes resolves to.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-pnpm
