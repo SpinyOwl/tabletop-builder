@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { usePreviewRows } from "./previewRowStore";
 import type { Project } from "@ttb/core";
 import { useI18n } from "../../i18n/useI18n";
 import { Icon } from "../../ui/Icon";
@@ -11,6 +12,8 @@ const BARE = "";
 export function PreviewRowChip({ project, preview }: { project: Project; preview: PreviewCard }) {
   const { t } = useI18n();
   const { decks, deck, position, title } = preview;
+  const cardOnly = usePreviewRows((s) => s.cardOnly);
+  const setCardOnly = usePreviewRows((s) => s.setCardOnly);
   if (decks.length === 0) return null;
   return (
     <div className="preview-row" role="group" aria-label={t("preview.row")}>
@@ -47,6 +50,15 @@ export function PreviewRowChip({ project, preview }: { project: Project; preview
             onClick={() => preview.step(1)}
           >
             <Icon of={ChevronRight} size={14} />
+          </button>
+          <button
+            type="button"
+            className="btn small"
+            aria-pressed={cardOnly}
+            title={t("override.modeHint")}
+            onClick={() => setCardOnly(!cardOnly)}
+          >
+            {t("override.mode")}
           </button>
         </>
       )}

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from "react";
-import { findNode, type Component, type GroupNode } from "@ttb/core";
+import { findNode, type Component, type GroupNode, type Project } from "@ttb/core";
 import { renderSide, type RenderContext } from "@ttb/render-svg";
 import { useStore } from "zustand";
 import { useProjectStore } from "../state/context";
@@ -25,6 +25,10 @@ import {
 interface Props {
   componentId: string;
   renderCtx: RenderContext;
+  /** What to draw and edit instead of the stored component (one card's own copy). */
+  shown?: Component | undefined;
+  /** Where edits go; the project store by default. */
+  update?: ((recipe: (draft: Project) => void) => void) | undefined;
   onPlaceImage(at: Pt): void;
   onCursor(p: Pt | null): void;
 }
@@ -46,10 +50,11 @@ function selectionBoxes(root: GroupNode, selection: string[]) {
   return { boxes, handles: resizable ? boxes[0]?.b : undefined };
 }
 
-export function Canvas({ componentId, renderCtx, onPlaceImage, onCursor }: Props) {
+export function Canvas(props: Props) {
+  const { componentId, renderCtx, onPlaceImage, onCursor, shown } = props;
   const store = useProjectStore();
   const project = useStore(store, (s) => s.project)!;
-  const component = getComponent(project, componentId)!;
+  const component = shown ?? getComponent(project, componentId)!;
   const editor = useEditor();
   const { side, zoom, pan, selection, showGuides, setView } = editor;
   const wrap = useRef<HTMLDivElement>(null);
@@ -71,7 +76,8 @@ export function Canvas({ componentId, renderCtx, onPlaceImage, onCursor }: Props
   const root = sideRoot(component, side);
   if (!root) return <div ref={wrap} className="canvas-wrap" />;
 
-  const { begin, commit, update } = store.getState();
+  const { begin, commit } = store.getState();
+  const update = props.update ?? store.getState().update;
   const ctx: PointerContext = {
     ...{ root, component, componentId, editor, spaceHeld, drag, setDrag, onPlaceImage },
     ...{ begin, commit, update },

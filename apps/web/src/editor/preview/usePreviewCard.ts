@@ -93,6 +93,7 @@ export function usePreviewCard(project: Project, component: Component, base: Ren
   return {
     decks,
     deck,
+    card,
     cards: picked?.entry.cards ?? [],
     base,
     scope,

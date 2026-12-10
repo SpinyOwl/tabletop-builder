@@ -301,3 +301,19 @@
 .bind-row > :is(input, select) {
   width: 100%;
 }
+
+/* "This card only" header: the card's own edits of the selected layers. */
+.card-override {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-1);
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--warn-soft);
+  border-bottom: 1px solid var(--border);
+  font: var(--text-sm);
+}
+
+.card-override .muted {
+  overflow-wrap: anywhere;
+}

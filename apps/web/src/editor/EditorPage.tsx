@@ -14,6 +14,7 @@ import { Inspector } from "./Inspector";
 import { LayersPanel } from "./LayersPanel";
 import { CardStrip } from "./preview/CardStrip";
 import { PreviewRowChip } from "./preview/PreviewRowChip";
+import { useCardEdits } from "./preview/useCardEdits";
 import { usePreviewCard } from "./preview/usePreviewCard";
 import { SideSwitch } from "./SideSwitch";
 import { useEditorShortcuts } from "./shortcuts";
@@ -64,6 +65,8 @@ function Editor({ componentId }: { componentId: string }) {
   const project = useStore(store, (s) => s.project)!;
   const component = getComponent(project, componentId)!;
   const preview = usePreviewCard(project, component, useRenderContext(project));
+  const edits = useCardEdits(componentId, preview);
+  const shown = edits.active ? preview.card?.component : undefined;
   const placeImage = usePlaceImage(component);
   const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null);
   useEditorShortcuts(store, componentId, () => void placeImage());
@@ -93,6 +96,8 @@ function Editor({ componentId }: { componentId: string }) {
           <Canvas
             componentId={componentId}
             renderCtx={preview.renderCtx}
+            shown={shown}
+            update={edits.update}
             onPlaceImage={(p) => void placeImage(p)}
             onCursor={setCursor}
           />
@@ -101,7 +106,7 @@ function Editor({ componentId }: { componentId: string }) {
         <CardStrip preview={preview} />
       </section>
       <Slot name="properties">
-        <Inspector componentId={componentId} />
+        <Inspector componentId={componentId} edits={edits} shown={shown} />
       </Slot>
       <Slot name="status">
         <StatusBar component={component} cursor={cursor} />
