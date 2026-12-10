@@ -287,6 +287,13 @@
   font: var(--w-strong) var(--text-lg);
 }
 
+.deck-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  margin-top: var(--sp-2);
+}
+
 .deck-hint {
   margin: 0;
   font: var(--text-sm);

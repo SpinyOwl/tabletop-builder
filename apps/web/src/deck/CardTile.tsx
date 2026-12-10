@@ -17,6 +17,10 @@ interface Props extends FaceProps {
   tabStop: boolean;
   onSelect(index: number): void;
   onOpen(index: number): void;
+  /** Double click: edit the template with this card. */
+  onEdit(index: number): void;
+  /** Right click: the card's menu at that point. */
+  onMenu(index: number, at: { x: number; y: number }): void;
   side: DeckSide;
   /** What the card's back shows; none = the deck has no back. */
   back: DrawnSide | undefined;
@@ -78,6 +82,12 @@ export function CardTile(props: Props) {
       aria-label={copies > 1 ? `${caption} ×${copies}` : caption}
       aria-selected={selected}
       onClick={() => props.onSelect(card.index)}
+      onDoubleClick={() => props.onEdit(card.index)}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        props.onSelect(card.index);
+        props.onMenu(card.index, { x: e.clientX, y: e.clientY });
+      }}
     >
       <div className={copies > 1 ? "deck-face deck-stack" : "deck-face"}>
         {seen &&

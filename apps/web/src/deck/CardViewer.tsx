@@ -1,5 +1,14 @@
 import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
-import { ChevronLeft, ChevronRight, Maximize, Minus, Plus, Scissors, X } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Ellipsis,
+  Maximize,
+  Minus,
+  Plus,
+  Scissors,
+  X,
+} from "lucide-react";
 import type { DeckCard, LocaleRequest, Table } from "@ttb/core";
 import type { RenderContext } from "@ttb/render-svg";
 import { useI18n } from "../i18n/useI18n";
@@ -7,6 +16,7 @@ import { usePan } from "../print/usePan";
 import { useZoom } from "../print/useZoom";
 import { cellView } from "../table/cellText";
 import { Icon } from "../ui/Icon";
+import { MenuButton, type MenuEntry } from "../ui/MenuButton";
 import { useWindowKeys } from "../ui/useWindowKeys";
 import { CardFace, type DeckScope, type DrawnSide } from "./CardFace";
 import { useCardFlip } from "./useCardFlip";
@@ -22,6 +32,8 @@ interface Props {
   scope: DeckScope;
   backOf(card: DeckCard): DrawnSide | undefined;
   captionOf(card: DeckCard): string;
+  /** The card's menu; "open large" is left out here. */
+  actions: readonly MenuEntry[];
   onAt(at: number): void;
   onClose(): void;
 }
@@ -82,11 +94,12 @@ interface BarProps {
   bleed: boolean;
   onBleed(): void;
   zoom: Zoom;
+  actions: readonly MenuEntry[];
   onClose(): void;
 }
 
 /** Viewer title bar: card name and place, side, bleed, zoom, close. */
-function ViewerBar({ title, flipped, onSide, bleed, onBleed, zoom, onClose }: BarProps) {
+function ViewerBar({ title, flipped, onSide, bleed, onBleed, zoom, actions, onClose }: BarProps) {
   const { t } = useI18n();
   return (
     <div className="viewer-bar">
@@ -110,6 +123,7 @@ function ViewerBar({ title, flipped, onSide, bleed, onBleed, zoom, onClose }: Ba
         <Icon of={Scissors} />
       </button>
       <ZoomButtons zoom={zoom} />
+      <MenuButton icon={Ellipsis} label={t("deck.cardActions")} items={[...actions]} iconOnly />
       <button
         type="button"
         className="icon-btn"
@@ -173,7 +187,7 @@ function useViewerKeys(
  * page with ← →, zoom with + − 0, show the bleed, Esc closes.
  */
 export function CardViewer(props: Props) {
-  const { cards, at, table, req, base, scope, backOf, captionOf, onAt, onClose } = props;
+  const { cards, at, table, req, base, scope, backOf, captionOf, actions, onAt, onClose } = props;
   const { t } = useI18n();
   const zoom = useZoom();
   const pan = usePan();
@@ -221,6 +235,7 @@ export function CardViewer(props: Props) {
         bleed={bleed}
         onBleed={() => setBleed(!bleed)}
         zoom={zoom}
+        actions={actions}
         onClose={onClose}
       />
       <div className="cv-body">

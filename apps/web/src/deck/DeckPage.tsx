@@ -17,7 +17,14 @@ import { arrangeDeck, type DeckTile } from "./arrangeDeck";
 import { CardInspector } from "./CardInspector";
 import { CardViewer } from "./CardViewer";
 import { CardTile } from "./CardTile";
+import { PopupMenu } from "../ui/PopupMenu";
 import { useCardCaptions } from "./useCardCaptions";
+import {
+  useDeckCardActions,
+  type CardAction,
+  type CardActionId,
+  type CardContext,
+} from "./deckCardActions";
 import { clampSize, CARD_SIZE, useDeckViewPrefs } from "./deckViewPrefs";
 import { DeckGrid } from "./DeckGrid";
 import { DeckSettings } from "./DeckSettings";
@@ -54,13 +61,10 @@ function DeckView({ project, deck }: { project: Project; deck: Deck }) {
   const tabStop = tiles.find((x) => isChosen(x.card)) ?? tiles[0];
   const copiesOf = (card: DeckCard) => cards.filter((c) => c.row.id === card.row.id).length;
   const viewer = useCardViewer(tiles, select);
-  const onGridKey = (e: KeyboardEvent<HTMLElement>) => {
-    const tile = (e.target as HTMLElement).closest<HTMLElement>('[role="option"]');
-    if ((e.key === "Enter" || e.key === " ") && tile) {
-      e.preventDefault();
-      viewer.open(Number(tile.dataset.index));
-    } else onKeyDown(e);
-  };
+  const commands = useTileCommands(
+    { project, deck, cards, table, scope, captionOf, openLarge: viewer.open },
+    onKeyDown,
+  );
 
   return (
     <div className="deck-view">
@@ -89,7 +93,7 @@ function DeckView({ project, deck }: { project: Project; deck: Deck }) {
           grouped={prefs.groupBy !== null}
           side={prefs.side}
           label={deck.name}
-          onKeyDown={onGridKey}
+          onKeyDown={commands.onGridKey}
           tile={({ card, copies }) => (
             <CardTile
               key={`${card.row.id}:${card.copy}`}
@@ -102,6 +106,8 @@ function DeckView({ project, deck }: { project: Project; deck: Deck }) {
               tabStop={tabStop?.card === card}
               onSelect={select}
               onOpen={viewer.open}
+              onEdit={(index) => commands.run(index, "edit")}
+              onMenu={commands.openMenu}
               side={prefs.side}
               back={backs.get(card.component)}
             />
@@ -118,10 +124,12 @@ function DeckView({ project, deck }: { project: Project; deck: Deck }) {
           scope={scope}
           backOf={(card) => backs.get(card.component)}
           captionOf={captionOf}
+          actions={commands.actionsOf(viewer.cards[viewer.at]!).filter((a) => a.id !== "open")}
           onAt={viewer.setAt}
           onClose={viewer.close}
         />
       )}
+      <TileMenu commands={commands} />
       <Slot name="properties">
         {chosen && table && (
           <CardInspector
@@ -132,6 +140,7 @@ function DeckView({ project, deck }: { project: Project; deck: Deck }) {
             total={cards.length}
             caption={captionOf(chosen)}
             req={req}
+            actions={commands.actionsOf(chosen)}
           />
         )}
         <DeckSettings key={String(!chosen)} project={project} deck={deck} collapsed={!!chosen} />
@@ -201,6 +210,68 @@ function useCardViewer(tiles: DeckTile[], select: (index: number) => void) {
     );
   }, [at, cards, select]);
   return { cards, at, setAt, open, close };
+}
+
+interface CardMenu {
+  at: { x: number; y: number };
+  items: CardAction[];
+}
+
+/** Keys on a focused tile: Enter or Space open it large, E edits it, the menu key opens its menu. */
+function tileKeyAction(e: KeyboardEvent<HTMLElement>): CardActionId | "menu" | undefined {
+  if (e.ctrlKey || e.metaKey || e.altKey) return undefined;
+  if (e.key === "Enter" || e.key === " ") return "open";
+  if (e.key === "e" || e.key === "E" || e.key === "у" || e.key === "У") return "edit";
+  if (e.key === "ContextMenu" || (e.shiftKey && e.key === "F10")) return "menu";
+  return undefined;
+}
+
+/** Runs card actions by deck index: from a double click, the keys or the context menu. */
+function useTileCommands(context: CardContext, onKeyDown: (e: KeyboardEvent<HTMLElement>) => void) {
+  const actionsOf = useDeckCardActions(context);
+  const { cards } = context;
+  const [menu, setMenu] = useState<CardMenu | null>(null);
+  const byIndex = (index: number) => cards.find((c) => c.index === index);
+  const run = (index: number, id: CardActionId) => {
+    const card = byIndex(index);
+    const action = card && actionsOf(card).find((a) => a.id === id);
+    void action?.run();
+  };
+  const openMenu = (index: number, at: CardMenu["at"]) => {
+    const card = byIndex(index);
+    if (card) setMenu({ at, items: actionsOf(card) });
+  };
+  const closeMenu = useCallback(() => {
+    setMenu(null);
+    requestAnimationFrame(() => {
+      if (document.activeElement !== document.body) return;
+      document.querySelector<HTMLElement>('.deck-card[aria-selected="true"]')?.focus();
+    });
+  }, []);
+  /** A card command for a key on a tile, else the arrow keys of the selection. */
+  const onGridKey = (e: KeyboardEvent<HTMLElement>) => {
+    const tile = (e.target as HTMLElement).closest<HTMLElement>('[role="option"]');
+    const action = tile && tileKeyAction(e);
+    if (!tile || !action) return onKeyDown(e);
+    e.preventDefault();
+    const index = Number(tile.dataset.index);
+    if (action !== "menu") run(index, action);
+    else {
+      const box = tile.getBoundingClientRect();
+      openMenu(index, { x: box.left + 16, y: box.top + 16 });
+    }
+  };
+  return { actionsOf, menu, closeMenu, run, openMenu, onGridKey };
+}
+
+/** The context menu of a card, while open. */
+function TileMenu({ commands }: { commands: ReturnType<typeof useTileCommands> }) {
+  const { t } = useI18n();
+  const { menu, closeMenu } = commands;
+  if (!menu) return null;
+  return (
+    <PopupMenu at={menu.at} label={t("deck.cardActions")} items={menu.items} onClose={closeMenu} />
+  );
 }
 
 /** Ref for the scroller whose Ctrl + wheel steps the card size. */

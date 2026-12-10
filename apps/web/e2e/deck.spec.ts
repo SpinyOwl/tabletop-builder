@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 
 test("a deck opens from the project tree and shows its cards", async ({ page }) => {
@@ -84,4 +85,26 @@ test("a deck card opens large and turns over when dragged", async ({ page }) => 
   );
   await page.keyboard.press("Escape");
   await expect(viewer).toBeHidden();
+});
+
+test("a deck card saves as PNG and opens in the editor from its menu", async ({ page }) => {
+  await page.addInitScript(() => {
+    delete (window as { showSaveFilePicker?: unknown }).showSaveFilePicker;
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: /Открыть демо/ }).click();
+  await page
+    .getByRole("tree", { name: "Проект" })
+    .getByText("Deck", { exact: true })
+    .first()
+    .click();
+  const first = page.getByRole("listbox", { name: "Deck" }).getByRole("option").first();
+  await first.click({ button: "right" });
+  const download = page.waitForEvent("download");
+  await page.getByRole("menuitem", { name: "Сохранить PNG карты" }).click();
+  const file = await (await download).path();
+  const bytes = await readFile(file);
+  expect(bytes.subarray(1, 4).toString()).toBe("PNG");
+  await first.dblclick();
+  await expect(page).toHaveURL(/\/c\/c_/);
 });
