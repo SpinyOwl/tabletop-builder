@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createProject } from "../model/factory";
 import { withPatches } from "./patches";
-import { resolveComponent } from "./variants";
+import { addVariant, resolveComponent } from "./variants";
 
 function setup() {
   const project = createProject("Spells", "deck");
@@ -51,5 +51,18 @@ describe("resolveComponent", () => {
     const b = { ...base, id: "b", name: "b", extends: "a" };
     project.components.push(a, b);
     expect(resolveComponent(project, a).id).toBe("a");
+  });
+});
+
+describe("addVariant", () => {
+  it("adds an empty variant after its base that resolves to the base", () => {
+    const { project, base } = setup();
+    const variant = addVariant(project, base.id, "Rare")!;
+    const again = addVariant(project, base.id, "Rare")!;
+    expect(project.components.map((c) => c.id)).toEqual([base.id, again.id, variant.id]);
+    expect(again.name).toBe("Rare 2");
+    expect(variant).toMatchObject({ extends: base.id, patches: {} });
+    expect(resolveComponent(project, variant).face).toEqual(base.face);
+    expect(addVariant(project, "nope", "X")).toBeUndefined();
   });
 });

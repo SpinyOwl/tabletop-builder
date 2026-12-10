@@ -40,12 +40,26 @@ function deckNode(project: Project, deck: Project["decks"][number]): TreeNode {
   return { ...leaf("deck", deck.id, deck.name), children: links };
 }
 
+/** Components with their variants nested under the base they extend. */
+function componentNodes(project: Project): TreeNode[] {
+  const ids = new Set(project.components.map((c) => c.id));
+  const node = (c: Project["components"][number], seen: Set<string>): TreeNode => ({
+    ...leaf("component", c.id, c.name),
+    children: project.components
+      .filter((v) => v.extends === c.id && !seen.has(v.id))
+      .map((v) => node(v, new Set([...seen, v.id]))),
+  });
+  return project.components
+    .filter((c) => c.extends === undefined || !ids.has(c.extends) || c.extends === c.id)
+    .map((c) => node(c, new Set([c.id])));
+}
+
 function categoryItems(project: Project, category: ResourceCategory): TreeNode[] {
   switch (category) {
     case "decks":
       return project.decks.map((d) => deckNode(project, d));
     case "components":
-      return project.components.map((c) => leaf("component", c.id, c.name));
+      return componentNodes(project);
     case "tables":
       return project.tables.map((t) => leaf("table", t.id, t.name));
     case "variables":
