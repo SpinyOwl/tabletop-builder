@@ -4,6 +4,7 @@ export * from "./text";
 export * from "./shapes";
 export * from "./render";
 export * from "./card";
+export * from "./issues";
 
 import { num } from "./el";
 
