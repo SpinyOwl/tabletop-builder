@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { FileArchive, FolderOpen, Plus } from "lucide-react";
 import { createProject, type ProjectPreset } from "@ttb/core";
 import type { ProjectSummary } from "@ttb/platform";
@@ -27,6 +27,14 @@ export function LibraryPage() {
   const [creating, setCreating] = useState<ProjectPreset | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const clearToast = useCallback(() => setToast(null), []);
+
+  // File → New project opens the library at "/?new".
+  const [params, setParams] = useSearchParams();
+  const dialog = creating ?? (params.has("new") ? "deck" : null);
+  const closeDialog = () => {
+    setCreating(null);
+    setParams({}, { replace: true });
+  };
 
   const [recent, setRecent] = useState(() => folders.recent.list());
   const refresh = useCallback(() => {
@@ -123,12 +131,8 @@ export function LibraryPage() {
       <PresetList onPreset={setCreating} onDemo={() => create("Demo", "deck")} />
       <LibraryFooter />
 
-      {creating && (
-        <NewProjectDialog
-          initialPreset={creating}
-          onCreate={create}
-          onClose={() => setCreating(null)}
-        />
+      {dialog && (
+        <NewProjectDialog initialPreset={dialog} onCreate={create} onClose={closeDialog} />
       )}
       {toast && <Toast message={toast} onDone={clearToast} />}
     </div>

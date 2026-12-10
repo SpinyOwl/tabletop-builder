@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link, Outlet } from "react-router";
 import { useI18n } from "../i18n/useI18n";
+import { AppCommands } from "./AppCommands";
+import { AppMenu } from "./AppMenu";
 import { OpenRequestHandler } from "./OpenRequestHandler";
 import { LanguageMenu, ThemeMenu } from "./SettingsMenus";
 import { TitleSlotContext } from "./titleSlot";
@@ -12,6 +14,7 @@ export function Shell() {
   return (
     <div className="shell">
       <header className="titlebar">
+        <AppMenu />
         <Link to="/" className="brand">
           <img src="/favicon.svg" alt="" width={20} height={20} />
           <span>{t("app.title")}</span>
@@ -28,6 +31,7 @@ export function Shell() {
         </TitleSlotContext>
       </main>
       <OpenRequestHandler />
+      <AppCommands />
     </div>
   );
 }

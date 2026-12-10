@@ -14,5 +14,13 @@ export function useStoredFlag(key: string, initial: boolean) {
     },
     [key],
   );
-  return [open, set] as const;
+  const toggle = useCallback(
+    () =>
+      setOpen((was) => {
+        writeSetting(key, was ? "closed" : "open");
+        return !was;
+      }),
+    [key],
+  );
+  return [open, set, toggle] as const;
 }
