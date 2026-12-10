@@ -5,6 +5,7 @@ import type { MessageKey } from "../i18n/messages";
 import { useFontsLoaded } from "../editor/useRenderContext";
 import { useI18n } from "../i18n/useI18n";
 import { cardIssues, type CardIssue } from "./cardIssues";
+import { mechanicsProblems } from "./mechanicsProblems";
 
 type Translate = I18n["t"];
 
@@ -123,7 +124,10 @@ export function useProblems(project: Project): Problem[] {
   const fonts = useFontsLoaded();
   const drawn = useDeferredValue(project);
   const found = useMemo(
-    () => projectDiagnostics(project).map((d) => describeProblem(project, d, t)),
+    () => [
+      ...projectDiagnostics(project).map((d) => describeProblem(project, d, t)),
+      ...mechanicsProblems(project, t),
+    ],
     [project, t],
   );
   const cards = useMemo(
