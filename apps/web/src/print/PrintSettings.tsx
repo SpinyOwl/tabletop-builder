@@ -5,6 +5,7 @@ import { useItemUpdate, type ItemRecipe } from "../state/useItemUpdate";
 import { DuplexCalibration } from "./DuplexCalibration";
 import { PAPER_SIZES, paperName, type PaperName } from "./paper";
 import { TilingPart } from "./TilingPart";
+import { TokensPart } from "./TokensPart";
 
 type Edit = (recipe: ItemRecipe<"printProfiles">) => void;
 
@@ -165,7 +166,7 @@ function OutputPart({ profile, edit, project }: PartProps & { project: Project }
   );
 }
 
-/** Print profile sidebar: paper, layout, double-sided printing, large boards, output. */
+/** Print profile sidebar: paper, layout, double-sided printing, tokens, large boards, output. */
 export function PrintSettings({ project, profile }: { project: Project; profile: PrintProfile }) {
   const edit = useItemUpdate("printProfiles", profile.id);
   return (
@@ -173,6 +174,7 @@ export function PrintSettings({ project, profile }: { project: Project; profile:
       <PaperPart profile={profile} edit={edit} />
       <LayoutPart profile={profile} edit={edit} />
       <DuplexPart profile={profile} edit={edit} />
+      <TokensPart profile={profile} edit={edit} />
       <TilingPart profile={profile} edit={edit} />
       <OutputPart profile={profile} edit={edit} project={project} />
     </div>

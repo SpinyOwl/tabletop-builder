@@ -51,6 +51,14 @@ describe("print profile page", () => {
     );
   });
 
+  it("switches tokens from tight packing to the card grid", async () => {
+    const { saved } = await openProfile();
+    const packing = await screen.findByLabelText("Укладка");
+    expect((packing as HTMLSelectElement).value).toBe("tight");
+    fireEvent.change(packing, { target: { value: "grid" } });
+    await waitFor(async () => expect((await saved()).packing).toBe("grid"));
+  });
+
   it("exports one chosen language", async () => {
     const { saved } = await openProfile();
     fireEvent.change(await screen.findByLabelText("Языки"), { target: { value: "en" } });
