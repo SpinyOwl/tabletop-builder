@@ -42,3 +42,47 @@ export function withPatches(
   }
   return out;
 }
+
+type Plain = Record<string, unknown>;
+const isPlain = (v: unknown): v is Plain =>
+  v !== null && typeof v === "object" && !Array.isArray(v);
+/** Node keys a card edit never changes: identity and structure. */
+const FIXED = new Set(["id", "type", "children"]);
+
+function diffInto(out: NodePatch, before: unknown, after: unknown, path: string): void {
+  if (isPlain(before) && isPlain(after)) {
+    for (const key of new Set([...Object.keys(before), ...Object.keys(after)])) {
+      if (path === "" && FIXED.has(key)) continue;
+      diffInto(out, before[key], after[key], path ? `${path}.${key}` : key);
+    }
+    return;
+  }
+  if (JSON.stringify(before) !== JSON.stringify(after)) out[path] = after ?? null;
+}
+
+/** Property paths of a node whose values differ from the template's node. */
+export function nodePatch(template: Node, edited: Node): NodePatch {
+  const out: NodePatch = {};
+  diffInto(out, template, edited, "");
+  return out;
+}
+
+/**
+ * The patches that turn the template into the edited copy, for nodes both
+ * have (node id → property path → value); the inverse of withPatches.
+ */
+export function diffPatches(template: Component, edited: Component): Record<string, NodePatch> {
+  const out: Record<string, NodePatch> = {};
+  const visit = (node: Node) => {
+    const original =
+      findNode(template.face, node.id) ?? (template.back && findNode(template.back, node.id));
+    if (original) {
+      const patch = nodePatch(original, node);
+      if (Object.keys(patch).length) out[node.id] = patch;
+    }
+    if (node.type === "group") node.children.forEach(visit);
+  };
+  visit(edited.face);
+  if (edited.back) visit(edited.back);
+  return out;
+}
