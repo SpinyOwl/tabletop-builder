@@ -52,15 +52,17 @@ const sameCells = (a: Row, b: Row) => JSON.stringify(a.cells) === JSON.stringify
 /**
  * Plans reading a CSV into a table. Rows match by `#id`; "merge" updates and
  * adds rows, "replace" also drops rows missing from the file. New headers add columns.
+ * `makeId` names rows that have no #id.
  */
 export function planCsvImport(
   table: Table,
   text: string,
   l: Locales,
   mode: CsvImportMode,
+  makeId: () => string = () => newId("r"),
 ): CsvImportPlan {
   const columns = [...table.columns, ...newColumns(text, table.columns)];
-  const incoming = rowsFromCsv(text, columns, l, () => newId("r"));
+  const incoming = rowsFromCsv(text, columns, l, makeId);
   const byId = new Map(table.rows.map((r) => [r.id, r]));
   const merged = incoming.map((row) => {
     const old = byId.get(row.id);
@@ -77,17 +79,12 @@ export function planCsvImport(
   };
 }
 
-/** Applies a plan; removed rows go to the trash. */
-export function applyCsvImport(
-  table: Table,
-  plan: CsvImportPlan,
-  fileName: string,
-  at: string,
-): void {
+/** Applies a plan; removed rows go to the trash. The table keeps its source unless given one. */
+export function applyCsvImport(table: Table, plan: CsvImportPlan, source?: Table["source"]): void {
   table.columns = plan.columns;
   table.rows = plan.rows;
   table.trash.push(...plan.removed);
-  table.source = { kind: "csv", fileName, importedAt: at };
+  if (source) table.source = source;
 }
 
 /** A new table built from a CSV file. */
@@ -106,6 +103,10 @@ export function tableFromCsv(
     source: { kind: "local" },
     trash: [],
   };
-  applyCsvImport(table, planCsvImport(table, text, l, "replace"), fileName, at);
+  applyCsvImport(table, planCsvImport(table, text, l, "replace"), {
+    kind: "csv",
+    fileName,
+    importedAt: at,
+  });
   return table;
 }

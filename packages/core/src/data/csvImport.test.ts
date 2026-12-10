@@ -69,7 +69,7 @@ describe("planCsvImport", () => {
       changed: 1,
       removed: 1,
     });
-    applyCsvImport(t, plan, "s.csv", AT);
+    applyCsvImport(t, plan, { kind: "csv", fileName: "s.csv", importedAt: AT });
     expect(t.rows.map((r) => r.id)).toEqual(["r2"]);
     expect(t.trash.map((r) => r.id)).toEqual(["r1"]);
   });

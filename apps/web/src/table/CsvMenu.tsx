@@ -44,7 +44,13 @@ export function CsvMenu({ project, table }: { project: Project; table: Table }) 
             text={file.text}
             onClose={() => setFile(null)}
             onApply={(plan) => {
-              edit((tb) => applyCsvImport(tb, plan, file.name, new Date().toISOString()));
+              edit((tb) =>
+                applyCsvImport(tb, plan, {
+                  kind: "csv",
+                  fileName: file.name,
+                  importedAt: new Date().toISOString(),
+                }),
+              );
               setFile(null);
             }}
           />
