@@ -16,6 +16,8 @@ export interface EditorState {
   pan: { x: number; y: number };
   snap: number;
   showGuides: boolean;
+  /** Terrain id the map brush paints with, or "off" to remove cells. */
+  brush: string;
   select(ids: string[]): void;
   toggle(id: string): void;
   setTool(tool: Tool): void;
@@ -24,6 +26,7 @@ export interface EditorState {
   setView(zoom: number, pan: { x: number; y: number }): void;
   setSnap(step: number): void;
   setShowGuides(v: boolean): void;
+  setBrush(brush: string): void;
   reset(): void;
 }
 
@@ -39,6 +42,7 @@ const initial = {
   pan: { x: 0, y: 0 },
   snap: 0.5,
   showGuides: true,
+  brush: "off",
 };
 
 /** UI state of the editor; never saved into the document. */
@@ -62,5 +66,6 @@ export const useEditor = create<EditorState>()((set) => ({
   setView: (zoom, pan) => set({ zoom: Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom)), pan }),
   setSnap: (snap) => set({ snap }),
   setShowGuides: (showGuides) => set({ showGuides }),
+  setBrush: (brush) => set({ brush }),
   reset: () => set({ ...initial }),
 }));

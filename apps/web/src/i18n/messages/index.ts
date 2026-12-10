@@ -3,6 +3,7 @@ import { codeMessages } from "./code";
 import { conditionMessages } from "./conditions";
 import { deckMessages } from "./deck";
 import { editorMessages } from "./editor";
+import { gridMessages } from "./grid";
 import { inspectorMessages } from "./inspector";
 import { libraryMessages } from "./library";
 import { printMessages } from "./print";
@@ -20,6 +21,7 @@ const PARTS = [
   projectMessages,
   editorMessages,
   inspectorMessages,
+  gridMessages,
   resourcesMessages,
   workbenchMessages,
   tableMessages,

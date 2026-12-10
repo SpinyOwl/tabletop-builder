@@ -1,8 +1,10 @@
 import type { Node } from "@ttb/core";
 import { useI18n } from "../../i18n/useI18n";
-import { CheckField, NumberField, Section, SelectField, TextField } from "../fields";
+import { NumberField, Section, SelectField, TextField } from "../fields";
 import { isBoxNode } from "../canvas/geometry";
 import { EffectsSection } from "./EffectsSection";
+import { GridSection } from "./GridSection";
+import { TerrainSection } from "./TerrainSection";
 import { HtmlSection } from "./HtmlSection";
 import { TextSection } from "./TextSection";
 import type { Setter } from "./types";
@@ -140,51 +142,6 @@ function GearSection({ node: n, set }: { node: NodeOf<"gear">; set: Setter }) {
   );
 }
 
-function GridSection({ node: n, set }: { node: NodeOf<"grid">; set: Setter }) {
-  const { t } = useI18n();
-  return (
-    <Section title={t("node.grid")}>
-      <SelectField
-        label={t("editor.gridKind")}
-        value={n.kind}
-        options={[
-          { value: "square", label: t("grid.square") },
-          { value: "hex", label: t("grid.hex") },
-        ]}
-        onChange={(v) => set("kind", v)}
-      />
-      <div className="f-pair">
-        <NumberField
-          label={t("editor.cols")}
-          step={1}
-          min={1}
-          value={n.cols}
-          onChange={(v) => set("cols", Math.max(1, Math.round(v)))}
-        />
-        <NumberField
-          label={t("editor.rows")}
-          step={1}
-          min={1}
-          value={n.rows}
-          onChange={(v) => set("rows", Math.max(1, Math.round(v)))}
-        />
-      </div>
-      <NumberField
-        label={t("editor.cell")}
-        unit="mm"
-        value={n.cell}
-        min={1}
-        onChange={(v) => v > 0 && set("cell", v)}
-      />
-      <CheckField
-        label={t("editor.numbering")}
-        checked={n.labels !== "none"}
-        onChange={(v) => set("labels", v ? "colrow" : "none")}
-      />
-    </Section>
-  );
-}
-
 /** Sections that only apply to one node type. */
 export function TypeSections({ node, set }: { node: Node; set: Setter }) {
   switch (node.type) {
@@ -197,7 +154,12 @@ export function TypeSections({ node, set }: { node: Node; set: Setter }) {
     case "gear":
       return <GearSection node={node} set={set} />;
     case "grid":
-      return <GridSection node={node} set={set} />;
+      return (
+        <>
+          <GridSection node={node} set={set} />
+          <TerrainSection node={node} />
+        </>
+      );
     case "html":
       return <HtmlSection node={node} set={set} />;
     default:
