@@ -15,6 +15,8 @@ const MIME: Record<string, string> = {
   png: "image/png",
   pdf: "application/pdf",
   json: "application/json",
+  svg: "image/svg+xml",
+  dxf: "image/vnd.dxf",
 };
 
 const mimeOf = (path: string) => MIME[path.split(".").at(-1) ?? ""] ?? "application/octet-stream";
