@@ -60,12 +60,16 @@ export function extractStyles(
 ): string[] {
   const elements: Element[] = [];
   takeStyleElements(root, elements);
+  const cssOf = (el: Element) =>
+    el.name === "style"
+      ? styleText(el)
+      : fillPlain(linkedCss(el, sources, issues) ?? "", ctx, cssSafe);
   return elements
     .map((el) =>
-      el.name === "style"
-        ? styleText(el)
-        : fillPlain(linkedCss(el, sources, issues) ?? "", ctx, cssSafe),
+      issues.within(el.startIndex, () => {
+        const css = cssOf(el);
+        return css.trim() ? resolveCssUrls(css, sources, ctx, issues) : "";
+      }),
     )
-    .filter((css) => css.trim())
-    .map((css) => resolveCssUrls(css, sources, ctx, issues));
+    .filter((css) => css);
 }
