@@ -96,3 +96,13 @@
   margin: 0 0 var(--sp-3);
   color: var(--warn);
 }
+
+.export-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.note-error {
+  color: var(--bad);
+}

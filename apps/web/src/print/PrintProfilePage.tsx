@@ -5,7 +5,9 @@ import { useRenderContext } from "../editor/useRenderContext";
 import { useI18n } from "../i18n/useI18n";
 import { useOpenProject } from "../state/useOpenProject";
 import { LocaleSwitch } from "../ui/LocaleSwitch";
+import { useProblems } from "../workbench/problemText";
 import { Slot } from "../workbench/slots";
+import { ExportBar } from "./ExportBar";
 import { defaultTarget, parseTarget, targetOptions, targetValue } from "./exportTargets";
 import { PrintSettings } from "./PrintSettings";
 import { SheetPreview } from "./SheetPreview";
@@ -25,6 +27,7 @@ function PrintProfileView({ project, profile }: { project: Project; profile: Pri
   const { target, choose } = useTarget(project);
   const [locale, setLocale] = useState(project.defaultLocale);
   const { pages, cards, unfit } = usePrintPreview(project, profile, target, locale);
+  const problems = useProblems(project).length + unfit;
   const editorBase = useRenderContext(project, "s");
   const base = useMemo(
     () => ({ ...editorBase, target: "print" as const, variant: profile.variant }),
@@ -50,6 +53,7 @@ function PrintProfileView({ project, profile }: { project: Project; profile: Pri
         <span className="muted">
           {t("print.count", { pages: pages.length, cards: cards.length })}
         </span>
+        <ExportBar project={project} profile={profile} target={target} problems={problems} />
       </div>
       <div className="deck-scroll">
         {unfit > 0 && <p className="note-warn">{t("print.unfit", { n: unfit })}</p>}
