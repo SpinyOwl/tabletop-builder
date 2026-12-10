@@ -12,4 +12,6 @@ export * from "./pageSvg";
 export * from "./pixels";
 export * from "./tts";
 export * from "./atlas";
+export * from "./digital";
+export * from "./bundle";
 export * from "./fonts/index";

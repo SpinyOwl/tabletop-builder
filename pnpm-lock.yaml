@@ -135,6 +135,9 @@ importers:
       '@ttb/render-svg':
         specifier: workspace:*
         version: link:../render-svg
+      fflate:
+        specifier: ^0.8.4
+        version: 0.8.4
       fontkit:
         specifier: ^3.0.0
         version: 3.0.0
