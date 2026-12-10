@@ -71,7 +71,7 @@ Exports draw text as curves, so files need no fonts: `RenderContext.outline` get
 
 ## Storage
 
-- Web: IndexedDB database `tabletop-builder` with stores `projects`, `summaries`, `assets` (bytes keyed by SHA-256, shared between projects) and `folders` (directory handles by `FolderRef.id`, since version 2).
+- Web: IndexedDB database `tabletop-builder` with stores `projects`, `summaries` and `folders` (directory handles by `FolderRef.id`, since version 2). Asset bytes (keyed by SHA-256, shared between projects) live as files in the Origin Private File System, folder `assets/` (`packages/platform/src/web/opfsAssets.ts`). Assets saved by older versions in the IndexedDB `assets` store are moved there in the background at start-up and on first read; browsers without a writable OPFS keep using that store.
 - Exchange: `.ttb` file, see [file-format.md](file-format.md).
 - **Planned:** the project becomes a folder of files (one JSON per resource) and `.ttb` a zip of exactly that folder ([ADR 0006](adr/0006-file-based-project.md)).
 
