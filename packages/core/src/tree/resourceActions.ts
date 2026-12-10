@@ -1,11 +1,14 @@
 import { newId } from "../model/factory";
 import { nextNumberedName } from "../model/tree";
 import type { Project } from "../model/project";
+import { markupUsers, relinkStylesheet, stylesheetUsers } from "./markupLinks";
 import type { ResourceKind, ResourceRef } from "./resourceTree";
 
 /** Kinds kept as lists of `{ id, name }` entries, with their list and id prefix. */
 const NAMED = {
   component: { list: "components", prefix: "c" },
+  markup: { list: "markups", prefix: "mk" },
+  stylesheet: { list: "stylesheets", prefix: "css" },
   deck: { list: "decks", prefix: "d" },
   table: { list: "tables", prefix: "t" },
   asset: { list: "assets", prefix: "a" },
@@ -37,6 +40,7 @@ export function resourceEntry(
 export function renameResource(project: Project, ref: ResourceRef, name: string): void {
   if (isNamed(ref.kind)) {
     const item = namedList(project, ref.kind).find((x) => x.id === ref.id);
+    if (item && ref.kind === "stylesheet") relinkStylesheet(project, item.name, name);
     if (item) item.name = name;
   } else if (ref.kind === "variable") {
     project.variables = Object.fromEntries(
@@ -99,6 +103,10 @@ export function findUsages(project: Project, ref: ResourceRef): ResourceRef[] {
       ];
     case "table":
       return decks((d) => d.table === ref.id);
+    case "markup":
+      return markupUsers(project, ref.id);
+    case "stylesheet":
+      return stylesheetUsers(project, ref.id);
     case "asset":
       return project.icons
         .filter((i) => i.asset === ref.id)

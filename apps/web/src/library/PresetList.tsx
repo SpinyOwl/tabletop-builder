@@ -1,5 +1,5 @@
 import type { ProjectPreset } from "@ttb/core";
-import { IdCard, Layers, LayoutGrid, Sparkles, type LucideIcon } from "lucide-react";
+import { CodeXml, IdCard, Layers, LayoutGrid, Sparkles, type LucideIcon } from "lucide-react";
 import { useI18n } from "../i18n/useI18n";
 import { Icon } from "../ui/Icon";
 import { PRESETS } from "./presets";
@@ -8,6 +8,7 @@ const PRESET_ICONS: Record<ProjectPreset, LucideIcon> = {
   deck: Layers,
   character: IdCard,
   board: LayoutGrid,
+  html: CodeXml,
   blank: Sparkles,
 };
 

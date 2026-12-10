@@ -2,11 +2,14 @@
 // JavaScript counts twice: what the first page load fetches (the entry
 // scripts and their preloads in index.html) and chunks loaded on demand,
 // such as the PDF writer and font parser that load only for an export.
+// The code editor (Monaco chunks, their CSS and language workers) loads only
+// in a markup or stylesheet tab and has a budget of its own.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { gzipSync } from "node:zlib";
 
-const BUDGET = { js: 400 * 1024, lazyJs: 800 * 1024, css: 40 * 1024 };
+const BUDGET = { js: 400 * 1024, lazyJs: 800 * 1024, css: 40 * 1024, codeEditor: 1800 * 1024 };
+const CODE_EDITOR = /(^|\/)(monaco-[^/]*\.(js|css)|[^/]*\.worker-[^/]*\.js)$/;
 const dir = process.argv[2] ?? "apps/web/dist";
 
 function walk(d) {
@@ -26,16 +29,18 @@ function initialScripts() {
 }
 
 const initial = initialScripts();
-const totals = { js: 0, lazyJs: 0, css: 0 };
+const totals = { js: 0, lazyJs: 0, css: 0, codeEditor: 0 };
 for (const file of walk(dir)) {
   const rel = relative(dir, file).split("\\").join("/");
-  const kind = file.endsWith(".css")
-    ? "css"
-    : !file.endsWith(".js")
-      ? null
-      : initial.has(rel)
-        ? "js"
-        : "lazyJs";
+  const kind = CODE_EDITOR.test(rel)
+    ? "codeEditor"
+    : file.endsWith(".css")
+      ? "css"
+      : !file.endsWith(".js")
+        ? null
+        : initial.has(rel)
+          ? "js"
+          : "lazyJs";
   if (kind) totals[kind] += gzipSync(readFileSync(file)).length;
 }
 if (totals.js === 0) {

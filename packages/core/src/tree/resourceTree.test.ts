@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createProject } from "../model/factory";
 import { RESOURCE_CATEGORIES } from "../model/project";
 import { addVariant } from "../data/variants";
+import { htmlCardFixture } from "../test/htmlCard";
 import { buildResourceTree } from "./resourceTree";
 
 describe("buildResourceTree", () => {
@@ -14,12 +15,22 @@ describe("buildResourceTree", () => {
 
   it("shows a deck with links to its template and table", () => {
     const project = createProject("Spells", "deck");
-    const [decks, components, tables] = buildResourceTree(project);
+    const [decks, components, , , tables] = buildResourceTree(project);
     const deck = decks!.children[0]!;
     expect(deck.ref).toEqual({ kind: "deck", id: project.decks[0]!.id });
     expect(deck.children.map((c) => c.ref?.kind)).toEqual(["component", "table"]);
     expect(deck.children[0]!.key).not.toBe(components!.children[0]!.key);
     expect(tables!.children[0]!.label).toBe(project.tables[0]!.name);
+  });
+
+  it("lists markups and stylesheets in their own categories", () => {
+    const project = createProject("Html");
+    const { markup } = htmlCardFixture(project);
+    project.stylesheets.push({ id: "s1", name: "base", css: "", folder: undefined });
+    const tree = buildResourceTree(project);
+    const byCategory = (c: string) => tree.find((n) => n.category === c)!.children;
+    expect(byCategory("markups").map((n) => n.ref)).toEqual([{ kind: "markup", id: markup.id }]);
+    expect(byCategory("stylesheets").map((n) => n.label)).toEqual(["base"]);
   });
 
   it("nests variants under the component they extend", () => {

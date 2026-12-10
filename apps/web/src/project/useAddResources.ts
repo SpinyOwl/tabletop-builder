@@ -1,7 +1,9 @@
 import { useNavigate } from "react-router";
 import { useStore } from "zustand";
 import {
+  addHtmlCard,
   addStarterDeck,
+  addTextResource,
   createComponent,
   ensureTranslationTable,
   findComponentPreset,
@@ -13,7 +15,7 @@ import { useProjectStore } from "../state/context";
 import { pickTableFile, tableName } from "../table/tableFile";
 import type { ComponentChoice } from "./NewComponentDialog";
 
-/** Adds decks, components and tables (translations, from CSV or XLSX); a new component or table opens in its tab. */
+/** Adds decks, components, HTML cards, markups, styles and tables (translations, from CSV or XLSX); a new one opens in its tab. */
 export function useAddResources(projectId: string) {
   const update = useStore(useProjectStore(), (s) => s.update);
   const navigate = useNavigate();
@@ -54,5 +56,19 @@ export function useAddResources(projectId: string) {
     void navigate(`/p/${projectId}/t/${id}`);
   };
 
-  return { addDeck, addComponent, addTranslations, addCsvTable };
+  /** Adds a markup and a card drawn by it, and opens the markup. */
+  const addHtml = () => {
+    let id = "";
+    update((d) => void (id = addHtmlCard(d, t("tree.newHtmlCard")).markup.id));
+    void navigate(`/p/${projectId}/m/${id}`);
+  };
+
+  const addCode = (kind: "markup" | "stylesheet") => {
+    const name = t(kind === "markup" ? "tree.newMarkup" : "tree.newStylesheet");
+    let id = "";
+    update((d) => void (id = addTextResource(d, kind, name)));
+    void navigate(`/p/${projectId}/${kind === "markup" ? "m" : "s"}/${id}`);
+  };
+
+  return { addDeck, addComponent, addTranslations, addCsvTable, addHtml, addCode };
 }

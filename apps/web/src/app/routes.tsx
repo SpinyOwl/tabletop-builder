@@ -1,4 +1,5 @@
 import type { RouteObject } from "react-router";
+import { CodePage } from "../code/CodePage";
 import { DeckPage } from "../deck/DeckPage";
 import { EditorPage } from "../editor/EditorPage";
 import { LibraryPage } from "../library/LibraryPage";
@@ -25,6 +26,8 @@ export const routes: RouteObject[] = [
           { path: "d/:deckId", element: <DeckPage /> },
           { path: "p/:profileId", element: <PrintProfilePage /> },
           { path: "translations", element: <TranslationsPage /> },
+          { path: "m/:itemId", element: <CodePage kind="markup" /> },
+          { path: "s/:itemId", element: <CodePage kind="stylesheet" /> },
           { path: "resources/:section?", element: <ResourcesPage /> },
         ],
       },

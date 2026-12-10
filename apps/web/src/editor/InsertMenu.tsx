@@ -10,7 +10,7 @@ const AT = { x: 5, y: 5, rotate: 0, scaleX: 1, scaleY: 1 };
 
 /** Ready-made special nodes offered in the Insert menu. */
 const INSERTABLE: {
-  label: "node.gear" | "node.grid" | "node.repeat" | "node.textOnArc";
+  label: "node.gear" | "node.grid" | "node.repeat" | "node.textOnArc" | "node.html";
   icon: LucideIcon;
   make(): Node[];
 }[] = [
@@ -63,6 +63,12 @@ const INSERTABLE: {
     label: "node.textOnArc",
     icon: Spline,
     make: textOnArc,
+  },
+  {
+    label: "node.html",
+    icon: NODE_ICONS.html,
+    // The inspector picks the markup that fills it.
+    make: () => [createNode({ type: "html", name: "HTML", w: 40, h: 25, transform: AT })],
   },
 ];
 
