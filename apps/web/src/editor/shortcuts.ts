@@ -10,6 +10,7 @@ import {
   sideRoot,
 } from "./commands";
 import { useEditor, type EditorState } from "./editorStore";
+import type { Recipe } from "./preview/editTarget";
 import { TOOLS } from "./tools";
 import { fitView, viewportSize } from "./view";
 
@@ -18,6 +19,8 @@ interface ShortcutContext {
   project: ReturnType<ProjectStoreHook["getState"]>;
   componentId: string;
   placeImage(): void;
+  /** Applies a change: to the component, or to a variant's or card's differences. */
+  edit(recipe: Recipe): void;
 }
 
 type Action = (ctx: ShortcutContext, e: KeyboardEvent) => void;
@@ -25,7 +28,7 @@ type Action = (ctx: ShortcutContext, e: KeyboardEvent) => void;
 const NUDGE_BIG_MM = 5;
 
 function editComponent(ctx: ShortcutContext, fn: (c: Component) => void) {
-  ctx.project.update((d) => fn(getComponent(d, ctx.componentId)!));
+  ctx.edit((d) => fn(getComponent(d, ctx.componentId)!));
 }
 
 function current(ctx: ShortcutContext): Component {
@@ -126,10 +129,13 @@ export function useEditorShortcuts(
   store: ProjectStoreHook,
   componentId: string,
   placeImage: () => void,
+  edit: (recipe: Recipe) => void,
 ) {
   const placeImageRef = useRef(placeImage);
+  const editRef = useRef(edit);
   useEffect(() => {
     placeImageRef.current = placeImage;
+    editRef.current = edit;
   });
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -139,6 +145,7 @@ export function useEditorShortcuts(
         project: store.getState(),
         componentId,
         placeImage: () => placeImageRef.current(),
+        edit: (recipe) => editRef.current(recipe),
       };
       const action = findAction(ctx, e);
       if (!action) return;

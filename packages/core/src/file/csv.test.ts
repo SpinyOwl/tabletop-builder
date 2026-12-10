@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatCsv, parseCsv } from "./csv";
+import { csvRecords, formatCsv, parseCsv, sheetRecords } from "./csv";
 
 describe("csv", () => {
   it("quotes only fields that need it", () => {
@@ -23,5 +23,24 @@ describe("csv", () => {
       ["a", "b"],
       ["c", "d"],
     ]);
+  });
+});
+
+describe("sheetRecords", () => {
+  it("turns spreadsheet cells into text, dates as YYYY-MM-DD", () => {
+    expect(
+      sheetRecords([
+        ["Fire", 3, true, null],
+        [new Date(Date.UTC(2026, 11, 10)), new Date(Date.UTC(2026, 0, 2, 9, 5)), 2.5, false],
+      ]),
+    ).toEqual([
+      ["Fire", "3", "true", ""],
+      ["2026-12-10", "2026-01-02 09:05", "2.5", "false"],
+    ]);
+  });
+
+  it("passes parsed records through and parses text", () => {
+    expect(csvRecords([["a"]])).toEqual([["a"]]);
+    expect(csvRecords("a,b")).toEqual([["a", "b"]]);
   });
 });

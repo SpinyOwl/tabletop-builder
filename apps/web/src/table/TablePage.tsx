@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useParams, useSearchParams } from "react-router";
 import type { Column, Project, Table } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
 import { useOpenProject } from "../state/useOpenProject";
@@ -26,6 +26,7 @@ function TableView({ project, table }: { project: Project; table: Table }) {
   const { t } = useI18n();
   const actions = sheet.linked ? readOnly(editable) : editable;
   const rows = useRowSelection(table.rows);
+  const [params] = useSearchParams();
   const deleteSelected = () => {
     actions.deleteRows(rows.selected);
     rows.clear();
@@ -74,6 +75,7 @@ function TableView({ project, table }: { project: Project; table: Table }) {
         selected={rows.selected}
         onPickRow={rows.pick}
         onColumnMenu={(column, anchor) => !sheet.linked && setMenu({ column, anchor })}
+        focusRow={params.get("row")}
       />
       {menu && (
         <ColumnMenu

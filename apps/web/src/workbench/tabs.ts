@@ -42,6 +42,9 @@ export function cycleTab(tabs: readonly Tab[], active: string, step: 1 | -1): st
 
 type Translate = (key: MessageKey) => string;
 
+/** Path of the Translations tab (every project text, S13). */
+export const TRANSLATIONS_TAB = "translations";
+
 /** Path prefix of the kinds edited one resource per tab: "c/<id>", "t/<id>", "d/<id>", "p/<id>". */
 const EDITOR_PREFIXES = { component: "c", table: "t", deck: "d", printProfile: "p" } as const;
 type EditedKind = keyof typeof EDITOR_PREFIXES;
@@ -68,6 +71,7 @@ function editedList(project: Project, kind: EditedKind): readonly { id: string; 
 /** Title of the editor at a project path, or undefined when it no longer exists. */
 export function tabTitle(project: Project, path: string, t: Translate): string | undefined {
   if (path === "") return t("workbench.overview");
+  if (path === TRANSLATIONS_TAB) return t("translations.title");
   const resources = resourceTabAt(path);
   if (resources) return t(`tree.${resources}`);
   const ref = resourceAt(path);

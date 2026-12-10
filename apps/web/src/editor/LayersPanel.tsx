@@ -1,4 +1,4 @@
-import { walk, type Component, type Node, type Project } from "@ttb/core";
+import { walk, type Component, type Node } from "@ttb/core";
 import { useStore } from "zustand";
 import {
   ArrowDown,
@@ -17,6 +17,8 @@ import { getComponent, reorder, sideRoot } from "./commands";
 import { useEditor } from "./editorStore";
 import { InsertMenu } from "./InsertMenu";
 import { NODE_ICONS } from "./nodeIcons";
+import { DeletedLayers } from "./preview/DeletedLayers";
+import { isAddedHere, type EditTarget } from "./preview/editTarget";
 import { Icon } from "../ui/Icon";
 import { useStoredFlag } from "../workbench/useStoredFlag";
 
@@ -45,18 +47,18 @@ interface Props {
   onInsert(nodes: Node[]): void;
   /** What to list instead of the stored component (a variant over its base, one card). */
   shown?: Component | undefined;
-  /** Where edits go; the project store by default. */
-  edit?: ((recipe: (draft: Project) => void) => void) | undefined;
+  /** Where edits go (a variant's or card's differences while active); the project store by default. */
+  edits?: EditTarget | undefined;
 }
 
-export function LayersPanel({ componentId, onInsert, shown, edit }: Props) {
+export function LayersPanel({ componentId, onInsert, shown, edits }: Props) {
   const store = useProjectStore();
   const [open, setOpen] = useStoredFlag("layers.open", true);
   const project = useStore(store, (s) => s.project)!;
   const { selection, side } = useEditor();
   const { t } = useI18n();
   const root = sideRoot(shown ?? getComponent(project, componentId)!, side);
-  const apply = edit ?? store.getState().update;
+  const apply = edits?.update ?? store.getState().update;
 
   const update = (id: string, fn: (n: Node) => void) =>
     apply((d) => {
@@ -111,9 +113,16 @@ export function LayersPanel({ componentId, onInsert, shown, edit }: Props) {
           {root && rows.length === 0 && <p className="muted pad">{t("editor.noLayers")}</p>}
           <ul role="tree" aria-label={t("editor.layers")} className="layers-list">
             {rows.map(({ node, depth }) => (
-              <LayerRow key={node.id} node={node} depth={depth} onUpdate={update} />
+              <LayerRow
+                key={node.id}
+                node={node}
+                depth={depth}
+                onUpdate={update}
+                added={!!edits && isAddedHere(edits, node.id)}
+              />
             ))}
           </ul>
+          {edits && <DeletedLayers target={edits} />}
         </>
       )}
     </div>
@@ -124,7 +133,8 @@ function LayerRow({
   node,
   depth,
   onUpdate,
-}: Row & { onUpdate: (id: string, fn: (n: Node) => void) => void }) {
+  added,
+}: Row & { onUpdate: (id: string, fn: (n: Node) => void) => void; added: boolean }) {
   const { selection, select, toggle } = useEditor();
   const { t } = useI18n();
   const selected = selection.includes(node.id);
@@ -141,6 +151,11 @@ function LayerRow({
         <Icon of={NODE_ICONS[node.type]} size={14} />
       </span>
       <span className="layer-name">{node.name || t(`node.${node.type}`)}</span>
+      {added && (
+        <span className="layer-added" title={t("override.addedHint")}>
+          {t("override.added")}
+        </span>
+      )}
       {bound !== null && (
         <span className="layer-bound" title={t("editor.bound")}>
           {bound ? `{${bound}}` : "{…}"}

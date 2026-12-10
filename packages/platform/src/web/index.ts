@@ -1,13 +1,14 @@
 import { parseProject } from "@ttb/core";
-import type { AssetStore, Platform, ProjectStore, StorageInfo } from "../index";
+import type { Platform, ProjectStore, StorageInfo } from "../index";
 import { byRecent, summarize } from "../summary";
 import { DB_NAME, openDb, type Db } from "./db";
 import { webFiles } from "./files";
 import { createWebFolders, directoryPicker, idbHandleStore } from "./folders";
+import { createWebAssets, type LegacyAssets } from "./opfsAssets";
 
 export function createIdbProjectStore(
   name = DB_NAME,
-): ProjectStore & { assets: AssetStore; db: Promise<Db> } {
+): ProjectStore & { assets: LegacyAssets; db: Promise<Db> } {
   const db = openDb(name);
   return {
     db,
@@ -45,6 +46,12 @@ export function createIdbProjectStore(
       async has(id) {
         return (await (await db).getKey("assets", id)) !== undefined;
       },
+      async keys() {
+        return (await db).getAllKeys("assets");
+      },
+      async remove(id) {
+        await (await db).delete("assets", id);
+      },
     },
   };
 }
@@ -75,7 +82,7 @@ export function createWebPlatform(): Platform {
       saveInPlace: "showSaveFilePicker" in globalThis,
     },
     projects: store,
-    assets: store.assets,
+    assets: createWebAssets(store.assets),
     storage,
     files: webFiles,
     ...(picker ? { folders: createWebFolders(idbHandleStore(store.db), picker) } : {}),
