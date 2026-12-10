@@ -15,7 +15,7 @@ export function createDesktopPlatform(api: DesktopApi = tauriApi): Platform {
   return {
     kind: "desktop",
     capabilities: {
-      watch: false,
+      watch: true,
       systemFonts: false,
       folders: true,
       saveInPlace: true,

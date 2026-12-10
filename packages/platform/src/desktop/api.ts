@@ -11,6 +11,11 @@ export interface DesktopFs {
   mkdir(path: string, options: { recursive: boolean }): Promise<void>;
   remove(path: string): Promise<void>;
   exists(path: string): Promise<boolean>;
+  watch(
+    path: string,
+    onEvent: (event: { paths: string[] }) => void,
+    options: { recursive: boolean; delayMs: number },
+  ): Promise<() => void>;
 }
 
 export interface DialogFilter {

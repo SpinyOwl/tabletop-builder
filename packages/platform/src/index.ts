@@ -99,6 +99,11 @@ export interface FolderAccess {
   write(folder: FolderRef, changes: FolderChanges): Promise<void>;
   /** Drops the kept handle; the folder on disk is untouched. */
   forget(folder: FolderRef): Promise<void>;
+  /**
+   * Calls back with the paths of changed files below the folder, a few at a
+   * time. Present when `capabilities.watch` is true; returns a stop function.
+   */
+  watch?(folder: FolderRef, onChange: (paths: string[]) => void): () => void;
 }
 
 /** A file or folder the OS asked the app to open: launch arguments, a second launch, a double-click. */

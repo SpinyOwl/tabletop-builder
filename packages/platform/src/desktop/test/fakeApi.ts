@@ -5,6 +5,7 @@ export function fakeDesktopApi(files = new Map<string, Uint8Array>()) {
   const picks: (string | string[] | null)[] = [];
   let queued: string[] = [];
   const onQueued = new Set<() => void>();
+  const watchers = new Map<string, (event: { paths: string[] }) => void>();
   const isDir = (path: string) => [...files.keys()].some((f) => f.startsWith(`${path}/`));
   const missing = (path: string) => new Error(`No such file or directory: ${path}`);
   const api: DesktopApi = {
@@ -33,6 +34,10 @@ export function fakeDesktopApi(files = new Map<string, Uint8Array>()) {
       },
       async exists(path) {
         return files.has(path) || isDir(path);
+      },
+      async watch(path, onEvent) {
+        watchers.set(path, onEvent);
+        return () => watchers.delete(path);
       },
     },
     dialog: {
@@ -66,5 +71,7 @@ export function fakeDesktopApi(files = new Map<string, Uint8Array>()) {
     queued.push(...paths);
     for (const callback of onQueued) callback();
   };
-  return { api, files, answerDialog, requestOpen };
+  /** Reports changed paths to whoever watches `root`, as the fs plugin does. */
+  const touch = (root: string, ...paths: string[]) => watchers.get(root)?.({ paths });
+  return { api, files, answerDialog, requestOpen, touch };
 }

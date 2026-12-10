@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fakeDesktopApi } from "./test/fakeApi";
-import { createDesktopFolders, folderRef } from "./folders";
+import { createDesktopFolders, folderRef, relativePath } from "./folders";
 
 const bytes = (n: number) => new Uint8Array([n]);
 
@@ -40,5 +40,19 @@ describe("desktop folders", () => {
     const folders = createDesktopFolders(fakeDesktopApi(new Map([["/g/a/x", bytes(1)]])).api);
     expect(await folders.ensureAccess(folderRef("/g/a"))).toBe(true);
     expect(await folders.ensureAccess(folderRef("/g/missing"))).toBe(false);
+  });
+
+  it("reports changed files below the folder, without hidden ones", () => {
+    const { api, touch } = fakeDesktopApi();
+    const seen: string[][] = [];
+    const stop = createDesktopFolders(api).watch!(folderRef("C:\\g\\duel"), (p) => seen.push(p));
+    touch("C:\\g\\duel", "C:\\g\\duel\\tables\\Spells.csv", "C:\\g\\duel\\.git\\index");
+    touch("C:\\g\\duel", "C:\\g\\duel\\.git\\HEAD");
+    expect(seen).toEqual([["tables/Spells.csv"]]);
+    stop();
+  });
+
+  it("makes paths relative to the folder", () => {
+    expect(relativePath("/g/duel/", "/g/duel/assets/hero.png")).toBe("assets/hero.png");
   });
 });

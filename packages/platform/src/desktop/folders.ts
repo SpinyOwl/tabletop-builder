@@ -5,6 +5,18 @@ import { baseName, joinPath, parentPath } from "./paths";
 
 const isHidden = (name: string) => name.startsWith(".");
 
+/** Saving from Excel or a git pull touches files in bursts; this groups them. */
+const WATCH_DELAY_MS = 300;
+
+/** Path below `root` with "/" separators. */
+export function relativePath(root: string, path: string): string {
+  const normalize = (p: string) => p.replace(/\\/g, "/").replace(/\/+$/, "");
+  return normalize(path).slice(normalize(root).length + 1);
+}
+
+/** Files in hidden folders such as .git are not part of the project. */
+const isVisible = (path: string) => path !== "" && !path.split("/").some(isHidden);
+
 /** A folder by its absolute path: the path is the id, so nothing needs keeping. */
 export function folderRef(path: string): FolderRef {
   return { id: path, name: baseName(path) };
@@ -58,6 +70,17 @@ export function createDesktopFolders({ fs, dialog }: DesktopApi): FolderAccess {
     },
     async forget() {
       // Nothing is kept per folder: the path is the reference.
+    },
+    watch(folder, onChange) {
+      const stop = fs.watch(
+        folder.id,
+        (event) => {
+          const paths = event.paths.map((p) => relativePath(folder.id, p)).filter(isVisible);
+          if (paths.length) onChange(paths);
+        },
+        { recursive: true, delayMs: WATCH_DELAY_MS },
+      );
+      return () => void stop.then((unwatch) => unwatch());
     },
   };
 }
