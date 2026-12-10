@@ -29,5 +29,9 @@ export const PrintProfileSchema = z.object({
   locales: z.union([z.enum(["default", "all"]), z.array(LocaleSchema).min(1)]).default("default"),
   /** PNG file names, e.g. "{{id}}_{{$locale}}_{{$n:03}}". */
   fileNamePattern: z.string().default("{{$index:02}}"),
+  /** Cut lines: `files` = .cut.svg + .cut.dxf per sheet next to the PDF; `pdfPage` = a cut page after each sheet. */
+  cut: z
+    .object({ files: z.boolean().default(false), pdfPage: z.boolean().default(false) })
+    .default({ files: false, pdfPage: false }),
 });
 export type PrintProfile = z.infer<typeof PrintProfileSchema>;
