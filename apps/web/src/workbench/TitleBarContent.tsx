@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useNavigate } from "react-router";
-import { ChevronDown, Search } from "lucide-react";
+import { ChevronDown, Printer, Search } from "lucide-react";
 import { useStore } from "zustand";
 import type { Project } from "@ttb/core";
 import { useTitleSlot } from "../app/titleSlot";
@@ -13,8 +13,14 @@ import { Icon } from "../ui/Icon";
 import { useDismiss } from "../ui/useDismiss";
 import { HistoryButtons } from "./HistoryButtons";
 
-/** The open project's part of the title bar: path, project menu, save state, search, undo. */
-export function TitleBarContent({ project, onSearch }: { project: Project; onSearch(): void }) {
+interface Props {
+  project: Project;
+  onSearch(): void;
+  onExport(): void;
+}
+
+/** The open project's part of the title bar: path, project menu, save state, search, export, undo. */
+export function TitleBarContent({ project, onSearch, onExport }: Props) {
   const slot = useTitleSlot();
   const { t } = useI18n();
   const status = useStore(useProjectStore(), (s) => s.status);
@@ -35,6 +41,10 @@ export function TitleBarContent({ project, onSearch }: { project: Project; onSea
         <kbd>Ctrl K</kbd>
       </button>
       <HistoryButtons />
+      <button type="button" className="btn small" title="Ctrl+P" onClick={onExport}>
+        <Icon of={Printer} size={14} />
+        {t("print.export")}
+      </button>
     </>,
     slot,
   );

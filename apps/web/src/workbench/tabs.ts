@@ -79,3 +79,8 @@ export function editorPath(ref: ResourceRef): string | undefined {
   if (ref.kind in EDITOR_PREFIXES) return `${EDITOR_PREFIXES[ref.kind as EditedKind]}/${ref.id}`;
   return resourceTabPath(ref.kind);
 }
+
+/** Path of the work area inside the project, as tabs store it. */
+export function activePath(pathname: string, projectId: string): string {
+  return pathname.slice(`/p/${projectId}`.length).replace(/^\/|\/$/g, "");
+}

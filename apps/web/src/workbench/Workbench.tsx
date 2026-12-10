@@ -13,6 +13,7 @@ import { Sidebar } from "./Sidebar";
 import { SlotsContext } from "./slotsContext";
 import { TabBar } from "./TabBar";
 import { TitleBarContent } from "./TitleBarContent";
+import { useExportCommand } from "./useExportCommand";
 import { usePalette } from "./usePalette";
 import { useStoredFlag } from "./useStoredFlag";
 import { ViewBar } from "./ViewBar";
@@ -46,11 +47,12 @@ function WorkbenchLayout({ project }: { project: Project }) {
   const [explorerOpen, toggleExplorer] = useStoredFlag(EXPLORER_KEY, true);
   const hasProblems = useProblems(project).length > 0;
   const showProblems = useCallback(() => toggleProblems(true), [toggleProblems]);
-  const palette = usePalette(project, showProblems);
+  const openExport = useExportCommand(project);
+  const palette = usePalette(project, showProblems, openExport);
   return (
     <SlotsContext value={{ outline, properties, status }}>
       <div className="workbench">
-        <TitleBarContent project={project} onSearch={palette.show} />
+        <TitleBarContent project={project} onSearch={palette.show} onExport={openExport} />
         <div className="wb-body">
           <ViewBar
             explorerOpen={explorerOpen}
