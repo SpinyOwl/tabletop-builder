@@ -58,6 +58,7 @@ Without a deck row (e.g. a markup no deck uses) `data-if` keeps the element and 
 
 - The code tab uses Monaco (loaded on first open). Typing `{{` offers columns, variables and system fields; `{{keyword:` keywords; `:` in text icons; `var(` in CSS the blocks' variables.
 - The markup tab shows the first card drawn by the markup, filled from the deck row chosen in the preview bar (deck, ← →, language), with the trim (solid) and safe area (dashed). It redraws 150 ms after you stop typing.
+- A click on an element in the markup preview selects its opening tag in the editor. The engine's layout of the drawn block (boxes and text lines) is matched with the markup prepared again with `data-src-pos` source offsets on its elements; a click on text gives the tag around it, a click beside text the tag that holds all of a box's text. The offsets are added only for this lookup, never to what is drawn or exported.
 - Canvas, deck pages and thumbnails draw HTML blocks with the same engine as print.
 
 ## Limits
@@ -89,6 +90,7 @@ User HTML never enters the page's DOM. It is parsed, cleaned (above) and handed 
 | `packages/render-html` `prepare.ts`, `bind.ts`, `sanitize.ts`, `text.ts`           | Bindings and cleaning → `{ html, css, issues }`.                                |
 | `packages/render-html` `engine/takumi.ts`                                          | `HtmlEngine` on Takumi: fonts, 4× layout, SVG, overflow.                        |
 | `packages/render-html` `blocks.ts`                                                 | `HtmlBlocks`: two-pass drawing for the synchronous SVG renderer, cache, issues. |
+| `packages/render-html` `locate.ts`                                                 | `locateSource`: the source tag at a point of a drawn block.                     |
 | `apps/web/src/html`                                                                | Live blocks for on-screen renders (`useHtmlBlocks` in `useRenderContext`).      |
 | `apps/web/src/export/htmlBlocks.ts`                                                | The export's pass over every card.                                              |
 | `apps/web/src/code`                                                                | Code tabs, Monaco, completion, markup preview.                                  |
