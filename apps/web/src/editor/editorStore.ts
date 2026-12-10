@@ -1,13 +1,9 @@
 import { create } from "zustand";
+import type { ActiveCell } from "./grid/brush";
 
 export type Tool =
   "select" | "rect" | "ellipse" | "text" | "image" | "hand" | "brush" | "cellEraser" | "cellLabel";
 export type Side = "face" | "back";
-export interface ActiveCell {
-  gridId: string;
-  col: number;
-  row: number;
-}
 /** Which sides the canvas shows; in "both" the edited one is `side`. */
 export type SideView = Side | "both";
 
