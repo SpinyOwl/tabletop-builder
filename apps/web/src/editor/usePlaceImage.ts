@@ -1,6 +1,6 @@
 import { createNode, type Component } from "@ttb/core";
+import type { Recipe } from "./preview/editTarget";
 import { usePlatform } from "../platform/context";
-import { useProjectStore } from "../state/context";
 import { addNodes, getComponent } from "./commands";
 import { useEditor } from "./editorStore";
 import { pickImages } from "./images";
@@ -8,9 +8,8 @@ import { pickImages } from "./images";
 const MAX_IMAGE_MM = 40;
 const IMAGE_SHARE = 0.8;
 
-/** Asks for an image file and places it at a point (or centred). */
-export function usePlaceImage(component: Component) {
-  const store = useProjectStore();
+/** Asks for an image file and places it at a point (or centred); `edit` applies the change. */
+export function usePlaceImage(component: Component, edit: (recipe: Recipe) => void) {
   const platform = usePlatform();
   return async (at?: { x: number; y: number }) => {
     const { side, select, setTool } = useEditor.getState();
@@ -34,7 +33,7 @@ export function usePlaceImage(component: Component) {
         scaleY: 1,
       },
     });
-    store.getState().update((d) => {
+    edit((d) => {
       if (!d.assets.some((a) => a.id === asset.id)) d.assets.push(asset);
       addNodes(getComponent(d, component.id)!, side, [node]);
     });
