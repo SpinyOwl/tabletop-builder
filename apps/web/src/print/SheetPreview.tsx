@@ -1,6 +1,7 @@
 import { useInView } from "../deck/useInView";
 import { useI18n } from "../i18n/useI18n";
 import { PageArt, type PageArtProps } from "./PageArt";
+import { pageLabel } from "./pageText";
 
 interface Props extends PageArtProps {
   onOpen(index: number): void;
@@ -11,9 +12,7 @@ export function SheetPreview({ onOpen, ...art }: Props) {
   const { t } = useI18n();
   const [ref, seen] = useInView<HTMLLIElement>();
   const { width, height } = art.page.sheet.paper;
-  const label = t(art.page.side === "front" ? "print.pageFront" : "print.pageBack", {
-    n: art.index + 1,
-  });
+  const label = pageLabel(t, art.page, art.index);
   return (
     <li ref={ref} className="sheet">
       <button

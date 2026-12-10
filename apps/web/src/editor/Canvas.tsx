@@ -10,9 +10,10 @@ import { normBox, sizeOf, type Box, type Pt } from "./canvas/geometry";
 import { useElementSize, useSpaceHeld, useWheelNavigation } from "./canvas/hooks";
 import { Guides, SelectionLayer } from "./canvas/Overlays";
 import { SnapLines } from "./canvas/SnapLines";
-import { MAT_FILL, MatDefs } from "./canvas/Mat";
+import { MatDefs } from "./canvas/Mat";
+import { Pasteboard } from "./canvas/Pasteboard";
 import { AtFrame, OtherSide, OtherSidesOverlay, Paper } from "./canvas/SideFrames";
-import { frameAt, type SideFrame } from "./canvas/sides";
+import { frameAt } from "./canvas/sides";
 import { useSideLayout } from "./canvas/useSideLayout";
 import {
   cursorFor,
@@ -36,15 +37,6 @@ interface Props {
 }
 
 /** The cutting mat: covers the viewport except each shown side with its bleed. */
-function pasteboardPath(c: Component, view: Box, frames: SideFrame[]): string {
-  const b = c.bleed;
-  const outer = `M${view.x - 10} ${view.y - 10}h${view.w + 20}v${view.h + 20}h${-view.w - 20}Z`;
-  const holes = frames.map(
-    (f) => `M${f.x - b} ${-b}v${c.height + 2 * b}h${c.width + 2 * b}v${-c.height - 2 * b}Z`,
-  );
-  return [outer, ...holes].join(" ");
-}
-
 function selectionBoxes(root: GroupNode, selection: string[]) {
   const boxes = selection
     .map((id) => ({ id, b: globalBounds(root, id) }))
@@ -141,13 +133,7 @@ export function Canvas(props: Props) {
             <Paper component={component} />
             {toReact(rendered.content)}
           </AtFrame>
-          <path
-            className="pasteboard"
-            d={pasteboardPath(component, view, frames)}
-            fill={`url(#${MAT_FILL})`}
-            fillRule="evenodd"
-            pointerEvents="none"
-          />
+          <Pasteboard component={component} view={view} frames={frames} />
           <OtherSidesOverlay {...{ component, frames, active, px, showGuides }} />
           <AtFrame frame={active}>
             {showGuides && <Guides component={component} px={px} />}
