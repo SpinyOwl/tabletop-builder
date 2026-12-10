@@ -22,6 +22,11 @@ export const printMessages = defineMessages(
     "print.cropMarks": "Метки реза",
     "print.duplex": "Двусторонняя печать",
     "print.duplexOn": "Печатать рубашки на обороте",
+    "print.cut": "Резка",
+    "print.cutFiles": "Файлы реза для плоттера (.svg, .dxf)",
+    "print.cutPage": "Страница реза после каждого листа",
+    "print.cutHint":
+      "Контур, окна, отверстия осей и слои «линия реза». На превью линии видны, пока включён любой пункт.",
     "print.flip": "Переворот листа",
     "print.flipLong": "По длинному краю",
     "print.flipShort": "По короткому краю",
@@ -78,7 +83,7 @@ export const printMessages = defineMessages(
     "print.packing.tight": "Плотно, сотами",
     "print.packing.grid": "Сеткой, как карты",
     "print.tokens.hint":
-      "Круглые и шестиугольные жетоны плотно ложатся смещёнными рядами, если так помещается больше. Зазор между контурами — поле «Зазор» выше. Розовым в предпросмотре — линия реза, она не печатается.",
+      "Круглые и шестиугольные жетоны плотно ложатся смещёнными рядами, если так помещается больше. Зазор между контурами — поле «Зазор» выше. В предпросмотре таких листов видна линия реза, файлы реза — в разделе «Резка».",
     "print.tiling": "Большие поля",
     "print.tiling.mode": "Если не помещается",
     "print.tiling.overlap": "Части с нахлёстом",
@@ -133,6 +138,11 @@ export const printMessages = defineMessages(
     "print.cropMarks": "Crop marks",
     "print.duplex": "Double-sided",
     "print.duplexOn": "Print backs on the reverse",
+    "print.cut": "Cutting",
+    "print.cutFiles": "Cut files for a plotter (.svg, .dxf)",
+    "print.cutPage": "Cut page after each sheet",
+    "print.cutHint":
+      "Outline, windows, pivot holes and dieline layers. The preview shows the lines while either option is on.",
     "print.flip": "Sheet flip",
     "print.flipLong": "Long edge",
     "print.flipShort": "Short edge",
@@ -189,7 +199,7 @@ export const printMessages = defineMessages(
     "print.packing.tight": "Tight, honeycomb",
     "print.packing.grid": "Grid, like cards",
     "print.tokens.hint":
-      "Round and hex tokens nest in offset rows when more fit that way. The gap between outlines is the Gap field above. Pink in the preview is the cut line; it does not print.",
+      "Round and hex tokens nest in offset rows when more fit that way. The gap between outlines is the Gap field above. The preview of such sheets shows the cut line; cut files are under Cutting.",
     "print.tiling": "Large boards",
     "print.tiling.mode": "When it doesn't fit",
     "print.tiling.overlap": "Overlapping tiles",

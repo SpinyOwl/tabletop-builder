@@ -61,6 +61,34 @@ test("a printed page opens large and zooms", async ({ page }) => {
   await expect(viewer).toHaveCount(0);
 });
 
+test("a dial project prints cut pages, an assembly sheet and cut files in a ZIP", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    delete (window as { showSaveFilePicker?: unknown }).showSaveFilePicker;
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: /Герой с диском/ }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Создать" }).click();
+  const tree = page.getByRole("tree", { name: "Проект" });
+  await tree.getByText("Профили печати").click();
+  await tree.getByText("A4", { exact: true }).click();
+  // Three hero bases on one sheet, their dials on another.
+  await expect(page.getByText("2 стр., 6 карт")).toBeVisible();
+  await page.getByLabel("Файлы реза для плоттера (.svg, .dxf)").check();
+  await page.getByLabel("Страница реза после каждого листа").check();
+  await expect(page.locator(".sheet-paper g#cut").first()).toBeAttached();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Скачать", exact: true }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toMatch(/\.zip$/);
+  const zip = await readFile(await file.path(), "latin1");
+  for (const name of ["-01.cut.svg", "-01.cut.dxf", "-02.cut.svg", "-02.cut.dxf", ".pdf"])
+    expect(zip).toContain(name);
+  // The ZIP stores files uncompressed: 2 sheets, a cut page after each, 1 assembly page.
+  expect(zip.match(/\/Type \/Page\b/g)).toHaveLength(5);
+});
+
 test("a board larger than the paper prints as tiles after its assembly page", async ({ page }) => {
   page.on("dialog", (dialog) => void dialog.accept());
   await page.goto("/");

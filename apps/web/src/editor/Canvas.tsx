@@ -4,11 +4,14 @@ import { renderSide, type RenderContext } from "@ttb/render-svg";
 import { useStore } from "zustand";
 import { useProjectStore } from "../state/context";
 import { getComponent, globalBounds, sideRoot } from "./commands";
+import { useMechanicsContext } from "./parts/useMechanicsContext";
 import { useEditor } from "./editorStore";
 import { toReact } from "./toReact";
 import { normBox, sizeOf, type Box, type Pt } from "./canvas/geometry";
 import { useElementSize, useSpaceHeld, useWheelNavigation } from "./canvas/hooks";
 import { Guides, SelectionLayer } from "./canvas/Overlays";
+import { SelectedJointHandles } from "./canvas/JointHandles";
+import { ExplodedParts } from "./canvas/ExplodedParts";
 import { SnapLines } from "./canvas/SnapLines";
 import { MatDefs } from "./canvas/Mat";
 import { Pasteboard } from "./canvas/Pasteboard";
@@ -62,9 +65,10 @@ export function Canvas(props: Props) {
 
   const { frames, active, others } = useSideLayout(component, size);
 
+  const faceCtx = useMechanicsContext(component, renderCtx);
   const rendered = useMemo(
-    () => renderSide(component, side, renderCtx),
-    [component, side, renderCtx],
+    () => renderSide(component, side, side === "face" ? faceCtx : renderCtx),
+    [component, side, renderCtx, faceCtx],
   );
   const root = sideRoot(component, side);
   if (!root) return <div ref={wrap} className="canvas-wrap" />;
@@ -136,8 +140,10 @@ export function Canvas(props: Props) {
           <Pasteboard component={component} view={view} frames={frames} />
           <OtherSidesOverlay {...{ component, frames, active, px, showGuides }} />
           <AtFrame frame={active}>
+            <ExplodedParts component={component} renderCtx={renderCtx} px={px} />
             {showGuides && <Guides component={component} px={px} />}
             <SelectionLayer boxes={boxes} handles={handles} marquee={marquee} px={px} />
+            <SelectedJointHandles {...{ component, side, selection, px }} hidden={!!drag} />
             {(drag?.kind === "move" || drag?.kind === "resize") && (
               <SnapLines guides={drag.guides} component={component} px={px} />
             )}

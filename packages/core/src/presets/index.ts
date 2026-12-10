@@ -5,3 +5,5 @@ export * from "./tokens";
 export * from "./tokenSet";
 export * from "./htmlCard";
 export * from "./htmlSamples";
+export * from "./mechanics";
+export * from "./heroDial";

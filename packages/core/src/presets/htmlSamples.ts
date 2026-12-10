@@ -85,10 +85,14 @@ const TOKEN_MARKUP = `<style>
 <div class="bleed"><div class="token">{{Value}}</div></div>
 `;
 
-type ColumnSpec = [name: string, type: "text" | "number"];
+export type ColumnSpec = [name: string, type: "text" | "number"];
 
 /** A local table from column specs and rows of values in column order. */
-function localTable(name: string, specs: ColumnSpec[], values: (string | number)[][]): Table {
+export function localTable(
+  name: string,
+  specs: ColumnSpec[],
+  values: (string | number)[][],
+): Table {
   const columns = specs.map(([n, type]) => ({
     id: newId("col"),
     name: n,
@@ -109,7 +113,7 @@ function localTable(name: string, specs: ColumnSpec[], values: (string | number)
 }
 
 /** A deck of the component over the table; copies from its last number column. */
-function addDeck(project: Project, name: string, template: string, table: Table): void {
+export function addDeck(project: Project, name: string, template: string, table: Table): void {
   const count = table.columns.find((c) => c.name === "Count");
   const deck: Deck = {
     id: newId("d"),
