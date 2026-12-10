@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fakeDesktopApi } from "./fakeApi";
+import { fakeDesktopApi } from "./test/fakeApi";
 import { createDesktopFolders, folderRef } from "./folders";
 
 const bytes = (n: number) => new Uint8Array([n]);

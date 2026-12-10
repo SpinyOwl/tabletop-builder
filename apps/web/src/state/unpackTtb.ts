@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { writeProjectFolder, type Project, type ProjectFiles } from "@ttb/core";
 import type { FolderRef, Platform } from "@ttb/platform";
 import { GENERATOR, unpackVerified } from "./files";
@@ -37,4 +38,20 @@ export async function unpackInto(
   if ((await access.ensureAccess(folder)) && (await access.read(folder)).size) return undefined;
   await access.write(folder, { write: unpacked.files, remove: [] });
   return loadFolder(platform, folders, folder);
+}
+
+/** The .ttb read and checked, or why it could not be. */
+export function useCheckedFile(data: Uint8Array) {
+  const [result, setResult] = useState<ProjectFolderFiles | Error | null>(null);
+  useEffect(() => {
+    let live = true;
+    readProjectFile(data).then(
+      (r) => live && setResult(r),
+      (e: Error) => live && setResult(e),
+    );
+    return () => {
+      live = false;
+    };
+  }, [data]);
+  return result;
 }

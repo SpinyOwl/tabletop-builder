@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { FolderRef, OpenRequest } from "@ttb/platform";
 import { useI18n } from "../i18n/useI18n";
 import { usePlatform } from "../platform/context";
 import { useProjectFolders } from "../state/folderLinks";
 import type { LoadedFolder } from "../state/folderSync";
-import { readProjectFile, unpackInto, type ProjectFolderFiles } from "../state/unpackTtb";
+import { unpackInto, useCheckedFile } from "../state/unpackTtb";
 import { Dialog } from "../ui/Dialog";
 
 type ProjectFileRequest = Extract<OpenRequest, { kind: "projectFile" }>;
@@ -13,22 +13,6 @@ interface Props {
   request: ProjectFileRequest;
   onOpened(loaded: LoadedFolder): void;
   onClose(): void;
-}
-
-/** The .ttb read and checked, or why it could not be. */
-function useCheckedFile(data: Uint8Array) {
-  const [result, setResult] = useState<ProjectFolderFiles | Error | null>(null);
-  useEffect(() => {
-    let live = true;
-    readProjectFile(data).then(
-      (r) => live && setResult(r),
-      (e: Error) => live && setResult(e),
-    );
-    return () => {
-      live = false;
-    };
-  }, [data]);
-  return result;
 }
 
 /** Offers to unpack a .ttb the OS handed over into a folder next to it, then opens the folder. */

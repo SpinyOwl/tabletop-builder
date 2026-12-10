@@ -1,4 +1,4 @@
-import type { DesktopApi } from "./api";
+import type { DesktopApi } from "../api";
 
 /** In-memory stand-in for the Tauri fs and dialog plugins, for tests. */
 export function fakeDesktopApi(files = new Map<string, Uint8Array>()) {

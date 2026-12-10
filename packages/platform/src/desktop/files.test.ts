@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fakeDesktopApi } from "./fakeApi";
+import { fakeDesktopApi } from "./test/fakeApi";
 import { acceptFilters, createDesktopFiles } from "./files";
 
 describe("desktop files", () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { OpenRequest } from "../index";
-import { fakeDesktopApi } from "./fakeApi";
+import { fakeDesktopApi } from "./test/fakeApi";
 import { createDesktopOpens } from "./opens";
 
 describe("desktop open requests", () => {
