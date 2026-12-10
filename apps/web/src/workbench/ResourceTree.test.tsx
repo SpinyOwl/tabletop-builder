@@ -62,6 +62,20 @@ describe("resource tree actions", () => {
     expect(screen.queryByRole("menu")).toBeNull();
   });
 
+  it("creates a variant from the context menu, opens it and nests it under its base", async () => {
+    const { componentRow, menuFor, saved, project, tree } = await openTree();
+    const base = project.components[0]!;
+    const menu = menuFor(componentRow(base.name));
+    fireEvent.click(within(menu).getByRole("menuitem", { name: "Создать вариант" }));
+    await waitFor(async () => expect((await saved()).components).toHaveLength(2));
+    const variant = (await saved()).components[1]!;
+    expect(variant).toMatchObject({ name: `${base.name} — вариант`, extends: base.id });
+    expect(await screen.findByRole("button", { name: "Отменить" })).toBeTruthy();
+    const row = componentRow(base.name);
+    if (row.getAttribute("aria-expanded") === "false") fireEvent.click(row.firstChild!);
+    expect(within(tree).getByRole("treeitem", { name: variant.name })).toBeTruthy();
+  });
+
   it("lists where a resource is used and opens it", async () => {
     const { componentRow, menuFor } = await openTree();
     const menu = menuFor(componentRow("Deck template"));

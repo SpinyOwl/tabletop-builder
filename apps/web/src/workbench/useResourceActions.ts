@@ -4,6 +4,7 @@ import {
   createFolder,
   deleteFolder,
   deleteResource,
+  addVariant,
   duplicateResource,
   referenceText,
   moveFolder,
@@ -51,6 +52,13 @@ export function useResourceActions(project: Project) {
 
   const duplicate = (ref: ResourceRef) => update((d) => void duplicateResource(d, ref));
 
+  /** Adds a variant of a component and returns its id, so the caller can open it. */
+  const addComponentVariant = (baseId: string, baseName: string) => {
+    let id: string | undefined;
+    update((d) => void (id = addVariant(d, baseId, t("tree.variantName", { name: baseName }))?.id));
+    return id;
+  };
+
   const remove = (ref: ResourceRef, label: string) => {
     update((d) => deleteResource(d, ref));
     if (ref.kind === "component" && pathname.endsWith(`/c/${ref.id}`)) {
@@ -95,5 +103,8 @@ export function useResourceActions(project: Project) {
     setNotice({ message: t("tree.copied", { text }) });
   };
 
-  return { rename, duplicate, remove, folders, copyReference, notice, clearNotice };
+  return {
+    ...{ rename, duplicate, addComponentVariant, remove, folders, copyReference },
+    ...{ notice, clearNotice },
+  };
 }
