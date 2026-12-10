@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
-import { cleanup, fireEvent, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { createProject } from "@ttb/core";
 import { createMemoryPlatform } from "@ttb/platform";
 import { stubLayoutApis } from "../../test/layout";
@@ -48,5 +48,18 @@ describe("parts panel", () => {
     useEditor.getState().select([]);
     fireEvent.click(within(parts).getByText("Часть"));
     expect(useEditor.getState().selection).toHaveLength(1);
+  });
+
+  it("shows the exploded view: separate parts laid out under the card", async () => {
+    const tree = await openEditor();
+    const explode = screen.getByRole("button", { name: /Разобранный вид/ });
+    expect((explode as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(within(tree).getAllByRole("treeitem")[0]!);
+    fireEvent.keyDown(window, { key: "P", ctrlKey: true, shiftKey: true });
+    act(() => useEditor.getState().setView(4, { x: 0, y: 0 }));
+    expect(screen.queryByTestId("exploded-parts")).toBeNull();
+    fireEvent.click(explode);
+    const exploded = screen.getByTestId("exploded-parts");
+    expect(within(exploded as unknown as HTMLElement).getByText("Часть")).toBeTruthy();
   });
 });

@@ -8,6 +8,7 @@ import {
   RotateCw,
   MoveHorizontal,
   Square,
+  Ungroup,
 } from "lucide-react";
 import type { Component } from "@ttb/core";
 import { useI18n } from "../../i18n/useI18n";
@@ -30,6 +31,7 @@ export function PartsPanel({ componentId }: { componentId: string }) {
   const { selection, side } = useEditor();
   const canMake = side === "face" && selection.length > 0;
   const showHidden = useEditor((s) => s.showHiddenParts);
+  const exploded = useEditor((s) => s.exploded);
 
   const make = () => {
     let ids = selection;
@@ -53,6 +55,16 @@ export function PartsPanel({ componentId }: { componentId: string }) {
             {t("parts.title")}
           </button>
         </h2>
+        <button
+          type="button"
+          className="icon-btn"
+          title={t("parts.exploded")}
+          aria-pressed={exploded}
+          disabled={!component.parts.length}
+          onClick={() => useEditor.getState().setExploded(!exploded)}
+        >
+          <Icon of={Ungroup} size={14} />
+        </button>
         <button
           type="button"
           className="icon-btn"

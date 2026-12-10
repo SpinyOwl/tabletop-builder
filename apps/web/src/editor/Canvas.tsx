@@ -11,6 +11,7 @@ import { normBox, sizeOf, type Box, type Pt } from "./canvas/geometry";
 import { useElementSize, useSpaceHeld, useWheelNavigation } from "./canvas/hooks";
 import { Guides, SelectionLayer } from "./canvas/Overlays";
 import { SelectedJointHandles } from "./canvas/JointHandles";
+import { ExplodedParts } from "./canvas/ExplodedParts";
 import { SnapLines } from "./canvas/SnapLines";
 import { MAT_FILL, MatDefs } from "./canvas/Mat";
 import { AtFrame, OtherSide, OtherSidesOverlay, Paper } from "./canvas/SideFrames";
@@ -143,6 +144,7 @@ export function Canvas(props: Props) {
           <AtFrame frame={active}>
             <Paper component={component} />
             {toReact(rendered.content)}
+            <ExplodedParts component={component} renderCtx={renderCtx} px={px} />
           </AtFrame>
           <path
             className="pasteboard"

@@ -167,3 +167,13 @@
   fill: var(--fg);
   font-weight: 600;
 }
+
+.canvas .exploded-frame {
+  fill: none;
+  stroke: var(--selection);
+}
+
+.canvas .exploded-label {
+  fill: var(--fg-muted);
+  font-family: var(--font);
+}
