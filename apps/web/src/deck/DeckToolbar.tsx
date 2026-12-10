@@ -1,4 +1,4 @@
-import { Layers, LayoutGrid, Search, TriangleAlert } from "lucide-react";
+import { Hand, Layers, LayoutGrid, Search, TriangleAlert } from "lucide-react";
 import type { LocaleRequest, Project, Table } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
 import { Icon } from "../ui/Icon";
@@ -18,6 +18,8 @@ interface Props {
   onPrefs(patch: Partial<DeckViewPrefs>): void;
   /** "6 cards from 3 rows" or "2 of 6 cards". */
   count: string;
+  /** «Deal a hand»; left out while the deck has no cards. */
+  onDeal: (() => void) | undefined;
 }
 
 interface ColumnPickProps {
@@ -68,9 +70,9 @@ function ProblemsToggle({ filter }: { filter: DeckFilter }) {
   );
 }
 
-/** Deck tab tool bar: search, order, groups, language, side, stacks, card count and size. */
+/** Deck tab tool bar: search, order, groups, language, side, stacks, dealing, card count and size. */
 export function DeckToolbar(props: Props) {
-  const { project, table, filter, req, onLocale, prefs, onPrefs, count } = props;
+  const { project, table, filter, req, onLocale, prefs, onPrefs, count, onDeal } = props;
   const { t } = useI18n();
   return (
     <div className="etool deck-toolbar" role="toolbar" aria-label={t("deck.tools")}>
@@ -135,6 +137,10 @@ export function DeckToolbar(props: Props) {
           <Icon of={LayoutGrid} />
         </button>
       </div>
+      <button type="button" className="btn small" disabled={!onDeal} onClick={onDeal}>
+        <Icon of={Hand} size={14} />
+        {t("deck.dealHand")}
+      </button>
       <span className="grow" />
       <span className="muted deck-count">{count}</span>
       <input

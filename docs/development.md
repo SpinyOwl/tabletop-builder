@@ -14,6 +14,7 @@ pnpm dev            # web app on http://localhost:5173
 pnpm test:watch     # unit tests in watch mode
 pnpm check          # everything CI runs for the web job except e2e
 pnpm build && pnpm e2e
+pnpm e2e:webkit     # the @webkit smoke subset in WebKit (after `playwright install --with-deps webkit`)
 pnpm check:pr-size  # PR size limit against origin/main
 ```
 
@@ -23,15 +24,16 @@ Desktop: install [Rust](https://rustup.rs) and the [Tauri prerequisites](https:/
 
 CI runs on pull requests and on pushes to `main`, except when only Markdown, `docs/` or `LICENSE` change. Jobs run in parallel, so CI takes as long as its slowest job. Draft PRs skip CI: run `pnpm check` and `pnpm e2e` locally before pushing, open the PR as a draft and mark it ready for review when done; CI then runs once.
 
-| Job       | When                                   | Gates                                                                                                                                                                                                         |
-| --------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Static    | PR and `main`                          | Prettier, ESLint, type check.                                                                                                                                                                                 |
-| Unit      | PR and `main`                          | Unit tests with coverage floors (lines/functions/statements 70 %, branches 60 %).                                                                                                                             |
-| E2E       | PR and `main`                          | Build, bundle budget (gzip: first-load JS 400 KB, on-demand JS 800 KB, CSS 40 KB, code editor 1800 KB: Monaco chunks, its CSS and language workers), Playwright e2e (Chromium cached per Playwright version). |
-| PR checks | PR                                     | At most 8 large or 16 small implementation files (`scripts/pr-size.mjs`), `pnpm audit --prod --audit-level=high`, size label by changed lines.                                                                |
-| CodeQL    | PR                                     | One job per language (`javascript-typescript`, `actions`). Any error or warning fails the job.                                                                                                                |
-| Deploy    | PR and `main`, after the rest          | Cloudflare Pages: production on `main`, preview per PR ([deployment.md](deployment.md)).                                                                                                                      |
-| Desktop   | PR touching `apps/desktop`, or by hand | `cargo fmt`, Clippy with warnings as errors, Tauri build without installers.                                                                                                                                  |
+| Job       | When                                                             | Gates                                                                                                                                                                                                         |
+| --------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Static    | PR and `main`                                                    | Prettier, ESLint, type check.                                                                                                                                                                                 |
+| Unit      | PR and `main`                                                    | Unit tests with coverage floors (lines/functions/statements 70 %, branches 60 %).                                                                                                                             |
+| E2E       | PR and `main`                                                    | Build, bundle budget (gzip: first-load JS 400 KB, on-demand JS 800 KB, CSS 40 KB, code editor 1800 KB: Monaco chunks, its CSS and language workers), Playwright e2e (Chromium cached per Playwright version). |
+| PR checks | PR                                                               | At most 8 large or 16 small implementation files (`scripts/pr-size.mjs`), `pnpm audit --prod --audit-level=high`, size label by changed lines.                                                                |
+| CodeQL    | PR                                                               | One job per language (`javascript-typescript`, `actions`). Any error or warning fails the job.                                                                                                                |
+| Deploy    | PR and `main`, after the rest                                    | Cloudflare Pages: production on `main`, preview per PR ([deployment.md](deployment.md)).                                                                                                                      |
+| Desktop   | PR touching `apps/desktop`, or by hand                           | `cargo fmt`, Clippy with warnings as errors, Tauri build without installers.                                                                                                                                  |
+| WebKit    | PR touching rendering, export, `apps/desktop` or e2e, or by hand | Build, then the `@webkit` Playwright subset in WebKit (the desktop engine on macOS and Linux).                                                                                                                |
 
 ## Recipes
 
@@ -70,4 +72,5 @@ Add an ADR in [adr/](adr/README.md) in the same PR that implements or changes th
 
 - Unit tests sit next to the code as `*.test.ts(x)` and run in Vitest (jsdom for the web app).
 - E2E tests are in `apps/web/e2e` (Playwright, Chromium) and run against the production build.
+- Tests tagged `@webkit` in their title also run in WebKit (`pnpm e2e:webkit`): the desktop app draws with WebView2 (Chromium) on Windows but WebKit on macOS and Linux. Tag a test when it covers rendering or export: opening a project, the editor canvas, the deck preview, HTML cards (Takumi), PNG and PDF export.
 - Core logic needs unit tests; user flows need e2e coverage.
