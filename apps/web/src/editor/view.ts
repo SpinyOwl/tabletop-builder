@@ -1,17 +1,20 @@
 import type { Component } from "@ttb/core";
-import { MAX_ZOOM, MIN_ZOOM } from "./editorStore";
+import { framesSpan, sideFrames } from "./canvas/sides";
+import { MAX_ZOOM, MIN_ZOOM, type SideView } from "./editorStore";
 
-/** Zooms so the whole component with bleed fits the viewport, centred. */
+/** Zooms so every shown side of the component with bleed fits the viewport, centred. */
 export function fitView(
   c: Component,
+  sideView: SideView,
   size: { w: number; h: number },
   setView: (z: number, p: { x: number; y: number }) => void,
 ) {
   const pad = 48;
-  const w = c.width + 2 * c.bleed;
+  const span = framesSpan(c, sideFrames(c, sideView));
+  const w = span + 2 * c.bleed;
   const h = c.height + 2 * c.bleed;
   const z = Math.max(MIN_ZOOM, Math.min((size.w - pad * 2) / w, (size.h - pad * 2) / h));
-  setView(z, { x: c.width / 2 - size.w / z / 2, y: c.height / 2 - size.h / z / 2 });
+  setView(z, { x: span / 2 - size.w / z / 2, y: c.height / 2 - size.h / z / 2 });
 }
 
 /** Pixel size of the editor viewport, if it is mounted. */

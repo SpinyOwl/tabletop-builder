@@ -2,27 +2,32 @@ import type { Component } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
 import { useProjectStore } from "../state/context";
 import { ensureSide, getComponent } from "./commands";
-import { useEditor, type Side } from "./editorStore";
+import { useEditor, type SideView } from "./editorStore";
 
-const SIDES: Side[] = ["face", "back"];
+const VIEWS: SideView[] = ["face", "back", "both"];
 
-/** Face and back of the component; the back is added on first switch. */
+/** Shows the face, the back or both side by side; the back is added when first shown. */
 export function SideSwitch({ component }: { component: Component }) {
   const store = useProjectStore();
   const { t } = useI18n();
-  const side = useEditor((s) => s.side);
-  const setSide = useEditor((s) => s.setSide);
-  const choose = (s: Side) => {
-    if (s === "back" && !component.back) {
+  const sideView = useEditor((s) => s.sideView);
+  const setSideView = useEditor((s) => s.setSideView);
+  const choose = (view: SideView) => {
+    if (view !== "face" && !component.back) {
       store.getState().update((d) => void ensureSide(getComponent(d, component.id)!, "back"));
     }
-    setSide(s);
+    setSideView(view);
   };
   return (
     <div className="seg" role="group" aria-label={t("editor.side")}>
-      {SIDES.map((s) => (
-        <button key={s} type="button" aria-pressed={side === s} onClick={() => choose(s)}>
-          {t(`side.${s}`)}
+      {VIEWS.map((view) => (
+        <button
+          key={view}
+          type="button"
+          aria-pressed={sideView === view}
+          onClick={() => choose(view)}
+        >
+          {t(`side.${view}`)}
         </button>
       ))}
     </div>

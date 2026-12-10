@@ -53,7 +53,7 @@ const selectAll: Action = (ctx) => {
 
 const fit: Action = (ctx) => {
   const size = viewportSize();
-  if (size) fitView(current(ctx), size, ctx.editor.setView);
+  if (size) fitView(current(ctx), ctx.editor.sideView, size, ctx.editor.setView);
 };
 
 /** Ctrl/Cmd + key. */

@@ -23,7 +23,8 @@ function ZoomControls({ component }: { component: Component }) {
   const zoomBy = (f: number) => zoomAtCentre(f, useEditor.getState(), useEditor.getState().setView);
   const fit = () => {
     const size = viewportSize();
-    if (size) fitView(component, size, useEditor.getState().setView);
+    const { sideView, setView } = useEditor.getState();
+    if (size) fitView(component, sideView, size, setView);
   };
   return (
     <span className="sb-group">
