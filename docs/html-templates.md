@@ -78,6 +78,8 @@ The markup preview, the inspector of an HTML block and the export status list:
 - text that overflows its box;
 - engine errors.
 
+In the markup tab the editor also underlines them where they are: the tag a removed tag, missing file or external link was found in (a removed attribute by its name), and the tag whose text first overflows (found from the engine's layout as for preview → code). It also underlines `{{…}}` that name no column, variable, system field or keyword. Hover a squiggle, or press F8, for the message.
+
 ## Security
 
 User HTML never enters the page's DOM. It is parsed, cleaned (above) and handed to the engine as a string, which draws it to SVG; only project assets and `data:` URLs load.
