@@ -81,3 +81,26 @@ test("a click on the markup preview shows the clicked tag in the code", async ({
   await preview.locator("svg use").first().click({ force: true });
   await expect(editor.locator(".active-line-number")).toHaveText("18");
 });
+
+test("markup problems are underlined in the code with their messages", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Открыть демо/ }).click();
+  const sidebar = page.getByRole("complementary", { name: "Проект" });
+  await sidebar.getByRole("button", { name: "Добавить" }).click();
+  await sidebar.getByRole("menuitem", { name: "HTML-карта" }).click();
+  const editor = page.getByTestId("monaco");
+  await expect(editor.locator(".view-lines")).toContainText('class="card"');
+  await editor.locator(".view-lines").click();
+  await page.keyboard.press("Control+End");
+  await page.keyboard.type("<script>x</script>{{Nope}}");
+  await page.keyboard.press("Escape");
+  // The unknown field at once; the removed tag once the preview has drawn it.
+  await expect(page.getByRole("region", { name: "Предпросмотр" })).toContainText("Тег удалён");
+  await expect(editor.locator(".squiggly-warning")).toHaveCount(2);
+  // F8 opens the next problem with its message, as hovering a squiggle does.
+  await page.keyboard.press("Control+Home");
+  await page.keyboard.press("F8");
+  await expect(editor.locator(".marker-widget")).toContainText("Тег удалён: script");
+  await page.keyboard.press("F8");
+  await expect(editor.locator(".marker-widget")).toContainText("Нет такого поля");
+});

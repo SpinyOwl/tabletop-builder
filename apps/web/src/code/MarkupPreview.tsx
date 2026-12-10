@@ -1,4 +1,4 @@
-import { useMemo, type MouseEvent } from "react";
+import { useEffect, useMemo, type MouseEvent } from "react";
 import {
   markupUsers,
   resolveComponent,
@@ -7,6 +7,7 @@ import {
   type Markup,
   type Project,
 } from "@ttb/core";
+import type { HtmlBlockIssue } from "@ttb/render-html";
 import { h, renderComponentSvg, type SvgEl } from "@ttb/render-svg";
 import { PreviewRowChip } from "../editor/preview/PreviewRowChip";
 import { usePreviewCard } from "../editor/preview/usePreviewCard";
@@ -54,8 +55,17 @@ function clickedNode(e: MouseEvent) {
   return { id: group.dataset.nodeId!, point: { x, y } };
 }
 
+/** Tells the page the drawing's issues when they change, and that there are none once gone. */
+function useReportIssues(issues: HtmlBlockIssue[], onIssues: PreviewProps["onIssues"]) {
+  const key = JSON.stringify(issues);
+  useEffect(() => {
+    onIssues(JSON.parse(key) as HtmlBlockIssue[]);
+  }, [key, onIssues]);
+  useEffect(() => () => onIssues([]), [onIssues]);
+}
+
 function CardPreview(props: PreviewProps & { component: Component }) {
-  const { project, component, markup, onLocate } = props;
+  const { project, component, markup, onLocate, onIssues } = props;
   const { t } = useI18n();
   const preview = usePreviewCard(project, component, useRenderContext(project, "mp"));
   const { live } = useHtmlBlocks(project);
@@ -66,6 +76,7 @@ function CardPreview(props: PreviewProps & { component: Component }) {
   );
   const nodeIds = htmlNodeIds(resolved, markup.id);
   const issues = live ? nodeIds.flatMap((id) => live.currentIssues(id)) : [];
+  useReportIssues(issues, onIssues);
   const locate = (e: MouseEvent) => {
     const clicked = clickedNode(e);
     if (!live || !clicked || !nodeIds.includes(clicked.id)) return;
@@ -91,13 +102,16 @@ interface PreviewProps {
   markup: Markup;
   /** A click on the drawing found the tag at this offset of the markup source. */
   onLocate(offset: number): void;
+  /** The issues the drawing found now, for the editor's markers. */
+  onIssues(issues: HtmlBlockIssue[]): void;
 }
 
 /**
  * The first card drawn by the markup, filled from a deck row, as print draws
  * it; a click on an element reports where its tag is in the source.
  */
-export function MarkupPreview({ project, markup, onLocate }: PreviewProps) {
+export function MarkupPreview(props: PreviewProps) {
+  const { project, markup } = props;
   const { t } = useI18n();
   const user = markupUsers(project, markup.id)[0];
   const component = project.components.find((c) => c.id === user?.id);
@@ -108,7 +122,5 @@ export function MarkupPreview({ project, markup, onLocate }: PreviewProps) {
       </section>
     );
   }
-  return (
-    <CardPreview project={project} component={component} markup={markup} onLocate={onLocate} />
-  );
+  return <CardPreview {...props} component={component} />;
 }

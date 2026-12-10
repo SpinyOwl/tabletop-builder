@@ -4,8 +4,11 @@ import { fieldCatalog, type Markup, type Project, type Stylesheet } from "@ttb/c
 import { useI18n } from "../i18n/useI18n";
 import { useItemUpdate } from "../state/useItemUpdate";
 import { useOpenProject } from "../state/useOpenProject";
-import { CodeEditor, type SourceReveal } from "./CodeEditor";
+import type { HtmlBlockIssue } from "@ttb/render-html";
+import { CodeEditor } from "./CodeEditor";
+import { openingTag, type SourceRange } from "./codeMarkers";
 import { MarkupPreview } from "./MarkupPreview";
+import { useCodeMarkers } from "./useCodeMarkers";
 
 export type CodeKind = "markup" | "stylesheet";
 
@@ -19,12 +22,6 @@ function findSource(project: Project, kind: CodeKind, id: string) {
 
 const textOf = (item: Markup | Stylesheet) => ("html" in item ? item.html : item.css);
 
-/** The opening tag that starts at `start`, as far as its closing ">". */
-function openingTag(html: string, start: number): SourceReveal {
-  const close = html.indexOf(">", start);
-  return { start, end: close < 0 ? start : close + 1 };
-}
-
 interface CodeViewProps {
   kind: CodeKind;
   item: Markup | Stylesheet;
@@ -35,7 +32,9 @@ function CodeView({ kind, item, project }: CodeViewProps) {
   const { t } = useI18n();
   const catalog = useMemo(() => fieldCatalog(project), [project]);
   const update = useItemUpdate(LIST[kind], item.id);
-  const [reveal, setReveal] = useState<SourceReveal>();
+  const [reveal, setReveal] = useState<SourceRange>();
+  const [issues, setIssues] = useState<readonly HtmlBlockIssue[]>([]);
+  const markers = useCodeMarkers("html" in item ? item.html : "", issues, catalog);
   const change = (text: string) =>
     update((x) => {
       if ("html" in x) x.html = text;
@@ -50,12 +49,14 @@ function CodeView({ kind, item, project }: CodeViewProps) {
         catalog={catalog}
         onChange={change}
         reveal={reveal}
+        markers={markers}
       />
       {"html" in item && (
         <MarkupPreview
           project={project}
           markup={item}
           onLocate={(offset) => setReveal(openingTag(item.html, offset))}
+          onIssues={setIssues}
         />
       )}
     </div>

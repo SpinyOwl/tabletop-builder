@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef } from "react";
 import type { FieldEntry } from "@ttb/core";
+import type { CodeMarker, SourceRange } from "./codeMarkers";
 import type { CodeLanguage } from "./monaco/completions";
 
 export interface CodeEditorProps {
@@ -11,13 +12,9 @@ export interface CodeEditorProps {
   catalog: readonly FieldEntry[];
   onChange: (text: string) => void;
   /** Selects this stretch, scrolled into view; a new object each time it is asked. */
-  reveal?: SourceReveal | undefined;
-}
-
-/** A stretch of the source to show, such as the tag clicked in the preview (offsets). */
-export interface SourceReveal {
-  start: number;
-  end: number;
+  reveal?: SourceRange | undefined;
+  /** Problems to underline, with their messages on hover (Monaco only). */
+  markers?: readonly CodeMarker[] | undefined;
 }
 
 // Monaco and its workers load only when a code tab opens. Unit tests run in
