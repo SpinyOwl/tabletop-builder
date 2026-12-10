@@ -15,11 +15,12 @@ import { Tree } from "../ui/Tree";
 import { TreeHeader } from "./TreeHeader";
 import { TreeMenu, type MenuCommands } from "./TreeMenu";
 import { useResourceActions } from "./useResourceActions";
+import { useMenuAdds, useTokenSetIds } from "./useMenuAdds";
 import { categoriesByKey, useTreeDrag } from "./useTreeDrag";
 import { editorPath, resourceAt } from "./tabs";
 import { useTabs } from "./tabsStore";
 import { useStoredSet } from "./useStoredSet";
-import { CATEGORY_ICONS, FOLDER_ICON, RESOURCE_ICONS } from "./treeIcons";
+import { CATEGORY_ICONS, FOLDER_ICON, RESOURCE_ICONS, TOKEN_SET_ICON } from "./treeIcons";
 
 const OPEN_BY_DEFAULT = ["category:decks", "category:components"];
 const DUPLICABLE = new Set(["component", "deck", "table", "asset", "printProfile"]);
@@ -59,10 +60,12 @@ export function ResourceTree({ project }: { project: Project }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const nodes = useMemo(() => buildResourceTree(project), [project]);
+  const tokenSets = useTokenSetIds(project);
   const [expanded, setExpanded, collapseAll] = useStoredSet(`tree.${project.id}`, OPEN_BY_DEFAULT);
   const [menu, setMenu] = useState<Menu | null>(null);
   const [renaming, setRenaming] = useState<string | undefined>();
   const actions = useResourceActions(project);
+  const { addVariant, addTokenSet } = useMenuAdds(project, actions);
   const categories = useMemo(() => categoriesByKey(nodes), [nodes]);
   const dragProps = useTreeDrag(categories, (dragged, target) => {
     actions.folders.move(dragged, target.folder);
@@ -98,19 +101,12 @@ export function ResourceTree({ project }: { project: Project }) {
     };
   };
 
-  const addVariant = (baseId: string, baseName: string) => {
-    const id = actions.addComponentVariant(baseId, baseName);
-    if (id === undefined) return;
-    const path = editorPath({ kind: "component", id })!;
-    useTabs.getState().open(path, true);
-    void navigate(`/p/${project.id}/${path}`);
-  };
-
   const resourceCommands = (node: TreeNode, ref: ResourceRef): MenuCommands => ({
     open: editorPath(ref) === undefined ? undefined : () => open(node),
     rename: () => setRenaming(node.key),
     duplicate: DUPLICABLE.has(ref.kind) ? () => actions.duplicate(ref) : undefined,
     variant: ref.kind === "component" ? () => addVariant(ref.id, node.label) : undefined,
+    tokenSet: ref.kind === "table" ? () => addTokenSet(ref.id, node.label) : undefined,
     usages: () => findUsages(project, ref),
     copyReference: () => actions.copyReference(ref),
     remove: () => actions.remove(ref, node.label),
@@ -155,7 +151,7 @@ export function ResourceTree({ project }: { project: Project }) {
           node.key === renaming ? (
             <RenameInput node={node} onDone={(name) => finishRename(node, name)} />
           ) : (
-            <ResourceRow node={node} />
+            <ResourceRow node={node} tokenSets={tokenSets} />
           )
         }
       />
@@ -215,13 +211,18 @@ function deckRole(node: TreeNode): "template" | "table" | undefined {
   return role === "template" || role === "table" ? role : undefined;
 }
 
-function ResourceRow({ node }: { node: TreeNode }) {
+/** A deck whose template is a token shows the token icon. */
+function refIcon(ref: ResourceRef, tokenSets: ReadonlySet<string>) {
+  return ref.kind === "deck" && tokenSets.has(ref.id) ? TOKEN_SET_ICON : RESOURCE_ICONS[ref.kind];
+}
+
+function ResourceRow({ node, tokenSets }: { node: TreeNode; tokenSets: ReadonlySet<string> }) {
   const { t } = useI18n();
   if (node.folder) return <RowLabel icon={FOLDER_ICON} label={node.label} />;
   if (node.ref) {
     const role = deckRole(node);
     return (
-      <RowLabel icon={RESOURCE_ICONS[node.ref.kind]} label={node.label}>
+      <RowLabel icon={refIcon(node.ref, tokenSets)} label={node.label}>
         {role && <span className="tree-role">{t(`tree.role.${role}`)}</span>}
       </RowLabel>
     );

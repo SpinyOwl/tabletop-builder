@@ -3,6 +3,7 @@ import { useI18n } from "../../i18n/useI18n";
 import { useProjectStore } from "../../state/context";
 import { getComponent } from "../commands";
 import { NumberField, Section, SelectField, TextField } from "../fields";
+import { ShapeField } from "./ShapeField";
 
 export function ComponentInspector({ component }: { component: Component }) {
   const store = useProjectStore();
@@ -49,13 +50,19 @@ export function ComponentInspector({ component }: { component: Component }) {
             onChange={(v) => v > 0 && set((c) => void (c.height = v))}
           />
         </div>
-        <NumberField
-          label={t("editor.radius")}
-          unit="mm"
-          value={component.radius}
-          min={0}
-          onChange={(v) => set((c) => void (c.radius = Math.max(0, v)))}
+        <ShapeField
+          shape={component.shape}
+          onChange={(shape) => set((c) => void (c.shape = shape))}
         />
+        {component.shape.kind === "rect" && (
+          <NumberField
+            label={t("editor.radius")}
+            unit="mm"
+            value={component.radius}
+            min={0}
+            onChange={(v) => set((c) => void (c.radius = Math.max(0, v)))}
+          />
+        )}
         <div className="f-pair">
           <NumberField
             label={t("editor.bleed")}

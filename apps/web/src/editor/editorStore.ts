@@ -34,6 +34,12 @@ export interface EditorState {
   activeCell: ActiveCell | null;
   /** The track space edited in the inspector, picked by clicking a selected track. */
   activeSpace: ActiveSpace | null;
+  /** Test positions of the component's joints, by joint id (not saved). */
+  jointValues: Record<string, number>;
+  /** Draws the base faded so parts under it show. */
+  showHiddenParts: boolean;
+  /** Face drawn as the printed base with the separate parts laid out under it. */
+  exploded: boolean;
   select(ids: string[]): void;
   toggle(id: string): void;
   setTool(tool: Tool): void;
@@ -46,6 +52,9 @@ export interface EditorState {
   setSnapToCells(v: boolean): void;
   setActiveCell(cell: ActiveCell | null): void;
   setActiveSpace(space: ActiveSpace | null): void;
+  setJointValue(id: string, value: number): void;
+  setShowHiddenParts(v: boolean): void;
+  setExploded(v: boolean): void;
   reset(): void;
 }
 
@@ -65,6 +74,9 @@ const initial = {
   snapToCells: false,
   activeCell: null as ActiveCell | null,
   activeSpace: null as ActiveSpace | null,
+  jointValues: {} as Record<string, number>,
+  showHiddenParts: true,
+  exploded: false,
 };
 
 /** UI state of the editor; never saved into the document. */
@@ -92,5 +104,8 @@ export const useEditor = create<EditorState>()((set) => ({
   setSnapToCells: (snapToCells) => set({ snapToCells }),
   setActiveCell: (activeCell) => set({ activeCell }),
   setActiveSpace: (activeSpace) => set({ activeSpace }),
+  setJointValue: (id, value) => set((s) => ({ jointValues: { ...s.jointValues, [id]: value } })),
+  setShowHiddenParts: (showHiddenParts) => set({ showHiddenParts }),
+  setExploded: (exploded) => set({ exploded }),
   reset: () => set({ ...initial }),
 }));

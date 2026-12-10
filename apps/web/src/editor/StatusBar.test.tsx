@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { createNode, createProject, type Component } from "@ttb/core";
+import { createNode, createPrintProfile, createProject, type Component } from "@ttb/core";
+import { createMemoryPlatform } from "@ttb/platform";
 import { I18nProvider } from "../i18n/I18nProvider";
+import { ProjectStoreContext } from "../state/context";
+import { createProjectStore } from "../state/projectStore";
 import { useEditor } from "./editorStore";
 import { StatusBar } from "./StatusBar";
 
@@ -11,11 +14,17 @@ afterEach(() => {
 });
 
 function renderBar(prepare?: (c: Component) => void) {
-  const component = createProject("P", "deck").components[0]!;
+  const project = createProject("P", "deck");
+  project.printProfiles = [createPrintProfile({ name: "A4" })];
+  const component = project.components[0]!;
   prepare?.(component);
+  const store = createProjectStore(createMemoryPlatform());
+  store.getState().open(project);
   render(
     <I18nProvider>
-      <StatusBar component={component} cursor={{ x: 1.25, y: 2 }} terrains={TERRAINS} />
+      <ProjectStoreContext value={store}>
+        <StatusBar component={component} cursor={{ x: 1.25, y: 2 }} terrains={TERRAINS} />
+      </ProjectStoreContext>
     </I18nProvider>,
   );
   return component;
@@ -34,6 +43,16 @@ describe("editor status bar", () => {
     expect(screen.getByText("0101 · Лес")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "К клеткам" }));
     expect(useEditor.getState().snapToCells).toBe(true);
+  });
+
+  it("says how a board larger than the paper prints", () => {
+    renderBar((c) => Object.assign(c, { width: 500, height: 500 }));
+    expect(screen.getByText("Печать «A4»: на 6 листах")).toBeTruthy();
+  });
+
+  it("gives no print hint for a card", () => {
+    renderBar();
+    expect(screen.queryByText(/Печать «A4»/)).toBeNull();
   });
 
   it("names the component with its size and the cursor in mm", () => {
