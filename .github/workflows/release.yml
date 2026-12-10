@@ -1,0 +1,77 @@
+name: Release desktop
+
+# Pushing a tag such as v0.3.0 builds the installers on all three systems and
+# attaches them to a draft GitHub Release, ready to check and publish by hand.
+# The version comes from the tag. Regular CI never runs this.
+on:
+  push:
+    tags: ["v*"]
+
+concurrency:
+  group: release-${{ github.ref }}
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows (MSI, NSIS)
+            os: windows-latest
+            args: --bundles msi,nsis
+          - name: macOS (universal dmg)
+            os: macos-latest
+            args: --target universal-apple-darwin --bundles app,dmg
+            rust-targets: aarch64-apple-darwin,x86_64-apple-darwin
+          # The oldest supported Ubuntu: an AppImage runs on systems at least as new as its builder.
+          - name: Linux (AppImage, deb)
+            os: ubuntu-22.04
+            args: --bundles appimage,deb
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Tauri system dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - name: Rust toolchain
+        shell: bash
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          if [ -n "${{ matrix.rust-targets }}" ]; then
+            rustup target add $(echo "${{ matrix.rust-targets }}" | tr ',' ' ')
+          fi
+      - uses: actions/cache@v5
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            apps/desktop/src-tauri/target
+          key: release-${{ runner.os }}-${{ hashFiles('apps/desktop/src-tauri/Cargo.lock') }}
+          restore-keys: release-${{ runner.os }}-
+      - uses: ./.github/actions/setup-pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Take the version from the tag
+        shell: bash
+        run: node scripts/set-desktop-version.mjs "${GITHUB_REF_NAME#v}"
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: apps/desktop
+          tauriScript: pnpm tauri
+          args: ${{ matrix.args }}
+          tagName: ${{ github.ref_name }}
+          releaseName: Tabletop Builder ${{ github.ref_name }}
+          releaseBody: |
+            Installers for Windows, macOS and Linux.
+
+            The installers are not code-signed yet: Windows SmartScreen says «Windows protected your PC» (choose «More info» → «Run anyway»), and macOS Gatekeeper blocks the first start (right-click the app → «Open», or allow it in System Settings → Privacy & Security).
+          releaseDraft: true
+          prerelease: false
