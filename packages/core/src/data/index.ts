@@ -8,6 +8,7 @@ export * from "./rowName";
 export * from "./lookup";
 export * from "./expr/index";
 export * from "./patches";
+export * from "./structure";
 export * from "./variants";
 export * from "./deck";
 export * from "./bindings";

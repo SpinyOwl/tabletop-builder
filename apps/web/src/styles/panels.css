@@ -142,6 +142,22 @@
   font-family: var(--mono);
 }
 
+.layer-added {
+  padding: 0 var(--sp-1);
+  border-radius: var(--r-sm);
+  background: var(--ok-soft);
+  color: var(--ok);
+  font: var(--text-xs);
+}
+
+.layers-deleted {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-1) var(--sp-2);
+  font: var(--text-xs);
+}
+
 .layer-acts {
   display: flex;
   margin-left: auto;
