@@ -19,6 +19,9 @@ export interface CardScope {
   req: LocaleRequest;
 }
 
+/** Fields every card has, whatever its row: {{$index}} and so on. */
+export const SYSTEM_FIELDS = ["$index", "$copy", "$total", "$date", "$locale"] as const;
+
 const ROW_PREFIX = "row.";
 const PROJECT_PREFIX = "project.";
 const plain = (value: string | number): Resolved => ({ value, missing: false });

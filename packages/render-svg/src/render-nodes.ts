@@ -23,6 +23,25 @@ function renderImage(node: NodeOf<"image">, s: RenderState): SvgEl {
   return h("image", { href, width: node.w, height: node.h, preserveAspectRatio: aspect });
 }
 
+/**
+ * An HTML block. The markup is drawn by the HTML engine in a separate async
+ * pass; until it is ready the editor shows a dashed frame.
+ */
+function renderHtml(node: NodeOf<"html">, s: RenderState): SvgEl | null {
+  const drawn = s.paint === "normal" ? s.ctx.htmlBlock?.(node, s.ctx) : undefined;
+  if (drawn) return drawn;
+  if (s.ctx.target !== "editor") return null;
+  return h("rect", {
+    width: node.w,
+    height: node.h,
+    fill: "none",
+    stroke: paintColor("#8a8a96", s.paint),
+    "stroke-width": 0.3,
+    "stroke-dasharray": "1.5 1",
+    "data-pending": "html",
+  });
+}
+
 function cellCenter(node: NodeOf<"grid">, col: number, row: number) {
   if (node.kind === "hex") return hexCenter(col, row, node.cell);
   return { x: col * node.cell + node.cell / 2, y: row * node.cell + node.cell / 2 };
@@ -116,6 +135,7 @@ export const NODE_RENDERERS: { [T in Exclude<Node["type"], "group">]: Renderer<T
   path: (n, s) => h("path", { d: n.d, ...paintAttrs(n.style, s.paint) }),
   text: renderText,
   image: renderImage,
+  html: renderHtml,
   gear: (n, s) =>
     h("path", { d: gearPath(n.teeth, n.outerR, n.innerR), ...paintAttrs(n.style, s.paint) }),
   grid: renderGrid,

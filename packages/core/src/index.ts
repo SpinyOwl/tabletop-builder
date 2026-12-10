@@ -8,4 +8,5 @@ export * from "./tree/resourceTree";
 export * from "./tree/resourceActions";
 export * from "./tree/folders";
 export * from "./tree/references";
+export * from "./tree/markupLinks";
 export * from "./data/index";

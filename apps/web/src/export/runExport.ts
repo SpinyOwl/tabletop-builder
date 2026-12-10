@@ -1,4 +1,10 @@
-import type { Component, DeckProblem, PrintProfile, Project } from "@ttb/core";
+import {
+  hasHtml,
+  type Component,
+  type DeckProblem,
+  type PrintProfile,
+  type Project,
+} from "@ttb/core";
 import {
   atlasFiles,
   bundleFiles,
@@ -17,6 +23,8 @@ import type { RenderContext } from "@ttb/render-svg";
 import { assetDataUrls } from "./assetUrls";
 import { exportContext } from "./exportContext";
 import { loadFontLibrary } from "./fontLibrary";
+import { drawHtmlBlocks, htmlFontQueries } from "./htmlBlocks";
+import type { HtmlBlockIssue } from "@ttb/render-html";
 import { printPdf } from "./pdf";
 import { canvasRasterizer, writeFiles } from "./rasterize";
 
@@ -39,6 +47,8 @@ export interface ExportResult {
   missingFonts: string[];
   /** Cards larger than the printable area, left out of the PDF. */
   unfit: number;
+  /** Problems of HTML blocks: removed tags, missing files, overflowing text. */
+  htmlIssues: HtmlBlockIssue[];
 }
 
 function drawnComponents(sets: readonly ExportSet[]): Component[] {
@@ -70,10 +80,15 @@ async function setFiles(
 export async function runExport(job: ExportJob, assets: AssetStore): Promise<ExportResult> {
   const { project, profile } = job;
   const plan = planExport(project, job.target, profile, job.date);
-  const fonts = await loadFontLibrary(project, fontQueries(drawnComponents(plan.sets)), assets);
+  const components = drawnComponents(plan.sets);
+  const html = hasHtml(components);
+  const queries = [...fontQueries(components), ...(html ? htmlFontQueries(project) : [])];
+  const fonts = await loadFontLibrary(project, queries, assets);
   const images = await assetDataUrls(project, assets);
   const target = job.format === "pdf" ? "print" : "digital";
-  const base = exportContext(project, profile, fonts.library, images, target);
+  let base = exportContext(project, profile, fonts.library, images, target);
+  const blocks = html ? await drawHtmlBlocks(project, plan.sets, base, fonts.files) : undefined;
+  if (blocks) base = { ...base, htmlBlock: blocks.lookup };
   const written: WrittenFile[] = [];
   let unfit = 0;
   for (const set of plan.sets) {
@@ -87,5 +102,6 @@ export async function runExport(job: ExportJob, assets: AssetStore): Promise<Exp
     problems: plan.problems,
     missingFonts: fonts.missing,
     unfit,
+    htmlIssues: blocks?.issues ?? [],
   };
 }
