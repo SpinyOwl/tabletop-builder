@@ -150,3 +150,53 @@ test("copies of a deck card change from the tile", async ({ page }) => {
   await page.keyboard.press("-");
   await expect(count).toHaveText(new RegExp(`^${before} карт`));
 });
+
+test("the palette opens a deck card by name and adds a copy to it", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Открыть демо/ }).click();
+  await page
+    .getByRole("tree", { name: "Проект" })
+    .getByText("Deck", { exact: true })
+    .first()
+    .click();
+  const count = page.getByText(/\d+ карт из \d+ строк/);
+  const before = Number((await count.textContent())!.split(" ")[0]);
+  const palette = page.getByRole("combobox", { name: "Найти ресурс или команду" });
+  await page.keyboard.press("Control+k");
+  await palette.fill("открыть карту");
+  await palette.press("Enter");
+  await palette.fill("heal");
+  await palette.press("Enter");
+  const viewer = page.getByRole("dialog", { name: /Heal/ });
+  await expect(viewer.locator(".cv-front > svg")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Control+k");
+  await palette.fill("добавить копию");
+  await palette.press("Enter");
+  await expect(count).toHaveText(new RegExp(`^${before + 1} карт`));
+});
+
+test("a dealt hand repeats by its seed and deals again", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Открыть демо/ }).click();
+  await page
+    .getByRole("tree", { name: "Проект" })
+    .getByText("Deck", { exact: true })
+    .first()
+    .click();
+  await page.getByRole("button", { name: "Раздать руку" }).click();
+  const hand = page.getByRole("dialog", { name: "Рука" });
+  await hand.getByLabel("Карт в руке").fill("3");
+  await expect(hand.locator(".hand-card > svg")).toHaveCount(3);
+  const seed = hand.getByLabel("Сид");
+  await seed.fill("2024");
+  const names = () =>
+    hand.locator(".hand-card").evaluateAll((els) => els.map((el) => el.ariaLabel));
+  const first = await names();
+  await hand.getByRole("button", { name: "Раздать ещё" }).click();
+  await expect(seed).not.toHaveValue("2024");
+  await seed.fill("2024");
+  await expect.poll(names).toEqual(first);
+  await page.keyboard.press("Escape");
+  await expect(hand).toBeHidden();
+});
