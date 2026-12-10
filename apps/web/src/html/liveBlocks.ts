@@ -1,5 +1,5 @@
 import type { HtmlNode, Project } from "@ttb/core";
-import { HtmlBlocks, type HtmlBlockIssue } from "@ttb/render-html";
+import { HtmlBlocks, type HtmlBlockIssue, type Point } from "@ttb/render-html";
 import type { RenderContext, SvgEl } from "@ttb/render-svg";
 import { assetDataUrls } from "../export/assetUrls";
 import { loadFontLibrary, type FontSources } from "../export/fontLibrary";
@@ -13,6 +13,8 @@ export interface LiveBlocks {
   lookup(node: HtmlNode, ctx: RenderContext): SvgEl | undefined;
   setProject(project: Project): void;
   currentIssues(nodeId: string): HtmlBlockIssue[];
+  /** Offset in the markup source of the tag drawn at a point (mm from the block's corner). */
+  locate(nodeId: string, point: Point): number | undefined;
 }
 
 /**
@@ -75,5 +77,6 @@ export function createLiveBlocks(
       if (loaded && imagesOf !== next.assets) void loadImages().then(onDrawn);
     },
     currentIssues: (nodeId) => blocks.currentIssues(nodeId),
+    locate: (nodeId, point) => blocks.locate(nodeId, point),
   };
 }

@@ -19,11 +19,32 @@ export interface HtmlRenderRequest {
   idPrefix: string;
 }
 
+/** A line of one text node as laid out, relative to its box. */
+export interface LayoutRun {
+  text: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** A box as the engine laid it out, in mm from the block's top-left corner. */
+export interface LayoutBox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  runs: LayoutRun[];
+  children: LayoutBox[];
+}
+
 export interface HtmlRenderResult {
   /** Drawing in mm with its origin at the block's top-left corner. */
   content: SvgEl;
   /** Some text runs past its box. */
   overflow: boolean;
+  /** Where the boxes and text lines went, to find what a point on the drawing shows. */
+  layout: LayoutBox;
 }
 
 /** Draws prepared markup to SVG. Implemented by Takumi; kept small so it can be swapped. */

@@ -641,3 +641,64 @@
     transition: none;
   }
 }
+
+/* «Deal a hand»: the dealt cards fanned out from their middle. */
+.hand-field {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  font: var(--text-sm);
+  color: var(--fg-muted);
+}
+
+.hand-field > input {
+  width: 9ch;
+}
+
+.hand-fan {
+  flex: 1;
+  min-height: 0;
+  list-style: none;
+  margin: 0;
+  padding: var(--sp-6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  --card-width: clamp(96px, calc(80vw / (var(--count) * 0.78 + 0.22)), 240px);
+}
+
+.hand-fan > li {
+  width: var(--card-width);
+  margin: 0 calc(var(--card-width) * -0.11);
+  transform: translateY(var(--drop)) rotate(var(--angle));
+  transform-origin: 50% 120%;
+  transition: transform 200ms var(--ease);
+}
+
+.hand-fan > li:hover,
+.hand-fan > li:focus-within {
+  z-index: 1;
+  transform: translateY(calc(var(--drop) - 24px)) rotate(var(--angle));
+}
+
+.hand-card {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.hand-card > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  box-shadow: var(--shadow-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hand-fan > li {
+    transition: none;
+  }
+}
