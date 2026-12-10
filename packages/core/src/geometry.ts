@@ -1,3 +1,4 @@
+import { gridSize } from "./grid/geometry";
 import type { Node } from "./model/node";
 
 export interface Rect {
@@ -20,7 +21,7 @@ export function nodeSize(node: Node): { w: number; h: number } {
     case "gear":
       return { w: node.outerR * 2, h: node.outerR * 2 };
     case "grid":
-      return gridSize(node.kind, node.cols, node.rows, node.cell);
+      return gridSize(node);
     case "repeat": {
       const c = nodeBounds(node.child);
       const n = Math.max(1, node.count);
@@ -37,13 +38,6 @@ export function nodeSize(node: Node): { w: number; h: number } {
     case "dieline":
       return pathSize(node.d);
   }
-}
-
-/** Width and height of a square or pointy-top hex grid; `cell` is the cell width. */
-export function gridSize(kind: "square" | "hex", cols: number, rows: number, cell: number) {
-  if (kind === "square") return { w: cols * cell, h: rows * cell };
-  const r = cell / Math.sqrt(3);
-  return { w: cols * cell + (rows > 1 ? cell / 2 : 0), h: r * 2 + (rows - 1) * r * 1.5 };
 }
 
 /** Rough bounds of path data: max of absolute coordinates (good enough for selection). */
