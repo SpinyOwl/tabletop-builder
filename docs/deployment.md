@@ -30,7 +30,7 @@ The repository uses SHA-256 object format, which third-party Git integrations ma
 
 The desktop app is released from tags. `.github/workflows/release.yml` runs only on a pushed `v*` tag, never in regular CI.
 
-- Push a tag such as `v0.3.0` (`git tag v0.3.0 && git push origin v0.3.0`). The version comes from the tag: `scripts/set-desktop-version.mjs` writes it into `tauri.conf.json` before the build, so nothing is bumped by hand.
+- Push a tag such as `v0.3.0` (`git tag v0.3.0 && git push origin v0.3.0`). The version comes from the tag: `scripts/set-desktop-version.mjs` writes it into `tauri.conf.json` and `apps/web/package.json` (the version the app shows) before the build, so nothing is bumped by hand.
 - `tauri-apps/tauri-action` builds on three runners and attaches the installers to a **draft** release named «Tabletop Builder v0.3.0»:
   - Windows: `.msi` and the NSIS `-setup.exe`
   - macOS: one universal `.dmg` (Apple silicon and Intel)
