@@ -36,4 +36,14 @@ The desktop app is released from tags. `.github/workflows/release.yml` runs only
   - macOS: one universal `.dmg` (Apple silicon and Intel)
   - Linux: `.AppImage` and `.deb` (built on Ubuntu 22.04, so they run on it and newer systems; the `.deb` registers the `.ttb` MIME type from `apps/desktop/src-tauri/linux/`)
 - Check the draft on GitHub (**Releases**), edit the notes and publish it.
+- Updates: the release also carries signed update bundles (`.sig`) and `latest.json`. Installed apps read `https://github.com/SpinyOwl/tabletop-builder/releases/latest/download/latest.json` at start and from Help → «Check for updates», so they are offered a release once it is published (drafts are not seen). See [ADR 0014](adr/0014-desktop-releases-and-updates.md).
 - The installers are not code-signed: Windows SmartScreen and macOS Gatekeeper warn on first start (the release notes say how to get past them). Signing needs a paid certificate (Windows) and an Apple Developer account (macOS) and can be added later as workflow secrets.
+
+## Updater key (one-time setup)
+
+Update bundles are signed with Tauri's updater key; the public half is `plugins.updater.pubkey` in `apps/desktop/src-tauri/tauri.conf.json`. A release fails without the private half:
+
+1. GitHub → repository **Settings → Secrets and variables → Actions → New repository secret**:
+   - `TAURI_SIGNING_PRIVATE_KEY`: the whole content of the private key file.
+   - `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`: its password (an empty key password needs no secret).
+2. Keep the key file in a password manager, not in the repository. With a lost key, installed apps cannot verify new updates: generate a new pair (`pnpm --filter @ttb/desktop tauri signer generate -w <file>`), put the new public key in `tauri.conf.json`, and users reinstall once.
