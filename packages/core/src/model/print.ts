@@ -1,6 +1,23 @@
 import { z } from "zod";
 import { IdSchema, LocaleSchema, MmSchema, SizeSchema, FolderIdSchema } from "./common";
 
+/** How a component larger than the printable area is split over several sheets. */
+export const TilingSchema = z.object({
+  /** overlap: each tile keeps a glue strip under its neighbour; butt: tiles meet edge to edge. */
+  join: z.enum(["overlap", "butt"]).default("overlap"),
+  /** Width of the glue strip, mm (overlap join only). */
+  overlap: MmSchema.nonnegative().default(10),
+  /** Registration marks and tile labels in the margins. */
+  marks: z.boolean().default(true),
+  /** An assembly page with the tile map before the tiles. */
+  assembly: z.boolean().default(true),
+  /** Turn the paper when that needs fewer sheets. */
+  rotate: z.boolean().default(false),
+});
+export type Tiling = z.infer<typeof TilingSchema>;
+
+export const DEFAULT_TILING: Tiling = TilingSchema.parse({});
+
 export const PrintProfileSchema = z.object({
   /** User folder in the project tree; absent = category root. */
   folder: FolderIdSchema,
@@ -12,6 +29,7 @@ export const PrintProfileSchema = z.object({
   gap: MmSchema.nonnegative().default(0),
   bleed: MmSchema.nonnegative().default(3),
   cropMarks: z.boolean().default(true),
+  tiling: TilingSchema.default(DEFAULT_TILING),
   foldMarks: z.boolean().default(false),
   duplex: z
     .object({
