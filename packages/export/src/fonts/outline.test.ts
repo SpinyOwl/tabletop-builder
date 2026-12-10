@@ -35,6 +35,15 @@ function library() {
 const spec = { family: "Noto Sans", size: 10, weight: 400, italic: false };
 
 describe("FontLibrary", () => {
+  it("reads a single font that comes with a PostScript name, as system fonts do", () => {
+    const lib = new FontLibrary();
+    const bytes = load("noto-sans-latin-400-normal.woff");
+    expect(
+      lib.add({ family: "Sys", weight: 400, italic: false, bytes, postscriptName: "Sys-Regular" }),
+    ).toBe(true);
+    expect(lib.has("Sys")).toBe(true);
+  });
+
   it("picks the file that has the glyph and the nearest weight", () => {
     const lib = library();
     const latin = lib.fontFor(spec, "A".codePointAt(0)!);
