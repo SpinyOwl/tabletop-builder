@@ -58,6 +58,7 @@ export const printMessages = defineMessages(
     "print.missingFonts":
       "Готово, но нет файлов шрифтов: {fonts}. Этот текст останется текстом и может напечататься другим шрифтом.",
     "print.confirmProblems": "Есть проблемы: {n}. Всё равно скачать?",
+    "print.htmlProblems": "Проблем в HTML-блоках: {n}, они видны в предпросмотре разметки.",
     "print.target": "Что печатать",
     "print.wholeProject": "Весь проект",
     "print.count": "{pages} стр., {cards} карт",
@@ -131,6 +132,7 @@ export const printMessages = defineMessages(
     "print.missingFonts":
       "Done, but these fonts have no files: {fonts}. Their text stays text and may print in another font.",
     "print.confirmProblems": "There are {n} problems. Download anyway?",
+    "print.htmlProblems": "HTML blocks have {n} problems; the markup preview lists them.",
     "print.target": "What to print",
     "print.wholeProject": "Whole project",
     "print.count": "{pages} pages, {cards} cards",
