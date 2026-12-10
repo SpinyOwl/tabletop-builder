@@ -89,6 +89,11 @@ export const editorMessages = defineMessages(
     "editor.export": "Экспорт",
     "editor.fill": "Заливка",
     "editor.font": "Шрифт",
+    "font.project": "Шрифты проекта",
+    "font.builtin": "Встроенные",
+    "font.system": "Системные ({count})",
+    "font.systemHint":
+      "Системный шрифт: при экспорте текст станет кривыми из файла шрифта этого компьютера. В веб-версии такого файла нет, и текст останется текстом.",
     "editor.fontSize": "Размер",
     "editor.gridKind": "Тип",
     "editor.layout": "Раскладка",
@@ -203,6 +208,11 @@ export const editorMessages = defineMessages(
     "editor.export": "Export",
     "editor.fill": "Fill",
     "editor.font": "Font",
+    "font.project": "Project fonts",
+    "font.builtin": "Built-in",
+    "font.system": "System ({count})",
+    "font.systemHint":
+      "System font: on export the text becomes curves from this computer's font file. The web version has no such file, so there the text stays text.",
     "editor.fontSize": "Size",
     "editor.gridKind": "Kind",
     "editor.layout": "Layout",

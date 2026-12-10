@@ -38,7 +38,7 @@ export function useExportRun(project: Project, profile: PrintProfile, target: Ex
         stem: exportStem(project, target),
         date: new Date().toISOString().slice(0, 10),
       };
-      const result = await runExport(job, platform.assets);
+      const result = await runExport(job, platform);
       const file = result.download;
       if (file) await platform.files.saveAs(file.name, file.bytes, file.mime);
       setState({

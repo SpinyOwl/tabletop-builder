@@ -1,10 +1,9 @@
 import { hasHtml, safeFileName, type CardScope, type Component, type Project } from "@ttb/core";
 import { bundleFiles, cardImageFiles, fontQueries, type Download } from "@ttb/export";
-import type { AssetStore } from "@ttb/platform";
 import { assetDataUrls } from "./assetUrls";
 import { exportContext } from "./exportContext";
 import { drawHtmlBlocks, htmlFontQueries } from "./htmlBlocks";
-import { loadFontLibrary } from "./fontLibrary";
+import { loadFontLibrary, type FontSources } from "./fontLibrary";
 import { writeFiles } from "./rasterize";
 
 const DEFAULT_DPI = 300;
@@ -18,13 +17,13 @@ export async function cardPng(
   component: Component,
   scope: CardScope,
   name: string,
-  assets: AssetStore,
+  sources: FontSources,
 ): Promise<Download> {
   const profile = project.printProfiles[0];
   const html = hasHtml([component]);
   const queries = [...fontQueries([component]), ...(html ? htmlFontQueries(project) : [])];
-  const fonts = await loadFontLibrary(project, queries, assets);
-  const images = await assetDataUrls(project, assets);
+  const fonts = await loadFontLibrary(project, queries, sources);
+  const images = await assetDataUrls(project, sources.assets);
   let base = exportContext(
     project,
     { variant: profile?.variant ?? "full" },
