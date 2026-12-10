@@ -13,6 +13,11 @@ import { fromNodeSpace, toNodeSpace } from "../canvas/nodeSpace";
 import type { Pt } from "../canvas/geometry";
 import { OFF } from "./terrains";
 
+/** A map cell picked on the canvas: which grid, and where in it. */
+export interface ActiveCell extends Cell {
+  gridId: string;
+}
+
 /** True when either side of the component holds a grid. */
 export function hasGrid(c: Component): boolean {
   let found = false;

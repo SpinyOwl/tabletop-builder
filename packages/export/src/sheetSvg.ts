@@ -73,6 +73,6 @@ function overlays(sheet: Sheet, options: SheetOptions, prefix: string): SvgEl[] 
   if (sheet.assembly) return [assemblyOverlay(sheet, options.assemblyText)];
   const out: SvgEl[] = [];
   if (sheet.tile?.marks) out.push(tileMarks(sheet, sheet.tile, prefix));
-  if (options.cropMarks && sheet.placements.length > 0) out.push(cropMarks(sheet));
+  if (options.cropMarks && !sheet.packed && sheet.placements.length > 0) out.push(cropMarks(sheet));
   return out;
 }

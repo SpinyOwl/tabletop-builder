@@ -1,13 +1,9 @@
 import { create } from "zustand";
+import type { ActiveCell } from "./grid/brush";
 
 export type Tool =
   "select" | "rect" | "ellipse" | "text" | "image" | "hand" | "brush" | "cellEraser" | "cellLabel";
 export type Side = "face" | "back";
-export interface ActiveCell {
-  gridId: string;
-  col: number;
-  row: number;
-}
 export interface ActiveSpace {
   trackId: string;
   index: number;
