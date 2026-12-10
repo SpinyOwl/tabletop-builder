@@ -23,15 +23,15 @@ Desktop: install [Rust](https://rustup.rs) and the [Tauri prerequisites](https:/
 
 CI runs on pull requests and on pushes to `main`, except when only Markdown, `docs/` or `LICENSE` change. Jobs run in parallel, so CI takes as long as its slowest job. Draft PRs skip CI: run `pnpm check` and `pnpm e2e` locally before pushing, open the PR as a draft and mark it ready for review when done; CI then runs once.
 
-| Job       | When                                   | Gates                                                                                                                                          |
-| --------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Static    | PR and `main`                          | Prettier, ESLint, type check.                                                                                                                  |
-| Unit      | PR and `main`                          | Unit tests with coverage floors (lines/functions/statements 70 %, branches 60 %).                                                              |
-| E2E       | PR and `main`                          | Build, bundle budget (gzip: first-load JS 400 KB, on-demand JS 800 KB, CSS 40 KB, code editor 1800 KB: Monaco chunks, its CSS and language workers), Playwright e2e (Chromium cached per Playwright version).    |
-| PR checks | PR                                     | At most 8 large or 16 small implementation files (`scripts/pr-size.mjs`), `pnpm audit --prod --audit-level=high`, size label by changed lines. |
-| CodeQL    | PR                                     | One job per language (`javascript-typescript`, `actions`). Any error or warning fails the job.                                                 |
-| Deploy    | PR and `main`, after the rest          | Cloudflare Pages: production on `main`, preview per PR ([deployment.md](deployment.md)).                                                       |
-| Desktop   | PR touching `apps/desktop`, or by hand | `cargo fmt`, Clippy with warnings as errors, Tauri build without installers.                                                                   |
+| Job       | When                                   | Gates                                                                                                                                                                                                         |
+| --------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Static    | PR and `main`                          | Prettier, ESLint, type check.                                                                                                                                                                                 |
+| Unit      | PR and `main`                          | Unit tests with coverage floors (lines/functions/statements 70 %, branches 60 %).                                                                                                                             |
+| E2E       | PR and `main`                          | Build, bundle budget (gzip: first-load JS 400 KB, on-demand JS 800 KB, CSS 40 KB, code editor 1800 KB: Monaco chunks, its CSS and language workers), Playwright e2e (Chromium cached per Playwright version). |
+| PR checks | PR                                     | At most 8 large or 16 small implementation files (`scripts/pr-size.mjs`), `pnpm audit --prod --audit-level=high`, size label by changed lines.                                                                |
+| CodeQL    | PR                                     | One job per language (`javascript-typescript`, `actions`). Any error or warning fails the job.                                                                                                                |
+| Deploy    | PR and `main`, after the rest          | Cloudflare Pages: production on `main`, preview per PR ([deployment.md](deployment.md)).                                                                                                                      |
+| Desktop   | PR touching `apps/desktop`, or by hand | `cargo fmt`, Clippy with warnings as errors, Tauri build without installers.                                                                                                                                  |
 
 ## Recipes
 
