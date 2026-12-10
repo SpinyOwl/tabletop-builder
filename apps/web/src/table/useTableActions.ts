@@ -74,3 +74,18 @@ export function useTableActions(project: Project, table: Table, locale: string):
     undo: (redo) => (redo ? store.getState().redo() : store.getState().undo()),
   };
 }
+
+const ignore = () => undefined;
+
+/** The same actions for a table that follows a Google Sheet: only undo works. */
+export function readOnly(actions: TableActions): TableActions {
+  return {
+    ...actions,
+    setCell: ignore,
+    addRow: ignore,
+    addColumn: ignore,
+    deleteRows: ignore,
+    paste: ignore,
+    fillDown: ignore,
+  };
+}

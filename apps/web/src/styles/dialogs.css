@@ -208,6 +208,6 @@
   gap: var(--sp-2);
 }
 
-.lang-error {
+.dialog-error {
   color: var(--bad);
 }

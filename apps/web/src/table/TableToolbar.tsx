@@ -4,6 +4,8 @@ import { useI18n } from "../i18n/useI18n";
 import { Icon } from "../ui/Icon";
 
 interface Props {
+  /** False for a table that follows a Google Sheet. */
+  editable: boolean;
   selectedRows: number;
   onAddRow(): void;
   onAddColumn(): void;
@@ -16,19 +18,23 @@ interface Props {
 
 /** Tool bar above the grid: add rows and columns, delete picked rows, trash. */
 export function TableToolbar(props: Props) {
-  const { selectedRows, onAddRow, onAddColumn, onDeleteRows, languages, end } = props;
+  const { editable, selectedRows, onAddRow, onAddColumn, onDeleteRows, languages, end } = props;
   const { t } = useI18n();
   return (
     <div className="etool" role="toolbar" aria-label={t("table.tools")}>
-      <button type="button" className="btn small" onClick={onAddRow}>
-        <Icon of={Plus} size={14} />
-        {t("table.addRow")}
-      </button>
-      <button type="button" className="btn small" onClick={onAddColumn}>
-        <Icon of={Plus} size={14} />
-        {t("table.addColumn")}
-      </button>
-      {selectedRows > 0 && (
+      {editable && (
+        <>
+          <button type="button" className="btn small" onClick={onAddRow}>
+            <Icon of={Plus} size={14} />
+            {t("table.addRow")}
+          </button>
+          <button type="button" className="btn small" onClick={onAddColumn}>
+            <Icon of={Plus} size={14} />
+            {t("table.addColumn")}
+          </button>
+        </>
+      )}
+      {editable && selectedRows > 0 && (
         <button type="button" className="btn small" onClick={onDeleteRows}>
           <Icon of={Trash} size={14} />
           {t("table.deleteRows", { count: selectedRows })}

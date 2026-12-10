@@ -38,6 +38,18 @@ export const tableMessages = defineMessages(
     "csv.report":
       "Добавится строк: {added}, изменится: {changed}, в корзину: {removed}, новых колонок: {columns}.",
     "csv.apply": "Загрузить",
+    "sheet.linkMenu": "Связать с Google Sheet…",
+    "sheet.title": "Связать с Google Sheet",
+    "sheet.hint":
+      "В Google Таблицах: Файл → Поделиться → Опубликовать в интернете, формат CSV. Строки таблицы будут браться из листа; править их можно только там.",
+    "sheet.link": "Ссылка на лист",
+    "sheet.connect": "Связать",
+    "sheet.refresh": "Обновить из Google Sheet",
+    "sheet.status": "Google Sheet · обновлено {when}",
+    "sheet.problem.badLink": "Это не ссылка на Google Таблицу.",
+    "sheet.problem.network": "Не удалось скачать лист: нет сети или доступ закрыт.",
+    "sheet.problem.notPublished":
+      "Лист не опубликован. Опубликуйте его в интернете (CSV) и попробуйте снова.",
     "table.onlyUntranslated": "Показать только строки без перевода",
     "table.trash": "Корзина: {count}",
     "table.restore": "Вернуть в таблицу",
@@ -82,6 +94,18 @@ export const tableMessages = defineMessages(
     "csv.report":
       "Rows added: {added}, changed: {changed}, to trash: {removed}, new columns: {columns}.",
     "csv.apply": "Import",
+    "sheet.linkMenu": "Link a Google Sheet…",
+    "sheet.title": "Link a Google Sheet",
+    "sheet.hint":
+      "In Google Sheets: File → Share → Publish to the web, CSV format. The table's rows will come from the sheet and can only be edited there.",
+    "sheet.link": "Sheet link",
+    "sheet.connect": "Link",
+    "sheet.refresh": "Refresh from Google Sheet",
+    "sheet.status": "Google Sheet · refreshed {when}",
+    "sheet.problem.badLink": "This is not a Google Sheets link.",
+    "sheet.problem.network": "Could not download the sheet: no network or access denied.",
+    "sheet.problem.notPublished":
+      "The sheet isn't published. Publish it to the web (CSV) and try again.",
     "table.onlyUntranslated": "Show only rows without a translation",
     "table.trash": "Trash: {count}",
     "table.restore": "Back to the table",

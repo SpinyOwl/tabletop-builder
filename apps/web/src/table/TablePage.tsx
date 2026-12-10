@@ -1,63 +1,30 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router";
-import { shownLocale, type Column, type Project, type Table } from "@ttb/core";
+import type { Column, Project, Table } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
-import { usePreviewLocale } from "../state/previewLocale";
 import { useOpenProject } from "../state/useOpenProject";
-import { LocaleSwitch } from "../ui/LocaleSwitch";
 import { Slot } from "../workbench/slots";
 import { ColumnMenu } from "./ColumnMenu";
-import { missingCells } from "./cellText";
 import { CsvMenu } from "./CsvMenu";
 import { TableGrid } from "./TableGrid";
 import { TableToolbar } from "./TableToolbar";
 import { TranslationMenu } from "./TranslationMenu";
 import { TrashMenu } from "./TrashMenu";
 import { useRowSelection } from "./useRowSelection";
-import { UntranslatedChip } from "./UntranslatedChip";
-import { useTableActions } from "./useTableActions";
-
-/** Name shown in the status bar: the imported file, else the table's own name. */
-function sourceName(table: Table): string {
-  const { source } = table;
-  return source.kind === "csv" || source.kind === "xlsx" ? source.fileName : table.name;
-}
-
-function TableStatus({ table }: { table: Table }) {
-  const { t } = useI18n();
-  return (
-    <div className="statusbar">
-      <span>{sourceName(table)}</span>
-      <span>{t("table.rowCount", { count: table.rows.length })}</span>
-      <span>{t("table.columnCount", { count: table.columns.length })}</span>
-    </div>
-  );
-}
-
-/** The table's language view: the shown language and the untranslated-rows filter. */
-function useLanguageView(project: Project, table: Table) {
-  const { chosen, choose } = usePreviewLocale();
-  const [onlyMissing, setOnlyMissing] = useState(false);
-  const req = { locale: shownLocale(project, chosen), fallback: project.defaultLocale };
-  const missing = table.rows.filter((r) => missingCells(r, table.columns, req) > 0);
-  const rows = onlyMissing ? missing : table.rows;
-  const tools = (
-    <>
-      <LocaleSwitch locales={project.locales} value={req.locale} onChange={choose} />
-      <UntranslatedChip
-        count={missing.length}
-        active={onlyMissing}
-        onToggle={() => setOnlyMissing((v) => !v)}
-      />
-    </>
-  );
-  return { req, rows, tools };
-}
+import { SheetDialog } from "./SheetDialog";
+import { TableStatus } from "./TableStatus";
+import { useLanguageView } from "./useLanguageView";
+import { readOnly, useTableActions } from "./useTableActions";
+import { useSheetSource } from "./useSheetSource";
 
 function TableView({ project, table }: { project: Project; table: Table }) {
   const [menu, setMenu] = useState<{ column: Column; anchor: DOMRect } | null>(null);
+  const [linking, setLinking] = useState(false);
   const { req, rows: shown, tools } = useLanguageView(project, table);
-  const actions = useTableActions(project, table, req.locale);
+  const sheet = useSheetSource(project, table);
+  const editable = useTableActions(project, table, req.locale);
+  const { t } = useI18n();
+  const actions = sheet.linked ? readOnly(editable) : editable;
   const rows = useRowSelection(table.rows);
   const deleteSelected = () => {
     actions.deleteRows(rows.selected);
@@ -67,6 +34,7 @@ function TableView({ project, table }: { project: Project; table: Table }) {
   return (
     <div className="table-view">
       <TableToolbar
+        editable={!sheet.linked}
         selectedRows={rows.selected.length}
         onAddRow={actions.addRow}
         onAddColumn={actions.addColumn}
@@ -75,7 +43,18 @@ function TableView({ project, table }: { project: Project; table: Table }) {
         end={
           <>
             <TranslationMenu project={project} table={table} target={req.locale} />
-            <CsvMenu project={project} table={table} />
+            {sheet.linked ? (
+              <button
+                type="button"
+                className="btn small"
+                disabled={sheet.busy}
+                onClick={() => void sheet.refresh()}
+              >
+                {t("sheet.refresh")}
+              </button>
+            ) : (
+              <CsvMenu project={project} table={table} onLinkSheet={() => setLinking(true)} />
+            )}
             <TrashMenu
               table={table}
               req={req}
@@ -94,7 +73,7 @@ function TableView({ project, table }: { project: Project; table: Table }) {
         actions={{ ...actions, deleteRows: deleteSelected }}
         selected={rows.selected}
         onPickRow={rows.pick}
-        onColumnMenu={(column, anchor) => setMenu({ column, anchor })}
+        onColumnMenu={(column, anchor) => !sheet.linked && setMenu({ column, anchor })}
       />
       {menu && (
         <ColumnMenu
@@ -102,6 +81,14 @@ function TableView({ project, table }: { project: Project; table: Table }) {
           anchor={menu.anchor}
           actions={actions.column(menu.column)}
           onClose={() => setMenu(null)}
+        />
+      )}
+      {linking && (
+        <SheetDialog
+          busy={sheet.busy}
+          problem={sheet.problem}
+          onLink={(url) => void sheet.link(url).then((ok) => ok && setLinking(false))}
+          onClose={() => setLinking(false)}
         />
       )}
       <Slot name="status">

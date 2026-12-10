@@ -78,7 +78,7 @@ export function LanguagesDialog({ onClose }: { onClose(): void }) {
         </button>
       </form>
       {invalid && (
-        <p className="lang-error" role="alert">
+        <p className="dialog-error" role="alert">
           {t("lang.invalid")}
         </p>
       )}

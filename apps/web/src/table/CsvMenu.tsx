@@ -9,8 +9,14 @@ import { useTableUpdate } from "./useTableUpdate";
 
 const CSV = [".csv", "text/csv"];
 
-/** CSV of the whole table: download it, or load a file into it after a preview. */
-export function CsvMenu({ project, table }: { project: Project; table: Table }) {
+/** CSV of the whole table: download it, load a file after a preview, or follow a Google Sheet. */
+interface Props {
+  project: Project;
+  table: Table;
+  onLinkSheet(): void;
+}
+
+export function CsvMenu({ project, table, onLinkSheet }: Props) {
   const { t } = useI18n();
   const platform = usePlatform();
   const edit = useTableUpdate(table.id);
@@ -34,6 +40,7 @@ export function CsvMenu({ project, table }: { project: Project; table: Table }) 
       items={[
         { label: t("csv.export"), run: exportCsv },
         { label: t("csv.import"), run: pickCsv },
+        { label: t("sheet.linkMenu"), run: onLinkSheet, separated: true },
       ]}
       after={
         file && (
