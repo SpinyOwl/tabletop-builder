@@ -140,4 +140,18 @@ describe("cut lines of a sheet", () => {
       translate(80.5, 30.5),
     ]);
   });
+
+  it("has none on the tiles of a large board or on its assembly page", () => {
+    const { cards } = heroCards();
+    const sheet = {
+      paper: { width: 210, height: 297 },
+      trim: { width: 63, height: 88 },
+      bleed: 3,
+      columns: 1,
+      rows: 1,
+      placements: [{ item: 0, column: 0, row: 0, x: 10, y: 10 }],
+    };
+    expect(sheetCuts(sheet, cards)).toHaveLength(3);
+    expect(sheetCuts({ ...sheet, assembly: { tiles: [], scale: 0.5 } }, cards)).toEqual([]);
+  });
 });
