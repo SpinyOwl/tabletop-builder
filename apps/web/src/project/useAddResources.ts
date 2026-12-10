@@ -47,7 +47,7 @@ export function useAddResources(projectId: string) {
     const at = new Date().toISOString();
     let id = "";
     update((d) => {
-      const table = tableFromCsv(tableName(file.name), file.name, records, d, at, file.kind);
+      const table = tableFromCsv(tableName(file.name), file, records, d, at);
       d.tables.push(table);
       id = table.id;
     });

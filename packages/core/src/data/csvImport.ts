@@ -91,11 +91,10 @@ export function applyCsvImport(table: Table, plan: CsvImportPlan, source?: Table
 /** A new table built from a CSV file or a spreadsheet sheet. */
 export function tableFromCsv(
   name: string,
-  fileName: string,
+  file: { name: string; kind: "csv" | "xlsx" },
   source: CsvSource,
   l: Locales,
   at: string,
-  kind: "csv" | "xlsx" = "csv",
 ): Table {
   const table: Table = {
     id: newId("t"),
@@ -106,8 +105,8 @@ export function tableFromCsv(
     trash: [],
   };
   applyCsvImport(table, planCsvImport(table, source, l, "replace"), {
-    kind,
-    fileName,
+    kind: file.kind,
+    fileName: file.name,
     importedAt: at,
   });
   return table;

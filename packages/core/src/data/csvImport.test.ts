@@ -26,7 +26,7 @@ describe("tableFromCsv", () => {
   it("builds typed columns, merging Name@en and Name@ru", () => {
     const t = tableFromCsv(
       "Spells",
-      "spells.csv",
+      { name: "spells.csv", kind: "csv" },
       "Name@en,Name@ru,Cost,Rare,Note\nFire,Огонь,3,true,\nIce,,4,false,x",
       l,
       AT,
@@ -47,7 +47,7 @@ describe("tableFromCsv", () => {
       ["Name", "Cost"],
       ["Fire", "3"],
     ];
-    const t = tableFromCsv("Spells", "spells.xlsx", records, l, AT, "xlsx");
+    const t = tableFromCsv("Spells", { name: "spells.xlsx", kind: "xlsx" }, records, l, AT);
     expect(t.columns.map((c) => [c.name, c.type])).toEqual([
       ["Name", "text"],
       ["Cost", "number"],
