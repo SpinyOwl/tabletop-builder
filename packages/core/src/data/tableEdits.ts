@@ -38,23 +38,34 @@ export function addColumn(table: Table, name: string, type: ColumnType = "text")
   return column;
 }
 
-/** Sets a cell; `locale` writes one language of a translatable cell. */
+/** Per-language values of a cell; a plain value counts as `plainLocale` text. */
+function languageValues(cell: Localized | undefined, plainLocale: string): Record<string, Scalar> {
+  if (cell !== null && typeof cell === "object") return cell;
+  return cell === undefined || cell === null || cell === "" ? {} : { [plainLocale]: cell };
+}
+
+/** The language a translatable cell is written in; a plain value already there counts as `plainLocale`. */
+export interface CellLanguage {
+  locale: string;
+  plainLocale?: string | undefined;
+}
+
+/** Sets a cell; with `language`, writes one language of a translatable cell. */
 export function setCell(
   table: Table,
   rowId: string,
   columnId: string,
   value: Scalar,
-  locale?: string,
+  language?: CellLanguage,
 ): void {
   const row = table.rows.find((r) => r.id === rowId);
   if (!row) return;
-  if (locale === undefined) {
+  if (!language) {
     row.cells[columnId] = value;
     return;
   }
-  const current = row.cells[columnId];
-  const values = current !== null && typeof current === "object" ? current : {};
-  row.cells[columnId] = { ...values, [locale]: value };
+  const { locale, plainLocale = locale } = language;
+  row.cells[columnId] = { ...languageValues(row.cells[columnId], plainLocale), [locale]: value };
 }
 
 export function renameColumn(table: Table, columnId: string, name: string): void {

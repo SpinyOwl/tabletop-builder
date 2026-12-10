@@ -179,3 +179,35 @@
 .palette-empty {
   padding: 8px 12px;
 }
+
+/* Project languages */
+.lang-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lang-row {
+  display: grid;
+  grid-template-columns: 1fr 180px auto;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.lang-default {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.lang-add {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.dialog-error {
+  color: var(--bad);
+}

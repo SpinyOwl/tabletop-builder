@@ -5,6 +5,7 @@ import {
   type Localized,
   type Scalar,
   type LocaleRequest,
+  type Row,
 } from "@ttb/core";
 
 export interface CellView {
@@ -13,7 +14,8 @@ export interface CellView {
   missing: boolean;
 }
 
-function ownText(cell: Localized | undefined, locale: string): Scalar | undefined {
+/** A cell's own value in one language, without falling back. */
+export function ownValue(cell: Localized | undefined, locale: string): Scalar | undefined {
   return cell !== null && typeof cell === "object" ? cell[locale] : cell;
 }
 
@@ -23,8 +25,13 @@ export function cellView(
   column: Column,
   req: LocaleRequest,
 ): CellView {
-  const missing = column.translatable && isBlank(ownText(cell, req.locale));
+  const missing = column.translatable && isBlank(ownValue(cell, req.locale));
   const { value } = resolveLocalized(cell, req);
   if (value === null || value === "" || value === false) return { text: "", missing };
   return { text: value === true ? "✓" : String(value), missing };
+}
+
+/** Translatable cells of a row with no text of their own in the requested language. */
+export function missingCells(row: Row, columns: readonly Column[], req: LocaleRequest): number {
+  return columns.filter((c) => cellView(row.cells[c.id], c, req).missing).length;
 }
