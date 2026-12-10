@@ -71,5 +71,6 @@ test("a board larger than the paper prints as tiles after its assembly page", as
   await tree.getByText("A4", { exact: true }).click();
   await expect(page.getByText("7 стр., 1 карт")).toBeVisible();
   await expect(page.locator(".sheet-grid .sheet")).toHaveCount(7);
-  await expect(page.locator(".sheet-paper svg").first()).toBeVisible();
+  await expect(page.getByText("Стр. 1 · схема сборки")).toBeVisible();
+  await expect(page.getByText("Стр. 2 · лист A1")).toBeVisible();
 });

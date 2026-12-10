@@ -12,6 +12,7 @@ import {
   fontQueries,
   planExport,
   ttsFiles,
+  type AssemblyText,
   type Download,
   type ExportCard,
   type ExportSet,
@@ -38,6 +39,8 @@ export interface ExportJob {
   /** File name without extension; a ZIP of several files takes it too. */
   stem: string;
   date: string;
+  /** Words on the assembly page of a tiled board, in the app's language. */
+  assemblyText?: AssemblyText;
 }
 
 export interface ExportResult {
@@ -66,7 +69,10 @@ async function setFiles(
 ): Promise<{ files: WrittenFile[]; unfit: number }> {
   const { profile, stem } = job;
   if (job.format === "pdf") {
-    const pdf = await printPdf(set, base, profile, canvasRasterizer(profile.dpi));
+    const pdf = await printPdf(set, base, profile, {
+      rasterize: canvasRasterizer(profile.dpi),
+      assemblyText: job.assemblyText,
+    });
     return { files: [{ path: `${dir}${stem}.pdf`, bytes: pdf.bytes }], unfit: pdf.unfit };
   }
   const files =
