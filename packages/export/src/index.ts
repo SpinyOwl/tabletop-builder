@@ -8,3 +8,6 @@ export * from "./plan";
 export * from "./marks";
 export * from "./sheetSvg";
 export * from "./pageSvg";
+export * from "./pixels";
+export * from "./tts";
+export * from "./atlas";
