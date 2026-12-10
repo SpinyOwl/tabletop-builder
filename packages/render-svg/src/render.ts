@@ -5,7 +5,7 @@ import { h, num, type SvgEl } from "./el";
 import { NODE_RENDERERS } from "./render-nodes";
 import { renderTextOnPath, textPathOf } from "./render-text-path";
 import { withBoundProps } from "./boundProps";
-import { mechanicsView } from "./mechanics";
+import { cardMechanics, mechanicsView } from "./mechanics";
 import { Defs, isIncluded, boundString, transformAttr, type RenderState } from "./state";
 
 export { isIncluded } from "./state";
@@ -146,8 +146,8 @@ export function renderSide(
   ctx: RenderContext,
 ): RenderedSide {
   const root = side === "face" ? component.face : component.back;
-  const mech =
-    side === "face" && ctx.mechanics ? mechanicsView(component, ctx.mechanics) : undefined;
+  const mode = side === "face" ? (ctx.mechanics ?? cardMechanics(component, ctx)) : undefined;
+  const mech = mode ? mechanicsView(component, mode) : undefined;
   const s: RenderState = { ctx, defs: new Defs(), paint: "normal", renderNode, mech };
   const drawn = root ? (renderNode(root, s) ?? h("g")) : h("g");
   const content = mech?.marks ? h("g", {}, drawn, mech.marks) : drawn;

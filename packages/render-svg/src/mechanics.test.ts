@@ -1,9 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { createComponent, createGroup, createNode, JointSchema, PartSchema } from "@ttb/core";
+import {
+  createComponent,
+  createGroup,
+  createNode,
+  createProject,
+  JointSchema,
+  PartSchema,
+} from "@ttb/core";
 import { createContext } from "./context";
 import { toSvgString } from "./el";
-import type { MechanicsMode } from "./mechanics";
-import { renderComponentSvg } from "./render";
+import { cardMechanics, type MechanicsMode } from "./mechanics";
+import { renderComponentSvg, renderSide } from "./render";
 
 const at = (x: number, y: number) => ({ x, y, rotate: 0, scaleX: 1, scaleY: 1 });
 
@@ -87,5 +94,27 @@ describe("moving parts rendering", () => {
   it("fades the base layers when asked, for the editor", () => {
     const out = svg({ kind: "assembled", values: {}, fadeBase: 0.4 });
     expect(out.match(/opacity="0.4"/g)).toHaveLength(1);
+  });
+});
+
+describe("card mechanics", () => {
+  it("assembles each joint at its start, filled from the card's fields", () => {
+    const project = createProject("Heroes", "dial");
+    const card = project.components[0]!;
+    const ctx = createContext({ resolveField: (n) => (n === "Health" ? "4" : undefined) });
+    const joint = card.joints[0]!;
+    expect(cardMechanics(card, ctx)).toEqual({ kind: "assembled", values: { [joint.id]: 4 } });
+    expect(cardMechanics(card, createContext())).toEqual({
+      kind: "assembled",
+      values: { [joint.id]: 0 },
+    });
+    expect(cardMechanics(createProject("x", "deck").components[0]!, ctx)).toBeUndefined();
+  });
+
+  it("draws a card's dial turned to its start when no mode is given", () => {
+    const card = createProject("Heroes", "dial").components[0]!;
+    const ctx = createContext({ resolveField: (n) => (n === "Health" ? "3" : undefined) });
+    const svg = toSvgString(renderSide(card, "face", ctx).content);
+    expect(svg).toContain("rotate(-90 ");
   });
 });

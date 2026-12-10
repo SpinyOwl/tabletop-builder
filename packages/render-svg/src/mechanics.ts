@@ -2,11 +2,13 @@ import {
   childrenOf,
   fastenerHole,
   jointPose,
+  snapValue,
   type Component,
   type GroupNode,
   type Node,
   type Pose,
 } from "@ttb/core";
+import { resolveTemplate, type RenderContext } from "./context";
 import { h, num, type SvgEl } from "./el";
 
 /**
@@ -82,12 +84,17 @@ function poseIn(pose: Pose, offset: { x: number; y: number }): string {
   return `rotate(${num(pose.angle)} ${num(pose.cx - offset.x)} ${num(pose.cy - offset.y)})`;
 }
 
+/** A pose that moves nothing needs no transform. */
+const isRest = (pose: Pose) =>
+  pose.type === "rotate" ? pose.angle % 360 === 0 : pose.dx === 0 && pose.dy === 0;
+
 function assembledPoses(component: Component, values: Readonly<Record<string, number>>) {
   const offsets = parentOffsets(component.face);
   const poses = new Map<string, string>();
   for (const joint of component.joints) {
     const part = component.parts.find((p) => p.id === joint.part);
     const pose = jointPose(joint, values[joint.id] ?? 0);
+    if (isRest(pose)) continue;
     for (const id of part?.nodes ?? [])
       poses.set(id, poseIn(pose, offsets.get(id) ?? { x: 0, y: 0 }));
   }
@@ -167,4 +174,22 @@ export function mechanicsView(
   const kept = keptIds(component.face, new Set(part?.nodes ?? []));
   const hidden = new Set([...allIds(component.face)].filter((id) => !kept.has(id)));
   return { hidden, poses: new Map(), marks: pivotMarks(component, new Set(part ? [part.id] : [])) };
+}
+
+/** A joint's start step on this card: its number, or its template filled from the card's fields. */
+function startOnCard(joint: Component["joints"][number], ctx: RenderContext): number {
+  const { start } = joint;
+  if (start === undefined) return 0;
+  const value = typeof start === "number" ? start : Number(resolveTemplate(start, ctx).trim());
+  return Number.isFinite(value) ? snapValue(joint, value) : 0;
+}
+
+/**
+ * The mode a card is drawn in when the caller names none: assembled with
+ * each joint at its start value, e.g. a dial showing the hero's {{Health}}.
+ */
+export function cardMechanics(component: Component, ctx: RenderContext): MechanicsMode | undefined {
+  if (!component.joints.length) return undefined;
+  const values = Object.fromEntries(component.joints.map((j) => [j.id, startOnCard(j, ctx)]));
+  return { kind: "assembled", values };
 }
