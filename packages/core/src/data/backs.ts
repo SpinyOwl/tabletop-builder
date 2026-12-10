@@ -1,10 +1,7 @@
-import {
-  findComponent,
-  resolveComponent,
-  type Component,
-  type Deck,
-  type Project,
-} from "@ttb/core";
+import type { Component } from "../model/component";
+import type { Deck } from "../model/data";
+import type { Project } from "../model/project";
+import { findComponent, resolveComponent } from "./variants";
 
 /** Which side of which component is drawn on the back of a card. */
 export interface BackFace {

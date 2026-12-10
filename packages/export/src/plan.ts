@@ -1,7 +1,9 @@
 import {
+  cardBack,
   createNamer,
   expandDeck,
   resolveComponent,
+  type BackFace,
   type CardScope,
   type Component,
   type Deck,
@@ -9,7 +11,6 @@ import {
   type PrintProfile,
   type Project,
 } from "@ttb/core";
-import { cardBack, type BackFace } from "./backs";
 import { cardFileStem } from "./fileNames";
 import { exportLocales } from "./locales";
 
