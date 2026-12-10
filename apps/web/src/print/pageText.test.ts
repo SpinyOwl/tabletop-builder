@@ -3,7 +3,7 @@ import { imposeSheets, printPages } from "@ttb/export";
 import { createPrintProfile } from "@ttb/core";
 import { format } from "../i18n/locale";
 import { MESSAGES, type MessageKey } from "../i18n/messages";
-import { assemblyText, pageLabel } from "./pageText";
+import { assemblyText, pageLabel, printCount } from "./pageText";
 
 const t = (key: MessageKey, vars?: Record<string, string | number>) =>
   format(MESSAGES.ru[key], vars);
@@ -35,5 +35,23 @@ describe("assemblyText", () => {
     const text = assemblyText(t);
     expect(text.title).toBe("Схема сборки");
     expect(text.steps).toHaveLength(3);
+  });
+});
+
+describe("printCount", () => {
+  const pagesFor = (sizes: { width: number; height: number }[], fullPage = false) => {
+    const profile = createPrintProfile();
+    const tiling = { ...profile.tiling, fullPage };
+    const { sheets } = imposeSheets(sizes, { ...profile, tiling });
+    return printPages(sheets, profile.duplex);
+  };
+  const board = { width: 500, height: 500 };
+  const card = { width: 63, height: 88 };
+
+  it("counts large boards apart from cards", () => {
+    expect(printCount(t, "ru", pagesFor([board]), 1)).toBe("7 стр., 1 поле");
+    expect(printCount(t, "ru", pagesFor([card, card, board]), 3)).toBe("8 стр., 2 карт, 1 поле");
+    expect(printCount(t, "ru", pagesFor([board, board], true), 2)).toBe("2 стр., 2 поля");
+    expect(printCount(t, "ru", pagesFor([card]), 1)).toBe("1 стр., 1 карт");
   });
 });
