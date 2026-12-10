@@ -12,6 +12,8 @@ import { useEditor } from "./editorStore";
 import { InsertMenu } from "./InsertMenu";
 import { Inspector } from "./Inspector";
 import { LayersPanel } from "./LayersPanel";
+import { PreviewRowChip } from "./preview/PreviewRowChip";
+import { usePreviewCard } from "./preview/usePreviewCard";
 import { SideSwitch } from "./SideSwitch";
 import { useEditorShortcuts } from "./shortcuts";
 import { StatusBar } from "./StatusBar";
@@ -60,7 +62,7 @@ function Editor({ componentId }: { componentId: string }) {
   const store = useProjectStore();
   const project = useStore(store, (s) => s.project)!;
   const component = getComponent(project, componentId)!;
-  const renderCtx = useRenderContext(project);
+  const preview = usePreviewCard(project, component, useRenderContext(project));
   const placeImage = usePlaceImage(component);
   const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null);
   useEditorShortcuts(store, componentId, () => void placeImage());
@@ -83,11 +85,12 @@ function Editor({ componentId }: { componentId: string }) {
           <ToolPalette onPlaceImage={() => void placeImage()} />
           <InsertMenu onInsert={insert} />
           <span className="grow" />
+          <PreviewRowChip project={project} preview={preview} />
           <SideSwitch component={component} />
         </div>
         <Canvas
           componentId={componentId}
-          renderCtx={renderCtx}
+          renderCtx={preview.renderCtx}
           onPlaceImage={(p) => void placeImage(p)}
           onCursor={setCursor}
         />
