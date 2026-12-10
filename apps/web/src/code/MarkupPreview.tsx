@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, type MouseEvent } from "react";
 import {
   markupUsers,
   resolveComponent,
@@ -7,6 +7,7 @@ import {
   type Markup,
   type Project,
 } from "@ttb/core";
+import type { HtmlBlockIssue } from "@ttb/render-html";
 import { h, renderComponentSvg, type SvgEl } from "@ttb/render-svg";
 import { PreviewRowChip } from "../editor/preview/PreviewRowChip";
 import { usePreviewCard } from "../editor/preview/usePreviewCard";
@@ -45,7 +46,26 @@ function htmlNodeIds(component: Component, markupId: string): string[] {
   return ids;
 }
 
-function CardPreview({ project, component, markup }: PreviewProps & { component: Component }) {
+/** The html node under a click and the click in its own coordinates (mm from its corner). */
+function clickedNode(e: MouseEvent) {
+  const group = (e.target as Element).closest<SVGGraphicsElement>("[data-node-id]");
+  const toNode = group?.getScreenCTM()?.inverse();
+  if (!group || !toNode) return undefined;
+  const { x, y } = new DOMPoint(e.clientX, e.clientY).matrixTransform(toNode);
+  return { id: group.dataset.nodeId!, point: { x, y } };
+}
+
+/** Tells the page the drawing's issues when they change, and that there are none once gone. */
+function useReportIssues(issues: HtmlBlockIssue[], onIssues: PreviewProps["onIssues"]) {
+  const key = JSON.stringify(issues);
+  useEffect(() => {
+    onIssues(JSON.parse(key) as HtmlBlockIssue[]);
+  }, [key, onIssues]);
+  useEffect(() => () => onIssues([]), [onIssues]);
+}
+
+function CardPreview(props: PreviewProps & { component: Component }) {
+  const { project, component, markup, onLocate, onIssues } = props;
   const { t } = useI18n();
   const preview = usePreviewCard(project, component, useRenderContext(project, "mp"));
   const { live } = useHtmlBlocks(project);
@@ -54,16 +74,24 @@ function CardPreview({ project, component, markup }: PreviewProps & { component:
     () => withGuides(renderComponentSvg(resolved, "face", preview.renderCtx), resolved),
     [resolved, preview.renderCtx],
   );
-  const issues = live
-    ? htmlNodeIds(resolved, markup.id).flatMap((id) => live.currentIssues(id))
-    : [];
+  const nodeIds = htmlNodeIds(resolved, markup.id);
+  const issues = live ? nodeIds.flatMap((id) => live.currentIssues(id)) : [];
+  useReportIssues(issues, onIssues);
+  const locate = (e: MouseEvent) => {
+    const clicked = clickedNode(e);
+    if (!live || !clicked || !nodeIds.includes(clicked.id)) return;
+    const offset = live.locate(clicked.id, clicked.point);
+    if (offset !== undefined) onLocate(offset);
+  };
   return (
     <section className="markup-preview" aria-label={t("code.preview")}>
       <header className="markup-preview-bar">
         <span className="muted">{component.name}</span>
         <PreviewRowChip project={project} preview={preview} />
       </header>
-      <div className="markup-preview-card">{toReact(svg)}</div>
+      <div className="markup-preview-card" title={t("code.previewJump")} onClick={locate}>
+        {toReact(svg)}
+      </div>
       <HtmlIssueList issues={issues} />
     </section>
   );
@@ -72,10 +100,18 @@ function CardPreview({ project, component, markup }: PreviewProps & { component:
 interface PreviewProps {
   project: Project;
   markup: Markup;
+  /** A click on the drawing found the tag at this offset of the markup source. */
+  onLocate(offset: number): void;
+  /** The issues the drawing found now, for the editor's markers. */
+  onIssues(issues: HtmlBlockIssue[]): void;
 }
 
-/** The first card drawn by the markup, filled from a deck row, as print draws it. */
-export function MarkupPreview({ project, markup }: PreviewProps) {
+/**
+ * The first card drawn by the markup, filled from a deck row, as print draws
+ * it; a click on an element reports where its tag is in the source.
+ */
+export function MarkupPreview(props: PreviewProps) {
+  const { project, markup } = props;
   const { t } = useI18n();
   const user = markupUsers(project, markup.id)[0];
   const component = project.components.find((c) => c.id === user?.id);
@@ -86,5 +122,5 @@ export function MarkupPreview({ project, markup }: PreviewProps) {
       </section>
     );
   }
-  return <CardPreview project={project} component={component} markup={markup} />;
+  return <CardPreview {...props} component={component} />;
 }

@@ -26,7 +26,16 @@ export interface Font {
   layout(text: string): GlyphRun;
 }
 
-/** Parses a TTF, OTF, WOFF or WOFF2 file. */
-export const createFont: (data: Uint8Array) => Font = (
-  fontkit as { create: (d: Uint8Array) => Font }
-).create;
+const create = (fontkit as { create: (d: Uint8Array, postscriptName?: string) => Font }).create;
+
+/** A TrueType collection (.ttc) starts with the tag "ttcf". */
+const isCollection = (data: Uint8Array) => String.fromCharCode(...data.subarray(0, 4)) === "ttcf";
+
+/**
+ * Parses a TTF, OTF, WOFF or WOFF2 file, or the named face of a collection
+ * (TTC). The name is used only for collections: fontkit reads it as a
+ * variation of a single font.
+ */
+export function createFont(data: Uint8Array, postscriptName?: string): Font {
+  return create(data, isCollection(data) ? postscriptName : undefined);
+}

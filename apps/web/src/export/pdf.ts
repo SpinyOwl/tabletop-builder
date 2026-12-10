@@ -1,5 +1,5 @@
 import {
-  assemblyPages,
+  partsAssemblyPages,
   cutFiles,
   cutSheetSvg,
   flatPageSvg,
@@ -8,6 +8,7 @@ import {
   printPages,
   sheetCuts,
   withParts,
+  type AssemblyText,
   type ExportCard,
   type ExportSet,
   type ExtraPageSource,
@@ -47,8 +48,8 @@ export async function pdfBytes(pages: readonly PdfPage[]): Promise<Uint8Array> {
   return new Uint8Array(doc.output("arraybuffer"));
 }
 
-/** Pages after the sheets; stage 7 adds its board tiling guide here. */
-const EXTRA_PAGES: readonly ExtraPageSource[] = [assemblyPages];
+/** Pages after the sheets: the assembly sheet of cards with moving parts. */
+const EXTRA_PAGES: readonly ExtraPageSource[] = [partsAssemblyPages];
 
 /** The cut page that follows a front sheet, if the profile asks for it and the sheet has cut lines. */
 function cutPage(sheet: Sheet, cards: readonly ExportCard[], profile: PrintProfile): PdfPage[] {
@@ -67,7 +68,7 @@ export async function printPdf(
   set: ExportSet,
   base: RenderContext,
   profile: PrintProfile,
-  rasterize: Rasterizer,
+  draw: { rasterize: Rasterizer; assemblyText?: AssemblyText | undefined },
   path: string,
 ): Promise<{ bytes: Uint8Array; unfit: number; cutFiles: WrittenFile[] }> {
   const { cards } = withParts(set);
@@ -75,7 +76,7 @@ export async function printPdf(
   const { sheets, unfit } = imposeSheets(sizes, profile);
   const pages: PdfPage[] = [];
   for (const [pageIndex, page] of printPages(sheets, profile.duplex).entries()) {
-    const options = { cropMarks: profile.cropMarks, pageIndex, rasterize };
+    const options = { cropMarks: profile.cropMarks, pageIndex, ...draw };
     pages.push({ svg: await flatPageSvg(page, cards, base, options), paper: page.sheet.paper });
     if (page.side === "front") pages.push(...cutPage(page.sheet, cards, profile));
   }

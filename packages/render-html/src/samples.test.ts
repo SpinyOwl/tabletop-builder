@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { createProject, expandDeck } from "@ttb/core";
 import { cardContext, createContext, renderComponentSvg, type SvgEl } from "@ttb/render-svg";
 import { HtmlBlocks } from "./blocks";
-import type { HtmlEngine, HtmlRenderRequest } from "./engine/types";
+import type { HtmlEngine, HtmlRenderRequest, LayoutBox } from "./engine/types";
+
+const NO_LAYOUT: LayoutBox = { x: 0, y: 0, width: 0, height: 0, runs: [], children: [] };
 
 /** The bundled samples go through bindings and the sanitiser without problems. */
 describe("HTML samples", () => {
@@ -15,6 +17,7 @@ describe("HTML samples", () => {
       return Promise.resolve({
         content: { tag: "g", attrs: {}, children: [] } as SvgEl,
         overflow: false,
+        layout: NO_LAYOUT,
       });
     },
   };

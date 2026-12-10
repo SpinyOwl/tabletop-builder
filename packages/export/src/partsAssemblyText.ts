@@ -1,7 +1,7 @@
 import type { Fastener } from "@ttb/core";
 
 /** Words of the assembly sheet in one language. */
-export interface AssemblyText {
+export interface PartsAssemblyText {
   title: string;
   cutOut: string;
   windows: string;
@@ -13,7 +13,7 @@ export interface AssemblyText {
   fasteners: Record<Exclude<Fastener["kind"], "none">, (count: number, hole: number) => string>;
 }
 
-const EN: AssemblyText = {
+const EN: PartsAssemblyText = {
   title: "Assembly",
   cutOut: "Cut out the base and the parts along the outer lines.",
   windows: "Cut out the windows.",
@@ -31,7 +31,7 @@ const EN: AssemblyText = {
   },
 };
 
-const RU: AssemblyText = {
+const RU: PartsAssemblyText = {
   title: "Сборка",
   cutOut: "Вырежьте основу и части по внешним линиям.",
   windows: "Вырежьте окна.",
@@ -49,9 +49,9 @@ const RU: AssemblyText = {
   },
 };
 
-const TEXTS: Record<string, AssemblyText> = { en: EN, ru: RU };
+const TEXTS: Record<string, PartsAssemblyText> = { en: EN, ru: RU };
 
 /** The sheet's words in the export language (its first subtag), English if there are none. */
-export function assemblyText(locale: string): AssemblyText {
+export function partsAssemblyText(locale: string): PartsAssemblyText {
   return TEXTS[locale.split("-")[0]!.toLowerCase()] ?? EN;
 }

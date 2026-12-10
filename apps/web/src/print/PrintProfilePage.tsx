@@ -9,6 +9,7 @@ import { useProblems } from "../workbench/problemText";
 import { Slot } from "../workbench/slots";
 import { ExportBar } from "./ExportBar";
 import { defaultTarget, parseTarget, targetOptions, targetValue } from "./exportTargets";
+import { printCount } from "./pageText";
 import { PrintSettings } from "./PrintSettings";
 import { SheetPreview } from "./SheetPreview";
 import { SheetViewer } from "./SheetViewer";
@@ -24,7 +25,7 @@ function useTarget(project: Project) {
 }
 
 function PrintProfileView({ project, profile }: { project: Project; profile: PrintProfile }) {
-  const { t } = useI18n();
+  const { t, locale: language } = useI18n();
   const { target, choose } = useTarget(project);
   const [locale, setLocale] = useState(project.defaultLocale);
   const { pages, cards, unfit } = usePrintPreview(project, profile, target, locale);
@@ -53,9 +54,7 @@ function PrintProfileView({ project, profile }: { project: Project; profile: Pri
         </select>
         <LocaleSwitch locales={project.locales} value={locale} onChange={setLocale} />
         <span className="grow" />
-        <span className="muted">
-          {t("print.count", { pages: pages.length, cards: cards.length })}
-        </span>
+        <span className="muted">{printCount(t, language, pages, cards.length)}</span>
         <ExportBar project={project} profile={profile} target={target} problems={problems} />
       </div>
       <div className="deck-scroll">
