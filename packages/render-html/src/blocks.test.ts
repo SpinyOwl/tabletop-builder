@@ -92,6 +92,29 @@ describe("HtmlBlocks", () => {
     expect(blocks.issues).toHaveLength(1);
   });
 
+  it("places markup issues at their tag and overflow at the tag that spills", async () => {
+    const layout: LayoutBox = {
+      ...NO_LAYOUT,
+      width: 20,
+      height: 3,
+      runs: [{ text: "A", x: 0, y: 0, width: 4, height: 4 }],
+    };
+    const engine: HtmlEngine = {
+      addFonts: () => Promise.resolve(),
+      render: () =>
+        Promise.resolve({ content: { tag: "g", attrs: {}, children: [] }, overflow: true, layout }),
+    };
+    const html = "<script>x</script>\n<b>{{Name}}</b>";
+    const blocks = new HtmlBlocks({ ...project, markups: [{ ...markup, html }] }, engine);
+    draw(blocks, "A");
+    await blocks.drawPending();
+    draw(blocks, "A");
+    expect(blocks.currentIssues(node.id).map((i) => [i.issue.kind, i.issue.at])).toEqual([
+      ["droppedTag", 0],
+      ["overflow", 19],
+    ]);
+  });
+
   it("locates the source tag a point of the node's drawing shows, once drawn", async () => {
     const layout: LayoutBox = {
       ...NO_LAYOUT,

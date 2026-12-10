@@ -2,7 +2,7 @@ import type { HtmlNode, Project } from "@ttb/core";
 import type { RenderContext, SvgEl } from "@ttb/render-svg";
 import type { MarkupIssue } from "./context";
 import type { HtmlEngine, HtmlRenderRequest, LayoutBox } from "./engine/types";
-import { locateSource, type Point } from "./locate";
+import { locateOverflow, locateSource, type Point } from "./locate";
 import { prepareMarkup } from "./prepare";
 
 /** Project parts html nodes read: their markup, linked stylesheets and assets. */
@@ -12,7 +12,13 @@ export type HtmlProject = Pick<Project, "markups" | "stylesheets" | "assets">;
 export interface HtmlBlockIssue {
   node: string;
   markup: string | undefined;
-  issue: MarkupIssue | { kind: "overflow" | "missingMarkup" | "engineError"; detail: string };
+  issue:
+    | MarkupIssue
+    | {
+        kind: "overflow" | "missingMarkup" | "engineError";
+        detail: string;
+        at?: number | undefined;
+      };
 }
 
 /** Drawn blocks kept before the cache starts over; live previews make many. */
@@ -37,6 +43,7 @@ function hash(text: string): string {
 export class HtmlBlocks {
   private readonly drawn = new Map<string, SvgEl>();
   private readonly layouts = new Map<string, LayoutBox>();
+  private readonly overflowTags = new Map<string, number | undefined>();
   private readonly pending = new Map<string, HtmlRenderRequest>();
   private readonly found = new Map<string, HtmlBlockIssue>();
   /** The node that first asked for each block, to name it in problems. */
@@ -98,6 +105,7 @@ export class HtmlBlocks {
     if (this.drawn.size + requests.length > CACHE_LIMIT) {
       this.drawn.clear();
       this.layouts.clear();
+      this.overflowTags.clear();
     }
     for (const [key, request] of requests) {
       try {
@@ -116,10 +124,15 @@ export class HtmlBlocks {
     return [...this.found.values()];
   }
 
-  /** Issues of what the node shows now, for a live preview. */
+  /** Issues of what the node shows now, for a live preview; overflow names the tag it starts in. */
   currentIssues(nodeId: string): HtmlBlockIssue[] {
     const key = this.lastKey.get(nodeId);
-    return (key && this.keyIssues.get(key)) || [];
+    const issues = (key && this.keyIssues.get(key)) || [];
+    return issues.map((found) =>
+      found.issue.kind === "overflow"
+        ? { ...found, issue: { ...found.issue, at: this.overflowAt(nodeId) } }
+        : found,
+    );
   }
 
   /**
@@ -131,6 +144,17 @@ export class HtmlBlocks {
     const layout = key && this.layouts.get(key);
     const source = this.lastSource.get(nodeId);
     return layout && source ? locateSource(source(), layout, point) : undefined;
+  }
+
+  /** Where the overflow starts in the node's markup source, worked out once per drawing. */
+  private overflowAt(nodeId: string): number | undefined {
+    const key = this.lastKey.get(nodeId)!;
+    if (!this.overflowTags.has(key)) {
+      const layout = this.layouts.get(key);
+      const source = this.lastSource.get(nodeId);
+      this.overflowTags.set(key, layout && source && locateOverflow(source(), layout));
+    }
+    return this.overflowTags.get(key);
   }
 
   private report(node: HtmlNode, issue: HtmlBlockIssue["issue"], key?: string): void {

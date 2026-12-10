@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { LayoutBox, LayoutRun } from "./engine/types";
-import { locateSource } from "./locate";
+import { locateOverflow, locateSource } from "./locate";
 import { SOURCE_POS_ATTR } from "./prepare";
 
 const run = (text: string, x: number, y: number, width = 10): LayoutRun => ({
@@ -74,5 +74,29 @@ describe("locateSource", () => {
     );
     expect(locateSource(html, marked, { x: 3, y: 4 })).toBe(5);
     expect(locateSource(html, marked, { x: 10, y: 44 })).toBe(60);
+  });
+});
+
+describe("locateOverflow", () => {
+  it("names the tag whose text first runs past its box", () => {
+    expect(locateOverflow(html, layout)).toBeUndefined();
+    const spill = box(
+      [0, 0, 60, 80],
+      [],
+      [
+        box(
+          [0, 0, 60, 80],
+          [],
+          [
+            box([2, 2, 56, 6], [run("Fire ball", 0, 0, 30)]),
+            box(
+              [2, 42, 56, 4],
+              [run("Deal 4 ", 0, 0, 20), run("BIG", 20, 0, 8), run(" damage", 0, 5)],
+            ),
+          ],
+        ),
+      ],
+    );
+    expect(locateOverflow(html, spill)).toBe(60);
   });
 });

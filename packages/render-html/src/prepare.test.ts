@@ -108,10 +108,10 @@ describe("prepareMarkup", () => {
     expect(out.html).toBe('<div class="ttb-root"><img src="data:image/png;base64,a-dragon"></div>');
     expect(out.issues).toEqual(
       expect.arrayContaining([
-        { kind: "droppedTag", detail: "script" },
-        { kind: "droppedTag", detail: "iframe" },
-        { kind: "droppedTag", detail: "link" },
-        { kind: "droppedAttribute", detail: "img onerror" },
+        { kind: "droppedTag", detail: "script", at: 0 },
+        { kind: "droppedTag", detail: "iframe", at: 68 },
+        { kind: "droppedTag", detail: "link", at: 93 },
+        { kind: "droppedAttribute", detail: "img onerror", at: 25 },
       ]),
     );
   });
@@ -121,12 +121,12 @@ describe("prepareMarkup", () => {
     expect(out.html).toContain('<img src="data:image/png;base64,a-dragon">');
     expect(out.html).not.toContain("evil.example");
     expect(out.html).not.toContain("javascript");
-    expect(out.issues).toContainEqual({ kind: "externalResource", detail: fields.Evil });
+    expect(out.issues).toContainEqual({ kind: "externalResource", detail: fields.Evil, at: 19 });
   });
 
   it("reports images that are not in the project", () => {
     expect(prepare('<img src="assets/none.png">').issues).toEqual([
-      { kind: "missingAsset", detail: "assets/none.png" },
+      { kind: "missingAsset", detail: "assets/none.png", at: 0 },
     ]);
   });
 
@@ -143,7 +143,7 @@ describe("prepareMarkup", () => {
       ),
       "h1{color:red background: none}",
     ]);
-    expect(out.issues).toContainEqual({ kind: "externalResource", detail: "http://evil" });
+    expect(out.issues).toContainEqual({ kind: "externalResource", detail: "http://evil", at: 0 });
   });
 
   it("removes @import and reports missing stylesheets", () => {
@@ -153,8 +153,8 @@ describe("prepareMarkup", () => {
     expect(out.css).toEqual([BASE_CSS, " p{}"]);
     expect(out.issues).toEqual(
       expect.arrayContaining([
-        { kind: "missingStylesheet", detail: "styles/none.css" },
-        { kind: "externalResource", detail: "@import url(https://fonts.x/a.css);" },
+        { kind: "missingStylesheet", detail: "styles/none.css", at: 54 },
+        { kind: "externalResource", detail: "@import url(https://fonts.x/a.css);", at: 0 },
       ]),
     );
   });

@@ -97,6 +97,20 @@ function commonTag(pieces: readonly TextPiece[]): number | undefined {
   return depth > 0 ? first.tags[depth - 1] : undefined;
 }
 
+/** Text may pass its box by this much (mm) before it counts as overflow, as in the engine. */
+const OVERFLOW_SLACK = 0.2;
+
+/** The source offset of the tag whose text first runs past its box, if any does. */
+export function locateOverflow(html: string, layout: LayoutBox): number | undefined {
+  const placed = placeRuns(layout, textPieces(parseDocument(html).children, [], []));
+  const past = flattenRuns(layout).find(
+    ({ run, box }) =>
+      run.x + run.width > box.width + OVERFLOW_SLACK ||
+      run.y + run.height > box.height + OVERFLOW_SLACK,
+  );
+  return past && placed.get(past.run)?.piece?.tags.at(-1);
+}
+
 /**
  * The source offset of the tag shown at a point of a drawn block. `html` is
  * the block's markup prepared with `sourcePositions`, `layout` the engine's
