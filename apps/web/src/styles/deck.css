@@ -57,3 +57,9 @@
 .deck-empty {
   margin: var(--sp-4) 0;
 }
+
+/* The card a problem points at. */
+.deck-card[aria-current="true"] .deck-face > svg {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}

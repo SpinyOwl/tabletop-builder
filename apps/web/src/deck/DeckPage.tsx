@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useParams, useSearchParams } from "react-router";
 import type { Deck, Project } from "@ttb/core";
 import { useRenderContext } from "../editor/useRenderContext";
 import { useI18n } from "../i18n/useI18n";
@@ -16,6 +16,8 @@ function DeckView({ project, deck }: { project: Project; deck: Deck }) {
   const { t } = useI18n();
   const { req, choose, table, cards } = useDeckView(project, deck);
   const base = useRenderContext(project, "d");
+  const [params] = useSearchParams();
+  const focused = Number(params.get("card")) || undefined;
   const scope = useMemo(
     () => ({ project, table, total: cards.length, date: today(), req }),
     [project, table, cards.length, req],
@@ -36,7 +38,13 @@ function DeckView({ project, deck }: { project: Project; deck: Deck }) {
         ) : (
           <ul className="deck-grid">
             {cards.map((card) => (
-              <CardTile key={`${card.row.id}:${card.copy}`} card={card} base={base} scope={scope} />
+              <CardTile
+                key={`${card.row.id}:${card.copy}`}
+                card={card}
+                base={base}
+                scope={scope}
+                focused={card.index === focused}
+              />
             ))}
           </ul>
         )}
