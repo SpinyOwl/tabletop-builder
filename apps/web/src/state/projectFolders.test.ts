@@ -4,6 +4,7 @@ import { createMemoryPlatform } from "@ttb/platform";
 import { GENERATOR } from "./files";
 import { localFolderLinks } from "./folderLinks";
 import { withFolderSync } from "./folderSync";
+import { localRecentFolders } from "./recentFolders";
 import { openProjectFolder, refreshFromFolder, saveProjectToFolder } from "./projectFolders";
 
 afterEach(() => localStorage.clear());
@@ -11,11 +12,13 @@ afterEach(() => localStorage.clear());
 const strToU8 = (text: string) => new TextEncoder().encode(text);
 const strFromU8 = (bytes: Uint8Array) => new TextDecoder().decode(bytes);
 
-function setUp() {
-  const base = createMemoryPlatform();
+function setUp(projectsInFolders = false) {
+  const memory = createMemoryPlatform();
+  const base = { ...memory, capabilities: { ...memory.capabilities, projectsInFolders } };
   const links = localFolderLinks();
   const sync = withFolderSync(base, links);
-  return { base, platform: sync.platform, folders: { links, remember: sync.remember } };
+  const folders = { links, recent: localRecentFolders(), remember: sync.remember, read: sync.read };
+  return { base, platform: sync.platform, folders };
 }
 
 const manifestName = (files: Map<string, Uint8Array>) =>
@@ -90,5 +93,37 @@ describe("project folders", () => {
       await saveProjectToFolder(platform, folders, project, async () => false),
     ).toBeUndefined();
     expect(folders.links.get(project.id)).toBeUndefined();
+  });
+
+  it("lists a linked folder among the recent ones", async () => {
+    const { platform, folders } = setUp();
+    const project = createProject("Spells");
+    const folder = await saveProjectToFolder(platform, folders, project, async () => true);
+    expect(folders.recent.list()).toMatchObject([
+      { folder, projectId: project.id, name: "Spells" },
+    ]);
+  });
+
+  describe("where projects live in folders", () => {
+    it("keeps a linked project in its folder alone", async () => {
+      const { base, platform, folders } = setUp(true);
+      const project = createProject("Spells", "deck");
+      await base.projects.save(project);
+      const folder = (await saveProjectToFolder(platform, folders, project, async () => true))!;
+      expect(await base.projects.load(project.id)).toBeUndefined();
+      expect(manifestName(await base.folders!.read(folder))).toBe("Spells");
+      await platform.projects.save({ ...project, name: "Renamed" });
+      expect(await base.projects.load(project.id)).toBeUndefined();
+      expect((await platform.projects.load(project.id))?.name).toBe("Renamed");
+    });
+
+    it("loads a linked project from its folder after a restart", async () => {
+      const { base, platform, folders } = setUp(true);
+      const project = createProject("Spells");
+      const folder = (await saveProjectToFolder(platform, folders, project, async () => true))!;
+      const restarted = withFolderSync(base, folders.links);
+      expect((await restarted.platform.projects.load(project.id))?.name).toBe("Spells");
+      expect(folders.links.get(project.id)).toEqual(folder);
+    });
   });
 });

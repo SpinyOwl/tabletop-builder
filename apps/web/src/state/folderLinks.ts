@@ -1,6 +1,7 @@
 import { createContext, use } from "react";
-import type { ProjectFiles } from "@ttb/core";
 import type { FolderRef } from "@ttb/platform";
+import type { FolderSync } from "./folderSync";
+import type { RecentFolders } from "./recentFolders";
 
 /** Which project lives in which folder on disk. */
 export interface FolderLinks {
@@ -29,10 +30,10 @@ export function localFolderLinks(storage: Storage = localStorage): FolderLinks {
   };
 }
 
-/** Folder links plus the sync's record of what is on disk. */
-export interface ProjectFolders {
+/** Folder links, recently opened folders and the sync that reads and writes them. */
+export interface ProjectFolders extends Pick<FolderSync, "remember" | "read"> {
   links: FolderLinks;
-  remember(folder: FolderRef, files: ProjectFiles): void;
+  recent: RecentFolders;
 }
 
 export const ProjectFoldersContext = createContext<ProjectFolders | null>(null);
