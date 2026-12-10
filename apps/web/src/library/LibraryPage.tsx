@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { FileArchive, FolderOpen, Plus } from "lucide-react";
 import { createProject, type ProjectPreset } from "@ttb/core";
 import type { ProjectSummary } from "@ttb/platform";
@@ -15,6 +15,7 @@ import { LibraryFooter } from "./LibraryFooter";
 import { PresetList } from "./PresetList";
 import { useFolderActions } from "./useFolderActions";
 import { ProjectCard } from "./ProjectCard";
+import { RecentFolders } from "./RecentFolders";
 
 export function LibraryPage() {
   const platform = usePlatform();
@@ -27,9 +28,19 @@ export function LibraryPage() {
   const [toast, setToast] = useState<string | null>(null);
   const clearToast = useCallback(() => setToast(null), []);
 
+  // File → New project opens the library at "/?new".
+  const [params, setParams] = useSearchParams();
+  const dialog = creating ?? (params.has("new") ? "deck" : null);
+  const closeDialog = () => {
+    setCreating(null);
+    setParams({}, { replace: true });
+  };
+
+  const [recent, setRecent] = useState(() => folders.recent.list());
   const refresh = useCallback(() => {
     void platform.projects.list().then(setProjects);
-  }, [platform]);
+    setRecent(folders.recent.list());
+  }, [platform, folders]);
   // Leaving a project: flush its pending autosave before listing.
   useEffect(() => {
     void store.getState().close().then(refresh);
@@ -57,7 +68,11 @@ export function LibraryPage() {
     }
   };
 
-  const { openFolder, openLinked, saveToFolder } = useFolderActions(refresh, setToast);
+  const showRecent = platform.capabilities.projectsInFolders && recent.length > 0;
+  const { openFolder, openLinked, saveToFolder, openRecent, forgetRecent } = useFolderActions(
+    refresh,
+    setToast,
+  );
 
   const remove = async (p: ProjectSummary) => {
     if (!(await platform.dialogs.confirm(t("library.confirmDelete", { name: p.name })))) return;
@@ -91,10 +106,12 @@ export function LibraryPage() {
         </button>
       </section>
 
+      {showRecent && <RecentFolders entries={recent} onOpen={openRecent} onRemove={forgetRecent} />}
+
       {projects === null ? (
         <p className="muted">{t("common.loading")}</p>
       ) : projects.length === 0 ? (
-        <p className="muted">{t("library.empty")}</p>
+        !showRecent && <p className="muted">{t("library.empty")}</p>
       ) : (
         <ul className="pgrid">
           {projects.map((p) => (
@@ -114,12 +131,8 @@ export function LibraryPage() {
       <PresetList onPreset={setCreating} onDemo={() => create("Demo", "deck")} />
       <LibraryFooter />
 
-      {creating && (
-        <NewProjectDialog
-          initialPreset={creating}
-          onCreate={create}
-          onClose={() => setCreating(null)}
-        />
+      {dialog && (
+        <NewProjectDialog initialPreset={dialog} onCreate={create} onClose={closeDialog} />
       )}
       {toast && <Toast message={toast} onDone={clearToast} />}
     </div>

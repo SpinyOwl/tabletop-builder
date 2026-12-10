@@ -1,6 +1,6 @@
 # 0006. Project as a folder of files; `.ttb` = zip of that folder
 
-- Status: Accepted, implemented on the web (Chromium); desktop comes with the Tauri stage
+- Status: Accepted, implemented on the web (Chromium) and on the desktop, where a linked project lives only in its folder
 - Date: 2026-12-09
 
 ## Context

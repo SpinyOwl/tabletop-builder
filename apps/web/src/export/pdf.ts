@@ -6,6 +6,7 @@ import {
   printPages,
   sheetCuts,
   withParts,
+  type AssemblyText,
   type ExportCard,
   type ExportSet,
   type Rasterizer,
@@ -60,7 +61,7 @@ export async function printPdf(
   set: ExportSet,
   base: RenderContext,
   profile: PrintProfile,
-  rasterize: Rasterizer,
+  draw: { rasterize: Rasterizer; assemblyText?: AssemblyText | undefined },
   path: string,
 ): Promise<{ bytes: Uint8Array; unfit: number; cutFiles: WrittenFile[] }> {
   const { cards } = withParts(set);
@@ -68,7 +69,7 @@ export async function printPdf(
   const { sheets, unfit } = imposeSheets(sizes, profile);
   const pages: PdfPage[] = [];
   for (const [pageIndex, page] of printPages(sheets, profile.duplex).entries()) {
-    const options = { cropMarks: profile.cropMarks, pageIndex, rasterize };
+    const options = { cropMarks: profile.cropMarks, pageIndex, ...draw };
     pages.push({ svg: await flatPageSvg(page, cards, base, options), paper: page.sheet.paper });
     if (page.side === "front") pages.push(...cutPage(page.sheet, cards, profile));
   }

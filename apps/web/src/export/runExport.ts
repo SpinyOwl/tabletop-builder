@@ -12,17 +12,17 @@ import {
   fontQueries,
   planExport,
   ttsFiles,
+  type AssemblyText,
   type Download,
   type ExportCard,
   type ExportSet,
   type ExportTarget,
   type WrittenFile,
 } from "@ttb/export";
-import type { AssetStore } from "@ttb/platform";
 import type { RenderContext } from "@ttb/render-svg";
 import { assetDataUrls } from "./assetUrls";
 import { exportContext } from "./exportContext";
-import { loadFontLibrary } from "./fontLibrary";
+import { loadFontLibrary, type FontSources } from "./fontLibrary";
 import { drawHtmlBlocks, htmlFontQueries } from "./htmlBlocks";
 import type { HtmlBlockIssue } from "@ttb/render-html";
 import { printPdf } from "./pdf";
@@ -38,6 +38,8 @@ export interface ExportJob {
   /** File name without extension; a ZIP of several files takes it too. */
   stem: string;
   date: string;
+  /** Words on the assembly page of a tiled board, in the app's language. */
+  assemblyText?: AssemblyText;
 }
 
 export interface ExportResult {
@@ -67,7 +69,8 @@ async function setFiles(
   const { profile, stem } = job;
   if (job.format === "pdf") {
     const path = `${dir}${stem}`;
-    const pdf = await printPdf(set, base, profile, canvasRasterizer(profile.dpi), path);
+    const draw = { rasterize: canvasRasterizer(profile.dpi), assemblyText: job.assemblyText };
+    const pdf = await printPdf(set, base, profile, draw, path);
     return {
       files: [{ path: `${path}.pdf`, bytes: pdf.bytes }, ...pdf.cutFiles],
       unfit: pdf.unfit,
@@ -81,14 +84,14 @@ async function setFiles(
 }
 
 /** Plans, draws and packs one export: a PDF, PNGs, TTS sheets or an atlas per language. */
-export async function runExport(job: ExportJob, assets: AssetStore): Promise<ExportResult> {
+export async function runExport(job: ExportJob, sources: FontSources): Promise<ExportResult> {
   const { project, profile } = job;
   const plan = planExport(project, job.target, profile, job.date);
   const components = drawnComponents(plan.sets);
   const html = hasHtml(components);
   const queries = [...fontQueries(components), ...(html ? htmlFontQueries(project) : [])];
-  const fonts = await loadFontLibrary(project, queries, assets);
-  const images = await assetDataUrls(project, assets);
+  const fonts = await loadFontLibrary(project, queries, sources);
+  const images = await assetDataUrls(project, sources.assets);
   const target = job.format === "pdf" ? "print" : "digital";
   let base = exportContext(project, profile, fonts.library, images, target);
   const blocks = html ? await drawHtmlBlocks(project, plan.sets, base, fonts.files) : undefined;

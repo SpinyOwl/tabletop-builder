@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { createProject } from "@ttb/core";
+import { createProject, type Project } from "@ttb/core";
 import { createMemoryPlatform } from "@ttb/platform";
 import { stubLayoutApis } from "../test/layout";
 import { renderApp } from "../test/renderApp";
@@ -59,10 +59,18 @@ describe("project page", () => {
     expect(within(link).getByText(/строк: \d+ · шаблон/)).toBeTruthy();
   });
 
-  it("adds a blank component and deletes it", async () => {
-    const { router, project } = await openSaved();
+  it("adds a blank hex token and deletes it", async () => {
+    const { router, project, platform } = await openSaved();
     fireEvent.click(view().getByRole("button", { name: "Компонент" }));
-    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "+ Жетон" }));
+    fireEvent.click(
+      within(screen.getByRole("dialog")).getByRole("button", {
+        name: "+ Жетон · гекс, острый верх",
+      }),
+    );
+    await waitFor(async () => {
+      const saved = (await platform.projects.load(project.id)) as Project;
+      expect(saved.components.at(-1)?.shape).toEqual({ kind: "hex", orientation: "pointy" });
+    });
     await waitFor(() => expect(router.state.location.pathname).toMatch(/\/c\/c_/));
     void router.navigate(`/p/${project.id}`);
     expect(await view().findByRole("link", { name: /^Жетон/ })).toBeTruthy();

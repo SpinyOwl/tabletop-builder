@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { createComponent, createGroup, createNode, type Markup } from "@ttb/core";
 import { createContext, renderComponentSvg, toSvgString, type SvgEl } from "@ttb/render-svg";
 import { HtmlBlocks, type HtmlProject } from "./blocks";
-import type { HtmlEngine, HtmlRenderRequest } from "./engine/types";
+import type { HtmlEngine, HtmlRenderRequest, LayoutBox } from "./engine/types";
+
+const NO_LAYOUT: LayoutBox = { x: 0, y: 0, width: 0, height: 0, runs: [], children: [] };
 
 function fakeEngine(overflow = false) {
   const calls: HtmlRenderRequest[] = [];
@@ -11,7 +13,7 @@ function fakeEngine(overflow = false) {
     render: (request) => {
       calls.push(request);
       const content: SvgEl = { tag: "g", attrs: { "data-html": request.html }, children: [] };
-      return Promise.resolve({ content, overflow });
+      return Promise.resolve({ content, overflow, layout: NO_LAYOUT });
     },
   };
   return { engine, calls };
@@ -88,5 +90,53 @@ describe("HtmlBlocks", () => {
     draw(blocks, "A");
     expect(blocks.currentIssues(node.id)).toEqual([]);
     expect(blocks.issues).toHaveLength(1);
+  });
+
+  it("places markup issues at their tag and overflow at the tag that spills", async () => {
+    const layout: LayoutBox = {
+      ...NO_LAYOUT,
+      width: 20,
+      height: 3,
+      runs: [{ text: "A", x: 0, y: 0, width: 4, height: 4 }],
+    };
+    const engine: HtmlEngine = {
+      addFonts: () => Promise.resolve(),
+      render: () =>
+        Promise.resolve({ content: { tag: "g", attrs: {}, children: [] }, overflow: true, layout }),
+    };
+    const html = "<script>x</script>\n<b>{{Name}}</b>";
+    const blocks = new HtmlBlocks({ ...project, markups: [{ ...markup, html }] }, engine);
+    draw(blocks, "A");
+    await blocks.drawPending();
+    draw(blocks, "A");
+    expect(blocks.currentIssues(node.id).map((i) => [i.issue.kind, i.issue.at])).toEqual([
+      ["droppedTag", 0],
+      ["overflow", 19],
+    ]);
+  });
+
+  it("locates the source tag a point of the node's drawing shows, once drawn", async () => {
+    const layout: LayoutBox = {
+      ...NO_LAYOUT,
+      width: 20,
+      height: 10,
+      runs: [{ text: "A", x: 0, y: 0, width: 4, height: 4 }],
+    };
+    const engine: HtmlEngine = {
+      addFonts: () => Promise.resolve(),
+      render: () =>
+        Promise.resolve({
+          content: { tag: "g", attrs: {}, children: [] },
+          overflow: false,
+          layout,
+        }),
+    };
+    const blocks = new HtmlBlocks(project, engine);
+    draw(blocks, "A");
+    expect(blocks.locate(node.id, { x: 1, y: 1 })).toBeUndefined();
+    await blocks.drawPending();
+    draw(blocks, "A");
+    expect(blocks.locate(node.id, { x: 1, y: 1 })).toBe(0);
+    expect(blocks.locate("other", { x: 1, y: 1 })).toBeUndefined();
   });
 });
