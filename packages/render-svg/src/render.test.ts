@@ -34,6 +34,12 @@ describe("renderComponentSvg", () => {
     expect(out).toContain('<rect width="10" height="5" rx="1" fill="#f00"/>');
   });
 
+  it("shows an HTML block as a dashed frame in the editor only", () => {
+    const c = card([createNode({ type: "html", w: 20, h: 10 })]);
+    expect(svg(c, createContext({ target: "editor" }))).toContain('data-pending="html"');
+    expect(svg(c, createContext({ target: "print" }))).not.toContain("data-pending");
+  });
+
   it("filters nodes by export flags", () => {
     const guide = createNode({
       type: "rect",
