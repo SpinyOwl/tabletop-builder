@@ -32,6 +32,23 @@ describe("deck page", () => {
     await waitFor(async () => expect((await saved()).countColumn).toBeUndefined());
   });
 
+  it("keeps only the rows the filter passes", async () => {
+    const { saved } = await openDeck();
+    await screen.findByText("6 карт из 3 строк");
+    fireEvent.click(screen.getByRole("button", { name: "Условие" }));
+    fireEvent.change(screen.getByLabelText("Поле"), { target: { value: "Cost" } });
+    fireEvent.change(screen.getByLabelText("Сравнение"), { target: { value: "gt" } });
+    fireEvent.change(screen.getByLabelText("Значение"), { target: { value: "2" } });
+    expect(await screen.findByText("3 карт из 3 строк")).toBeTruthy();
+    await waitFor(async () =>
+      expect((await saved()).filter).toEqual({
+        kind: "when",
+        combine: "and",
+        conditions: [{ field: "Cost", op: "gt", value: 2 }],
+      }),
+    );
+  });
+
   it("shows the cards in the preview language", async () => {
     await openDeck((project) => {
       project.locales = ["en", "ru"];

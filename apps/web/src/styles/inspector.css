@@ -240,3 +240,52 @@
   align-items: center;
   font-size: 0.8125rem;
 }
+
+/* Condition builder: field · operator · value rows, or an expression. */
+.cond {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+}
+
+.cond-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  grid-template-areas:
+    "field field remove"
+    "op value value";
+  gap: var(--sp-1);
+  align-items: center;
+  width: 100%;
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px dashed var(--border);
+}
+
+.cond-row.unary {
+  grid-template-areas:
+    "field field remove"
+    "op op op";
+}
+
+.cond-field {
+  grid-area: field;
+}
+
+.cond-op {
+  grid-area: op;
+}
+
+.cond-value {
+  grid-area: value;
+}
+
+.cond-remove {
+  grid-area: remove;
+}
+
+.cond-expr {
+  width: 100%;
+  font-family: var(--mono);
+  font-size: 12px;
+}

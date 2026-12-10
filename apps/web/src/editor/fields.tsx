@@ -1,19 +1,10 @@
 import { useState, type ReactNode } from "react";
 import { ChevronDown, ChevronRight, X } from "lucide-react";
 import { useI18n } from "../i18n/useI18n";
-import { useProjectStore } from "../state/context";
+import { useEditGroup } from "./useEditGroup";
 import { Icon } from "../ui/Icon";
 import { unitLabel } from "./units";
 import { useScrub } from "./useScrub";
-
-/** Groups typing in one field into a single undo step. */
-function useEditGroup() {
-  const store = useProjectStore();
-  return {
-    onFocus: () => store.getState().begin(),
-    onBlur: () => store.getState().commit(),
-  };
-}
 
 export function Row({ label, children }: { label: string; children: ReactNode }) {
   return (

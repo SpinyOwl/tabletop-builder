@@ -2,6 +2,7 @@ import type { Deck, Project, Table } from "@ttb/core";
 import { Section, SelectField } from "../editor/fields";
 import { useI18n } from "../i18n/useI18n";
 import { useItemUpdate } from "../state/useItemUpdate";
+import { ConditionBuilder } from "../ui/ConditionBuilder";
 
 const NONE = "";
 
@@ -63,6 +64,23 @@ export function DeckSettings({ project, deck }: { project: Project; deck: Deck }
           value={deck.back ?? NONE}
           options={[{ value: NONE, label: t("deck.noBack") }, ...cardOptions]}
           onChange={setOptional("back")}
+        />
+      </Section>
+      <Section title={t("deck.filter")}>
+        <ConditionBuilder
+          value={
+            deck.filter?.kind === "when" || deck.filter?.kind === "expr" ? deck.filter : undefined
+          }
+          fields={(table?.columns ?? []).map((c) => ({
+            name: c.name,
+            numeric: c.type === "number",
+          }))}
+          onChange={(filter) =>
+            edit((d) => {
+              if (filter) d.filter = filter;
+              else delete d.filter;
+            })
+          }
         />
       </Section>
     </div>

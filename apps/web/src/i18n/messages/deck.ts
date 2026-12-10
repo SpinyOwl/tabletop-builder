@@ -16,6 +16,7 @@ export const deckMessages = defineMessages(
     "deck.back": "Рубашка",
     "deck.noBack": "Нет",
     "deck.copy": "копия {n}",
+    "deck.filter": "Какие строки в колоде",
   },
   {
     "deck.notFound": "Deck not found — it may have been deleted.",
@@ -32,5 +33,6 @@ export const deckMessages = defineMessages(
     "deck.back": "Back",
     "deck.noBack": "None",
     "deck.copy": "copy {n}",
+    "deck.filter": "Rows in the deck",
   },
 );
