@@ -1,29 +1,40 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { buildResourceTree, type Project } from "@ttb/core";
-import {
-  Languages,
-  LayoutDashboard,
-  Printer,
-  Redo2,
-  TriangleAlert,
-  Undo2,
-  type LucideIcon,
-} from "lucide-react";
+import { ChevronRight, Languages, LayoutDashboard, type LucideIcon } from "lucide-react";
+import { menuCommands, shortcutLabel, useCommands, type AppCommand } from "../app/commands";
 import { useI18n } from "../i18n/useI18n";
 import { RESOURCE_TABS } from "../resources/resourceTabs";
-import { useProjectStore } from "../state/context";
 import { resourceRows, type PaletteItem } from "./paletteItems";
 import { editorPath, TRANSLATIONS_TAB } from "./tabs";
 import { useTabs } from "./tabsStore";
 import { categoriesByKey } from "./useTreeDrag";
 import { CATEGORY_ICONS, RESOURCE_ICONS } from "./treeIcons";
 
-/** Ctrl+K (Cmd+K) opens the palette; its items are the project's resources and commands. */
-export function usePalette(project: Project, toggleProblems: () => void, openExport: () => void) {
+/** A menu command as a palette item. */
+function paletteCommand(c: AppCommand): PaletteItem {
+  return {
+    key: `command:${c.id}`,
+    label: c.label,
+    group: "commands",
+    icon: c.icon ?? ChevronRight,
+    hint: c.shortcut && shortcutLabel(c.shortcut),
+    run: () => {
+      // Leave the palette's search field, so that e.g. Undo undoes the project.
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      void c.run();
+    },
+  };
+}
+
+/**
+ * Ctrl+K (Cmd+K) opens the palette; its items are the project's resources,
+ * places to go and the app's menu commands.
+ */
+export function usePalette(project: Project) {
   const { t } = useI18n();
   const navigate = useNavigate();
-  const store = useProjectStore();
+  const sources = useCommands((s) => s.sources);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -56,8 +67,13 @@ export function usePalette(project: Project, toggleProblems: () => void, openExp
       label: string,
       icon: LucideIcon,
       run: () => void,
-      hint?: string,
-    ): PaletteItem => ({ key: `command:${key}`, label, group: "commands", icon, hint, run });
+    ): PaletteItem => ({
+      key: `command:${key}`,
+      label,
+      group: "commands",
+      icon,
+      run,
+    });
     return [
       ...resources,
       command("overview", t("workbench.overview"), LayoutDashboard, go("")),
@@ -65,12 +81,13 @@ export function usePalette(project: Project, toggleProblems: () => void, openExp
         command(tab, t(`tree.${tab}`), CATEGORY_ICONS[tab], go(`resources/${tab}`)),
       ),
       command("translations", t("translations.title"), Languages, go(TRANSLATIONS_TAB)),
-      command("problems", t("problems.title"), TriangleAlert, toggleProblems),
-      command("export", t("print.export"), Printer, openExport, "Ctrl+P"),
-      command("undo", t("editor.undo"), Undo2, () => store.getState().undo(), "Ctrl+Z"),
-      command("redo", t("editor.redo"), Redo2, () => store.getState().redo(), "Ctrl+Shift+Z"),
+      ...menuCommands(sources)
+        .filter((c) => !c.menuOnly && !c.disabled)
+        .map(paletteCommand),
     ];
-  }, [project, t, navigate, store, toggleProblems, openExport]);
+  }, [project, t, navigate, sources]);
 
-  return { open, show: () => setOpen(true), close: () => setOpen(false), items };
+  const show = useCallback(() => setOpen(true), []);
+  const close = useCallback(() => setOpen(false), []);
+  return { open, show, close, items };
 }

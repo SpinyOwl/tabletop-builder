@@ -1,6 +1,7 @@
 import { nodePivot, type Node, type Style } from "@ttb/core";
 import { resolveTemplate, type RenderContext } from "./context";
 import { num, type Attr, type SvgEl } from "./el";
+import type { MechanicsView } from "./mechanics";
 
 /** Collects <defs> (masks, filters, paths) while rendering. */
 export class Defs {
@@ -17,6 +18,8 @@ export interface RenderState {
   ctx: RenderContext;
   defs: Defs;
   paint: Paint;
+  /** Hidden nodes and joint poses of the face's moving parts. */
+  mech?: MechanicsView | undefined;
   /** Recursion entry point, passed in to keep node renderers free of import cycles. */
   renderNode(node: Node, s: RenderState, idSuffix?: string): SvgEl | null;
 }

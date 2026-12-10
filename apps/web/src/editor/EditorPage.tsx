@@ -10,9 +10,11 @@ import { Canvas } from "./Canvas";
 import { addNodes, getComponent } from "./commands";
 import { useEditor } from "./editorStore";
 import { hasGrid } from "./grid/brush";
-import { InsertMenu } from "./InsertMenu";
+import { InsertMenu, type Rig } from "./InsertMenu";
+import { PlayButton } from "./parts/PlayButton";
 import { Inspector } from "./Inspector";
 import { LayersPanel } from "./LayersPanel";
+import { PartsPanel } from "./parts/PartsPanel";
 import { CardStrip } from "./preview/CardStrip";
 import { PreviewRowChip } from "./preview/PreviewRowChip";
 import { useCardEdits } from "./preview/useCardEdits";
@@ -78,26 +80,33 @@ function Editor({ componentId }: { componentId: string }) {
       : undefined;
   const placeImage = usePlaceImage(component, edits.update);
   const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null);
-  useEditorShortcuts(store, componentId, () => void placeImage(), edits.update);
+  const { t } = useI18n();
+  useEditorShortcuts(store, componentId, () => void placeImage(), edits.update, t("parts.newName"));
 
-  const insert = (nodes: Node[]) => {
+  const insert = (nodes: Node[], rig?: Rig) => {
     const { side, selection, select } = useEditor.getState();
+    const target = selection[selection.length - 1];
     edits.update((d) => {
-      addNodes(getComponent(d, componentId)!, side, nodes, selection[selection.length - 1]);
+      const c = getComponent(d, componentId)!;
+      addNodes(c, side, nodes, target);
+      if (rig && side === "face") rig(c, { target });
     });
-    select(nodes.map((n) => n.id));
+    // A rigged preset leads with its moving part (or window): select that.
+    select(rig ? [nodes[0]!.id] : nodes.map((n) => n.id));
   };
 
   return (
     <div className="editor">
       <Slot name="outline">
         <LayersPanel componentId={componentId} onInsert={insert} shown={shown} edits={edits} />
+        {!shown && <PartsPanel componentId={componentId} />}
       </Slot>
       <section className="stage">
         <div className="etool">
           <ToolPalette onPlaceImage={() => void placeImage()} mapTools={hasGrid(component)} />
           <InsertMenu onInsert={insert} />
           <span className="grow" />
+          <PlayButton projectId={project.id} component={stored} rowId={preview.card?.row.id} />
           <PreviewRowChip project={project} preview={preview} />
           <SideSwitch component={component} />
         </div>

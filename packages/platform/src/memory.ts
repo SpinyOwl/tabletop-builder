@@ -9,7 +9,13 @@ export function createMemoryPlatform(): Platform {
   const assets = new Map<string, Uint8Array>();
   return {
     kind: "web",
-    capabilities: { watch: false, systemFonts: false, folders: true, saveInPlace: false },
+    capabilities: {
+      watch: false,
+      systemFonts: false,
+      folders: true,
+      saveInPlace: false,
+      projectsInFolders: false,
+    },
     projects: {
       async list() {
         return [...projects.values()]

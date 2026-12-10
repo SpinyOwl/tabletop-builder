@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { Link, Outlet, useParams } from "react-router";
 import type { Project } from "@ttb/core";
 import { TriangleAlert } from "lucide-react";
@@ -6,6 +6,7 @@ import { useI18n } from "../i18n/useI18n";
 import { useOpenProject } from "../state/useOpenProject";
 import { Icon } from "../ui/Icon";
 import { CommandPalette } from "./CommandPalette";
+import { FolderWatch } from "./FolderWatch";
 import { ProblemsPanel } from "./ProblemsPanel";
 import { useProblems } from "./problemText";
 import { ResourceTree } from "./ResourceTree";
@@ -16,6 +17,7 @@ import { TitleBarContent } from "./TitleBarContent";
 import { useExportCommand } from "./useExportCommand";
 import { usePalette } from "./usePalette";
 import { useStoredFlag } from "./useStoredFlag";
+import { useWorkbenchCommands } from "./useWorkbenchCommands";
 import { ViewBar } from "./ViewBar";
 
 /** The open project's window: title bar content, project sidebar, the active view, status bar. */
@@ -43,12 +45,17 @@ function WorkbenchLayout({ project }: { project: Project }) {
   const [outline, setOutline] = useState<HTMLElement | null>(null);
   const [properties, setProperties] = useState<HTMLElement | null>(null);
   const [status, setStatus] = useState<HTMLElement | null>(null);
-  const [problemsOpen, toggleProblems] = useStoredFlag(PROBLEMS_KEY, false);
-  const [explorerOpen, toggleExplorer] = useStoredFlag(EXPLORER_KEY, true);
+  const [problemsOpen, toggleProblems, flipProblems] = useStoredFlag(PROBLEMS_KEY, false);
+  const [explorerOpen, toggleExplorer, flipExplorer] = useStoredFlag(EXPLORER_KEY, true);
   const hasProblems = useProblems(project).length > 0;
-  const showProblems = useCallback(() => toggleProblems(true), [toggleProblems]);
   const openExport = useExportCommand(project);
-  const palette = usePalette(project, showProblems, openExport);
+  const palette = usePalette(project);
+  useWorkbenchCommands(project, {
+    openExport,
+    showPalette: palette.show,
+    toggleExplorer: flipExplorer,
+    toggleProblems: flipProblems,
+  });
   return (
     <SlotsContext value={{ outline, properties, status }}>
       <div className="workbench">
@@ -82,6 +89,7 @@ function WorkbenchLayout({ project }: { project: Project }) {
           </Sidebar>
         </div>
         {palette.open && <CommandPalette items={palette.items} onClose={palette.close} />}
+        <FolderWatch project={project} />
         <WorkbenchStatus
           project={project}
           onProblems={() => toggleProblems(!problemsOpen)}

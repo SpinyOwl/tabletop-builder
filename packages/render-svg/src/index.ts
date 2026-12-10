@@ -6,6 +6,7 @@ export * from "./shapes";
 export * from "./render";
 export * from "./card";
 export * from "./issues";
+export * from "./mechanics";
 
 import { num } from "./el";
 

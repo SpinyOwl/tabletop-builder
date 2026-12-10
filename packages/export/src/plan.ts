@@ -11,6 +11,7 @@ import {
   type PrintProfile,
   type Project,
 } from "@ttb/core";
+import type { MechanicsMode } from "@ttb/render-svg";
 import { cardFileStem } from "./fileNames";
 import { exportLocales } from "./locales";
 
@@ -24,6 +25,8 @@ export interface ExportCard {
   back?: BackFace | undefined;
   /** File name without extension, from the profile pattern. */
   name: string;
+  /** How moving parts are drawn on the face; none = assembled at their start. */
+  mechanics?: MechanicsMode | undefined;
 }
 
 /** Everything one language exports. */

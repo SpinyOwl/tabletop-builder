@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("app loads without console errors and switches language", async ({ page }) => {
+test("app loads without console errors and switches language @webkit", async ({ page }) => {
   const errors: string[] = [];
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   await page.goto("/");
