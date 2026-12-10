@@ -7,6 +7,7 @@ export * from "./locales";
 export * from "./plan";
 export * from "./marks";
 export * from "./sheetSvg";
+export * from "./flatArt";
 export * from "./pageSvg";
 export * from "./pixels";
 export * from "./tts";
