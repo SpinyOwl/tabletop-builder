@@ -11,18 +11,21 @@ export interface SheetOptions {
 /**
  * A card drawn on the sheet: the card's own SVG (from renderComponentSvg,
  * user units mm, origin at the trim corner) moved to its place and clipped
- * to its trim plus the sheet bleed, so neighbours never overlap.
+ * to its trim plus the sheet bleed, so neighbours never overlap; a tile is
+ * clipped to its region of the component.
  */
 function placedCard(art: SvgEl, sheet: Sheet, index: number, prefix: string): SvgEl {
   const { x, y } = sheet.placements[index]!;
   const { trim, bleed } = sheet;
   const clipId = `${prefix}cell${index}`;
-  const cell = {
-    x: -bleed,
-    y: -bleed,
-    width: trim.width + 2 * bleed,
-    height: trim.height + 2 * bleed,
-  };
+  const cell: Record<string, number> = sheet.tile
+    ? { ...sheet.tile.region }
+    : {
+        x: -bleed,
+        y: -bleed,
+        width: trim.width + 2 * bleed,
+        height: trim.height + 2 * bleed,
+      };
   return h(
     "g",
     { transform: `translate(${num(x)} ${num(y)})` },

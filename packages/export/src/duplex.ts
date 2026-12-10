@@ -38,11 +38,12 @@ export function backSheet(front: Sheet, duplex: DuplexSettings): Sheet {
 
 /**
  * Pages in print order. With duplex on, each front sheet is followed by its
- * back sheet; otherwise only fronts are printed.
+ * back sheet; otherwise only fronts are printed. Tiles of a large board
+ * have no backs: boards are printed one-sided and glued.
  */
 export function printPages(fronts: readonly Sheet[], duplex: DuplexSettings): Page[] {
   return fronts.flatMap((sheet): Page[] =>
-    duplex.enabled
+    duplex.enabled && !sheet.tile
       ? [
           { sheet, side: "front" },
           { sheet: backSheet(sheet, duplex), side: "back" },

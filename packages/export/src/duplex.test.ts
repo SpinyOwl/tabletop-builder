@@ -39,6 +39,19 @@ describe("printPages", () => {
     expect(pages.map((p) => p.side)).toEqual(["front", "back", "front", "back"]);
   });
 
+  it("prints no backs for the tiles of a large board", () => {
+    const tile = {
+      id: "A1",
+      column: 0,
+      row: 0,
+      columns: 2,
+      rows: 1,
+      region: { x: 0, y: 0, width: 100, height: 88 },
+      glue: { right: 10, bottom: 0 },
+    };
+    expect(printPages([{ ...sheet, tile }], duplex).map((p) => p.side)).toEqual(["front"]);
+  });
+
   it("prints fronts only when duplex is off", () => {
     expect(printPages([sheet], { ...duplex, enabled: false })).toEqual([{ sheet, side: "front" }]);
   });

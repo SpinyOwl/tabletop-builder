@@ -46,11 +46,52 @@ describe("imposeSheets", () => {
     expect(first!.x).toBe(38);
   });
 
-  it("keeps each card size on its own sheets and reports cards too big", () => {
+  it("keeps each card size on its own sheets and tiles cards too big", () => {
     const mini = { width: 41, height: 63 };
     const huge = { width: 300, height: 400 };
     const { sheets, unfit } = imposeSheets([poker, mini, huge, poker], a4);
-    expect(sheets.map((s) => s.placements.map((p) => p.item))).toEqual([[0, 3], [1]]);
-    expect(unfit).toEqual([2]);
+    expect(sheets.map((s) => s.placements.map((p) => p.item))).toEqual([
+      [0, 3],
+      [1],
+      [2],
+      [2],
+      [2],
+      [2],
+    ]);
+    expect(sheets.slice(2).map((s) => s.tile?.id)).toEqual(["A1", "A2", "B1", "B2"]);
+    expect(unfit).toEqual([]);
+  });
+
+  it("centres each tile on its sheet", () => {
+    const { sheets } = imposeSheets([{ width: 300, height: 400 }], { ...a4, bleed: 3 });
+    const { tile, placements, paper } = sheets[0]!;
+    const left = placements[0]!.x + tile!.region.x;
+    expect(left).toBeCloseTo((paper.width - tile!.region.width) / 2);
+  });
+
+  it("turns the paper for tiles when that needs fewer sheets", () => {
+    const wide = { width: 560, height: 190 };
+    const tiling = {
+      join: "butt" as const,
+      overlap: 0,
+      marks: true,
+      assembly: true,
+      rotate: false,
+    };
+    expect(imposeSheets([wide], { ...a4, tiling }).sheets).toHaveLength(3);
+    const turned = imposeSheets([wide], { ...a4, tiling: { ...tiling, rotate: true } }).sheets;
+    expect(turned).toHaveLength(2);
+    expect(turned[0]!.paper).toEqual({ width: 297, height: 210 });
+  });
+
+  it("reports cards it can't tile", () => {
+    const tiling = {
+      join: "overlap" as const,
+      overlap: 250,
+      marks: true,
+      assembly: true,
+      rotate: false,
+    };
+    expect(imposeSheets([{ width: 300, height: 400 }], { ...a4, tiling }).unfit).toEqual([0]);
   });
 });

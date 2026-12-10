@@ -1,11 +1,13 @@
-import type { Mm, PrintProfile, Size } from "@ttb/core";
+import { DEFAULT_TILING, type Mm, type PrintProfile, type Size } from "@ttb/core";
 import { fitGrid } from "./grid";
+import { tileComponent, type Tile } from "./tiling";
 
-/** What the layout needs from a print profile. */
+/** What the layout needs from a print profile; tiling defaults to the profile default. */
 export type LayoutSettings = Pick<
   PrintProfile,
   "paper" | "orientation" | "margin" | "gap" | "bleed"
->;
+> &
+  Partial<Pick<PrintProfile, "tiling">>;
 
 /** One card on a sheet: `x`, `y` is the top-left corner of its trim box. */
 export interface Placement {
@@ -25,11 +27,13 @@ export interface Sheet {
   columns: number;
   rows: number;
   placements: Placement[];
+  /** Set when the sheet holds one piece of a component larger than the paper. */
+  tile?: Tile;
 }
 
 export interface Imposition {
   sheets: Sheet[];
-  /** Items larger than the printable area. */
+  /** Items that can't be printed: larger than the paper with no room for tiles. */
   unfit: number[];
 }
 
@@ -83,10 +87,58 @@ function sheetsForGroup(
   return sheets;
 }
 
+/** One sheet per tile, the tile centred on the paper. */
+function tileSheet(item: number, trim: Size, tile: Tile, paper: Size, bleed: Mm): Sheet {
+  const { region } = tile;
+  const x = (paper.width - region.width) / 2 - region.x;
+  const y = (paper.height - region.height) / 2 - region.y;
+  return {
+    paper,
+    trim,
+    bleed,
+    columns: 1,
+    rows: 1,
+    placements: [{ item, column: 0, row: 0, x, y }],
+    tile,
+  };
+}
+
+const printable = (paper: Size, margin: Mm): Size => ({
+  width: paper.width - 2 * margin,
+  height: paper.height - 2 * margin,
+});
+
+/** Tiles of one item on the given paper, or undefined if they can't fit. */
+function tilesOn(paper: Size, trim: Size, settings: LayoutSettings) {
+  const tiling = settings.tiling ?? DEFAULT_TILING;
+  const tiles = tileComponent(trim, settings.bleed, printable(paper, settings.margin), tiling);
+  return tiles && { paper, tiles };
+}
+
+/** Tiles on the profile's paper or, with `rotate`, on the turned paper when that needs fewer. */
+function bestTiling(trim: Size, settings: LayoutSettings) {
+  const paper = orientedPaper(settings);
+  const own = tilesOn(paper, trim, settings);
+  if (!settings.tiling?.rotate) return own;
+  const turned = tilesOn({ width: paper.height, height: paper.width }, trim, settings);
+  if (!own || (turned && turned.tiles.length < own.tiles.length)) return turned;
+  return own;
+}
+
+/** Sheets for items too large for one sheet: each split into tiles. */
+function tiledSheets(indices: number[], trim: Size, settings: LayoutSettings): Sheet[] | undefined {
+  const tiling = bestTiling(trim, settings);
+  if (!tiling) return undefined;
+  return indices.flatMap((item) =>
+    tiling.tiles.map((tile) => tileSheet(item, trim, tile, tiling.paper, settings.bleed)),
+  );
+}
+
 /**
  * Lays cards out on sheets: each card in a cell of its trim size plus bleed,
  * cells `gap` apart, the grid centred inside the margins. Cards of different
- * sizes go on separate sheets, in the order their size first appears.
+ * sizes go on separate sheets, in the order their size first appears. A card
+ * larger than the printable area is split into tiles, one per sheet.
  */
 export function imposeSheets(items: readonly Size[], settings: LayoutSettings): Imposition {
   const paper = orientedPaper(settings);
@@ -98,8 +150,13 @@ export function imposeSheets(items: readonly Size[], settings: LayoutSettings): 
       width: trim.width + 2 * settings.bleed,
       height: trim.height + 2 * settings.bleed,
     };
-    if (fitGrid(paper, cell, settings.margin, settings.gap).perSheet === 0) unfit.push(...indices);
-    else sheets.push(...sheetsForGroup(indices, trim, paper, settings));
+    if (fitGrid(paper, cell, settings.margin, settings.gap).perSheet > 0) {
+      sheets.push(...sheetsForGroup(indices, trim, paper, settings));
+      continue;
+    }
+    const tiles = tiledSheets(indices, trim, settings);
+    if (tiles) sheets.push(...tiles);
+    else unfit.push(...indices);
   }
   return { sheets, unfit };
 }

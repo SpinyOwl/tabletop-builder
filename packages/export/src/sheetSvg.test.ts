@@ -43,4 +43,29 @@ describe("cropMarks", () => {
     const leftOfFirstRow = lines[8]!.attrs;
     expect(leftOfFirstRow).toEqual({ x1: 32, y1: 50, x2: 36, y2: 50 });
   });
+
+  it("clips a tile to its region and marks only its cut lines", () => {
+    const tile = {
+      id: "A2",
+      column: 1,
+      row: 0,
+      columns: 2,
+      rows: 1,
+      region: { x: 90, y: -3, width: 100, height: 106 },
+      glue: { right: 0, bottom: 0 },
+    };
+    const tiled: Sheet = {
+      ...sheet,
+      trim: { width: 190, height: 100 },
+      placements: [{ item: 0, column: 0, row: 0, x: -35, y: 95.5 }],
+      tile,
+    };
+    const svg = toSvgString(sheetSvg(tiled, [art], { cropMarks: true }));
+    expect(svg).toContain('<rect x="90" y="-3" width="100" height="106"/>');
+    // cut at the tile's left edge (inside the board) and at the board's trim on the right
+    const marks = toSvgString(cropMarks(tiled));
+    expect(marks).toContain('x1="55"');
+    expect(marks).toContain('x1="155"');
+    expect(marks).not.toContain('x1="52"');
+  });
 });
