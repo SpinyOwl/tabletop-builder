@@ -2,6 +2,7 @@ import {
   flatPageSvg,
   imposeSheets,
   printPages,
+  type AssemblyText,
   type ExportSet,
   type Rasterizer,
 } from "@ttb/export";
@@ -42,13 +43,13 @@ export async function printPdf(
   set: ExportSet,
   base: RenderContext,
   profile: PrintProfile,
-  rasterize: Rasterizer,
+  draw: { rasterize: Rasterizer; assemblyText?: AssemblyText | undefined },
 ): Promise<{ bytes: Uint8Array; unfit: number }> {
   const sizes = set.cards.map((c) => ({ width: c.component.width, height: c.component.height }));
   const { sheets, unfit } = imposeSheets(sizes, profile);
   const pages: PdfPage[] = [];
   for (const [pageIndex, page] of printPages(sheets, profile.duplex).entries()) {
-    const options = { cropMarks: profile.cropMarks, pageIndex, rasterize };
+    const options = { cropMarks: profile.cropMarks, pageIndex, ...draw };
     pages.push({ svg: await flatPageSvg(page, set.cards, base, options), paper: page.sheet.paper });
   }
   return { bytes: await pdfBytes(pages), unfit: unfit.length };

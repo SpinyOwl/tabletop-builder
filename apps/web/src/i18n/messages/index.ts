@@ -2,6 +2,7 @@ import type { Locale } from "../locale";
 import { codeMessages } from "./code";
 import { conditionMessages } from "./conditions";
 import { deckMessages } from "./deck";
+import { desktopMessages } from "./desktop";
 import { editorMessages } from "./editor";
 import { inspectorMessages } from "./inspector";
 import { libraryMessages } from "./library";
@@ -29,6 +30,7 @@ const PARTS = [
   printMessages,
   translationsMessages,
   codeMessages,
+  desktopMessages,
   mechanicsMessages,
 ] as const;
 
