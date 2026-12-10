@@ -149,6 +149,29 @@ export interface Dialogs {
   confirm(message: string): Promise<boolean>;
 }
 
+/** A clipboard or app item the OS draws and handles itself. */
+export type StandardMenuItem = "cut" | "copy" | "paste" | "selectAll" | "hide" | "quit";
+
+/** One entry of a native menu. */
+export type NativeMenuEntry =
+  | { kind: "item"; id: string; label: string; accelerator?: string; enabled: boolean }
+  | { kind: "standard"; item: StandardMenuItem; label: string }
+  | { kind: "separator" }
+  | { kind: "submenu"; label: string; items: NativeMenuEntry[] };
+
+/** A menu of the window's menu bar (File, Edit…). */
+export interface NativeMenu {
+  label: string;
+  items: NativeMenuEntry[];
+}
+
+/** The app window, where the OS gives it a title and a menu bar (desktop). */
+export interface AppWindow {
+  /** Replaces the menu bar; a click on an `item` entry calls `onItem` with its id. */
+  setMenu(menus: readonly NativeMenu[], onItem: (id: string) => void): Promise<void>;
+  setTitle(title: string): Promise<void>;
+}
+
 export interface Platform {
   kind: RuntimeKind;
   capabilities: PlatformCapabilities;
@@ -162,6 +185,8 @@ export interface Platform {
   dialogs: Dialogs;
   /** Present where the OS can hand files to the app (desktop). */
   opens?: OpenRequests;
+  /** Present where the app has a native window (desktop). */
+  window?: AppWindow;
 }
 
 /** Detects the runtime without importing any Tauri code. */

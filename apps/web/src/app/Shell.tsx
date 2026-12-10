@@ -1,20 +1,23 @@
 import { useState } from "react";
 import { Link, Outlet } from "react-router";
 import { useI18n } from "../i18n/useI18n";
+import { usePlatform } from "../platform/context";
 import { AppCommands } from "./AppCommands";
 import { AppMenu } from "./AppMenu";
+import { NativeWindow } from "./NativeWindow";
 import { OpenRequestHandler } from "./OpenRequestHandler";
 import { LanguageMenu, ThemeMenu } from "./SettingsMenus";
 import { TitleSlotContext } from "./titleSlot";
 
 export function Shell() {
   const { t } = useI18n();
+  const platform = usePlatform();
   const [slot, setSlot] = useState<HTMLElement | null>(null);
 
   return (
     <div className="shell">
       <header className="titlebar">
-        <AppMenu />
+        {!platform.window && <AppMenu />}
         <Link to="/" className="brand">
           <img src="/favicon.svg" alt="" width={20} height={20} />
           <span>{t("app.title")}</span>
@@ -32,6 +35,7 @@ export function Shell() {
       </main>
       <OpenRequestHandler />
       <AppCommands />
+      {platform.window && <NativeWindow window={platform.window} />}
     </div>
   );
 }

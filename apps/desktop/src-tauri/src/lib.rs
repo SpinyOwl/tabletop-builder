@@ -15,6 +15,8 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         // After fs: keeps folders picked in a dialog reachable after a restart.
         .plugin(tauri_plugin_persisted_scope::init())
+        // Reopens the window where and as large as it was left.
+        .plugin(tauri_plugin_window_state::Builder::default().build())
         .manage(opens::OpenRequests::default())
         .invoke_handler(tauri::generate_handler![
             opens::take_open_requests,

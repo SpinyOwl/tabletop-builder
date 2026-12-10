@@ -1,3 +1,4 @@
+import type { NativeMenu } from "../../index";
 import type { DesktopApi } from "../api";
 
 /** In-memory stand-in for the Tauri fs and dialog plugins, for tests. */
@@ -8,6 +9,11 @@ export function fakeDesktopApi(files = new Map<string, Uint8Array>()) {
   const watchers = new Map<string, (event: { paths: string[] }) => void>();
   const isDir = (path: string) => [...files.keys()].some((f) => f.startsWith(`${path}/`));
   const missing = (path: string) => new Error(`No such file or directory: ${path}`);
+  const shown = {
+    title: "",
+    menus: [] as readonly NativeMenu[],
+    click: (_id: string) => undefined as unknown,
+  };
   const api: DesktopApi = {
     fs: {
       async readDir(path) {
@@ -63,6 +69,15 @@ export function fakeDesktopApi(files = new Map<string, Uint8Array>()) {
         return new TextEncoder().encode(postscriptName);
       },
     },
+    window: {
+      async setMenu(menus, onItem) {
+        shown.menus = menus;
+        shown.click = onItem;
+      },
+      async setTitle(title) {
+        shown.title = title;
+      },
+    },
     opens: {
       async take() {
         const taken = queued;
@@ -84,5 +99,5 @@ export function fakeDesktopApi(files = new Map<string, Uint8Array>()) {
   };
   /** Reports changed paths to whoever watches `root`, as the fs plugin does. */
   const touch = (root: string, ...paths: string[]) => watchers.get(root)?.({ paths });
-  return { api, files, answerDialog, requestOpen, touch };
+  return { api, files, answerDialog, requestOpen, touch, window: shown };
 }

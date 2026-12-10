@@ -50,5 +50,6 @@ export function createDesktopPlatform(api: DesktopApi = tauriApi): Platform {
       confirm: (message) => api.dialog.confirm(message, { kind: "warning" }),
     },
     opens: createDesktopOpens(api),
+    window: api.window,
   };
 }
