@@ -115,11 +115,13 @@ export function renderNode(
   const node = withBoundProps(designed, s.ctx);
   const shape = renderShape(node, s);
   if (!shape) return null;
+  const faded = s.mech?.faded?.ids.has(node.id) ? s.mech.faded.opacity : undefined;
   return h(
     "g",
     {
       transform: withPose(transformAttr(node), s.mech?.poses.get(node.id)),
       filter: filterFor(node, s, idSuffix),
+      opacity: faded,
       "data-node-id": s.ctx.target === "editor" ? node.id : undefined,
     },
     shape,

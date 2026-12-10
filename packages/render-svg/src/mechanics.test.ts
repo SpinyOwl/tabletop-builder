@@ -83,4 +83,9 @@ describe("moving parts rendering", () => {
   it("uses a custom hole diameter", () => {
     expect(svg({ kind: "base" }, hero({ kind: "grommet", hole: 6 }))).toContain('r="3"');
   });
+
+  it("fades the base layers when asked, for the editor", () => {
+    const out = svg({ kind: "assembled", values: {}, fadeBase: 0.4 });
+    expect(out.match(/opacity="0.4"/g)).toHaveLength(1);
+  });
 });

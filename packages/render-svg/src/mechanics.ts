@@ -15,7 +15,12 @@ import { h, num, type SvgEl } from "./el";
  * alone (the parts sheet).
  */
 export type MechanicsMode =
-  | { kind: "assembled"; values: Readonly<Record<string, number>> }
+  | {
+      kind: "assembled";
+      values: Readonly<Record<string, number>>;
+      /** Editor only: draws the base at this opacity so parts under it show. */
+      fadeBase?: number | undefined;
+    }
   | { kind: "base" }
   | { kind: "part"; part: string };
 
@@ -27,6 +32,8 @@ export interface MechanicsView {
   poses: ReadonlyMap<string, string>;
   /** Pivot marks drawn on top of the face. */
   marks: SvgEl | null;
+  /** Base layers drawn faded, with their opacity. */
+  faded?: { ids: ReadonlySet<string>; opacity: number } | undefined;
 }
 
 const HAIRLINE = 0.2;
@@ -131,6 +138,12 @@ function partSubtrees(face: GroupNode, parts: readonly { nodes: string[] }[]): S
   return out;
 }
 
+/** Top-level face layers that are no part and hold none. */
+function baseLayers(component: Component): Set<string> {
+  const inParts = keptIds(component.face, new Set(component.parts.flatMap((p) => p.nodes)));
+  return new Set(component.face.children.map((c) => c.id).filter((id) => !inParts.has(id)));
+}
+
 /** Builds the per-node instructions of a mode; undefined when the card has no parts. */
 export function mechanicsView(
   component: Component,
@@ -138,7 +151,12 @@ export function mechanicsView(
 ): MechanicsView | undefined {
   if (!component.parts.length) return undefined;
   if (mode.kind === "assembled") {
-    return { hidden: new Set(), poses: assembledPoses(component, mode.values), marks: null };
+    const poses = assembledPoses(component, mode.values);
+    const faded =
+      mode.fadeBase === undefined
+        ? undefined
+        : { ids: baseLayers(component), opacity: mode.fadeBase };
+    return { hidden: new Set(), poses, marks: null, faded };
   }
   if (mode.kind === "base") {
     const parts = separateParts(component);
