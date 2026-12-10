@@ -25,3 +25,11 @@ export function makePartFromSelection(
 export function jointKind(c: Component, partId: string): "rotate" | "slide" | "none" {
   return c.joints.find((j) => j.part === partId)?.type ?? "none";
 }
+
+/** "3" is stored as a number, anything else (e.g. "{{Health}}") as a template. */
+export function parseStart(text: string): number | string | undefined {
+  const trimmed = text.trim();
+  if (!trimmed) return undefined;
+  const n = Number(trimmed);
+  return Number.isFinite(n) ? n : trimmed;
+}

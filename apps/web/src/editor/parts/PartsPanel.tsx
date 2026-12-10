@@ -1,5 +1,14 @@
 import { useStore } from "zustand";
-import { ChevronDown, ChevronRight, Puzzle, RotateCw, MoveHorizontal, Square } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronRight,
+  Eye,
+  EyeOff,
+  Puzzle,
+  RotateCw,
+  MoveHorizontal,
+  Square,
+} from "lucide-react";
 import type { Component } from "@ttb/core";
 import { useI18n } from "../../i18n/useI18n";
 import { useProjectStore } from "../../state/context";
@@ -20,6 +29,7 @@ export function PartsPanel({ componentId }: { componentId: string }) {
   const { t } = useI18n();
   const { selection, side } = useEditor();
   const canMake = side === "face" && selection.length > 0;
+  const showHidden = useEditor((s) => s.showHiddenParts);
 
   const make = () => {
     let ids = selection;
@@ -43,6 +53,15 @@ export function PartsPanel({ componentId }: { componentId: string }) {
             {t("parts.title")}
           </button>
         </h2>
+        <button
+          type="button"
+          className="icon-btn"
+          title={t("parts.showHidden")}
+          aria-pressed={showHidden}
+          onClick={() => useEditor.getState().setShowHiddenParts(!showHidden)}
+        >
+          <Icon of={showHidden ? Eye : EyeOff} size={14} />
+        </button>
         <button
           type="button"
           className="icon-btn"

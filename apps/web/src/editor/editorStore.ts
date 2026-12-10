@@ -16,6 +16,10 @@ export interface EditorState {
   pan: { x: number; y: number };
   snap: number;
   showGuides: boolean;
+  /** Test positions of the component's joints, by joint id (not saved). */
+  jointValues: Record<string, number>;
+  /** Draws the base faded so parts under it show. */
+  showHiddenParts: boolean;
   select(ids: string[]): void;
   toggle(id: string): void;
   setTool(tool: Tool): void;
@@ -24,6 +28,8 @@ export interface EditorState {
   setView(zoom: number, pan: { x: number; y: number }): void;
   setSnap(step: number): void;
   setShowGuides(v: boolean): void;
+  setJointValue(id: string, value: number): void;
+  setShowHiddenParts(v: boolean): void;
   reset(): void;
 }
 
@@ -39,6 +45,8 @@ const initial = {
   pan: { x: 0, y: 0 },
   snap: 0.5,
   showGuides: true,
+  jointValues: {} as Record<string, number>,
+  showHiddenParts: true,
 };
 
 /** UI state of the editor; never saved into the document. */
@@ -62,5 +70,7 @@ export const useEditor = create<EditorState>()((set) => ({
   setView: (zoom, pan) => set({ zoom: Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom)), pan }),
   setSnap: (snap) => set({ snap }),
   setShowGuides: (showGuides) => set({ showGuides }),
+  setJointValue: (id, value) => set((s) => ({ jointValues: { ...s.jointValues, [id]: value } })),
+  setShowHiddenParts: (showHiddenParts) => set({ showHiddenParts }),
   reset: () => set({ ...initial }),
 }));

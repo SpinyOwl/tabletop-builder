@@ -5,6 +5,7 @@ import { getComponent } from "../commands";
 import { useEditor } from "../editorStore";
 import { CheckField, Section, SelectField, TextField } from "../fields";
 import { makePartFromSelection } from "../parts/partActions";
+import { JointSection } from "./JointSection";
 
 interface Props {
   component: Component;
@@ -50,27 +51,30 @@ function PartFields({ component, part }: { component: Component; part: Part }) {
     ...part.nodes.map((id) => ({ value: id, label: id })),
   ];
   return (
-    <Section title={t("parts.part")}>
-      <TextField
-        label={t("common.name")}
-        value={part.name}
-        onChange={(name) => edit((c) => updatePart(c, part.id, { name }))}
-      />
-      <SelectField
-        label={t("parts.outline")}
-        value={part.outline}
-        options={outlines}
-        onChange={(outline) => edit((c) => updatePart(c, part.id, { outline }))}
-      />
-      <CheckField
-        label={t("parts.separate")}
-        checked={part.separate}
-        onChange={(separate) => edit((c) => updatePart(c, part.id, { separate }))}
-      />
-      <p className="muted small">{t("parts.order")}</p>
-      <button type="button" className="btn" onClick={() => edit((c) => removePart(c, part.id))}>
-        {t("parts.unmake")}
-      </button>
-    </Section>
+    <>
+      <Section title={t("parts.part")}>
+        <TextField
+          label={t("common.name")}
+          value={part.name}
+          onChange={(name) => edit((c) => updatePart(c, part.id, { name }))}
+        />
+        <SelectField
+          label={t("parts.outline")}
+          value={part.outline}
+          options={outlines}
+          onChange={(outline) => edit((c) => updatePart(c, part.id, { outline }))}
+        />
+        <CheckField
+          label={t("parts.separate")}
+          checked={part.separate}
+          onChange={(separate) => edit((c) => updatePart(c, part.id, { separate }))}
+        />
+        <p className="muted small">{t("parts.order")}</p>
+        <button type="button" className="btn" onClick={() => edit((c) => removePart(c, part.id))}>
+          {t("parts.unmake")}
+        </button>
+      </Section>
+      <JointSection component={component} part={part} />
+    </>
   );
 }

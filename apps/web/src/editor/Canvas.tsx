@@ -4,6 +4,7 @@ import { renderSide, type RenderContext } from "@ttb/render-svg";
 import { useStore } from "zustand";
 import { useProjectStore } from "../state/context";
 import { getComponent, globalBounds, sideRoot } from "./commands";
+import { useMechanicsContext } from "./parts/useMechanicsContext";
 import { useEditor } from "./editorStore";
 import { toReact } from "./toReact";
 import { normBox, sizeOf, type Box, type Pt } from "./canvas/geometry";
@@ -70,9 +71,10 @@ export function Canvas(props: Props) {
 
   const { frames, active, others } = useSideLayout(component, size);
 
+  const faceCtx = useMechanicsContext(component, renderCtx);
   const rendered = useMemo(
-    () => renderSide(component, side, renderCtx),
-    [component, side, renderCtx],
+    () => renderSide(component, side, side === "face" ? faceCtx : renderCtx),
+    [component, side, renderCtx, faceCtx],
   );
   const root = sideRoot(component, side);
   if (!root) return <div ref={wrap} className="canvas-wrap" />;
