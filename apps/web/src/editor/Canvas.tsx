@@ -144,7 +144,6 @@ export function Canvas(props: Props) {
           <AtFrame frame={active}>
             <Paper component={component} />
             {toReact(rendered.content)}
-            <ExplodedParts component={component} renderCtx={renderCtx} px={px} />
           </AtFrame>
           <path
             className="pasteboard"
@@ -155,6 +154,7 @@ export function Canvas(props: Props) {
           />
           <OtherSidesOverlay {...{ component, frames, active, px, showGuides }} />
           <AtFrame frame={active}>
+            <ExplodedParts component={component} renderCtx={renderCtx} px={px} />
             {showGuides && <Guides component={component} px={px} />}
             <SelectionLayer boxes={boxes} handles={handles} marquee={marquee} px={px} />
             <SelectedJointHandles {...{ component, side, selection, px }} hidden={!!drag} />
