@@ -8,7 +8,7 @@ import {
 import type { PrintProfile, Size } from "@ttb/core";
 import { toSvgString, type RenderContext, type SvgEl } from "@ttb/render-svg";
 
-interface PdfPage {
+export interface PdfPage {
   svg: SvgEl;
   paper: Size;
 }
@@ -18,7 +18,7 @@ const A4: Size = { width: 210, height: 297 };
 const orientationOf = (paper: Size) => (paper.width > paper.height ? "landscape" : "portrait");
 
 /** Pages drawn into one PDF by svg2pdf, each at its paper size in mm; loads jsPDF on first use. */
-async function pdfBytes(pages: readonly PdfPage[]): Promise<Uint8Array> {
+export async function pdfBytes(pages: readonly PdfPage[]): Promise<Uint8Array> {
   const [{ jsPDF }, { svg2pdf }] = await Promise.all([import("jspdf"), import("svg2pdf.js")]);
   const first = pages[0]?.paper ?? A4;
   const doc = new jsPDF({

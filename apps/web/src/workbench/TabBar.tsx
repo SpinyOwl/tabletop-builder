@@ -5,14 +5,9 @@ import { LayoutDashboard, X, type LucideIcon } from "lucide-react";
 import { useI18n } from "../i18n/useI18n";
 import { resourceTabAt } from "../resources/resourceTabs";
 import { Icon } from "../ui/Icon";
-import { cycleTab, resourceAt, tabTitle } from "./tabs";
+import { activePath, cycleTab, resourceAt, tabTitle } from "./tabs";
 import { useTabs } from "./tabsStore";
 import { CATEGORY_ICONS, RESOURCE_ICONS } from "./treeIcons";
-
-/** Path of the work area inside the project, as tabs store it. */
-function activePath(pathname: string, projectId: string): string {
-  return pathname.slice(`/p/${projectId}`.length).replace(/^\/|\/$/g, "");
-}
 
 /** Kind icon of a tab: the overview, a resource editor or a resource tab. */
 function tabIcon(path: string): LucideIcon {

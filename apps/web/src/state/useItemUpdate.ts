@@ -3,11 +3,11 @@ import { useStore } from "zustand";
 import type { Project } from "@ttb/core";
 import { useProjectStore } from "./context";
 
-type ListKey = "tables" | "decks";
+type ListKey = "tables" | "decks" | "printProfiles";
 type ItemOf<K extends ListKey> = Project[K][number];
 export type ItemRecipe<K extends ListKey> = (item: ItemOf<K>, project: Project) => void;
 
-/** Edits one table or deck through the project store, so autosave and undo cover it. */
+/** Edits one table, deck or print profile through the project store, so autosave and undo cover it. */
 export function useItemUpdate<K extends ListKey>(
   list: K,
   id: string,

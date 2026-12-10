@@ -1,7 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { buildResourceTree, type Project } from "@ttb/core";
-import { LayoutDashboard, Redo2, TriangleAlert, Undo2, type LucideIcon } from "lucide-react";
+import {
+  LayoutDashboard,
+  Printer,
+  Redo2,
+  TriangleAlert,
+  Undo2,
+  type LucideIcon,
+} from "lucide-react";
 import { useI18n } from "../i18n/useI18n";
 import { RESOURCE_TABS } from "../resources/resourceTabs";
 import { useProjectStore } from "../state/context";
@@ -12,7 +19,7 @@ import { categoriesByKey } from "./useTreeDrag";
 import { CATEGORY_ICONS, RESOURCE_ICONS } from "./treeIcons";
 
 /** Ctrl+K (Cmd+K) opens the palette; its items are the project's resources and commands. */
-export function usePalette(project: Project, toggleProblems: () => void) {
+export function usePalette(project: Project, toggleProblems: () => void, openExport: () => void) {
   const { t } = useI18n();
   const navigate = useNavigate();
   const store = useProjectStore();
@@ -57,10 +64,11 @@ export function usePalette(project: Project, toggleProblems: () => void) {
         command(tab, t(`tree.${tab}`), CATEGORY_ICONS[tab], go(`resources/${tab}`)),
       ),
       command("problems", t("problems.title"), TriangleAlert, toggleProblems),
+      command("export", t("print.export"), Printer, openExport, "Ctrl+P"),
       command("undo", t("editor.undo"), Undo2, () => store.getState().undo(), "Ctrl+Z"),
       command("redo", t("editor.redo"), Redo2, () => store.getState().redo(), "Ctrl+Shift+Z"),
     ];
-  }, [project, t, navigate, store, toggleProblems]);
+  }, [project, t, navigate, store, toggleProblems, openExport]);
 
   return { open, show: () => setOpen(true), close: () => setOpen(false), items };
 }

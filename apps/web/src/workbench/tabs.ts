@@ -42,8 +42,8 @@ export function cycleTab(tabs: readonly Tab[], active: string, step: 1 | -1): st
 
 type Translate = (key: MessageKey) => string;
 
-/** Path prefix of the kinds edited one resource per tab: "c/<id>", "t/<id>", "d/<id>". */
-const EDITOR_PREFIXES = { component: "c", table: "t", deck: "d" } as const;
+/** Path prefix of the kinds edited one resource per tab: "c/<id>", "t/<id>", "d/<id>", "p/<id>". */
+const EDITOR_PREFIXES = { component: "c", table: "t", deck: "d", printProfile: "p" } as const;
 type EditedKind = keyof typeof EDITOR_PREFIXES;
 
 const PREFIX_KINDS = new Map<string, EditedKind>(
@@ -61,6 +61,7 @@ export function resourceAt(path: string): { kind: EditedKind; id: string } | und
 function editedList(project: Project, kind: EditedKind): readonly { id: string; name: string }[] {
   if (kind === "table") return project.tables;
   if (kind === "deck") return project.decks;
+  if (kind === "printProfile") return project.printProfiles;
   return project.components;
 }
 
@@ -77,4 +78,9 @@ export function tabTitle(project: Project, path: string, t: Translate): string |
 export function editorPath(ref: ResourceRef): string | undefined {
   if (ref.kind in EDITOR_PREFIXES) return `${EDITOR_PREFIXES[ref.kind as EditedKind]}/${ref.id}`;
   return resourceTabPath(ref.kind);
+}
+
+/** Path of the work area inside the project, as tabs store it. */
+export function activePath(pathname: string, projectId: string): string {
+  return pathname.slice(`/p/${projectId}`.length).replace(/^\/|\/$/g, "");
 }
