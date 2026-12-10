@@ -29,6 +29,13 @@ Desktop app: install [Rust](https://rustup.rs) and the [Tauri prerequisites](htt
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for code rules and the pull request size limit, and [docs/](docs/README.md) for architecture, data model, file format and decision records.
 
+## Desktop app
+
+Installers for Windows (`.msi`, `-setup.exe`), macOS (universal `.dmg`) and Linux (`.AppImage`, `.deb`) are on the [Releases](https://github.com/SpinyOwl/tabletop-builder/releases) page. They are not code-signed yet:
+
+- **Windows**: SmartScreen shows «Windows protected your PC» → **More info** → **Run anyway**.
+- **macOS**: Gatekeeper refuses the first start → right-click the app → **Open**, or **System Settings → Privacy & Security → Open Anyway**.
+
 ## Deploy
 
-Every push to `main` deploys to Cloudflare Pages; every PR gets a preview URL. See [docs/deployment.md](docs/deployment.md).
+Every push to `main` deploys to Cloudflare Pages; every PR gets a preview URL. A `v*` tag builds the desktop installers into a draft GitHub Release. See [docs/deployment.md](docs/deployment.md).

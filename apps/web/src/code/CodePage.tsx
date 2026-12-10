@@ -1,11 +1,14 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router";
 import { fieldCatalog, type Markup, type Project, type Stylesheet } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
 import { useItemUpdate } from "../state/useItemUpdate";
 import { useOpenProject } from "../state/useOpenProject";
+import type { HtmlBlockIssue } from "@ttb/render-html";
 import { CodeEditor } from "./CodeEditor";
+import { openingTag, type SourceRange } from "./codeMarkers";
 import { MarkupPreview } from "./MarkupPreview";
+import { useCodeMarkers } from "./useCodeMarkers";
 
 export type CodeKind = "markup" | "stylesheet";
 
@@ -29,6 +32,9 @@ function CodeView({ kind, item, project }: CodeViewProps) {
   const { t } = useI18n();
   const catalog = useMemo(() => fieldCatalog(project), [project]);
   const update = useItemUpdate(LIST[kind], item.id);
+  const [reveal, setReveal] = useState<SourceRange>();
+  const [issues, setIssues] = useState<readonly HtmlBlockIssue[]>([]);
+  const markers = useCodeMarkers("html" in item ? item.html : "", issues, catalog);
   const change = (text: string) =>
     update((x) => {
       if ("html" in x) x.html = text;
@@ -42,8 +48,17 @@ function CodeView({ kind, item, project }: CodeViewProps) {
         value={textOf(item)}
         catalog={catalog}
         onChange={change}
+        reveal={reveal}
+        markers={markers}
       />
-      {"html" in item && <MarkupPreview project={project} markup={item} />}
+      {"html" in item && (
+        <MarkupPreview
+          project={project}
+          markup={item}
+          onLocate={(offset) => setReveal(openingTag(item.html, offset))}
+          onIssues={setIssues}
+        />
+      )}
     </div>
   );
 }
