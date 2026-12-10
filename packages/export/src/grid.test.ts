@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fitGrid } from "./index";
+import { fitGrid } from "./grid";
 
 describe("fitGrid", () => {
   it("fits 9 poker cards on A4", () => {

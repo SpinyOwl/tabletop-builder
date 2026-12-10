@@ -21,17 +21,17 @@ apps/web ──────────┬──> packages/render-svg ──> pa
   (React, Vite)    ├──> packages/platform ────> packages/core
                    └──> packages/core
 apps/desktop ──> apps/web build (Tauri 2 shell)
-packages/export ──> packages/core
+packages/export ──> packages/render-svg, packages/core
 ```
 
-| Package               | Responsibility                                                                                                                                   | May use                     |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------- |
-| `packages/core`       | Model (zod schemas, types, migrations), units in mm, geometry, rich text, locale resolution and diagnostics, project tree, presets, `.ttb` pack. | zod, fflate. No DOM or I/O. |
-| `packages/platform`   | `Platform` interface plus web (IndexedDB) and in-memory implementations.                                                                         | core, idb                   |
-| `packages/render-svg` | Component → SVG string. Used by the canvas, previews and export.                                                                                 | core                        |
-| `packages/export`     | Print imposition (grid fit); PDF export comes with the print stage.                                                                              | core. No DOM.               |
-| `apps/web`            | React 19 app: router, workbench, editor, library, i18n of the UI.                                                                                | all packages                |
-| `apps/desktop`        | Tauri 2 shell that loads the web build. Desktop `Platform` comes with the desktop stage.                                                         | —                           |
+| Package               | Responsibility                                                                                                                                                                                                                                              | May use                     |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| `packages/core`       | Model (zod schemas, types, migrations), units in mm, geometry, rich text, locale resolution and diagnostics, project tree, presets, `.ttb` pack.                                                                                                            | zod, fflate. No DOM or I/O. |
+| `packages/platform`   | `Platform` interface plus web (IndexedDB) and in-memory implementations.                                                                                                                                                                                    | core, idb                   |
+| `packages/render-svg` | Component → SVG string. Used by the canvas, previews and export.                                                                                                                                                                                            | core                        |
+| `packages/export`     | Print export without DOM: sheet layout (`imposeSheets`), duplex backs (`backSheet`, `printPages`, `cardBack`), what to export per language with file names (`planExport`), sheet SVG with crop marks (`pageSvg`), Tabletop Simulator sheets and atlas JSON. | core, render-svg. No DOM.   |
+| `apps/web`            | React 19 app: router, workbench, editor, library, i18n of the UI.                                                                                                                                                                                           | all packages                |
+| `apps/desktop`        | Tauri 2 shell that loads the web build. Desktop `Platform` comes with the desktop stage.                                                                                                                                                                    | —                           |
 
 Package names are `@ttb/<name>`.
 
@@ -44,6 +44,10 @@ Project folders (`FolderAccess`): `pick` returns a `FolderRef` (`id`, `name`), p
 ## Rendering
 
 One renderer, `packages/render-svg`, turns a component face into SVG whose user units are millimetres (`svgDocument`), so the same markup is the editor canvas, the thumbnails and the print output ([ADR 0004](adr/0004-single-svg-renderer.md)). The editor converts the SVG node tree to React elements (`apps/web/src/editor/toReact.tsx`) and draws selection and handles as overlays on top.
+
+## Print export
+
+`packages/export` turns a print profile into pages without touching the DOM. `planExport(project, target, profile, date)` lists the cards of a deck, a component or the whole project (every deck, then components no deck draws) for each export language, each with its render scope, back (`cardBack`: the deck's back component, else the card's back side) and a unique file name from `fileNamePattern` (`{{Name}}`, `{{$locale}}`, `{{$index:03}}`). `imposeSheets` lays the cards out: a centred grid of trim + bleed cells, `gap` apart inside the margins, one card size per run of sheets. With duplex on, `printPages` follows each front sheet with its back sheet, mirrored across the flip edge (long edge on portrait paper flips sideways) and moved by the calibration offset. `pageSvg` draws a page as SVG in mm, each card clipped to its cell, with crop marks on the margins; the preview, PDF and PNG all use it. `ttsSheets` (10 × 7, last cell for the hidden card, ≤ 4096 px) and `atlasLayout`/`atlasJson` (one grid image, TexturePacker JSON hash) size the digital exports.
 
 ## State and editing
 
