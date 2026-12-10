@@ -1,6 +1,6 @@
 # 0012. HTML/CSS templates drawn by Takumi into the SVG pipeline
 
-- Status: Accepted, planned
+- Status: Accepted
 - Date: 2026-12-10
 
 ## Context
@@ -21,6 +21,6 @@ Engines considered: Satori (HTML/CSS subset → SVG, 0.5 MB wasm), Takumi (Rust,
 ## Consequences
 
 - PDF stays vector and text stays as curves; the export pipeline gains an async step that draws `html` nodes before the synchronous SVG render.
-- The first HTML render downloads about 2 MB (gzip) of wasm, and Monaco a few MB more; both get their own budget in the bundle check.
-- CSS is what Takumi supports, not everything a browser does; unsupported properties are reported as problems.
+- The first HTML render downloads about 2 MB (gzip) of wasm, and Monaco a few MB more; both load on demand; Monaco has its own budget in the bundle check. How-to and reference: [html-templates](../html-templates.md).
+- CSS is what Takumi supports, not everything a browser does; unsupported properties are ignored silently. Problems that can be detected (removed tags and attributes, external links, missing files and stylesheets, text overflowing its box, engine errors) show in the markup preview, the inspector and after an export.
 - Schema version 3 adds `markups`, `stylesheets` and the `html` node.

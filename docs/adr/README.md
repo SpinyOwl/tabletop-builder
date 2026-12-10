@@ -17,7 +17,7 @@ Statuses: **Accepted** (in force), **Accepted, planned** (decided, not implement
 | [0009](0009-small-pull-requests.md)             | Small pull requests enforced in CI                           | Accepted          |
 | [0010](0010-filtrex-expressions.md)             | Expressions use the filtrex library                          | Accepted          |
 | [0011](0011-structural-node-patches.md)         | Layers added in variants and card edits live in node patches | Accepted          |
-| [0012](0012-html-card-templates.md)             | HTML/CSS templates drawn by Takumi into the SVG pipeline     | Accepted, planned |
+| [0012](0012-html-card-templates.md)             | HTML/CSS templates drawn by Takumi into the SVG pipeline     | Accepted          |
 
 ## Template
 
