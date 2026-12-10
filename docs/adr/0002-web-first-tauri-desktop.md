@@ -16,5 +16,5 @@ The tool must work with nothing to install, but print work benefits from desktop
 ## Consequences
 
 - Core, renderer, export and editor code are shared without changes between web and desktop.
-- The desktop `Platform` implementation lands in the desktop stage; until then the shell runs the web implementation.
+- The desktop `Platform` implementation (`@ttb/platform/desktop`) is chosen at start-up by `detectRuntime` and loaded on demand, so the web build carries no Tauri code.
 - Every new browser or OS call needs an interface method and a memory implementation for tests.

@@ -192,3 +192,76 @@
 .lib-footer .linklike:hover {
   text-decoration: underline;
 }
+
+/* Recent project folders (desktop). */
+.recent-section {
+  margin-bottom: var(--sp-8);
+}
+
+.recent {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  background: var(--bg-content);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+}
+
+.recent-row {
+  display: flex;
+  align-items: center;
+  padding-right: var(--sp-2);
+}
+
+.recent-row + .recent-row {
+  border-top: 1px solid var(--border);
+}
+
+.recent-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.recent-open:hover {
+  background: var(--bg-hover);
+}
+
+.recent-name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.recent-name small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recent-row[data-missing] .recent-name {
+  color: var(--fg-muted);
+}
+
+.recent-gone {
+  padding: 1px var(--sp-2);
+  font: var(--text-sm);
+  color: var(--warn);
+  background: var(--warn-soft);
+  border-radius: var(--r-full);
+}
+
+.recent-when {
+  font: var(--text-sm);
+  white-space: nowrap;
+}

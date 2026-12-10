@@ -18,6 +18,7 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "e2e": "pnpm --filter @ttb/web e2e",
+    "e2e:webkit": "pnpm --filter @ttb/web e2e:webkit",
     "desktop:dev": "pnpm --filter @ttb/desktop tauri dev",
     "desktop:build": "pnpm --filter @ttb/desktop tauri build",
     "check:bundle": "node scripts/check-bundle.mjs apps/web/dist",

@@ -1,5 +1,9 @@
 name: Set up Playwright
-description: Chromium headless shell for the web e2e tests, cached per Playwright version.
+description: A browser for the web e2e tests, cached per browser and Playwright version.
+inputs:
+  browser:
+    description: chromium (headless shell) or webkit.
+    default: chromium
 runs:
   using: composite
   steps:
@@ -11,10 +15,23 @@ runs:
       id: cache
       with:
         path: ~/.cache/ms-playwright
-        key: playwright-${{ runner.os }}-${{ steps.version.outputs.version }}
+        key: playwright-${{ runner.os }}-${{ inputs.browser }}-${{ steps.version.outputs.version }}
     # The runner image already has Chromium's system libraries, so a cache hit
     # needs no install step at all.
     - name: Install Chromium headless shell
-      if: steps.cache.outputs.cache-hit != 'true'
+      if: inputs.browser == 'chromium' && steps.cache.outputs.cache-hit != 'true'
       shell: bash
       run: pnpm --filter @ttb/web exec playwright install --with-deps --only-shell chromium
+    # WebKit's system libraries are not on the runner image: install them even
+    # when the browser itself comes from the cache.
+    - name: Install WebKit
+      if: inputs.browser == 'webkit'
+      shell: bash
+      env:
+        CACHE_HIT: ${{ steps.cache.outputs.cache-hit }}
+      run: |
+        if [ "$CACHE_HIT" = "true" ]; then
+          pnpm --filter @ttb/web exec playwright install-deps webkit
+        else
+          pnpm --filter @ttb/web exec playwright install --with-deps webkit
+        fi
