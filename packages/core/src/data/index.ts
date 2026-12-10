@@ -13,3 +13,4 @@ export * from "./variants";
 export * from "./deck";
 export * from "./bindings";
 export * from "./projectTexts";
+export * from "./fieldCatalog";

@@ -25,8 +25,15 @@ test("an HTML card is edited as code and prints to a vector PDF", async ({ page 
   await sidebar.getByRole("button", { name: "Добавить" }).click();
   await sidebar.getByRole("menuitem", { name: "HTML-карта" }).click();
   await expect(page).toHaveURL(/\/m\/mk_/);
-  const code = page.getByLabel("Исходный код: HTML-карта");
-  await expect(code).toHaveValue(/class="card"/);
+  const editor = page.getByTestId("monaco");
+  await expect(editor.locator(".view-lines")).toContainText('class="card"');
+
+  // Completion offers the project's fields inside {{…}}.
+  await editor.locator(".view-lines").click();
+  await page.keyboard.press("Control+End");
+  await page.keyboard.type("{{");
+  await expect(page.locator(".suggest-widget")).toContainText("$index");
+  await page.keyboard.press("Escape");
 
   const tree = page.getByRole("tree", { name: "Проект" });
   await tree.getByText("Профили печати").click();

@@ -45,7 +45,19 @@ export default defineProject({
   },
   server: { port: 5173, strictPort: true },
   preview: { port: 4173, strictPort: true },
-  build: { target: "es2022", sourcemap: true },
+  build: {
+    target: "es2022",
+    sourcemap: true,
+    // Monaco goes in chunks of its own so the bundle check can budget it apart.
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          includeDependenciesRecursively: false,
+          groups: [{ name: "monaco", test: /node_modules[\\/].pnpm[\\/]monaco-editor/ }],
+        },
+      },
+    },
+  },
   test: {
     name: "web",
     environment: "jsdom",

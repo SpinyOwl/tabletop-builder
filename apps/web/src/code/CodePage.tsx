@@ -1,12 +1,15 @@
+import { useMemo } from "react";
 import { Link, useParams } from "react-router";
-import type { Markup, Project, Stylesheet } from "@ttb/core";
+import { fieldCatalog, type Markup, type Project, type Stylesheet } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
 import { useItemUpdate } from "../state/useItemUpdate";
 import { useOpenProject } from "../state/useOpenProject";
+import { CodeEditor } from "./CodeEditor";
 
 export type CodeKind = "markup" | "stylesheet";
 
 const LIST = { markup: "markups", stylesheet: "stylesheets" } as const;
+const LANGUAGE = { markup: "html", stylesheet: "css" } as const;
 
 function findSource(project: Project, kind: CodeKind, id: string) {
   const list: readonly (Markup | Stylesheet)[] = project[LIST[kind]];
@@ -15,8 +18,15 @@ function findSource(project: Project, kind: CodeKind, id: string) {
 
 const textOf = (item: Markup | Stylesheet) => ("html" in item ? item.html : item.css);
 
-function CodeView({ kind, item }: { kind: CodeKind; item: Markup | Stylesheet }) {
+interface CodeViewProps {
+  kind: CodeKind;
+  item: Markup | Stylesheet;
+  project: Project;
+}
+
+function CodeView({ kind, item, project }: CodeViewProps) {
   const { t } = useI18n();
+  const catalog = useMemo(() => fieldCatalog(project), [project]);
   const update = useItemUpdate(LIST[kind], item.id);
   const change = (text: string) =>
     update((x) => {
@@ -25,12 +35,12 @@ function CodeView({ kind, item }: { kind: CodeKind; item: Markup | Stylesheet })
     });
   return (
     <div className="code-view">
-      <textarea
-        className="code-input mono"
-        aria-label={t("code.source", { name: item.name })}
-        spellCheck={false}
+      <CodeEditor
+        language={LANGUAGE[kind]}
+        label={t("code.source", { name: item.name })}
         value={textOf(item)}
-        onChange={(e) => change(e.target.value)}
+        catalog={catalog}
+        onChange={change}
       />
     </div>
   );
@@ -52,5 +62,5 @@ export function CodePage({ kind }: { kind: CodeKind }) {
       </div>
     );
   }
-  return <CodeView key={item.id} kind={kind} item={item} />;
+  return <CodeView key={item.id} kind={kind} item={item} project={project} />;
 }
