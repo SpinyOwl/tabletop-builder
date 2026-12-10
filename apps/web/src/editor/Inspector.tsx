@@ -1,22 +1,26 @@
 import { findNode, type Binding, type Component, type Node } from "@ttb/core";
 import { useStore } from "zustand";
+import { useI18n } from "../i18n/useI18n";
 import { useProjectStore } from "../state/context";
 import { getComponent, setNodeBinding, setNodeProp, sideRoot } from "./commands";
 import { useDataFields } from "./data/useDataFields";
-import { CardOverrideBar } from "./preview/CardOverrideBar";
-import type { CardEdits } from "./preview/useCardEdits";
+import type { EditTarget } from "./preview/editTarget";
+import { OverrideBar } from "./preview/OverrideBar";
 import { useEditor } from "./editorStore";
 import { ComponentInspector } from "./inspector/ComponentInspector";
 import { NodeInspector } from "./inspector/NodeInspector";
 
 interface Props {
   componentId: string;
-  edits: CardEdits;
+  edits: EditTarget;
+  /** True when edits go to a deck card, false for a variant or the template. */
+  cardOnly: boolean;
   /** The previewed card's own copy while editing only that card. */
   shown: Component | undefined;
 }
 
-export function Inspector({ componentId, edits, shown }: Props) {
+export function Inspector({ componentId, edits, cardOnly, shown }: Props) {
+  const { t } = useI18n();
   const store = useProjectStore();
   const project = useStore(store, (s) => s.project)!;
   const { selection, side } = useEditor();
@@ -34,7 +38,13 @@ export function Inspector({ componentId, edits, shown }: Props) {
   if (!root || nodes.length === 0) return <ComponentInspector component={component} />;
   return (
     <>
-      <CardOverrideBar edits={edits} nodeIds={nodes.map((n) => n.id)} />
+      <OverrideBar
+        target={edits}
+        nodeIds={nodes.map((n) => n.id)}
+        title={t(cardOnly ? "override.title" : "variant.title")}
+        resetLabel={t(cardOnly ? "override.reset" : "variant.reset")}
+        inherited={t(cardOnly ? "override.none" : "variant.none")}
+      />
       <NodeInspector root={root} nodes={nodes} set={set} sources={sources} bind={bind} />
     </>
   );

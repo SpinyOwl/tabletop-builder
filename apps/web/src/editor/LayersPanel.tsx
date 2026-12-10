@@ -1,4 +1,4 @@
-import { walk, type Node } from "@ttb/core";
+import { walk, type Component, type Node, type Project } from "@ttb/core";
 import { useStore } from "zustand";
 import {
   ArrowDown,
@@ -43,25 +43,30 @@ function layerRows(root: Node): Row[] {
 interface Props {
   componentId: string;
   onInsert(nodes: Node[]): void;
+  /** What to list instead of the stored component (a variant over its base, one card). */
+  shown?: Component | undefined;
+  /** Where edits go; the project store by default. */
+  edit?: ((recipe: (draft: Project) => void) => void) | undefined;
 }
 
-export function LayersPanel({ componentId, onInsert }: Props) {
+export function LayersPanel({ componentId, onInsert, shown, edit }: Props) {
   const store = useProjectStore();
   const [open, setOpen] = useStoredFlag("layers.open", true);
   const project = useStore(store, (s) => s.project)!;
   const { selection, side } = useEditor();
   const { t } = useI18n();
-  const root = sideRoot(getComponent(project, componentId)!, side);
+  const root = sideRoot(shown ?? getComponent(project, componentId)!, side);
+  const apply = edit ?? store.getState().update;
 
   const update = (id: string, fn: (n: Node) => void) =>
-    store.getState().update((d) => {
+    apply((d) => {
       walk(sideRoot(getComponent(d, componentId)!, side)!, (n) => {
         if (n.id === id) fn(n);
       });
     });
 
   const move = (delta: number) =>
-    store.getState().update((d) => {
+    apply((d) => {
       for (const id of selection) reorder(getComponent(d, componentId)!, side, id, delta);
     });
 

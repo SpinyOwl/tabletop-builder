@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import type { Component, Project } from "@ttb/core";
+import { resolveComponent, type Component, type Project } from "@ttb/core";
 import { renderComponentSvg } from "@ttb/render-svg";
 import { toReact } from "../editor/toReact";
 import { useRenderContext } from "../editor/useRenderContext";
@@ -11,12 +11,12 @@ interface Props {
   idPrefix: string;
 }
 
-/** Face of a component without bleed, for thumbnails. */
+/** Face of a component (a variant over its base) without bleed, for thumbnails. */
 export function ComponentPreview({ project, component, idPrefix }: Props) {
   const ctx = useRenderContext(project, idPrefix);
   const svg = useMemo(
-    () => renderComponentSvg(component, "face", ctx, { bleed: false }),
-    [component, ctx],
+    () => renderComponentSvg(resolveComponent(project, component), "face", ctx, { bleed: false }),
+    [project, component, ctx],
   );
   return toReact(svg);
 }
