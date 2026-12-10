@@ -82,8 +82,18 @@
 }
 
 .sheet-paper {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
   background: #fff;
   box-shadow: var(--shadow-1);
+  cursor: zoom-in;
+}
+
+.sheet-paper:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .sheet-paper > svg {

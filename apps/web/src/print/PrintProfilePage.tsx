@@ -11,6 +11,7 @@ import { ExportBar } from "./ExportBar";
 import { defaultTarget, parseTarget, targetOptions, targetValue } from "./exportTargets";
 import { PrintSettings } from "./PrintSettings";
 import { SheetPreview } from "./SheetPreview";
+import { SheetViewer } from "./SheetViewer";
 import { usePrintPreview } from "./usePrintPreview";
 
 /** The target picked in the tool bar, kept in the tab's URL (?of=deck:<id>). */
@@ -28,6 +29,7 @@ function PrintProfileView({ project, profile }: { project: Project; profile: Pri
   const [locale, setLocale] = useState(project.defaultLocale);
   const { pages, cards, unfit } = usePrintPreview(project, profile, target, locale);
   const problems = useProblems(project).length + unfit;
+  const [viewing, setViewing] = useState<number | null>(null);
   const editorBase = useRenderContext(project, "s");
   const base = useMemo(
     () => ({ ...editorBase, target: "print" as const, variant: profile.variant }),
@@ -69,11 +71,23 @@ function PrintProfileView({ project, profile }: { project: Project; profile: Pri
                 cards={cards}
                 base={base}
                 cropMarks={profile.cropMarks}
+                onOpen={setViewing}
               />
             ))}
           </ul>
         )}
       </div>
+      {viewing !== null && pages[viewing] && (
+        <SheetViewer
+          pages={pages}
+          index={viewing}
+          cards={cards}
+          base={base}
+          cropMarks={profile.cropMarks}
+          onIndex={setViewing}
+          onClose={() => setViewing(null)}
+        />
+      )}
       <Slot name="properties">
         <PrintSettings project={project} profile={profile} />
       </Slot>

@@ -70,3 +70,22 @@ describe("duplex calibration", () => {
     );
   });
 });
+
+describe("large page viewer", () => {
+  it("opens a page large, zooms, pages through and closes", async () => {
+    await openProfile();
+    fireEvent.click(await screen.findByLabelText("Печатать рубашки на обороте"));
+    fireEvent.click(await screen.findByRole("button", { name: "Открыть крупно: Стр. 1 · лицо" }));
+    expect(screen.getByText("Стр. 1 · лицо из 2")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Крупнее" }));
+    expect(screen.getByText("125%")).toBeTruthy();
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    expect(screen.getByText("Стр. 2 · оборот из 2")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Следующая страница" })).toHaveProperty(
+      "disabled",
+      true,
+    );
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+});
