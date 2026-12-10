@@ -39,7 +39,9 @@ export function TreeHeader({
   const { t } = useI18n();
   const platform = usePlatform();
   const navigate = useNavigate();
-  const { addDeck, addComponent, addTranslations, addCsvTable } = useAddResources(project.id);
+  const { addDeck, addComponent, addTranslations, addCsvTable, addHtml, addCode } = useAddResources(
+    project.id,
+  );
   const [dialog, setDialog] = useState<ReactNode>(null);
   const pickComponent = () =>
     setDialog(
@@ -62,6 +64,9 @@ export function TreeHeader({
         label={t("tree.add")}
         items={[
           { label: t("tree.addComponent"), run: pickComponent },
+          { label: t("tree.addHtmlCard"), run: addHtml },
+          { label: t("tree.addMarkup"), run: () => addCode("markup") },
+          { label: t("tree.addStylesheet"), run: () => addCode("stylesheet") },
           { label: t("tree.addDeck"), run: addDeck },
           { label: t("tree.addCsvTable"), run: addCsvTable },
           { label: t("tree.addTranslations"), run: addTranslations },
