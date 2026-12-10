@@ -125,13 +125,47 @@ describe("deck card selection", () => {
   });
 });
 
+describe("large card view", () => {
+  it("opens with Enter, pages, turns over and closes on the last card", async () => {
+    await openDeck();
+    await screen.findByText("6 карт из 3 строк");
+    const first = screen.getByRole("option", { name: "Fireball ×2" });
+    fireEvent.click(first);
+    fireEvent.keyDown(first, { key: "Enter" });
+    const viewer = screen.getByRole("dialog", { name: "Fireball" });
+    expect(within(viewer).getByText("1 из 3")).toBeTruthy();
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    expect(screen.getByRole("dialog", { name: "Heal" })).toBeTruthy();
+    const back = within(screen.getByRole("dialog")).getByRole("button", { name: "Рубашка" });
+    fireEvent.keyDown(window, { key: " " });
+    expect(back.getAttribute("aria-pressed")).toBe("true");
+    expect(within(screen.getByRole("dialog")).getByText("Нет рубашки")).toBeTruthy();
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByRole("option", { name: "Heal ×3" }).getAttribute("aria-selected")).toBe(
+      "true",
+    );
+  });
+
+  it("opens from the corner button and picks cards from the strip", async () => {
+    await openDeck();
+    await screen.findByText("6 карт из 3 строк");
+    const ice = screen.getByRole("option", { name: "Ice wall" });
+    fireEvent.click(within(ice).getByRole("button", { name: "Открыть крупно" }));
+    const viewer = screen.getByRole("dialog", { name: "Ice wall" });
+    expect(within(viewer).getByText("Block for **1 turn**.")).toBeTruthy();
+    fireEvent.click(within(viewer).getByRole("button", { name: "Fireball" }));
+    expect(screen.getByRole("dialog", { name: "Fireball" })).toBeTruthy();
+  });
+});
+
 describe("deck view settings", () => {
   it("shows the backs, or says the deck has none", async () => {
     await openDeck();
     await screen.findByText("6 карт из 3 строк");
     fireEvent.click(screen.getByRole("button", { name: "Рубашка" }));
     expect(await screen.findAllByText("Нет рубашки")).toHaveLength(3);
-    expect(document.querySelectorAll(".deck-face svg")).toHaveLength(0);
+    expect(document.querySelectorAll(".deck-face > svg")).toHaveLength(0);
   });
 
   it("draws the face and the deck's back side by side", async () => {
@@ -141,7 +175,7 @@ describe("deck view settings", () => {
     });
     await screen.findByText("6 карт из 3 строк");
     fireEvent.click(screen.getByRole("button", { name: "Обе" }));
-    await waitFor(() => expect(document.querySelectorAll(".deck-face svg")).toHaveLength(6));
+    await waitFor(() => expect(document.querySelectorAll(".deck-face > svg")).toHaveLength(6));
     expect(document.querySelector<HTMLElement>(".deck-grid")!.dataset.side).toBe("both");
   });
 

@@ -52,6 +52,7 @@
 }
 
 .deck-face {
+  position: relative;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
@@ -358,4 +359,179 @@
 .calibration p {
   margin: 0;
   font: var(--text-sm);
+}
+
+/* ⤢ in the card's top right corner: faint on hover, solid when pointed at. */
+.deck-open {
+  position: absolute;
+  top: var(--sp-1);
+  right: var(--sp-1);
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--bg-content) 85%, transparent);
+  color: var(--fg);
+  box-shadow: var(--shadow-1);
+  opacity: 0;
+  cursor: zoom-in;
+  transition: opacity var(--dur-fast) var(--ease);
+}
+
+.deck-card:hover .deck-open {
+  opacity: 0.55;
+}
+
+.deck-card .deck-open:hover {
+  opacity: 1;
+}
+
+/* Large card view: card centred between ← →, its row on the right, a strip below. */
+.cv-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 48px 260px;
+  align-items: center;
+}
+
+.cv-area {
+  height: 100%;
+  perspective: 1600px;
+}
+
+.cv-card {
+  position: relative;
+  margin: auto;
+  width: calc(min(100cqw, 100cqh * var(--ratio)) * var(--zoom));
+  aspect-ratio: var(--ratio);
+  transform: rotateY(var(--turn));
+  transform-style: preserve-3d;
+  transition: transform 450ms var(--ease);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.cv-card[data-dragging] {
+  transition: none;
+  cursor: grabbing;
+}
+
+.cv-side {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  display: grid;
+}
+
+.cv-side > svg {
+  width: 100%;
+  height: 100%;
+  box-shadow: var(--shadow-2);
+}
+
+.cv-back {
+  transform: rotateY(180deg);
+}
+
+.cv-nav {
+  justify-self: center;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--r-full);
+  background: var(--bg-content);
+  color: var(--fg);
+  box-shadow: var(--shadow-1);
+  cursor: pointer;
+}
+
+.cv-nav:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.cv-panel {
+  align-self: stretch;
+  margin: var(--sp-3) var(--sp-3) var(--sp-3) 0;
+  padding: var(--sp-3);
+  overflow: auto;
+  border-radius: var(--r-md);
+  background: var(--bg-panel);
+  box-shadow: var(--shadow-1);
+}
+
+.cv-panel h3 {
+  margin: 0 0 var(--sp-2);
+  font: var(--w-strong) var(--text-md);
+}
+
+.cv-cells {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  font: var(--text-sm);
+}
+
+.cv-cells dt {
+  color: var(--fg-faint);
+}
+
+.cv-cells dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.cv-strip {
+  list-style: none;
+  margin: 0;
+  padding: var(--sp-2) var(--sp-3);
+  display: flex;
+  justify-content: safe center;
+  gap: var(--sp-1);
+  overflow-x: auto;
+  border-top: 1px solid var(--border);
+}
+
+.cv-thumb {
+  width: 40px;
+  min-height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: var(--bg-sunken);
+  opacity: 0.6;
+  cursor: pointer;
+}
+
+.cv-thumb[aria-current="true"] {
+  opacity: 1;
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.cv-thumb > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cv-keys {
+  margin: 0;
+  padding: 0 var(--sp-3) var(--sp-2);
+  font: var(--text-xs);
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cv-card {
+    transition: none;
+  }
 }

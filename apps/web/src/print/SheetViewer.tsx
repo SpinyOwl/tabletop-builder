@@ -1,9 +1,10 @@
-import { useEffect, type CSSProperties, type WheelEvent } from "react";
+import type { CSSProperties, WheelEvent } from "react";
 import { ChevronLeft, ChevronRight, Maximize, Minus, Plus, X } from "lucide-react";
 import type { ExportCard, Page } from "@ttb/export";
 import type { RenderContext } from "@ttb/render-svg";
 import { useI18n } from "../i18n/useI18n";
 import { Icon } from "../ui/Icon";
+import { useWindowKeys } from "../ui/useWindowKeys";
 import { PageArt } from "./PageArt";
 import { usePan } from "./usePan";
 import { useZoom } from "./useZoom";
@@ -18,20 +19,6 @@ interface Props {
   onClose(): void;
 }
 
-/** Keys of the viewer: ← → pages, + − 0 zoom, Esc closes. */
-function useViewerKeys(actions: Record<string, () => void>) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const run = actions[e.key];
-      if (!run) return;
-      e.preventDefault();
-      run();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [actions]);
-}
-
 /** A printed page full-window: zoom with buttons, Ctrl+wheel or keys, drag to pan, page through. */
 export function SheetViewer({ pages, index, cards, base, cropMarks, onIndex, onClose }: Props) {
   const { t } = useI18n();
@@ -43,7 +30,7 @@ export function SheetViewer({ pages, index, cards, base, cropMarks, onIndex, onC
     const next = index + step;
     if (next >= 0 && next < pages.length) onIndex(next);
   };
-  useViewerKeys({
+  useWindowKeys({
     ArrowLeft: () => go(-1),
     ArrowRight: () => go(1),
     "+": zoomIn,

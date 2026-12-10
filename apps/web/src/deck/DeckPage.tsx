@@ -1,4 +1,11 @@
-import { useCallback, useMemo, useRef, useState, type CSSProperties } from "react";
+import {
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+} from "react";
 import { Link, useParams } from "react-router";
 import { cardBack, type Deck, type DeckCard, type Project } from "@ttb/core";
 import { useRenderContext } from "../editor/useRenderContext";
@@ -8,6 +15,7 @@ import { useOpenProject } from "../state/useOpenProject";
 import { Slot } from "../workbench/slots";
 import { arrangeDeck, type DeckTile } from "./arrangeDeck";
 import { CardInspector } from "./CardInspector";
+import { CardViewer } from "./CardViewer";
 import { CardTile } from "./CardTile";
 import { useCardCaptions } from "./useCardCaptions";
 import { clampSize, CARD_SIZE, useDeckViewPrefs } from "./deckViewPrefs";
@@ -45,6 +53,14 @@ function DeckView({ project, deck }: { project: Project; deck: Deck }) {
   const tiles = groups.flatMap((g) => g.tiles);
   const tabStop = tiles.find((x) => isChosen(x.card)) ?? tiles[0];
   const copiesOf = (card: DeckCard) => cards.filter((c) => c.row.id === card.row.id).length;
+  const viewer = useCardViewer(tiles, select);
+  const onGridKey = (e: KeyboardEvent<HTMLElement>) => {
+    const tile = (e.target as HTMLElement).closest<HTMLElement>('[role="option"]');
+    if ((e.key === "Enter" || e.key === " ") && tile) {
+      e.preventDefault();
+      viewer.open(Number(tile.dataset.index));
+    } else onKeyDown(e);
+  };
 
   return (
     <div className="deck-view">
@@ -73,7 +89,7 @@ function DeckView({ project, deck }: { project: Project; deck: Deck }) {
           grouped={prefs.groupBy !== null}
           side={prefs.side}
           label={deck.name}
-          onKeyDown={onKeyDown}
+          onKeyDown={onGridKey}
           tile={({ card, copies }) => (
             <CardTile
               key={`${card.row.id}:${card.copy}`}
@@ -85,12 +101,27 @@ function DeckView({ project, deck }: { project: Project; deck: Deck }) {
               selected={isChosen(card)}
               tabStop={tabStop?.card === card}
               onSelect={select}
+              onOpen={viewer.open}
               side={prefs.side}
               back={backs.get(card.component)}
             />
           )}
         />
       </div>
+      {viewer.at !== undefined && (
+        <CardViewer
+          cards={viewer.cards}
+          at={viewer.at}
+          table={table}
+          req={req}
+          base={base}
+          scope={scope}
+          backOf={(card) => backs.get(card.component)}
+          captionOf={captionOf}
+          onAt={viewer.setAt}
+          onClose={viewer.close}
+        />
+      )}
       <Slot name="properties">
         {chosen && table && (
           <CardInspector
@@ -106,18 +137,34 @@ function DeckView({ project, deck }: { project: Project; deck: Deck }) {
         <DeckSettings key={String(!chosen)} project={project} deck={deck} collapsed={!!chosen} />
       </Slot>
       <Slot name="status">
-        <div className="statusbar">
-          <span>
-            {chosen
-              ? t("deck.selected", {
-                  name: captionOf(chosen),
-                  index: chosen.index,
-                  total: cards.length,
-                })
-              : deck.name}
-          </span>
-        </div>
+        <DeckStatus
+          deck={deck}
+          caption={chosen && captionOf(chosen)}
+          index={chosen?.index}
+          total={cards.length}
+        />
       </Slot>
+    </div>
+  );
+}
+
+interface StatusProps {
+  deck: Deck;
+  caption: string | undefined;
+  index: number | undefined;
+  total: number;
+}
+
+/** Status bar of the deck tab: the selected card and its place, else the deck's name. */
+function DeckStatus({ deck, caption, index, total }: StatusProps) {
+  const { t } = useI18n();
+  return (
+    <div className="statusbar">
+      <span>
+        {caption === undefined || index === undefined
+          ? deck.name
+          : t("deck.selected", { name: caption, index, total })}
+      </span>
     </div>
   );
 }
@@ -128,6 +175,32 @@ function countText(t: I18n["t"], total: number, rows: number, tiles: DeckTile[])
   return shown === total
     ? t("deck.count", { cards: total, rows })
     : t("deck.countFound", { shown, cards: total });
+}
+
+/**
+ * The large card view over the deck tab: opens at a card, pages through the
+ * cards in view order, and on closing selects and focuses the last one shown.
+ */
+function useCardViewer(tiles: DeckTile[], select: (index: number) => void) {
+  const cards = useMemo(() => tiles.map((tile) => tile.card), [tiles]);
+  const [at, setAt] = useState<number>();
+  const open = useCallback(
+    (index: number) => {
+      const i = cards.findIndex((c) => c.index === index);
+      if (i >= 0) setAt(i);
+    },
+    [cards],
+  );
+  const close = useCallback(() => {
+    const last = at === undefined ? undefined : cards[at];
+    setAt(undefined);
+    if (!last) return;
+    select(last.index);
+    requestAnimationFrame(() =>
+      document.querySelector<HTMLElement>(`.deck-card[data-index="${last.index}"]`)?.focus(),
+    );
+  }, [at, cards, select]);
+  return { cards, at, setAt, open, close };
 }
 
 /** Ref for the scroller whose Ctrl + wheel steps the card size. */

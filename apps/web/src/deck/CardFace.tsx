@@ -15,15 +15,21 @@ export interface FaceProps {
   scope: DeckScope;
 }
 
-/** One side of one deck card (its face unless `drawn` says otherwise), filled from its row. */
-export function CardFace({ card, base, scope, drawn }: FaceProps & { drawn?: DrawnSide }) {
+/** One side of one deck card (its face unless `drawn` says otherwise), filled from its row; trimmed unless `bleed`. */
+export function CardFace({
+  card,
+  base,
+  scope,
+  drawn,
+  bleed = false,
+}: FaceProps & { drawn?: DrawnSide; bleed?: boolean }) {
   const svg = useMemo(() => {
     const { component, side } = drawn ?? { component: card.component, side: "face" };
     const ctx = cardContext(
-      { ...base, idPrefix: `${base.idPrefix}k${card.index}${side[0]}_` },
+      { ...base, idPrefix: `${base.idPrefix}k${card.index}${component.id}${side[0]}_` },
       { ...scope, row: card.row, index: card.index, copy: card.copy },
     );
-    return renderComponentSvg(component, side, ctx, { bleed: false });
-  }, [card, base, scope, drawn]);
+    return renderComponentSvg(component, side, ctx, { bleed });
+  }, [card, base, scope, drawn, bleed]);
   return toReact(svg);
 }

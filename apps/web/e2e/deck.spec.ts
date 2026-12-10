@@ -7,7 +7,7 @@ test("a deck opens from the project tree and shows its cards", async ({ page }) 
   await tree.getByText("Deck", { exact: true }).first().click();
   await expect(page).toHaveURL(/\/d\/d_/);
   await expect(page.getByText(/\d+ карт из \d+ строк/)).toBeVisible();
-  await expect(page.locator(".deck-face svg").first()).toBeVisible();
+  await expect(page.locator(".deck-face > svg").first()).toBeVisible();
   await expect(page.getByRole("combobox", { name: /^Шаблон/ })).toBeVisible();
 });
 
@@ -58,4 +58,30 @@ test("a selected deck card shows its row, and arrows move the selection", async 
   await page.keyboard.press("ArrowRight");
   await expect(cards.getByRole("option").nth(1)).toHaveAttribute("aria-selected", "true");
   await expect(page).toHaveURL(/card=3/);
+});
+
+test("a deck card opens large and turns over when dragged", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Открыть демо/ }).click();
+  await page
+    .getByRole("tree", { name: "Проект" })
+    .getByText("Deck", { exact: true })
+    .first()
+    .click();
+  const first = page.getByRole("listbox", { name: "Deck" }).getByRole("option").first();
+  await first.click();
+  await page.keyboard.press("Enter");
+  const viewer = page.getByRole("dialog");
+  await expect(viewer.locator(".cv-front > svg")).toBeVisible();
+  const box = (await viewer.locator(".cv-card").boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 150, box.y + box.height / 2, { steps: 5 });
+  await page.mouse.up();
+  await expect(viewer.getByRole("button", { name: "Рубашка" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.keyboard.press("Escape");
+  await expect(viewer).toBeHidden();
 });

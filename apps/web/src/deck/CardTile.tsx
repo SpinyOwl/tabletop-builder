@@ -1,5 +1,7 @@
 import { useEffect } from "react";
+import { Maximize2 } from "lucide-react";
 import { useI18n } from "../i18n/useI18n";
+import { Icon } from "../ui/Icon";
 import { CardFace, type DrawnSide, type FaceProps } from "./CardFace";
 import type { DeckSide } from "./deckViewPrefs";
 import { useInView } from "./useInView";
@@ -14,6 +16,7 @@ interface Props extends FaceProps {
   /** Takes Tab focus: the selected tile, else the first one. */
   tabStop: boolean;
   onSelect(index: number): void;
+  onOpen(index: number): void;
   side: DeckSide;
   /** What the card's back shows; none = the deck has no back. */
   back: DrawnSide | undefined;
@@ -33,6 +36,26 @@ function NoBack({ aspect }: { aspect: string }) {
     <div className="deck-noback" style={{ aspectRatio: aspect }} title={t("deck.noBackHint")}>
       {t("deck.noBackShort")}
     </div>
+  );
+}
+
+/** Corner button that opens the card large; faint until the tile is hovered. */
+function OpenButton({ onOpen }: { onOpen(): void }) {
+  const { t } = useI18n();
+  return (
+    <button
+      type="button"
+      className="deck-open"
+      tabIndex={-1}
+      aria-label={t("deck.openLarge")}
+      title={t("deck.openLargeHint")}
+      onClick={(e) => {
+        e.stopPropagation();
+        onOpen();
+      }}
+    >
+      <Icon of={Maximize2} size={14} />
+    </button>
   );
 }
 
@@ -71,6 +94,7 @@ export function CardTile(props: Props) {
               <NoBack key={`none${i}`} aspect={aspect} />
             ),
           )}
+        <OpenButton onOpen={() => props.onOpen(card.index)} />
       </div>
       <span className="deck-caption" title={caption}>
         <span className="deck-name">{caption}</span>
