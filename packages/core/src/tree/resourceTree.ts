@@ -2,7 +2,16 @@ import { RESOURCE_CATEGORIES, type Project, type ResourceCategory } from "../mod
 import { resourceEntry } from "./resourceActions";
 
 export type ResourceKind =
-  "deck" | "component" | "table" | "variable" | "icon" | "keyword" | "asset" | "printProfile";
+  | "deck"
+  | "component"
+  | "markup"
+  | "stylesheet"
+  | "table"
+  | "variable"
+  | "icon"
+  | "keyword"
+  | "asset"
+  | "printProfile";
 
 /** What a tree row points at. Variables, icons and keywords use their name as id. */
 export interface ResourceRef {
@@ -60,6 +69,10 @@ function categoryItems(project: Project, category: ResourceCategory): TreeNode[]
       return project.decks.map((d) => deckNode(project, d));
     case "components":
       return componentNodes(project);
+    case "markups":
+      return project.markups.map((m) => leaf("markup", m.id, m.name));
+    case "stylesheets":
+      return project.stylesheets.map((s) => leaf("stylesheet", s.id, s.name));
     case "tables":
       return project.tables.map((t) => leaf("table", t.id, t.name));
     case "variables":

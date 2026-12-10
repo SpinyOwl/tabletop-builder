@@ -11,6 +11,8 @@ export const CURRENT_SCHEMA_VERSION = 3;
 export const RESOURCE_CATEGORIES = [
   "decks",
   "components",
+  "markups",
+  "stylesheets",
   "tables",
   "variables",
   "icons",
