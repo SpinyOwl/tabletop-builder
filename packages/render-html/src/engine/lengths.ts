@@ -4,7 +4,7 @@
  * edges within 0.26 / factor mm. Absolute lengths are multiplied in the CSS
  * and in style attributes; em, rem and % follow from the scaled root font.
  */
-const ABSOLUTE_LENGTH = /(-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?)(px|mm|cm|in|pt|pc|q)\b/gi;
+const ABSOLUTE_LENGTH = /(?<![\d.])(-?(?:\d+(?:\.\d*)?|\.\d+)(?:e-?\d+)?)(px|mm|cm|in|pt|pc|q)\b/gi;
 const STYLE_ATTR = /(\sstyle=")([^"]*)(")/g;
 
 /** Default root font size of browsers, scaled with the drawing. */

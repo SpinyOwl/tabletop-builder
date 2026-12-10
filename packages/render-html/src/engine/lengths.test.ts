@@ -15,6 +15,13 @@ describe("scaled lengths", () => {
     );
   });
 
+  it("stays linear on long digit runs", () => {
+    const digits = "9".repeat(100_000);
+    const started = performance.now();
+    expect(scaleLengths(`${digits}x`, 4)).toBe(`${digits}x`);
+    expect(performance.now() - started).toBeLessThan(500);
+  });
+
   it("scales the root font", () => {
     expect(rootFontCss(4)).toBe(".ttb-root{font-size:64px}");
   });
