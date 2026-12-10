@@ -3,7 +3,7 @@ import { defineMessages } from "../locale";
 export const shellMessages = defineMessages(
   {
     "app.title": "Tabletop Builder",
-    "app.offlineReady": "Приложение сохранено: теперь работает и без интернета.",
+    "app.offlineReady": "Приложение готово к работе без интернета.",
     "app.updateReady": "Есть новая версия приложения.",
     "app.update": "Обновить",
     "app.later": "Позже",
@@ -35,7 +35,7 @@ export const shellMessages = defineMessages(
   },
   {
     "app.title": "Tabletop Builder",
-    "app.offlineReady": "The app is saved: it now works without internet too.",
+    "app.offlineReady": "The app is ready to work offline.",
     "app.updateReady": "A new version of the app is available.",
     "app.update": "Reload",
     "app.later": "Later",
