@@ -1,4 +1,5 @@
 import { webCrypto } from "../crypto";
+import { addHtmlSamples } from "../presets/htmlSamples";
 import { CARD_SIZES, PAPER_SIZES } from "../presets/sizes";
 import type { Component, ComponentKind } from "./component";
 import type { Deck, Table } from "./data";
@@ -71,7 +72,7 @@ export function createPrintProfile(init: Partial<PrintProfile> = {}): PrintProfi
   return PrintProfileSchema.parse({ id: newId("pp"), name: "A4", paper: PAPER_SIZES[0], ...init });
 }
 
-export type ProjectPreset = "blank" | "deck" | "character" | "board";
+export type ProjectPreset = "blank" | "deck" | "character" | "board" | "html";
 
 export function createProject(name: string, preset: ProjectPreset = "blank"): Project {
   const now = nowIso();
@@ -93,6 +94,8 @@ export function createProject(name: string, preset: ProjectPreset = "blank"): Pr
     fonts: [],
     fallbackFonts: {},
     printProfiles: [createPrintProfile()],
+    markups: [],
+    stylesheets: [],
     folders: [],
   };
   if (preset === "deck") addStarterDeck(project);
@@ -100,6 +103,7 @@ export function createProject(name: string, preset: ProjectPreset = "blank"): Pr
     project.components.push(createComponent("character", { name: "Character" }));
   }
   if (preset === "board") project.components.push(createComponent("board", { name: "Board" }));
+  if (preset === "html") addHtmlSamples(project);
   return project;
 }
 

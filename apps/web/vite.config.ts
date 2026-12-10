@@ -4,8 +4,9 @@ import { VitePWA } from "vite-plugin-pwa";
 
 /**
  * Offline: the service worker precaches the app, its lazy chunks and the export fonts
- * (.woff), and caches UI font subsets (.woff2) on first use. The page asks before it
- * switches to a new version (registerType "prompt", see app/UpdatePrompt.tsx).
+ * (.woff), and caches UI font subsets (.woff2) and the HTML engine (.wasm, over the
+ * precache size limit) on first use. The page asks before it switches to a new
+ * version (registerType "prompt", see app/UpdatePrompt.tsx).
  */
 const pwa = VitePWA({
   registerType: "prompt",
@@ -31,6 +32,11 @@ const pwa = VitePWA({
         handler: "CacheFirst",
         options: { cacheName: "ui-fonts", expiration: { maxEntries: 200 } },
       },
+      {
+        urlPattern: ({ url }) => url.pathname.endsWith(".wasm"),
+        handler: "CacheFirst",
+        options: { cacheName: "wasm", expiration: { maxEntries: 4 } },
+      },
     ],
   },
 });
@@ -45,7 +51,19 @@ export default defineProject({
   },
   server: { port: 5173, strictPort: true },
   preview: { port: 4173, strictPort: true },
-  build: { target: "es2022", sourcemap: true },
+  build: {
+    target: "es2022",
+    sourcemap: true,
+    // Monaco goes in chunks of its own so the bundle check can budget it apart.
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          includeDependenciesRecursively: false,
+          groups: [{ name: "monaco", test: /node_modules[\\/].pnpm[\\/]monaco-editor/ }],
+        },
+      },
+    },
+  },
   test: {
     name: "web",
     environment: "jsdom",

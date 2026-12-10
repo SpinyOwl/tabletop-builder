@@ -8,6 +8,8 @@ const FALLBACK: FontQuery = { family: "Noto Sans", weight: 400, italic: false };
 
 export interface LoadedFonts {
   library: FontLibrary;
+  /** The files in the library, for the HTML engine. */
+  files: FontFile[];
   /** Families with no font file: their text stays text and may print differently. */
   missing: string[];
 }
@@ -47,7 +49,7 @@ export async function loadFontLibrary(
     ...uploaded.map((f) => loadUploaded(f, assets)),
   ]);
   const library = new FontLibrary(FALLBACK.family);
-  for (const file of files) if (file) library.add(file);
+  const loaded = files.filter((file): file is FontFile => !!file && library.add(file));
   const missing = [...new Set(queries.map((q) => q.family))].filter((f) => !library.has(f));
-  return { library, missing };
+  return { library, files: loaded, missing };
 }

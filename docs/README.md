@@ -8,6 +8,7 @@ Docs that live with the code: they change in the same pull request as the code t
 | [data-model.md](data-model.md)           | Project schema: entities, variables, content languages, migrations.   |
 | [file-format.md](file-format.md)         | The `.ttb` file today and the planned file-based project folder.      |
 | [development.md](development.md)         | Setup, everyday tasks, how to change the schema or add a feature.     |
+| [html-templates.md](html-templates.md)   | Writing card templates in HTML/CSS: bindings, limits, security.       |
 | [deployment.md](deployment.md)           | Cloudflare Pages deploy and its one-time setup.                       |
 | [adr/](adr/README.md)                    | Architecture decision records: why things are the way they are.       |
 | [../CONTRIBUTING.md](../CONTRIBUTING.md) | Code rules, pull request size limit, checks, git conventions.         |
