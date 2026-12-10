@@ -13,6 +13,7 @@ import {
   type Handle,
   type Pt,
 } from "./geometry";
+import { dragPaint, isMapTool, startPaint } from "./paint";
 import { snapMove, snapResize, snapTargets, type AxisTargets, type SnapGuide } from "./snapGuides";
 
 /** Smart-snap state of a move or resize: what it can line up with and what it did. */
@@ -32,7 +33,8 @@ export type Drag =
   | ({ kind: "resize"; id: string; handle: Handle; box: Box; origin: Pt; offset: Pt } & SnapState)
   | { kind: "create"; tool: Tool; start: Pt; current: Pt }
   | { kind: "marquee"; start: Pt; current: Pt; additive: boolean }
-  | { kind: "pan"; startScreen: Pt; pan: Pt };
+  | { kind: "pan"; startScreen: Pt; pan: Pt }
+  | { kind: "paint"; gridId: string; last: string };
 
 /** Everything the pointer gestures read or change. */
 export interface PointerContext {
@@ -87,7 +89,7 @@ function pickTarget(root: GroupNode, chain: string[], deep: boolean): string | u
   return deep ? inRoot[0] : inRoot[inRoot.length - 1];
 }
 
-function withRoot(ctx: PointerContext, d: Project): GroupNode {
+export function withRoot(ctx: PointerContext, d: Project): GroupNode {
   return sideRoot(getComponent(d, ctx.componentId)!, ctx.editor.side)!;
 }
 
@@ -165,6 +167,7 @@ export function pointerDown(ctx: PointerContext, e: PointerInput): void {
   if (handle && ctx.editor.selection.length === 1) startResize(ctx, handle as Handle, e.p);
   else if (handle) return;
   else if (tool === "image") ctx.onPlaceImage(e.p);
+  else if (isMapTool(tool)) startPaint(ctx, e);
   else if (tool !== "select") ctx.setDrag({ kind: "create", tool, start: e.p, current: e.p });
   else startSelect(ctx, e);
 }
@@ -244,6 +247,9 @@ export function pointerMove(ctx: PointerContext, e: PointerInput): void {
     case "resize":
       dragResize(ctx, drag, e);
       break;
+    case "paint":
+      dragPaint(ctx, drag, e);
+      break;
     case "create":
     case "marquee":
       ctx.setDrag({ ...drag, current: e.p });
@@ -284,7 +290,7 @@ function finishMarquee(ctx: PointerContext, drag: Extract<Drag, { kind: "marquee
 
 export function pointerUp(ctx: PointerContext): void {
   const { drag } = ctx;
-  if (drag?.kind === "move" || drag?.kind === "resize") ctx.commit();
+  if (drag?.kind === "move" || drag?.kind === "resize" || drag?.kind === "paint") ctx.commit();
   if (drag?.kind === "create") finishCreate(ctx, drag);
   if (drag?.kind === "marquee") finishMarquee(ctx, drag);
   ctx.setDrag(null);

@@ -1,4 +1,4 @@
-import { Hand, MousePointer2, type LucideIcon } from "lucide-react";
+import { Eraser, Hand, MousePointer2, Paintbrush, type LucideIcon } from "lucide-react";
 import type { Tool } from "./editorStore";
 import { NODE_ICONS } from "./nodeIcons";
 
@@ -22,4 +22,10 @@ export const TOOL_GROUPS: ToolDef[][] = [
   ],
 ];
 
-export const TOOLS: ToolDef[] = TOOL_GROUPS.flat();
+/** Map tools, shown while the component has a grid: paint terrain, remove cells. */
+export const MAP_TOOLS: ToolDef[] = [
+  { tool: "brush", icon: Paintbrush, key: "b" },
+  { tool: "cellEraser", icon: Eraser, key: "x" },
+];
+
+export const TOOLS: ToolDef[] = [...TOOL_GROUPS.flat(), ...MAP_TOOLS];

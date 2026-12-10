@@ -1,6 +1,7 @@
 import { create } from "zustand";
 
-export type Tool = "select" | "rect" | "ellipse" | "text" | "image" | "hand";
+export type Tool =
+  "select" | "rect" | "ellipse" | "text" | "image" | "hand" | "brush" | "cellEraser";
 export type Side = "face" | "back";
 /** Which sides the canvas shows; in "both" the edited one is `side`. */
 export type SideView = Side | "both";
@@ -16,7 +17,7 @@ export interface EditorState {
   pan: { x: number; y: number };
   snap: number;
   showGuides: boolean;
-  /** Terrain id the map brush paints with, or "off" to remove cells. */
+  /** Terrain id the map brush paints with, "off" to remove cells, "" for the first terrain. */
   brush: string;
   select(ids: string[]): void;
   toggle(id: string): void;
@@ -42,7 +43,7 @@ const initial = {
   pan: { x: 0, y: 0 },
   snap: 0.5,
   showGuides: true,
-  brush: "off",
+  brush: "",
 };
 
 /** UI state of the editor; never saved into the document. */

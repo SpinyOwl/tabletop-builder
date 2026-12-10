@@ -9,6 +9,7 @@ import { Slot } from "../workbench/slots";
 import { Canvas } from "./Canvas";
 import { addNodes, getComponent } from "./commands";
 import { useEditor } from "./editorStore";
+import { hasGrid } from "./grid/brush";
 import { InsertMenu } from "./InsertMenu";
 import { Inspector } from "./Inspector";
 import { LayersPanel } from "./LayersPanel";
@@ -94,7 +95,7 @@ function Editor({ componentId }: { componentId: string }) {
       </Slot>
       <section className="stage">
         <div className="etool">
-          <ToolPalette onPlaceImage={() => void placeImage()} />
+          <ToolPalette onPlaceImage={() => void placeImage()} mapTools={hasGrid(component)} />
           <InsertMenu onInsert={insert} />
           <span className="grow" />
           <PreviewRowChip project={project} preview={preview} />

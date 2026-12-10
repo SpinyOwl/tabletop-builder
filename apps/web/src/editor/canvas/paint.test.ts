@@ -1,0 +1,73 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { createNode, createProject, type GridNode, type Project } from "@ttb/core";
+import { produce } from "immer";
+import { sideRoot } from "../commands";
+import { useEditor } from "../editorStore";
+import { pointerDown, pointerMove, pointerUp, type Drag, type PointerContext } from "./pointer";
+
+function setup() {
+  let project: Project = createProject("Map", "deck");
+  project.terrains = [{ id: "forest", name: "Forest", fill: "#86b06f" }];
+  const grid = createNode({ type: "grid", kind: "square", cols: 3, rows: 3, cell: 10 });
+  sideRoot(project.components[0]!, "face")!.children = [grid];
+  const component = project.components[0]!;
+  let drag: Drag | null = null;
+  const commit = vi.fn();
+  const ctx = (): PointerContext => ({
+    root: sideRoot(project.components[0]!, "face")!,
+    component,
+    componentId: component.id,
+    editor: useEditor.getState(),
+    spaceHeld: false,
+    drag,
+    setDrag: (d) => (drag = d),
+    update: (recipe) => (project = produce(project, recipe)),
+    begin: vi.fn(),
+    commit,
+    onPlaceImage: vi.fn(),
+  });
+  const cells = () => (sideRoot(project.components[0]!, "face")!.children[0] as GridNode).cells;
+  return { ctx, cells, commit };
+}
+
+const at = (x: number, y: number, keys: { shiftKey?: boolean; altKey?: boolean } = {}) => ({
+  p: { x, y },
+  clientX: 0,
+  clientY: 0,
+  button: 0,
+  detail: 1,
+  shiftKey: false,
+  altKey: false,
+  target: null,
+  ...keys,
+});
+
+beforeEach(() => useEditor.getState().reset());
+
+describe("map brush gestures", () => {
+  it("paints every cell a stroke crosses with the first terrain by default", () => {
+    const { ctx, cells, commit } = setup();
+    useEditor.getState().setTool("brush");
+    pointerDown(ctx(), at(5, 5));
+    pointerMove(ctx(), at(15, 5));
+    pointerMove(ctx(), at(15, 15));
+    pointerUp(ctx());
+    expect(Object.keys(cells()).sort()).toEqual(["0,0", "1,0", "1,1"]);
+    expect(cells()["1,1"]).toEqual({ terrain: "forest" });
+    expect(commit).toHaveBeenCalledOnce();
+  });
+
+  it("fills an area with Shift, picks with Alt and erases cells", () => {
+    const { ctx, cells } = setup();
+    useEditor.getState().setTool("cellEraser");
+    pointerDown(ctx(), at(25, 25));
+    pointerUp(ctx());
+    expect(cells()["2,2"]).toEqual({ off: true });
+    useEditor.getState().setTool("brush");
+    pointerDown(ctx(), at(5, 5, { shiftKey: true }));
+    expect(Object.keys(cells())).toHaveLength(9);
+    expect(cells()["2,2"]).toEqual({ off: true });
+    pointerDown(ctx(), at(25, 25, { altKey: true }));
+    expect(useEditor.getState().brush).toBe("off");
+  });
+});
