@@ -55,7 +55,7 @@ describe("moving parts rendering", () => {
 
   it("turns and shifts parts in the assembled mode, around the pivot in the part's parent", () => {
     const out = svg({ kind: "assembled", values: { j1: 2, j2: 1 } });
-    expect(out).toContain('transform="rotate(60 25 110) translate(5 90)"');
+    expect(out).toContain('transform="rotate(-60 25 110) translate(5 90)"');
     expect(out).toContain('transform="translate(-7 0) translate(50 100)"');
   });
 
