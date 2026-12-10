@@ -52,5 +52,7 @@ test("an HTML card is edited as code and prints to a vector PDF", async ({ page 
   // Text drawn by Takumi arrives as glyph outlines: many Bézier curves.
   expect(curveCount(pdf)).toBeGreaterThan(100);
   // The <script> typed above is reported after the export too.
-  await expect(page.getByRole("status")).toContainText("Проблем в HTML-блоках: 1");
+  await expect(page.getByRole("status").filter({ hasText: "HTML-карта.pdf" })).toContainText(
+    "Проблем в HTML-блоках: 1",
+  );
 });
