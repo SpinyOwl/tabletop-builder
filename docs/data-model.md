@@ -54,7 +54,7 @@ The `expr` binding and the "advanced" deck filter use [filtrex](https://github.c
 
 ## Moving parts
 
-A part (`Component.parts`) is a set of face nodes printed on its own; a joint (`Component.joints`) moves one part. Values count in steps (`stepSize`, `maxValue`): a rotate joint splits its stops or a full turn, a slide joint its travel; without steps they count in degrees or mm, and a dial without stops wraps (`clampValue`). `jointPose` gives the part's rotation or shift, `valueFromDrag` the value after a pointer drag, `startValue` the start from a number or a `{{field}}` template, `fastenerHole` the pivot hole (brad 3 mm, grommet 5 mm, none). `mechanicsIssues` lists missing part nodes, parts without joints, pivots outside their part and windows (`subtract` masks) over no part. Code: `packages/core/src/mechanics`, [ADR 0013](adr/0013-moving-parts.md).
+A part (`Component.parts`) is a set of face nodes printed on its own; a joint (`Component.joints`) moves one part. Values count in steps (`stepSize`, `maxValue`): a rotate joint splits its stops or a full turn, a slide joint its travel; without steps they count in degrees or mm, and a dial without stops wraps (`clampValue`); a dial turns counter-clockwise as its value grows, so clockwise ring numbers show in order under a fixed window. `jointPose` gives the part's rotation or shift, `valueFromDrag` the value after a pointer drag, `startValue` the start from a number or a `{{field}}` template, `fastenerHole` the pivot hole (brad 3 mm, grommet 5 mm, none). `mechanicsIssues` lists missing part nodes, parts without joints, pivots outside their part and windows (`subtract` masks) over no part. Code: `packages/core/src/mechanics`, [ADR 0013](adr/0013-moving-parts.md).
 
 ## Versions and migrations
 
