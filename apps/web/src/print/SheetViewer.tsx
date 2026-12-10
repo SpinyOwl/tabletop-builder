@@ -6,6 +6,7 @@ import { useI18n } from "../i18n/useI18n";
 import { Icon } from "../ui/Icon";
 import { useWindowKeys } from "../ui/useWindowKeys";
 import { PageArt } from "./PageArt";
+import { pageLabel } from "./pageText";
 import { usePan } from "./usePan";
 import { useZoom } from "./useZoom";
 
@@ -15,12 +16,14 @@ interface Props {
   cards: readonly ExportCard[];
   base: RenderContext;
   cropMarks: boolean;
+  cutLines: boolean;
   onIndex(index: number): void;
   onClose(): void;
 }
 
 /** A printed page full-window: zoom with buttons, Ctrl+wheel or keys, drag to pan, page through. */
-export function SheetViewer({ pages, index, cards, base, cropMarks, onIndex, onClose }: Props) {
+export function SheetViewer(props: Props) {
+  const { pages, index, cards, base, cropMarks, cutLines, onIndex, onClose } = props;
   const { t } = useI18n();
   const { zoom, zoomIn, zoomOut, fit, canZoomIn, canZoomOut } = useZoom();
   const pan = usePan();
@@ -44,7 +47,7 @@ export function SheetViewer({ pages, index, cards, base, cropMarks, onIndex, onC
     e.preventDefault();
     (e.deltaY < 0 ? zoomIn : zoomOut)();
   };
-  const side = t(page.side === "front" ? "print.pageFront" : "print.pageBack", { n: index + 1 });
+  const side = pageLabel(t, page, index);
 
   return (
     <div className="viewer" role="dialog" aria-modal="true" aria-label={side}>
@@ -115,7 +118,14 @@ export function SheetViewer({ pages, index, cards, base, cropMarks, onIndex, onC
             } as CSSProperties
           }
         >
-          <PageArt page={page} index={index} cards={cards} base={base} cropMarks={cropMarks} />
+          <PageArt
+            page={page}
+            index={index}
+            cards={cards}
+            base={base}
+            cropMarks={cropMarks}
+            cutLines={cutLines}
+          />
         </div>
       </div>
     </div>

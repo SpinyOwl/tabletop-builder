@@ -9,6 +9,7 @@ import { OverrideBar } from "./preview/OverrideBar";
 import { useEditor } from "./editorStore";
 import { ComponentInspector } from "./inspector/ComponentInspector";
 import { NodeInspector } from "./inspector/NodeInspector";
+import { PartSection } from "./inspector/PartSection";
 
 interface Props {
   componentId: string;
@@ -45,6 +46,9 @@ export function Inspector({ componentId, edits, cardOnly, shown }: Props) {
         resetLabel={t(cardOnly ? "override.reset" : "variant.reset")}
         inherited={t(cardOnly ? "override.none" : "variant.none")}
       />
+      {side === "face" && !cardOnly && !shown && (
+        <PartSection component={component} selection={selection} />
+      )}
       <NodeInspector root={root} nodes={nodes} set={set} sources={sources} bind={bind} />
     </>
   );

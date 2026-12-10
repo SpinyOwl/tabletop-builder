@@ -1,4 +1,5 @@
 import { webCrypto } from "../crypto";
+import { addHeroDial } from "../presets/heroDial";
 import { addHtmlSamples } from "../presets/htmlSamples";
 import { CARD_SIZES, PAPER_SIZES } from "../presets/sizes";
 import type { Component, ComponentKind } from "./component";
@@ -57,6 +58,7 @@ export function createComponent(
     width: size.width,
     height: size.height,
     radius: kind === "card" ? 3 : 0,
+    shape: { kind: "rect" },
     bleed: 3,
     safe: 3,
     face: createGroup([], "Face"),
@@ -72,7 +74,7 @@ export function createPrintProfile(init: Partial<PrintProfile> = {}): PrintProfi
   return PrintProfileSchema.parse({ id: newId("pp"), name: "A4", paper: PAPER_SIZES[0], ...init });
 }
 
-export type ProjectPreset = "blank" | "deck" | "character" | "board" | "html";
+export type ProjectPreset = "blank" | "deck" | "character" | "board" | "html" | "dial";
 
 export function createProject(name: string, preset: ProjectPreset = "blank"): Project {
   const now = nowIso();
@@ -105,6 +107,7 @@ export function createProject(name: string, preset: ProjectPreset = "blank"): Pr
   }
   if (preset === "board") project.components.push(createComponent("board", { name: "Board" }));
   if (preset === "html") addHtmlSamples(project);
+  if (preset === "dial") addHeroDial(project);
   return project;
 }
 

@@ -52,6 +52,13 @@ describe("tabs", () => {
     expect(tabTitle(project, "t/missing", t)).toBeUndefined();
   });
 
+  it("titles a play tab with the played component", () => {
+    const project = createProject("Heroes", "dial");
+    const card = project.components[0]!;
+    expect(tabTitle(project, `play/${card.id}`, (key) => key)).toBe("play.title · Hero");
+    expect(tabTitle(project, "play/missing", (key) => key)).toBeUndefined();
+  });
+
   it("titles a deck tab with the deck name", () => {
     const project = createProject("Spells", "deck");
     const deck = project.decks[0]!;
