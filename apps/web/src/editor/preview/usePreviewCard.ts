@@ -33,11 +33,12 @@ function decksUsing(project: Project, component: Component, locale: string): Dec
     .filter((entry) => entry.cards.length > 0);
 }
 
+/** The picked deck card; none picked = the bare template with its {{fields}} as written. */
 function pickedEntry(decks: DeckCards[], pick: PreviewPick | undefined) {
-  if (pick === null) return undefined;
-  const entry = pick ? decks.find((d) => d.deck.id === pick.deck) : decks[0];
+  if (!pick) return undefined;
+  const entry = decks.find((d) => d.deck.id === pick.deck);
   if (!entry) return undefined;
-  const at = Math.min(Math.max((pick?.index ?? 1) - 1, 0), entry.cards.length - 1);
+  const at = Math.min(Math.max(pick.index - 1, 0), entry.cards.length - 1);
   return { entry, at };
 }
 

@@ -4,7 +4,7 @@ import { create } from "zustand";
 export type PreviewPick = { deck: string; index: number } | null;
 
 interface PreviewRows {
-  /** By component id; absent = the first card of the first deck that uses it. */
+  /** By component id; absent = the bare template, until a deck card is picked. */
   picks: Record<string, PreviewPick>;
   pick(componentId: string, value: PreviewPick): void;
   /** Edits go to the previewed card's overrides instead of the template. */
