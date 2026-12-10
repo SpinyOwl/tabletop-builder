@@ -1,7 +1,7 @@
 import type { Localized, Scalar } from "../model/common";
 import type { Column, Row, Table } from "../model/data";
 import { columnHeaders, groupCell, groupHeaders, type HeaderGroup } from "../locale/columns";
-import { formatCsv, parseCsv } from "./csv";
+import { csvRecords, formatCsv, type CsvSource } from "./csv";
 
 /** Header of the first CSV column, which holds row ids. */
 export const ROW_ID_HEADER = "#id";
@@ -72,12 +72,12 @@ function bindColumns(columns: Column[], groups: HeaderGroup[]): [Column, HeaderG
  * that match no column are ignored; a row without an id gets `makeId()`.
  */
 export function rowsFromCsv(
-  text: string,
+  source: CsvSource,
   columns: Column[],
   l: Locales,
   makeId: () => string,
 ): Row[] {
-  const [header = [], ...records] = parseCsv(text);
+  const [header = [], ...records] = csvRecords(source);
   const idIndex = header.indexOf(ROW_ID_HEADER);
   const bound = bindColumns(columns, groupHeaders(header));
   return records.map((record) => {

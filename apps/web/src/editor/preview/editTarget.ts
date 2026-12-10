@@ -1,4 +1,4 @@
-import type { NodePatch, Project } from "@ttb/core";
+import { ADDED, DELETED, type NodePatch, type Project } from "@ttb/core";
 
 export type Recipe = (draft: Project) => void;
 
@@ -14,3 +14,15 @@ export interface EditTarget {
   /** Stored differences by node id. */
   overrides: Readonly<Record<string, NodePatch>>;
 }
+
+/** True when the layer exists only in this variant or card, not in the base. */
+export const isAddedHere = (target: EditTarget, id: string) =>
+  target.active && target.overrides[id]?.[ADDED] !== undefined;
+
+/** Base layers removed in this variant or card. */
+export const deletedHere = (target: EditTarget): string[] =>
+  target.active
+    ? Object.entries(target.overrides)
+        .filter(([, patch]) => patch[DELETED] === true)
+        .map(([id]) => id)
+    : [];

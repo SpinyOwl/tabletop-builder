@@ -7,7 +7,8 @@ The web app is a static site (`apps/web/dist`). GitHub Actions builds it and upl
 - Custom domain: `tabletop-builder.spinyowl.com`
 - Pull requests: preview at `https://<branch>.tabletop-builder-24r.pages.dev`, link in the job summary
 - SPA fallback: `apps/web/public/_redirects` (`/* /index.html 200`)
-- Cache headers: `apps/web/public/_headers` (hashed assets are immutable)
+- Cache headers: `apps/web/public/_headers` (hashed assets are immutable, `sw.js` is never cached so a new deploy is found at once)
+- Offline: `vite-plugin-pwa` (config in `apps/web/vite.config.ts`) builds `sw.js` and `manifest.webmanifest`. The service worker precaches the app, every lazy chunk and the export fonts (`.woff`); UI font subsets (`.woff2`) are cached on first use. After a deploy the app shows «Есть новая версия» and switches only when asked (`app/UpdatePrompt.tsx`). It is registered only in production builds on the web, not in Tauri.
 
 ## One-time setup
 

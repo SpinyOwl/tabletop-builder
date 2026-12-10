@@ -1,9 +1,43 @@
 import { defineProject } from "vitest/config";
 import react from "@vitejs/plugin-react";
+import { VitePWA } from "vite-plugin-pwa";
+
+/**
+ * Offline: the service worker precaches the app, its lazy chunks and the export fonts
+ * (.woff), and caches UI font subsets (.woff2) on first use. The page asks before it
+ * switches to a new version (registerType "prompt", see app/UpdatePrompt.tsx).
+ */
+const pwa = VitePWA({
+  registerType: "prompt",
+  injectRegister: false,
+  manifest: {
+    name: "Tabletop Builder",
+    short_name: "Tabletop",
+    description: "Cards, decks, boards and tokens for tabletop games, ready to print.",
+    lang: "ru",
+    start_url: "/",
+    display: "standalone",
+    background_color: "#f4f5f7",
+    theme_color: "#3b5f93",
+    icons: [{ src: "/favicon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }],
+  },
+  workbox: {
+    globPatterns: ["**/*.{js,css,html,svg,woff}"],
+    maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
+    navigateFallback: "/index.html",
+    runtimeCaching: [
+      {
+        urlPattern: ({ url }) => url.pathname.endsWith(".woff2"),
+        handler: "CacheFirst",
+        options: { cacheName: "ui-fonts", expiration: { maxEntries: 200 } },
+      },
+    ],
+  },
+});
 
 // Served from the domain root on Cloudflare Pages and by Tauri on desktop.
 export default defineProject({
-  plugins: [react()],
+  plugins: [react(), pwa],
   base: "/",
   define: {
     __APP_VERSION__: JSON.stringify(process.env.npm_package_version ?? "0.0.0"),

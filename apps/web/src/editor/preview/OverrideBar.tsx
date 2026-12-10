@@ -1,4 +1,5 @@
 import { RotateCcw } from "lucide-react";
+import { ADDED, PLACED } from "@ttb/core";
 import { useI18n } from "../../i18n/useI18n";
 import { Icon } from "../../ui/Icon";
 import type { EditTarget } from "./editTarget";
@@ -17,7 +18,9 @@ interface Props {
 export function OverrideBar({ target, nodeIds, title, resetLabel, inherited }: Props) {
   const { t } = useI18n();
   if (!target.active) return null;
-  const changed = nodeIds.flatMap((id) => Object.keys(target.overrides[id] ?? {}));
+  const label = (key: string) =>
+    key === ADDED ? t("override.added") : key === PLACED ? t("override.moved") : key;
+  const changed = nodeIds.flatMap((id) => Object.keys(target.overrides[id] ?? {}).map(label));
   return (
     <div className="card-override" role="status">
       <strong>{title}</strong>

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { RouterProvider, type createBrowserRouter } from "react-router";
 import type { Platform } from "@ttb/platform";
 import { I18nProvider } from "../i18n/I18nProvider";
@@ -11,6 +11,8 @@ import { createProjectStore } from "../state/projectStore";
 interface Props {
   platform: Platform;
   router: ReturnType<typeof createBrowserRouter>;
+  /** App-wide extras outside the routes, such as the update prompt. */
+  children?: ReactNode;
 }
 
 /** Platform whose saves also reach linked project folders, plus those links. */
@@ -24,7 +26,7 @@ function setUp(platform: Platform) {
   };
 }
 
-export function AppRoot({ platform: base, router }: Props) {
+export function AppRoot({ platform: base, router, children }: Props) {
   const [{ platform, folders, store }] = useState(() => setUp(base));
   return (
     <PlatformContext value={platform}>
@@ -32,6 +34,7 @@ export function AppRoot({ platform: base, router }: Props) {
         <ProjectStoreContext value={store}>
           <I18nProvider>
             <RouterProvider router={router} />
+            {children}
           </I18nProvider>
         </ProjectStoreContext>
       </ProjectFoldersContext>

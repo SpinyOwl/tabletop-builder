@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import type { Column, LocaleRequest, Row, Table } from "@ttb/core";
 import { BodyRow, HeaderCell } from "./GridParts";
@@ -19,11 +19,14 @@ interface Props {
   selected: readonly string[];
   onPickRow(index: number, pick: RowPick): void;
   onColumnMenu(column: Column, anchor: DOMRect): void;
+  /** Row to scroll to and pick once, e.g. from the Translations tab (?row=<id>). */
+  focusRow?: string | null | undefined;
 }
 
 /** The rows of a table as an editable spreadsheet grid; only visible rows are rendered. */
 export function TableGrid(props: Props) {
   const { table, rows, req, locales, label, actions, selected, onPickRow, onColumnMenu } = props;
+  const { focusRow } = props;
   const scroller = useRef<HTMLDivElement>(null);
   // eslint-disable-next-line react-hooks/incompatible-library -- the grid re-renders on scroll by design
   const virtual = useVirtualizer({
@@ -45,6 +48,15 @@ export function TableGrid(props: Props) {
     selected,
     reveal,
   });
+  const focused = useRef<string | null>(null);
+  useEffect(() => {
+    if (!focusRow || focused.current === focusRow) return;
+    const index = rows.findIndex((r) => r.id === focusRow);
+    if (index < 0) return;
+    focused.current = focusRow;
+    virtual.scrollToIndex(index, { align: "center" });
+    onPickRow(index, { range: false, toggle: false });
+  }, [focusRow, rows, virtual, onPickRow]);
   const items = virtual.getVirtualItems();
   const top = items[0]?.start ?? 0;
   const bottom = virtual.getTotalSize() - (items.at(-1)?.end ?? 0);
