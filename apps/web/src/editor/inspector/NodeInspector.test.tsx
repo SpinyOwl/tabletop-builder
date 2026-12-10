@@ -15,9 +15,10 @@ afterEach(() => {
   useEditor.getState().reset();
 });
 
-async function openEditor() {
+async function openEditor(prepare?: (p: Project) => void) {
   const platform = createMemoryPlatform();
   const project = createProject("Spells", "deck");
+  prepare?.(project);
   await platform.projects.save(project);
   renderApp(`/p/${project.id}/c/${project.components[0]!.id}`, platform);
   await screen.findByRole("tree", { name: "Слои" });
@@ -83,6 +84,28 @@ describe("node inspector", () => {
       const node = findNode(await savedFace(), id!);
       expect(node?.type === "text" && node.content.at(-1)).toEqual({ t: "icon", code: "fire" });
       expect(node?.type === "text" && node.onPath).toBeFalsy();
+    });
+  });
+
+  it("links an html block to a markup and gives it CSS variables", async () => {
+    const { savedFace } = await openEditor((p) =>
+      p.markups.push({ id: "mk1", name: "Spell", html: "<b/>", folder: undefined }),
+    );
+    insertFromToolbar("HTML-блок");
+    const [id] = useEditor.getState().selection;
+    expect(screen.getByLabelText("W")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Разметка"), { target: { value: "mk1" } });
+    expect(screen.getByRole("link", { name: "Открыть код" }).getAttribute("href")).toMatch(
+      /\/m\/mk1$/,
+    );
+    fireEvent.change(screen.getByLabelText("Новая CSS-переменная"), {
+      target: { value: "accent" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Добавить переменную" }));
+    await waitFor(async () => {
+      const node = findNode(await savedFace(), id!);
+      expect(node?.type === "html" && node.markup).toBe("mk1");
+      expect(node?.type === "html" && node.vars).toEqual({ "--accent": "" });
     });
   });
 });

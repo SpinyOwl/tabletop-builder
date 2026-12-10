@@ -27,6 +27,8 @@ My game/
 ├── tables/<name>.json        # Table without rows (columns, key, source, trash)
 ├── tables/<name>.csv         # rows
 ├── print-profiles/<name>.json
+├── markup/<name>.html        # one Markup each (HTML template)
+├── styles/<name>.css         # one Stylesheet each
 ├── variables.json            # Project.variables
 ├── icons.json
 ├── keywords.json
@@ -42,6 +44,7 @@ Rules:
 - Each file keeps the resource `id` inside; references between resources use ids, never file names.
 - On reading, resources of one folder come in file-name order. Files the app does not know (`.git`, notes) are ignored.
 - JSON is pretty-printed with two spaces and a final newline.
+- Markups and stylesheets are plain `.html`/`.css` files. Their first line is a comment with the fields other than name and text: `<!-- ttb {"id":"…","folder":"…"} -->` or `/* ttb {"id":"…"} */`. A file without that line (added by hand) is read with a new id.
 - Assets keep their original file names; `assets.json` maps each to its SHA-256 `id`. An asset listed there but absent is reported as `missing`.
 - The assembled document goes through `parseProject`, so migrations and validation work the same as for a single JSON document.
 - Later: open a project folder straight from a git repository.

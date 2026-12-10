@@ -20,4 +20,11 @@ describe("toReact", () => {
       '<svg><text class="t" font-size="4" xml:space="preserve" data-id="n1">Hi</text></svg>',
     );
   });
+
+  it("turns an inline style string into a style object", () => {
+    const tree = { tag: "g", attrs: { style: "mix-blend-mode: multiply; --x: 1;" }, children: [] };
+    expect(renderToStaticMarkup(toReact(tree))).toBe(
+      '<g style="mix-blend-mode:multiply;--x:1"></g>',
+    );
+  });
 });

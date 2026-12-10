@@ -1,14 +1,16 @@
 import type { Node } from "@ttb/core";
 import { useI18n } from "../../i18n/useI18n";
 import { CheckField, NumberField, Section, SelectField, TextField } from "../fields";
+import { isBoxNode } from "../canvas/geometry";
 import { EffectsSection } from "./EffectsSection";
+import { HtmlSection } from "./HtmlSection";
 import { TextSection } from "./TextSection";
 import type { Setter } from "./types";
 
 type NodeOf<T extends Node["type"]> = Extract<Node, { type: T }>;
 
 export function SizeFields({ node, set }: { node: Node; set: Setter }) {
-  if (node.type === "rect" || node.type === "ellipse" || node.type === "image") {
+  if (isBoxNode(node)) {
     return (
       <div className="f-pair">
         <NumberField
@@ -196,6 +198,8 @@ export function TypeSections({ node, set }: { node: Node; set: Setter }) {
       return <GearSection node={node} set={set} />;
     case "grid":
       return <GridSection node={node} set={set} />;
+    case "html":
+      return <HtmlSection node={node} set={set} />;
     default:
       return null;
   }
