@@ -151,6 +151,7 @@
 .tg-menu {
   position: fixed;
   right: auto;
+  overflow-y: auto;
 }
 
 .tg-check {
@@ -548,4 +549,17 @@
 
 .tg select.tg-input {
   background: var(--bg-content);
+}
+
+.tg-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  margin: var(--sp-1);
+  color: var(--fg-muted);
+  font: var(--text-sm);
+}
+
+.tg-options textarea {
+  resize: vertical;
 }

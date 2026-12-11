@@ -8,6 +8,7 @@ import {
   renameColumn,
   restoreRows,
   setCell,
+  setChoiceOptions,
   setColumnType,
   setTranslatable,
   textsLostWhenPlain,
@@ -84,6 +85,7 @@ export function useTableActions(project: Project, table: Table, locale: string):
     column: (column) => ({
       rename: (name) => edit((tb) => renameColumn(tb, column.id, name)),
       setType: (type) => edit((tb) => setColumnType(tb, column.id, type)),
+      setOptions: (options) => edit((tb) => setChoiceOptions(tb, column.id, options)),
       setTranslatable: (on) => {
         const lost = on ? 0 : textsLostWhenPlain(table, column.id, project.defaultLocale);
         const ask = t("table.confirmPlain", { name: column.name, count: lost });

@@ -1,11 +1,11 @@
 import { ArrowDown, ArrowUp, Equal, Filter } from "lucide-react";
-import type { Column, LocaleRequest, Row } from "@ttb/core";
+import { isOffChoice, type Column, type LocaleRequest, type Row } from "@ttb/core";
 import type { PointerEventHandler } from "react";
 import { useI18n } from "../i18n/useI18n";
 import { Icon } from "../ui/Icon";
 import { CellContent } from "./CellContent";
 import { CellInput } from "./CellInput";
-import { cellView } from "./cellText";
+import { cellView, ownValue } from "./cellText";
 import { COLUMN_TYPE_ICONS } from "./columnIcons";
 import { inRange, type CellRange, type Cursor } from "./gridKeys";
 import type { RowPick } from "./useRowSelection";
@@ -144,18 +144,21 @@ export function BodyRow(props: RowProps) {
         const { text, missing } = cellView(row.cells[column.id], column, req);
         const current = cursor?.row === index && cursor.col === col;
         const muted = same.has(column.id);
+        const off = isOffChoice(column, ownValue(row.cells[column.id], req.locale));
         const classes = [
           `tg-${column.type}`,
-          missing && "tg-missing",
+          (missing || off) && "tg-missing",
           muted && "tg-same",
           current && "tg-cur",
           inRange(range, index, col) && "tg-in-range",
         ];
-        const hint = missing
-          ? t("table.missingHint", codes)
-          : muted
-            ? t("table.sameForAllHint", codes)
-            : undefined;
+        const hint = off
+          ? t("table.offChoice", { value: text })
+          : missing
+            ? t("table.missingHint", codes)
+            : muted
+              ? t("table.sameForAllHint", codes)
+              : undefined;
         return (
           <td
             key={column.id}

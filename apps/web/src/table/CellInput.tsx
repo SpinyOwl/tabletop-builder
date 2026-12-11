@@ -59,6 +59,20 @@ export function CellInput({ column, initial, onCommit, onCancel }: Props) {
   };
   const common = { ref: field, className: "tg-input", value: text, onBlur, onKeyDown };
 
+  if (column.type === "choice") {
+    const options = column.options ?? [];
+    const off = text && !options.includes(text) ? [text] : [];
+    return (
+      <select {...common} onChange={(e) => finish("Enter", false, e.target.value)}>
+        <option value="">—</option>
+        {[...off, ...options].map((option) => (
+          <option key={option} value={option}>
+            {option}
+          </option>
+        ))}
+      </select>
+    );
+  }
   if (column.type === "image") {
     return (
       <select {...common} onChange={(e) => finish("Enter", false, e.target.value)}>

@@ -4,12 +4,15 @@ import type { Column } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
 import { Icon } from "../ui/Icon";
 import { useDismiss } from "../ui/useDismiss";
+import { ChoiceOptions } from "./ChoiceOptions";
 import { COLUMN_TYPES } from "./columnIcons";
 
 export interface ColumnActions {
   rename(name: string): void;
   setType(type: Column["type"]): void;
   setTranslatable(on: boolean): void;
+  /** The values a "choice" column offers. */
+  setOptions(options: string[]): void;
   remove(): void;
 }
 
@@ -108,7 +111,12 @@ export function ColumnMenu(props: Props) {
       className="menu tg-menu"
       role="menu"
       aria-label={column.name}
-      style={{ left: anchor.left, top: anchor.bottom + 4 }}
+      // The menu scrolls rather than running past the bottom of the window.
+      style={{
+        left: anchor.left,
+        top: anchor.bottom + 4,
+        maxHeight: window.innerHeight - anchor.bottom - 12,
+      }}
     >
       {viewOnly ? null : renaming ? (
         <RenameField
@@ -151,6 +159,9 @@ export function ColumnMenu(props: Props) {
           <div className="menu-sep" role="separator" />
           {COLUMN_TYPES.map((type) =>
             item(t(`table.type.${type}`), () => actions.setType(type), column.type === type),
+          )}
+          {column.type === "choice" && (
+            <ChoiceOptions options={column.options ?? []} onChange={actions.setOptions} />
           )}
           <div className="menu-sep" role="separator" />
           {item(

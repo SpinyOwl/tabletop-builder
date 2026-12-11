@@ -84,3 +84,27 @@ describe("cell kinds", () => {
     await waitFor(async () => expect((await saved()).rows[1]!.cells[ids[2]!]).toBe("a1"));
   });
 });
+
+describe("list of values", () => {
+  it("turns a column into a list of its values, picks one and marks others", async () => {
+    const { grid, cell, saved } = await openKinds();
+    fireEvent.click(screen.getByRole("button", { name: /^Text/ }));
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "Список значений" }));
+    const text = (await saved()).columns[2]!;
+    await waitFor(async () => expect((await saved()).columns[2]!.type).toBe("choice"));
+    const options = (await saved()).columns[2]!.options!;
+    expect(options.length).toBeGreaterThan(1);
+    fireEvent.click(screen.getByRole("button", { name: /^Text/ }));
+    const field = screen.getByRole("textbox", { name: "Значения, по одному в строке" });
+    fireEvent.change(field, { target: { value: options[0] } });
+    fireEvent.blur(field);
+    await waitFor(async () => expect((await saved()).columns[2]!.options).toEqual([options[0]]));
+    expect(cell(1, 2).classList.contains("tg-missing")).toBe(true);
+    expect(cell(0, 2).classList.contains("tg-missing")).toBe(false);
+    fireEvent.mouseDown(cell(1, 2));
+    fireEvent.keyDown(grid, { key: "F2", code: "F2" });
+    const select = within(cell(1, 2)).getByRole("combobox");
+    fireEvent.change(select, { target: { value: options[0] } });
+    await waitFor(async () => expect((await saved()).rows[1]!.cells[text.id]).toBe(options[0]));
+  });
+});
