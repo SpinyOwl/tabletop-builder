@@ -9,3 +9,4 @@ export * from "./htmlSamples";
 export * from "./mechanics";
 export * from "./heroDial";
 export * from "./presetText";
+export * from "./demo";

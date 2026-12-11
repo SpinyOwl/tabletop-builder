@@ -1,6 +1,7 @@
 import type { Component } from "../model/component";
 import type { Node } from "../model/node";
 import type { Project } from "../model/project";
+import { parseRichText, richTextToMarkup } from "../model/richtext";
 import { walk } from "../model/tree";
 
 /** Language presets write their names and sample data in: the UI language when created. */
@@ -93,6 +94,22 @@ export function localizeProject(project: Project, lang: ContentLang): Project {
   for (const t of project.tables) t.name = localName(t.name, lang);
   return project;
 }
+
+/** Rewrites the markup of every text layer of the component, e.g. to rename the fields it shows. */
+export function rewriteTexts(component: Component, rewrite: (markup: string) => string): void {
+  const sides = component.back ? [component.face, component.back] : [component.face];
+  for (const side of sides)
+    walk(side, (n) => {
+      if (n.type === "text") n.content = parseRichText(rewrite(richTextToMarkup(n.content)));
+    });
+}
+
+/** Points {{From}} at {{To}} for each pair; a layer showing just "From" now shows "To". */
+export const renameFields = (names: Readonly<Record<string, string>>) => (markup: string) =>
+  Object.entries(names).reduce(
+    (m, [from, to]) => (m === from ? to : m.replaceAll(`{{${from}}}`, `{{${to}}}`)),
+    markup,
+  );
 
 /** Sample deck table: column names, three cards and the template's name. */
 export interface StarterText {

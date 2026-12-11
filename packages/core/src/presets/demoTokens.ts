@@ -1,0 +1,62 @@
+import type { Component } from "../model/component";
+import type { Project } from "../model/project";
+import { findComponentPreset } from "./components";
+import type { DemoText } from "./demoText";
+import { localTable } from "./htmlSamples";
+import { type ContentLang, localizeComponent, rewriteTexts } from "./presetText";
+import { addTokenSet } from "./tokenSet";
+
+/** A shield outline 22 × 25 mm, and the ring drawn 2 mm inside it. */
+const SHIELD = {
+  width: 22,
+  height: 25,
+  outline: "M11 0L22 3.75V11.25C22 18.1 17.2 23.1 11 25C4.8 23.1 0 18.1 0 11.25V3.75Z",
+  ring: "M11 2.2L20 5.2V11.3C20 17 16.2 21.2 11 22.9C5.8 21.2 2 17 2 11.3V5.2Z",
+};
+
+/** A token preset under its own name, its {{Name}} label replaced by that name. */
+function namedToken(presetId: string, name: string, lang: ContentLang): Component {
+  const token = localizeComponent(findComponentPreset(presetId)!.build(), lang);
+  rewriteTexts(token, (markup) => (markup === "{{Name}}" ? name : markup));
+  token.name = name;
+  return token;
+}
+
+/** A round token cut along a custom outline: a shield. */
+function shieldToken(name: string, lang: ContentLang): Component {
+  const token = namedToken("token", name, lang);
+  const [dw, dh] = [SHIELD.width - token.width, SHIELD.height - token.height];
+  token.width = SHIELD.width;
+  token.height = SHIELD.height;
+  token.shape = { kind: "path", d: SHIELD.outline };
+  for (const node of token.face.children) {
+    if (node.type === "path") node.d = SHIELD.ring;
+    if (node.type === "rect") Object.assign(node, { w: node.w + dw, h: node.h + dh });
+    if (node.type === "text") node.transform.y = SHIELD.height * 0.3;
+  }
+  return token;
+}
+
+/**
+ * Demo tokens: a hex camp, a shield with a custom outline, a double-sided
+ * warden (wounded on the back) and a set of resource tokens from a table.
+ */
+export function addDemoTokens(project: Project, text: DemoText, lang: ContentLang): void {
+  const { tokens, resources } = text;
+  project.components.push(
+    namedToken("token-hex-30", tokens.camp, lang),
+    shieldToken(tokens.shield, lang),
+    namedToken("token-double", tokens.warden, lang),
+  );
+  const { name, count } = resources.columns;
+  const table = localTable(
+    resources.name,
+    [
+      [name, "text"],
+      [count, "number"],
+    ],
+    resources.rows.map((r) => [...r]),
+  );
+  project.tables.push(table);
+  addTokenSet(project, table.id, resources.name, lang);
+}
