@@ -1,4 +1,4 @@
-import { Hand, Layers, LayoutGrid, Search, TriangleAlert } from "lucide-react";
+import { Hand, Layers, LayoutGrid, Search, TriangleAlert, ZoomIn } from "lucide-react";
 import type { LocaleRequest, Project, Table } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
 import { Icon } from "../ui/Icon";
@@ -16,8 +16,6 @@ interface Props {
   onLocale(code: string): void;
   prefs: DeckViewPrefs;
   onPrefs(patch: Partial<DeckViewPrefs>): void;
-  /** "6 cards from 3 rows" or "2 of 6 cards". */
-  count: string;
   /** «Deal a hand»; left out while the deck has no cards. */
   onDeal: (() => void) | undefined;
 }
@@ -34,7 +32,7 @@ interface ColumnPickProps {
 function ColumnPick({ label, none, table, value, onChange }: ColumnPickProps) {
   return (
     <label className="deck-pick">
-      <span className="muted">{label}</span>
+      <span className="muted tb-label-late">{label}</span>
       <select
         aria-label={label}
         value={value ?? ""}
@@ -70,9 +68,9 @@ function ProblemsToggle({ filter }: { filter: DeckFilter }) {
   );
 }
 
-/** Deck tab tool bar: search, order, groups, language, side, stacks, dealing, card count and size. */
+/** Deck tab tool bar: search, order, groups, language, side, stacks, dealing and card size. */
 export function DeckToolbar(props: Props) {
-  const { project, table, filter, req, onLocale, prefs, onPrefs, count, onDeal } = props;
+  const { project, table, filter, req, onLocale, prefs, onPrefs, onDeal } = props;
   const { t } = useI18n();
   return (
     <div className="etool deck-toolbar" role="toolbar" aria-label={t("deck.tools")}>
@@ -137,12 +135,21 @@ export function DeckToolbar(props: Props) {
           <Icon of={LayoutGrid} />
         </button>
       </div>
-      <button type="button" className="btn small" disabled={!onDeal} onClick={onDeal}>
+      <button
+        type="button"
+        className="btn small"
+        disabled={!onDeal}
+        aria-label={t("deck.dealHand")}
+        title={t("deck.dealHand")}
+        onClick={onDeal}
+      >
         <Icon of={Hand} size={14} />
-        {t("deck.dealHand")}
+        <span className="tb-label">{t("deck.dealHand")}</span>
       </button>
       <span className="grow" />
-      <span className="muted deck-count">{count}</span>
+      <span className="size-icon" title={t("deck.size")} aria-hidden>
+        <Icon of={ZoomIn} size={14} />
+      </span>
       <input
         className="deck-size"
         type="range"

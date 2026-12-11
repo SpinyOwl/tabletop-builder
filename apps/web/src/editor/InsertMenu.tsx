@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import {
   createNode,
   dialPreset,
+  localizeNodes,
   parseRichText,
   sliderPreset,
   windowPreset,
@@ -153,7 +154,7 @@ interface InsertMenuProps {
 
 /** Pop-up list of ready-made nodes; closes after a pick, on Escape or a click outside. */
 export function InsertMenu({ onInsert, compact = false }: InsertMenuProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const close = () => setOpen(false);
@@ -161,7 +162,7 @@ export function InsertMenu({ onInsert, compact = false }: InsertMenuProps) {
   const label = t("editor.insert");
   const onFace = useEditor((s) => s.side === "face");
   const pick = (nodes: Node[], rig?: Rig) => {
-    onInsert(nodes, rig);
+    onInsert(localizeNodes(nodes, locale), rig);
     close();
   };
   return (
@@ -169,18 +170,18 @@ export function InsertMenu({ onInsert, compact = false }: InsertMenuProps) {
       <button
         type="button"
         className={compact ? "icon-btn" : "btn small"}
-        title={compact ? label : undefined}
-        aria-label={compact ? label : undefined}
+        title={label}
+        aria-label={label}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
         <Icon of={Plus} size={14} />
         {!compact && (
-          <>
+          <span className="tb-label">
             {label}
             <Icon of={ChevronDown} size={12} />
-          </>
+          </span>
         )}
       </button>
       {open && (

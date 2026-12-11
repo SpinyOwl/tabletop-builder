@@ -1,4 +1,11 @@
-import { findNode, snap, type Component, type GroupNode, type Project } from "@ttb/core";
+import {
+  findNode,
+  snap,
+  type Component,
+  type ContentLang,
+  type GroupNode,
+  type Project,
+} from "@ttb/core";
 import { getComponent, globalBounds, sideRoot } from "../commands";
 import type { EditorState, Tool } from "../editorStore";
 import {
@@ -58,6 +65,8 @@ export interface PointerContext {
   begin(): void;
   commit(): void;
   onPlaceImage(at: Pt): void;
+  /** Language new layers are named in. */
+  lang?: ContentLang;
 }
 
 export interface PointerInput {
@@ -329,7 +338,7 @@ function finishCreate(ctx: PointerContext, drag: Extract<Drag, { kind: "create" 
   const box = clicked
     ? { x: snap(b.x, step), y: snap(b.y, step), w: DEFAULT_SIZE.w, h }
     : snapBox(b, step);
-  const node = makeNode(drag.tool, box);
+  const node = makeNode(drag.tool, box, ctx.lang);
   if (!node) return;
   ctx.update((d) => {
     const c = getComponent(d, ctx.componentId)!;

@@ -38,7 +38,7 @@ describe("component inspector", () => {
     await waitFor(async () =>
       expect(await saved()).toMatchObject({ width: target.width, height: target.height }),
     );
-    fireEvent.change(screen.getByLabelText("W"), { target: { value: "77" } });
+    fireEvent.change(screen.getByLabelText("Ширина"), { target: { value: "77" } });
     expect((screen.getByLabelText("Формат") as HTMLSelectElement).value).toBe("custom");
   });
 });

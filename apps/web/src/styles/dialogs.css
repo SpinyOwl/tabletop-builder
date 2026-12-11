@@ -233,3 +233,42 @@
   margin: 0;
   padding-left: var(--sp-5);
 }
+
+/* Long dialogs scroll inside the window instead of running off its edge. */
+.dialog {
+  max-height: calc(100vh - 2 * var(--sp-4));
+  overflow: auto;
+}
+
+.dialog.wide {
+  width: min(760px, 100%);
+}
+
+.preset-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.dialog .preset-row {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--sp-2);
+}
+
+.preset-thumb {
+  height: 88px;
+  display: grid;
+  place-items: center;
+  margin-bottom: var(--sp-1);
+  border-radius: var(--r-sm);
+  background: var(--mat);
+}
+
+.preset-thumb svg {
+  width: auto;
+  height: auto;
+  max-width: 85%;
+  max-height: 76px;
+  border-radius: var(--r-xs);
+  box-shadow: var(--shadow-1);
+}

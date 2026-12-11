@@ -62,7 +62,7 @@ test("the HTML samples preset draws its decks with the HTML engine @webkit", asy
   await page.getByRole("button", { name: /HTML-шаблоны/ }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Создать" }).click();
   const tree = page.getByRole("tree", { name: "Проект" });
-  await tree.getByText("Spells", { exact: true }).first().click();
+  await tree.getByText("Заклинания", { exact: true }).first().click();
   await expect(page.getByText("6 карт из 3 строк")).toBeVisible();
   // Glyphs drawn by Takumi arrive as <use> references inside the card faces.
   await expect(page.locator(".deck-card svg use").first()).toBeAttached({ timeout: 15_000 });

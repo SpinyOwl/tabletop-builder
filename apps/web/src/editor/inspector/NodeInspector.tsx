@@ -103,7 +103,7 @@ function StyleSection({ nodes, common, set }: SectionProps) {
         onChange={(v) => set("style.fill", v)}
       />
       <Row label={t("editor.stroke")}>
-        <span className="f-pair">
+        <span className="f-pair wide-first">
           <ColorInput
             label={t("editor.stroke")}
             value={common("style.stroke") as string | undefined}

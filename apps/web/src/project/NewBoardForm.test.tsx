@@ -9,7 +9,7 @@ const renderForm = () => {
   const onCreate = vi.fn();
   render(
     <I18nProvider>
-      <NewBoardForm onCreate={onCreate} />
+      <NewBoardForm onCreate={onCreate} onCancel={vi.fn()} />
     </I18nProvider>,
   );
   return onCreate;
@@ -18,7 +18,7 @@ const renderForm = () => {
 describe("new board form", () => {
   it("creates an 18″ hex map by default and tells how many A4 sheets it takes", () => {
     const onCreate = renderForm();
-    expect(screen.getByText("Печать: 6 л. A4")).toBeTruthy();
+    expect(screen.getByText("Листов A4 для печати: 6")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Создать поле" }));
     expect(onCreate).toHaveBeenCalledWith({
       kind: "hexMap",

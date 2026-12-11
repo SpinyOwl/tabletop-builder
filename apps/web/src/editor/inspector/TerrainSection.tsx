@@ -7,6 +7,7 @@ import { Icon } from "../../ui/Icon";
 import { ColorField, Section, TextField } from "../fields";
 import { useEditor } from "../editorStore";
 import { OFF, missingDefaults, newTerrain, terrainCounts } from "../grid/terrains";
+import { Hint } from "../../ui/Hint";
 
 type EditTerrain = (id: string, edit: (t: Terrain, p: Project) => void) => void;
 
@@ -98,7 +99,7 @@ export function TerrainSection({ node }: { node: GridNode }) {
         <Swatch value={OFF} label={t("terrain.off")} count={counts.get(OFF) ?? 0} />
       </div>
       {active && <TerrainFields terrain={active} edit={edit} />}
-      <div className="f-pair">
+      <div className="terrain-actions">
         <button type="button" className="btn small" onClick={add}>
           <Icon of={Plus} size={12} /> {t("terrain.add")}
         </button>
@@ -112,7 +113,7 @@ export function TerrainSection({ node }: { node: GridNode }) {
           </button>
         )}
       </div>
-      <p className="i-hint">{t("terrain.hint")}</p>
+      <Hint className="i-hint" text={t("terrain.hint")} />
     </Section>
   );
 }

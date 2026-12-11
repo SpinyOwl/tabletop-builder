@@ -6,6 +6,7 @@ import type { Component, Project } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
 import { usePlatform } from "../platform/context";
 import { useProjectStore } from "../state/context";
+import { formatSizeMm } from "../editor/units";
 import { ComponentPreview } from "../ui/ComponentPreview";
 import { Icon } from "../ui/Icon";
 import { NewComponentDialog } from "./NewComponentDialog";
@@ -143,7 +144,7 @@ export function ComponentsPanel({ project }: { project: Project }) {
           component={c}
           href={`/p/${project.id}/c/${c.id}`}
           name={c.name}
-          meta={`${t(`kind.${c.kind}`)} · ${c.width} × ${c.height} mm`}
+          meta={`${t(`kind.${c.kind}`)} · ${formatSizeMm(c.width, c.height, t)}`}
           action={
             <button
               type="button"

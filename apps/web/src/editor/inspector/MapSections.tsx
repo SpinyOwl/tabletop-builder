@@ -1,6 +1,8 @@
 import { useStore } from "zustand";
 import { withTableCells, type GridNode } from "@ttb/core";
 import { useProjectStore } from "../../state/context";
+import { isMapTool } from "../canvas/paint";
+import { useEditor } from "../editorStore";
 import { CellSection } from "./CellSection";
 import { CellsTableSection } from "./CellsTableSection";
 import { GridSection } from "./GridSection";
@@ -19,12 +21,15 @@ function useShownGrid(node: GridNode): GridNode {
 /** Inspector sections of a map grid. */
 export function MapSections({ node, set }: { node: GridNode; set: Setter }) {
   const shown = useShownGrid(node);
+  // While painting a map the palette leads, so the brush colours are at hand.
+  const painting = useEditor((s) => isMapTool(s.tool));
   return (
     <>
+      {painting && <TerrainSection node={shown} />}
       <GridSection node={node} set={set} />
       <CellsTableSection node={node} set={set} />
       <CellSection node={shown} set={set} />
-      <TerrainSection node={shown} />
+      {!painting && <TerrainSection node={shown} />}
     </>
   );
 }

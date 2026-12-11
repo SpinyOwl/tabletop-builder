@@ -93,7 +93,7 @@ describe("node inspector", () => {
     );
     insertFromToolbar("HTML-блок");
     const [id] = useEditor.getState().selection;
-    expect(screen.getByLabelText("W")).toBeTruthy();
+    expect(screen.getByLabelText("Ширина")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Разметка"), { target: { value: "mk1" } });
     expect(screen.getByRole("link", { name: "Открыть код" }).getAttribute("href")).toMatch(
       /\/m\/mk1$/,

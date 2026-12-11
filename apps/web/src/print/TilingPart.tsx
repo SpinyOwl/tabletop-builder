@@ -2,6 +2,7 @@ import type { PrintProfile } from "@ttb/core";
 import { CheckField, NumberField, Section, SelectField } from "../editor/fields";
 import { useI18n } from "../i18n/useI18n";
 import type { ItemRecipe } from "../state/useItemUpdate";
+import { Hint } from "../ui/Hint";
 
 interface Props {
   profile: PrintProfile;
@@ -53,9 +54,7 @@ export function TilingPart({ profile, edit }: Props) {
           {flag("rotate")}
         </>
       )}
-      <p className="muted">
-        {t(tiling.fullPage ? "print.tiling.fullPageHint" : "print.tiling.hint")}
-      </p>
+      <Hint text={t(tiling.fullPage ? "print.tiling.fullPageHint" : "print.tiling.hint")} />
     </Section>
   );
 }

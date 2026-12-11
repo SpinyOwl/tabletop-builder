@@ -6,20 +6,22 @@ import { useEditor } from "../editorStore";
 import { CheckField, Section, SelectField, TextField } from "../fields";
 import { makePartFromSelection } from "../parts/partActions";
 import { JointSection } from "./JointSection";
+import { Hint } from "../../ui/Hint";
 
 interface Props {
   component: Component;
   selection: string[];
 }
 
+/** Moving parts belong to cards and sheets; a board has none to make. */
+const PARTLESS_KINDS: ReadonlySet<Component["kind"]> = new Set(["board"]);
+
 /** The selected part's fields, or a button that makes the selection a part. */
 export function PartSection({ component, selection }: Props) {
   const part = component.parts.find((p) => isWholePart(p, selection));
-  return part ? (
-    <PartFields component={component} part={part} />
-  ) : (
-    <MakePart component={component} selection={selection} />
-  );
+  if (part) return <PartFields component={component} part={part} />;
+  if (PARTLESS_KINDS.has(component.kind)) return null;
+  return <MakePart component={component} selection={selection} />;
 }
 
 function MakePart({ component, selection }: Props) {
@@ -69,7 +71,7 @@ function PartFields({ component, part }: { component: Component; part: Part }) {
           checked={part.separate}
           onChange={(separate) => edit((c) => updatePart(c, part.id, { separate }))}
         />
-        <p className="muted small">{t("parts.order")}</p>
+        <Hint text={t("parts.order")} />
         <button type="button" className="btn" onClick={() => edit((c) => removePart(c, part.id))}>
           {t("parts.unmake")}
         </button>

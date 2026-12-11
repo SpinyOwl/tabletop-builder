@@ -35,9 +35,10 @@ export function PlayButton({ projectId, component, rowId }: Props) {
       type="button"
       className="btn small"
       title={t("play.openHint")}
+      aria-label={t("play.open")}
       onClick={() => void navigate(path)}
     >
-      <Icon of={Play} size={14} /> {t("play.open")}
+      <Icon of={Play} size={14} /> <span className="tb-label">{t("play.open")}</span>
     </button>
   );
 }

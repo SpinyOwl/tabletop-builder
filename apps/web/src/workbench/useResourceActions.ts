@@ -39,7 +39,7 @@ export function acceptedName(project: Project, ref: ResourceRef, raw: string): s
 /** Rename, duplicate, delete (with undo) and copy-reference for tree rows. */
 export function useResourceActions(project: Project) {
   const store = useProjectStore();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -64,7 +64,13 @@ export function useResourceActions(project: Project) {
   const addTokenSetFor = (tableId: string, tableName: string) => {
     let id: string | undefined;
     update(
-      (d) => void (id = addTokenSet(d, tableId, t("tree.tokenSetName", { name: tableName }))?.id),
+      (d) =>
+        void (id = addTokenSet(
+          d,
+          tableId,
+          t("tree.tokenSetName", { name: tableName }),
+          locale,
+        )?.id),
     );
     return id;
   };

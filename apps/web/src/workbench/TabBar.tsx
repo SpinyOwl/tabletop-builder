@@ -1,11 +1,11 @@
 import { useEffect, type MouseEvent } from "react";
 import { useLocation, useNavigate } from "react-router";
 import type { Project } from "@ttb/core";
-import { Languages, LayoutDashboard, X, type LucideIcon } from "lucide-react";
+import { Languages, LayoutDashboard, Play, X, type LucideIcon } from "lucide-react";
 import { useI18n } from "../i18n/useI18n";
 import { resourceTabAt } from "../resources/resourceTabs";
 import { Icon } from "../ui/Icon";
-import { activePath, cycleTab, resourceAt, tabTitle, TRANSLATIONS_TAB } from "./tabs";
+import { activePath, cycleTab, isPlayTab, resourceAt, tabTitle, TRANSLATIONS_TAB } from "./tabs";
 import { useTabs } from "./tabsStore";
 import { CATEGORY_ICONS, RESOURCE_ICONS } from "./treeIcons";
 
@@ -14,6 +14,7 @@ function tabIcon(path: string): LucideIcon {
   const ref = resourceAt(path);
   if (ref) return RESOURCE_ICONS[ref.kind];
   if (path === TRANSLATIONS_TAB) return Languages;
+  if (isPlayTab(path)) return Play;
   const tab = resourceTabAt(path);
   return tab ? CATEGORY_ICONS[tab] : LayoutDashboard;
 }

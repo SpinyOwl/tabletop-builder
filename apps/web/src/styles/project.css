@@ -35,7 +35,8 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  /* Cards grow with the screen so a 2560 px overview is not a row of stamps. */
+  grid-template-columns: repeat(auto-fill, minmax(clamp(200px, 14vw, 300px), 1fr));
   gap: var(--sp-4);
 }
 
@@ -63,7 +64,7 @@
 }
 
 .ov-thumb {
-  height: 132px;
+  height: clamp(132px, 8vw, 200px);
 }
 
 .ov-info {

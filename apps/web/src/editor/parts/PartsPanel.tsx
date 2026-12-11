@@ -32,6 +32,9 @@ export function PartsPanel({ componentId }: { componentId: string }) {
   const canMake = side === "face" && selection.length > 0;
   const showHidden = useEditor((s) => s.showHiddenParts);
   const exploded = useEditor((s) => s.exploded);
+  // Without parts the panel folds to its header and leaves the room to the layers.
+  const empty = !component.parts.length;
+  const expanded = open && !empty;
 
   const make = () => {
     let ids = selection;
@@ -48,11 +51,14 @@ export function PartsPanel({ componentId }: { componentId: string }) {
           <button
             type="button"
             className="layers-toggle"
-            aria-expanded={open}
+            aria-expanded={expanded}
+            disabled={empty}
+            title={empty ? t("parts.none") : undefined}
             onClick={() => setOpen(!open)}
           >
-            <Icon of={open ? ChevronDown : ChevronRight} size={14} />
+            <Icon of={expanded ? ChevronDown : ChevronRight} size={14} />
             {t("parts.title")}
+            {empty && <span className="layers-count">0</span>}
           </button>
         </h2>
         <button
@@ -60,7 +66,7 @@ export function PartsPanel({ componentId }: { componentId: string }) {
           className="icon-btn"
           title={t("parts.exploded")}
           aria-pressed={exploded}
-          disabled={!component.parts.length}
+          disabled={empty}
           onClick={() => useEditor.getState().setExploded(!exploded)}
         >
           <Icon of={Ungroup} size={14} />
@@ -84,7 +90,7 @@ export function PartsPanel({ componentId }: { componentId: string }) {
           <Icon of={Puzzle} size={14} />
         </button>
       </div>
-      {open && <PartRows component={component} />}
+      {expanded && <PartRows component={component} />}
     </div>
   );
 }
@@ -92,7 +98,6 @@ export function PartsPanel({ componentId }: { componentId: string }) {
 function PartRows({ component }: { component: Component }) {
   const { t } = useI18n();
   const { selection, select, setSide } = useEditor();
-  if (!component.parts.length) return <p className="muted pad small">{t("parts.none")}</p>;
   const pick = (ids: string[]) => {
     setSide("face");
     select(ids);

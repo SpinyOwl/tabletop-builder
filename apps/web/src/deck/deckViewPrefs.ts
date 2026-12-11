@@ -32,8 +32,13 @@ export function clampSize(size: number): number {
   return Math.min(CARD_SIZE.max, Math.max(CARD_SIZE.min, Math.round(size)));
 }
 
+/** Default card width for a window: 150 px, growing with the window past 1500 px. */
+export function sizeForWindow(windowWidth: number): number {
+  return clampSize(Math.max(DEFAULT_PREFS.size, windowWidth / 10));
+}
+
 /** Stored prefs, with anything missing or broken replaced by the defaults. */
-export function parsePrefs(raw: string | null): DeckViewPrefs {
+export function parsePrefs(raw: string | null, defaultSize = DEFAULT_PREFS.size): DeckViewPrefs {
   let stored: Partial<Record<keyof DeckViewPrefs, unknown>> = {};
   try {
     stored = raw ? (JSON.parse(raw) as typeof stored) : {};
@@ -41,7 +46,7 @@ export function parsePrefs(raw: string | null): DeckViewPrefs {
     stored = {};
   }
   const side = SIDES.find((s) => s === stored.side) ?? DEFAULT_PREFS.side;
-  const size = typeof stored.size === "number" ? clampSize(stored.size) : DEFAULT_PREFS.size;
+  const size = typeof stored.size === "number" ? clampSize(stored.size) : defaultSize;
   const stacked = typeof stored.stacked === "boolean" ? stored.stacked : DEFAULT_PREFS.stacked;
   const columnId = (v: unknown) => (typeof v === "string" ? v : null);
   return {
@@ -57,7 +62,9 @@ const keyOf = (deckId: string) => `deck-view:${deckId}`;
 
 /** The deck tab's view settings and a setter that remembers them. */
 export function useDeckViewPrefs(deckId: string) {
-  const [prefs, setPrefs] = useState(() => parsePrefs(readSetting(keyOf(deckId))));
+  const [prefs, setPrefs] = useState(() =>
+    parsePrefs(readSetting(keyOf(deckId)), sizeForWindow(window.innerWidth)),
+  );
   const update = useCallback(
     (patch: Partial<DeckViewPrefs>) =>
       setPrefs((current) => {

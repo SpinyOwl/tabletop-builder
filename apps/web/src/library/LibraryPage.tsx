@@ -21,7 +21,7 @@ export function LibraryPage() {
   const platform = usePlatform();
   const store = useProjectStore();
   const navigate = useNavigate();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const folders = useProjectFolders();
   const [projects, setProjects] = useState<ProjectSummary[] | null>(null);
   const [creating, setCreating] = useState<ProjectPreset | null>(null);
@@ -47,7 +47,7 @@ export function LibraryPage() {
   }, [store, refresh]);
 
   const create = async (name: string, preset: ProjectPreset) => {
-    const project = createProject(name, preset);
+    const project = createProject(name, preset, locale);
     await platform.projects.save(project);
     navigate(`/p/${project.id}`);
   };
@@ -87,7 +87,7 @@ export function LibraryPage() {
   };
 
   return (
-    <div className="page">
+    <div className="page wide">
       <section className="page-head">
         <h1 className="grow">{t("library.title")}</h1>
         {platform.folders && (
@@ -128,11 +128,16 @@ export function LibraryPage() {
         </ul>
       )}
 
-      <PresetList onPreset={setCreating} onDemo={() => create("Demo", "deck")} />
+      <PresetList onPreset={setCreating} onDemo={() => create(t("library.demoName"), "deck")} />
       <LibraryFooter />
 
       {dialog && (
-        <NewProjectDialog initialPreset={dialog} onCreate={create} onClose={closeDialog} />
+        <NewProjectDialog
+          initialPreset={dialog}
+          taken={projects?.map((p) => p.name) ?? []}
+          onCreate={create}
+          onClose={closeDialog}
+        />
       )}
       {toast && <Toast message={toast} onDone={clearToast} />}
     </div>

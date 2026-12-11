@@ -1,3 +1,4 @@
+import type { ComponentKind } from "@ttb/core";
 import type { AssemblyText, Page } from "@ttb/export";
 import type { I18n } from "../i18n/context";
 import type { Locale } from "../i18n/locale";
@@ -20,23 +21,7 @@ export function assemblyText(t: T): AssemblyText {
   };
 }
 
-/** Items printed as tiles, an assembly page or a page of their own size: the large boards. */
-export function boardCount(pages: readonly Page[]): number {
-  const boards = new Set<number>();
-  for (const { sheet } of pages) {
-    if (sheet.tile || sheet.assembly || sheet.fullPage) boards.add(sheet.placements[0]!.item);
-  }
-  return boards.size;
-}
-
-/** Items on sheets packed in offset lines: the round and hex tokens. */
-export function tokenCount(pages: readonly Page[]): number {
-  return pages
-    .filter((p) => p.side === "front" && p.sheet.packed)
-    .reduce((n, p) => n + p.sheet.placements.length, 0);
-}
-
-type Counted = "board" | "token";
+type Counted = "card" | "board" | "token";
 
 /** "{n} поле", "{n} жетонов": a count with the word in its plural form. */
 function plural(t: T, locale: Locale, what: Counted, n: number): string {
@@ -45,13 +30,22 @@ function plural(t: T, locale: Locale, what: Counted, n: number): string {
   return t(`print.${what}.${form}`, { n });
 }
 
-/** "7 стр., 1 поле", or with cards and tokens too: "9 стр., 18 карт, 60 жетонов, 1 поле". */
-export function printCount(t: T, locale: Locale, pages: readonly Page[], items: number): string {
-  const boards = boardCount(pages);
-  const tokens = tokenCount(pages);
-  const cards = items - boards - tokens;
+/**
+ * "7 стр., 1 поле", or with cards and tokens too: "9 стр., 18 карт, 60 жетонов, 1 поле".
+ * Items count by their component kind; character sheets and boxes count as cards.
+ */
+export function printCount(
+  t: T,
+  locale: Locale,
+  pages: readonly Page[],
+  kinds: readonly ComponentKind[],
+): string {
+  const of = (kind: ComponentKind) => kinds.filter((k) => k === kind).length;
+  const tokens = of("token");
+  const boards = of("board");
+  const cards = kinds.length - tokens - boards;
   const parts = [t("print.countPages", { n: pages.length })];
-  if (cards > 0 || items === 0) parts.push(t("print.countCards", { n: cards }));
+  if (cards > 0 || kinds.length === 0) parts.push(plural(t, locale, "card", cards));
   if (tokens > 0) parts.push(plural(t, locale, "token", tokens));
   if (boards > 0) parts.push(plural(t, locale, "board", boards));
   return parts.join(", ");

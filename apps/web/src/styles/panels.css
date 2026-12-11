@@ -196,3 +196,14 @@
 .part-row {
   cursor: pointer;
 }
+
+.layers-count {
+  margin-left: var(--sp-1);
+  color: var(--fg-faint);
+  font: var(--text-xs);
+}
+
+.layers-toggle:disabled {
+  cursor: default;
+  opacity: 1;
+}

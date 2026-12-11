@@ -1,6 +1,12 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { act, renderHook } from "@testing-library/react";
-import { clampSize, DEFAULT_PREFS, parsePrefs, useDeckViewPrefs } from "./deckViewPrefs";
+import {
+  clampSize,
+  DEFAULT_PREFS,
+  parsePrefs,
+  sizeForWindow,
+  useDeckViewPrefs,
+} from "./deckViewPrefs";
 
 afterEach(() => localStorage.clear());
 
@@ -19,6 +25,13 @@ describe("deck view prefs", () => {
     });
     expect(clampSize(10)).toBe(96);
     expect(clampSize(150.4)).toBe(150);
+  });
+
+  it("sizes cards by the window until the user picks a size", () => {
+    expect(sizeForWindow(1280)).toBe(150);
+    expect(sizeForWindow(2560)).toBe(256);
+    expect(parsePrefs(null, 256).size).toBe(256);
+    expect(parsePrefs('{"size":120}', 256).size).toBe(120);
   });
 
   it("stacks copies by default and keeps the chosen columns", () => {

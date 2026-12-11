@@ -48,16 +48,27 @@ describe("printCount", () => {
   const board = { width: 500, height: 500 };
   const card = { width: 63, height: 88 };
 
-  it("counts large boards apart from cards", () => {
-    expect(printCount(t, "ru", pagesFor([board]), 1)).toBe("7 стр., 1 поле");
-    expect(printCount(t, "ru", pagesFor([card, card, board]), 3)).toBe("8 стр., 2 карт, 1 поле");
-    expect(printCount(t, "ru", pagesFor([board, board], true), 2)).toBe("2 стр., 2 поля");
-    expect(printCount(t, "ru", pagesFor([card]), 1)).toBe("1 стр., 1 карт");
+  it("counts boards apart from cards, in their plural forms", () => {
+    expect(printCount(t, "ru", pagesFor([board]), ["board"])).toBe("7 стр., 1 поле");
+    expect(printCount(t, "ru", pagesFor([card, card, board]), ["card", "card", "board"])).toBe(
+      "8 стр., 2 карты, 1 поле",
+    );
+    expect(printCount(t, "ru", pagesFor([board, board], true), ["board", "board"])).toBe(
+      "2 стр., 2 поля",
+    );
+    expect(printCount(t, "ru", pagesFor([card]), ["card"])).toBe("1 стр., 1 карта");
   });
 
-  it("counts round and hex tokens on packed sheets", () => {
+  it("counts tokens by kind, square ones in a grid too", () => {
     const token = { width: 25, height: 25, shape: { kind: "ellipse" as const } };
-    expect(printCount(t, "ru", pagesFor(Array(61).fill(token)), 61)).toBe("2 стр., 61 жетон");
-    expect(printCount(t, "ru", pagesFor([card, token, token]), 3)).toBe("2 стр., 1 карт, 2 жетона");
+    const round = Array<"token">(61).fill("token");
+    expect(printCount(t, "ru", pagesFor(Array(61).fill(token)), round)).toBe("2 стр., 61 жетон");
+    expect(printCount(t, "ru", pagesFor([card, token, token]), ["card", "token", "token"])).toBe(
+      "2 стр., 1 карта, 2 жетона",
+    );
+    const square = { width: 25, height: 25 };
+    expect(printCount(t, "ru", pagesFor(Array(8).fill(square)), Array(8).fill("token"))).toBe(
+      "1 стр., 8 жетонов",
+    );
   });
 });

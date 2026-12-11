@@ -1,9 +1,11 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import type { PrintProfile, Project } from "@ttb/core";
 import { useRenderContext } from "../editor/useRenderContext";
 import { useI18n } from "../i18n/useI18n";
 import { useOpenProject } from "../state/useOpenProject";
+import { ZoomIn } from "lucide-react";
+import { Icon } from "../ui/Icon";
 import { LocaleSwitch } from "../ui/LocaleSwitch";
 import { useProblems } from "../workbench/problemText";
 import { Slot } from "../workbench/slots";
@@ -14,6 +16,7 @@ import { PrintSettings } from "./PrintSettings";
 import { SheetPreview } from "./SheetPreview";
 import { SheetViewer } from "./SheetViewer";
 import { usePrintPreview } from "./usePrintPreview";
+import { SHEET_SCALE, useSheetScale } from "./useSheetScale";
 
 /** The target picked in the tool bar, kept in the tab's URL (?of=deck:<id>). */
 function useTarget(project: Project) {
@@ -31,6 +34,8 @@ function PrintProfileView({ project, profile }: { project: Project; profile: Pri
   const { pages, cards, unfit } = usePrintPreview(project, profile, target, locale);
   const problems = useProblems(project).length + unfit;
   const [viewing, setViewing] = useState<number | null>(null);
+  const [scale, setScale] = useSheetScale();
+  const paper = pages[0]?.sheet.paper;
   const cutLines = profile.cut.files || profile.cut.pdfPage;
   const editorBase = useRenderContext(project, "s");
   const base = useMemo(
@@ -54,10 +59,39 @@ function PrintProfileView({ project, profile }: { project: Project; profile: Pri
         </select>
         <LocaleSwitch locales={project.locales} value={locale} onChange={setLocale} />
         <span className="grow" />
-        <span className="muted">{printCount(t, language, pages, cards.length)}</span>
+        <span className="muted tb-count">
+          {printCount(
+            t,
+            language,
+            pages,
+            cards.map((c) => c.component.kind),
+          )}
+        </span>
         <ExportBar project={project} profile={profile} target={target} problems={problems} />
+        <span className="size-icon" title={t("print.sheetSize")} aria-hidden>
+          <Icon of={ZoomIn} size={14} />
+        </span>
+        <input
+          className="deck-size"
+          type="range"
+          min={SHEET_SCALE.min}
+          max={SHEET_SCALE.max}
+          step={SHEET_SCALE.step}
+          value={scale}
+          aria-label={t("print.sheetSize")}
+          title={t("print.sheetSizeHint")}
+          onChange={(e) => setScale(Number(e.target.value))}
+        />
       </div>
-      <div className="deck-scroll">
+      <div
+        className="deck-scroll sheet-scroll"
+        style={
+          {
+            "--paper-ratio": paper ? paper.width / paper.height : 1,
+            "--sheet-scale": scale / 100,
+          } as CSSProperties
+        }
+      >
         {unfit > 0 && <p className="note-warn">{t("print.unfit", { n: unfit })}</p>}
         {pages.length === 0 ? (
           <p className="muted deck-empty">{t("print.empty")}</p>

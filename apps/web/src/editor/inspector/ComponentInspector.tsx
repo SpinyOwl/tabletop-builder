@@ -4,6 +4,7 @@ import { useProjectStore } from "../../state/context";
 import { getComponent } from "../commands";
 import { NumberField, Section, SelectField, TextField } from "../fields";
 import { ShapeField } from "./ShapeField";
+import { Hint } from "../../ui/Hint";
 
 export function ComponentInspector({ component }: { component: Component }) {
   const store = useProjectStore();
@@ -36,14 +37,14 @@ export function ComponentInspector({ component }: { component: Component }) {
         />
         <div className="f-pair">
           <NumberField
-            label="W"
+            label={t("size.width")}
             unit="mm"
             value={component.width}
             min={1}
             onChange={(v) => v > 0 && set((c) => void (c.width = v))}
           />
           <NumberField
-            label="H"
+            label={t("size.height")}
             unit="mm"
             value={component.height}
             min={1}
@@ -80,7 +81,7 @@ export function ComponentInspector({ component }: { component: Component }) {
           />
         </div>
       </Section>
-      <p className="muted pad small">{t("editor.hintSelect")}</p>
+      <Hint className="pad" text={t("editor.hintSelect")} />
     </div>
   );
 }

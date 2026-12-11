@@ -80,6 +80,11 @@ function editedList(project: Project, kind: EditedKind): readonly { id: string; 
 /** Play of a component: "play/<component id>". */
 const PLAY_PATH = /^play\/([^/]+)/;
 
+/** True for the Play tab of a component. */
+export function isPlayTab(path: string): boolean {
+  return PLAY_PATH.test(path);
+}
+
 /** Title of the editor at a project path, or undefined when it no longer exists. */
 export function tabTitle(project: Project, path: string, t: Translate): string | undefined {
   if (path === "") return t("workbench.overview");

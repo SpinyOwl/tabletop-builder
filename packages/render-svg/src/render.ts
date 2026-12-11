@@ -162,11 +162,14 @@ export function renderSide(
   return { defs: s.defs.items, content: bw ? grayscale(content, s) : content };
 }
 
-/** The bleed box for rectangles; any other shape is cut to its outline grown by the bleed. */
+/**
+ * The bleed box for rectangles, with the card's rounded corners once trimmed;
+ * any other shape is cut to its outline grown by the bleed.
+ */
 function bleedClip(component: Component, bleed: number, box: Record<string, number>): SvgEl {
-  return isRectShape(component.shape)
-    ? h("rect", box)
-    : h("path", { d: outlinePath(component, bleed) });
+  if (!isRectShape(component.shape)) return h("path", { d: outlinePath(component, bleed) });
+  const r = bleed === 0 ? component.radius : 0;
+  return h("rect", r > 0 ? { ...box, rx: r, ry: r } : box);
 }
 
 /** Standalone SVG of a side including bleed, clipped to the bleed box or the shape's outline. */

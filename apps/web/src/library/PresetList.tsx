@@ -48,7 +48,7 @@ export function PresetList({ onPreset, onDemo }: Props) {
         <PresetButton
           icon={Sparkles}
           title={t("library.demo")}
-          hint="Spellcraft"
+          hint={t("library.demoHint")}
           onClick={onDemo}
         />
       </div>

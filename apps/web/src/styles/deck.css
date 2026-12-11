@@ -140,19 +140,22 @@
 }
 
 /* Tool bar: search, column pickers, then the view switches. */
+/* One row: labels drop first (.tb-label), then the row scrolls rather than wrapping. */
 .deck-toolbar {
-  height: auto;
-  min-height: 40px;
   min-width: 0;
-  flex-wrap: wrap;
-  row-gap: var(--sp-1);
-  padding-block: var(--sp-1);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.deck-toolbar > :not(.grow, .deck-find) {
+  flex: none;
 }
 
 .deck-find {
   height: var(--ctl-md);
   width: 180px;
-  flex: none;
+  flex: 0 1 180px;
+  min-width: 120px;
   display: flex;
   align-items: center;
   gap: var(--sp-1);
@@ -248,7 +251,7 @@
 
 .deck-size {
   flex: none;
-  width: 96px;
+  width: 80px;
   accent-color: var(--accent);
 }
 
@@ -723,4 +726,46 @@
   .hand-fan > li {
     transition: none;
   }
+}
+
+/* Print previews: at full scale a whole sheet fits the view height; the slider shrinks them. */
+.sheet-scroll {
+  container-type: size;
+}
+
+.sheet-scroll .sheet-grid {
+  --sheet-w: min(
+    100cqw - 2 * var(--sp-4),
+    (100cqh - 2 * var(--sp-4) - 28px) * var(--paper-ratio) * var(--sheet-scale)
+  );
+  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), var(--sheet-w)));
+  justify-content: center;
+}
+
+/* The caption sits above the stack's offset sheets, so "×2" stays readable. */
+.deck-card:has(.deck-stack) .deck-caption {
+  position: relative;
+  margin-top: var(--sp-2);
+}
+
+/* Face and back: each side gets its own stack edges instead of one wide stack. */
+.deck-stack.pair::before,
+.deck-stack.pair::after {
+  content: none;
+}
+
+.deck-card[data-shape="rect"] .deck-stack.pair > svg {
+  box-shadow:
+    3px 3px 0 -1px var(--bg-content),
+    3px 3px 0 0 var(--border-strong),
+    6px 6px 0 -1px var(--bg-content),
+    6px 6px 0 0 var(--border),
+    var(--shadow-1);
+}
+
+/* Marks the size slider without taking the room of a text label. */
+.size-icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--fg-muted);
 }

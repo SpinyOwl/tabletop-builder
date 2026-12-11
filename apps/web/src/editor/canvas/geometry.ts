@@ -1,4 +1,4 @@
-import { createNode, parseRichText, snap, type Node } from "@ttb/core";
+import { createNode, localName, parseRichText, snap, type ContentLang, type Node } from "@ttb/core";
 import type { Tool } from "../editorStore";
 
 export interface Pt {
@@ -93,14 +93,15 @@ export function snapBox(b: Box, step: number): Box {
 
 const SHAPE_FILL = "#93b2e2";
 
-export function makeNode(tool: Tool, b: Box): Node | undefined {
+/** A layer drawn with `tool` over `b`, named in `lang`. */
+export function makeNode(tool: Tool, b: Box, lang: ContentLang = "en"): Node | undefined {
   const transform = { x: b.x, y: b.y, rotate: 0, scaleX: 1, scaleY: 1 };
   switch (tool) {
     case "rect":
     case "ellipse":
       return createNode({
         type: tool,
-        name: tool === "rect" ? "Rectangle" : "Ellipse",
+        name: localName(tool === "rect" ? "Rectangle" : "Ellipse", lang),
         transform,
         w: b.w,
         h: b.h,
@@ -109,10 +110,10 @@ export function makeNode(tool: Tool, b: Box): Node | undefined {
     case "text":
       return createNode({
         type: "text",
-        name: "Text",
+        name: localName("Text", lang),
         transform,
         box: { w: b.w, h: b.h, fit: "shrink" },
-        content: parseRichText("Text"),
+        content: parseRichText(localName("Text", lang)),
       });
     default:
       return undefined;

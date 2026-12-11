@@ -71,7 +71,7 @@ export function GridSection({ node: n, set }: { node: GridNode; set: Setter }) {
         onChange={(v) => v > 0 && set("cell", v)}
       />
       {hex && (
-        <div className="f-pair">
+        <>
           <GridChoice
             node={n}
             field="offset"
@@ -86,7 +86,7 @@ export function GridSection({ node: n, set }: { node: GridNode; set: Setter }) {
             values={SHAPES}
             set={set}
           />
-        </div>
+        </>
       )}
       <GridChoice
         node={n}

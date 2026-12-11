@@ -9,12 +9,12 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function renderDialog() {
+function renderDialog(taken: string[] = []) {
   const onCreate = vi.fn();
   const onClose = vi.fn();
   render(
     <I18nProvider>
-      <NewProjectDialog initialPreset="deck" onCreate={onCreate} onClose={onClose} />
+      <NewProjectDialog initialPreset="deck" taken={taken} onCreate={onCreate} onClose={onClose} />
     </I18nProvider>,
   );
   return { onCreate, onClose };
@@ -28,6 +28,15 @@ describe("new project dialog", () => {
     fireEvent.click(screen.getByRole("radio", { name: /Карта персонажа/ }));
     fireEvent.click(screen.getByRole("button", { name: "Создать" }));
     expect(onCreate).toHaveBeenCalledWith("Heroes", "character");
+  });
+
+  it("names the project after the preset, numbered past the taken names", () => {
+    const { onCreate } = renderDialog(["Колода", "Колода 2"]);
+    expect(screen.getByLabelText<HTMLInputElement>("Название").value).toBe("Колода 3");
+    fireEvent.click(screen.getByRole("radio", { name: /Поле/ }));
+    expect(screen.getByLabelText<HTMLInputElement>("Название").value).toBe("Поле");
+    fireEvent.click(screen.getByRole("button", { name: "Создать" }));
+    expect(onCreate).toHaveBeenCalledWith("Поле", "board");
   });
 
   it("closes on Escape, Cancel and a click on the backdrop", () => {

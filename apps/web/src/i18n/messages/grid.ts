@@ -7,6 +7,7 @@ export const gridMessages = defineMessages(
     "terrain.hint":
       "Кисть красит клетки, Shift — заливка области, Alt — пипетка. Цвета и значки местности хранятся в проекте.",
     "terrain.add": "Добавить местность",
+    "terrain.empty": "Кисти нечем красить: в проекте нет местности",
     "terrain.defaults": "Добавить стандартный набор",
     "terrain.delete": "Удалить местность",
     "terrain.icon": "Значок (код)",
@@ -57,6 +58,7 @@ export const gridMessages = defineMessages(
     "terrain.hint":
       "The brush paints cells, Shift fills an area, Alt picks. Terrain colours and icons live in the project.",
     "terrain.add": "Add terrain",
+    "terrain.empty": "The brush has nothing to paint: the project has no terrain",
     "terrain.defaults": "Add the standard set",
     "terrain.delete": "Delete terrain",
     "terrain.icon": "Icon (code)",

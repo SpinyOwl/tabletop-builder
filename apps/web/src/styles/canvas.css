@@ -92,12 +92,12 @@
 }
 
 .canvas .size-label rect {
-  fill: var(--selection);
+  fill: var(--canvas-tag);
   stroke: none;
 }
 
 .canvas .size-label text {
-  fill: var(--fg-on-accent);
+  fill: var(--canvas-tag-fg);
   font-family: var(--font);
   text-anchor: middle;
   font-variant-numeric: tabular-nums;

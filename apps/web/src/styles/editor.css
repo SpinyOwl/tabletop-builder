@@ -40,6 +40,8 @@
 .etool {
   flex: none;
   height: 40px;
+  /* Tool bars drop button labels when their own width runs short (see .tb-label). */
+  container: toolbar / inline-size;
   display: flex;
   align-items: center;
   gap: var(--sp-2);
@@ -227,4 +229,46 @@
   border-radius: 50%;
   background: var(--warn);
   color: var(--bg-content);
+}
+
+/*
+ * Labels of controls that also have an icon or an accessible name: a narrow tool bar
+ * drops button labels first, then the labels of pickers.
+ */
+.tb-label,
+.tb-label-late {
+  display: contents;
+}
+
+@container toolbar (max-width: 960px) {
+  .tb-label {
+    display: none;
+  }
+}
+
+@container toolbar (max-width: 760px) {
+  .tb-label-late {
+    display: none;
+  }
+}
+
+/* Counts such as "1 page, 6 cards" stay on one line. */
+.tb-count {
+  flex: none;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The brush with an empty palette: a warning chip with the fix next to the map tools. */
+.brush-hint {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 2px 2px 2px var(--sp-2);
+  border-radius: var(--r-sm);
+  background: var(--warn-soft);
+  color: var(--fg);
+  font: var(--text-sm);
+  white-space: nowrap;
 }

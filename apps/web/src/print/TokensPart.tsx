@@ -2,6 +2,7 @@ import type { PrintProfile } from "@ttb/core";
 import { Section, SelectField } from "../editor/fields";
 import { useI18n } from "../i18n/useI18n";
 import type { ItemRecipe } from "../state/useItemUpdate";
+import { Hint } from "../ui/Hint";
 
 interface Props {
   profile: PrintProfile;
@@ -22,7 +23,7 @@ export function TokensPart({ profile, edit }: Props) {
         }))}
         onChange={(v) => edit((d) => void (d.packing = v))}
       />
-      <p className="muted">{t("print.tokens.hint")}</p>
+      <Hint text={t("print.tokens.hint")} />
     </Section>
   );
 }

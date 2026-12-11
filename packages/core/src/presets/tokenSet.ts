@@ -4,6 +4,7 @@ import type { Node } from "../model/node";
 import type { Project } from "../model/project";
 import { parseRichText } from "../model/richtext";
 import { nameColumn } from "../data/rowName";
+import { type ContentLang, localizeComponent } from "./presetText";
 import { findComponentPreset } from "./components";
 
 /** Column names read as "how many copies", compared case-insensitively. */
@@ -27,13 +28,19 @@ function relabel(nodes: Node[], field: string): void {
  * template labelled from the table's name column and a deck over the table
  * (copies from a Count/Копии column when there is one). Mutates the project.
  */
-export function addTokenSet(project: Project, tableId: string, name: string): Deck | undefined {
+export function addTokenSet(
+  project: Project,
+  tableId: string,
+  name: string,
+  lang: ContentLang = "en",
+): Deck | undefined {
   const table = project.tables.find((t) => t.id === tableId);
   if (!table) return undefined;
   const template = findComponentPreset("token")!.build();
-  template.name = name;
   const label = nameColumn(table);
   if (label) relabel(template.face.children, label.name);
+  localizeComponent(template, lang);
+  template.name = name;
   project.components.push(template);
   const deck: Deck = {
     id: newId("d"),
