@@ -25,7 +25,14 @@ export function resolveComponent(
   if (!base || seen.has(base.id)) return component;
   const resolvedBase = resolveComponent(project, base, new Set([...seen, component.id]));
   const merged = withPatches(resolvedBase, component.patches);
-  return { ...merged, id: component.id, name: component.name, extends: component.extends };
+  const sharedBack = component.sharedBack ?? merged.sharedBack;
+  return {
+    ...merged,
+    id: component.id,
+    name: component.name,
+    extends: component.extends,
+    ...(sharedBack ? { sharedBack } : {}),
+  };
 }
 
 /**
@@ -45,6 +52,7 @@ export function addVariant(project: Project, baseId: string, name: string): Comp
     patches: {},
     face: { ...cloneJson(base.face), children: [] },
     back: undefined,
+    sharedBack: undefined,
   };
   project.components.splice(index + 1, 0, variant);
   return variant;

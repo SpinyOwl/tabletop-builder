@@ -30,7 +30,7 @@ function missingMarkups(project: Project, component: Component): Set<string> {
   return ids;
 }
 
-/** Decks without their template or table, variants of a deleted base, html blocks without markup, icons without a file. */
+/** Decks without their template or table, variants of a deleted base, shared backs that are gone, html blocks without markup, icons without a file. */
 export function brokenReferences(project: Project): BrokenReference[] {
   const has = (list: readonly { id: string }[], id: string) => list.some((x) => x.id === id);
   const out: BrokenReference[] = [];
@@ -44,6 +44,9 @@ export function brokenReferences(project: Project): BrokenReference[] {
   for (const c of project.components) {
     if (c.extends && !has(project.components, c.extends)) {
       out.push(broken({ kind: "component", id: c.id }, { kind: "component", id: c.extends }));
+    }
+    if (c.sharedBack && !has(project.components, c.sharedBack)) {
+      out.push(broken({ kind: "component", id: c.id }, { kind: "component", id: c.sharedBack }));
     }
     for (const markup of missingMarkups(project, c)) {
       out.push(broken({ kind: "component", id: c.id }, { kind: "markup", id: markup }));

@@ -87,6 +87,8 @@ export const ComponentSchema = z.object({
   safe: MmSchema.nonnegative().default(3),
   face: SideSchema,
   back: SideSchema.optional(),
+  /** Another component drawn as this one's back (a shared card back); wins over `back`. */
+  sharedBack: IdSchema.optional(),
   /** Variant of another component: stores only differences (node patches by id). */
   extends: IdSchema.optional(),
   patches: z.record(IdSchema, z.record(z.string(), z.unknown())).default({}),

@@ -172,6 +172,41 @@ export function ColorField(props: ColorProps) {
   );
 }
 
+export interface SelectOption<T extends string> {
+  value: T;
+  label: string;
+  /** Options with the same group follow each other under its heading. */
+  group?: string;
+  disabled?: boolean;
+}
+
+function optionElement<T extends string>(o: SelectOption<T>) {
+  return (
+    <option key={o.value} value={o.value} disabled={o.disabled}>
+      {o.label}
+    </option>
+  );
+}
+
+/** Ungrouped options as they are; runs of one group inside an optgroup. */
+function optionElements<T extends string>(options: readonly SelectOption<T>[]) {
+  const runs: { group: string | undefined; options: SelectOption<T>[] }[] = [];
+  for (const o of options) {
+    const last = runs.at(-1);
+    if (last && last.group === o.group) last.options.push(o);
+    else runs.push({ group: o.group, options: [o] });
+  }
+  return runs.map((run, i) =>
+    run.group === undefined ? (
+      run.options.map(optionElement)
+    ) : (
+      <optgroup key={`${run.group}-${i}`} label={run.group}>
+        {run.options.map(optionElement)}
+      </optgroup>
+    ),
+  );
+}
+
 export function SelectField<T extends string>({
   label,
   value,
@@ -180,17 +215,13 @@ export function SelectField<T extends string>({
 }: {
   label: string;
   value: T;
-  options: readonly { value: T; label: string }[];
+  options: readonly SelectOption<T>[];
   onChange(v: T): void;
 }) {
   return (
     <Row label={label}>
       <select value={value} onChange={(e) => onChange(e.target.value as T)}>
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
+        {optionElements(options)}
       </select>
     </Row>
   );

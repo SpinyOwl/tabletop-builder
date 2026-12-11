@@ -89,6 +89,17 @@ export function describeProblem(project: Project, d: Diagnostic, t: Translate): 
         text: t("problems.unknownVariant", { ...deckRow(project, d.deck, d.row), value: d.value }),
         target: { kind: "deck", id: d.deck },
       };
+    case "badBack": {
+      const component: ResourceRef = { kind: "component", id: d.component };
+      return {
+        text: t("problems.badBack", {
+          component: resourceName(project, component),
+          back: resourceName(project, { kind: "component", id: d.back }),
+          reason: t(`back.reason.${d.reason}`),
+        }),
+        target: component,
+      };
+    }
     case "badFilter":
       return {
         text: t("problems.badFilter", {

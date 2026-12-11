@@ -6,6 +6,7 @@ import { ProjectSchema, type Project } from "../model/project";
 import { richTextToMarkup } from "../model/richtext";
 import { walk } from "../model/tree";
 import { mechanicsIssues } from "../mechanics/issues";
+import { sharedBackMismatch } from "../data/backs";
 import { createDemoProject } from "./demo";
 import { DEMO_TEXT } from "./demoText";
 
@@ -51,7 +52,11 @@ describe.each(["en", "ru"] as const)("demo project (%s)", (lang) => {
 
   it("shows backs, a variant picked per row and moving parts", () => {
     expect(project.components.some((c) => c.back)).toBe(true);
-    expect(project.decks.filter((d) => d.back)).toHaveLength(2);
+    const templates = project.decks.map((d) =>
+      project.components.find((c) => c.id === d.template)!,
+    );
+    expect(templates.filter((c) => c.sharedBack)).toHaveLength(2);
+    for (const c of templates) expect(sharedBackMismatch(project, c)).toBeUndefined();
     const variant = project.components.find((c) => c.extends);
     expect(variant?.name).toBe(text.legendary.name);
     expect(project.decks.some((d) => d.templateColumn)).toBe(true);

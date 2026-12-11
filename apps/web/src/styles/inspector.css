@@ -380,6 +380,13 @@
 }
 
 /* A colour next to a number: the hex code needs the wider half. */
+/* Buttons under a field: as many per line as fit. */
+.f-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
 .f-pair.wide-first {
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
 }
