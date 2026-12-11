@@ -13,7 +13,20 @@ type ScreenStep =
   | "print.tools"
   | "print.pages"
   | "print.properties"
-  | "play.view";
+  | "play.view"
+  | "deck.outline"
+  | "table.outline"
+  | "table.properties"
+  | "code.tools"
+  | "code.source"
+  | "code.elements"
+  | "code.rules"
+  | "code.properties"
+  | "overview.tools"
+  | "overview.page"
+  | "resources.tools"
+  | "resources.page"
+  | "project.properties";
 
 /** A step whose title and text are the messages `tour.<name>.title` and `tour.<name>.text`. */
 function step(name: ScreenStep, target: string, side: TourSide, more: Partial<TourStep> = {}) {
@@ -43,6 +56,7 @@ const DECK: Tour = {
     step("deck.cards", "view", "inside", {
       keys: { flip: "viewer.flip", more: "deck.copyMore", edit: "deck.edit" },
     }),
+    step("deck.outline", "outline", "right", EXPLORER),
     step("deck.properties", "properties", "left", PROPERTIES),
   ],
 };
@@ -52,6 +66,42 @@ const TABLE: Tour = {
   steps: [
     step("table.tools", "table-tools", "bottom"),
     step("table.grid", "view", "inside", { keys: { edit: "table.edit", fill: "table.fillDown" } }),
+    step("table.outline", "outline", "right", EXPLORER),
+    step("table.properties", "properties", "left", PROPERTIES),
+  ],
+};
+
+/** HTML markup and CSS tabs: the same frame, the structure lists elements or rules. */
+function codeTour(id: string, outline: "code.elements" | "code.rules"): Tour {
+  return {
+    id,
+    steps: [
+      step("code.tools", "code-tools", "bottom"),
+      step("code.source", "view", "inside"),
+      step(outline, "outline", "right", EXPLORER),
+      step("code.properties", "properties", "left", PROPERTIES),
+    ],
+  };
+}
+
+const MARKUP = codeTour("screen.markup", "code.elements");
+const STYLESHEET = codeTour("screen.stylesheet", "code.rules");
+
+const OVERVIEW: Tour = {
+  id: "screen.overview",
+  steps: [
+    step("overview.tools", "page-tools", "bottom"),
+    step("overview.page", "view", "inside"),
+    step("project.properties", "properties", "left", PROPERTIES),
+  ],
+};
+
+const RESOURCES: Tour = {
+  id: "screen.resources",
+  steps: [
+    step("resources.tools", "page-tools", "bottom"),
+    step("resources.page", "view", "inside"),
+    step("project.properties", "properties", "left", PROPERTIES),
   ],
 };
 
@@ -66,11 +116,21 @@ const PRINT: Tour = {
 
 const PLAY: Tour = { id: "screen.play", steps: [step("play.view", "view", "inside")] };
 
-/** Workbench page → its screen tour, by the route segment after the project id. */
-const BY_PAGE: Record<string, Tour> = { c: EDITOR, d: DECK, t: TABLE, p: PRINT, play: PLAY };
+/** Workbench page → its screen tour, by the route segment after the project id ("" = overview). */
+const BY_PAGE: Record<string, Tour> = {
+  "": OVERVIEW,
+  c: EDITOR,
+  d: DECK,
+  t: TABLE,
+  p: PRINT,
+  play: PLAY,
+  m: MARKUP,
+  s: STYLESHEET,
+  resources: RESOURCES,
+};
 
 /** The short tour of the screen at `pathname`, if that screen has one. */
 export function screenTourFor(pathname: string): Tour | undefined {
-  const page = /^\/p\/[^/]+\/([^/]+)\/[^/]+/.exec(pathname)?.[1];
-  return page ? BY_PAGE[page] : undefined;
+  const page = /^\/p\/[^/]+(?:\/([^/]*))?/.exec(pathname);
+  return page ? BY_PAGE[page[1] ?? ""] : undefined;
 }

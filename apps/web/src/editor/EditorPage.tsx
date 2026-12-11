@@ -16,7 +16,7 @@ import { Inspector } from "./Inspector";
 import { LayersPanel } from "./LayersPanel";
 import { PartsPanel } from "./parts/PartsPanel";
 import { CardStrip } from "./preview/CardStrip";
-import { PreviewRowChip } from "./preview/PreviewRowChip";
+import { PreviewDataBar } from "./preview/PreviewDataBar";
 import { useCardEdits } from "./preview/useCardEdits";
 import { useVariantEdits } from "./preview/useVariantEdits";
 import { usePreviewCard } from "./preview/usePreviewCard";
@@ -26,6 +26,7 @@ import { StatusBar } from "./StatusBar";
 import { ToolPalette } from "./ToolPalette";
 import { CanvasToolBar } from "./toolbar/CanvasToolBar";
 import { usePlaceImage } from "./usePlaceImage";
+import { ToolbarOverflow } from "../ui/ToolbarOverflow";
 import { useRenderContext } from "./useRenderContext";
 
 export function EditorPage() {
@@ -106,10 +107,10 @@ function Editor({ templateId }: { templateId: string }) {
         <div className="etool">
           <ToolPalette onPlaceImage={() => void placeImage()} mapTools={hasGrid(template)} />
           <InsertMenu onInsert={insert} />
-          <span className="grow" />
-          <PlayButton projectId={project.id} template={stored} rowId={preview.card?.row.id} />
-          <PreviewRowChip project={project} preview={preview} />
-          <SideSwitch template={template} />
+          <ToolbarOverflow align="end">
+            <PlayButton projectId={project.id} template={stored} rowId={preview.card?.row.id} />
+            <SideSwitch template={template} />
+          </ToolbarOverflow>
         </div>
         <div className="stage-body">
           <Canvas
@@ -123,6 +124,7 @@ function Editor({ templateId }: { templateId: string }) {
           <MatLegend />
           <CanvasToolBar template={shown ?? template} cursor={cursor} update={edits.update} />
         </div>
+        <PreviewDataBar project={project} preview={preview} />
         <CardStrip preview={preview} />
       </section>
       <Slot name="properties">
