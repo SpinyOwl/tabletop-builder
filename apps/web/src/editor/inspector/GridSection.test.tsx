@@ -57,8 +57,8 @@ describe("grid inspector", () => {
     expect(forest.textContent).toContain("2");
     fireEvent.click(forest);
     expect(useEditor.getState().brush).toBe("forest");
-    fireEvent.change(screen.getByLabelText("Название местности"), { target: { value: "Чаща" } });
-    await waitFor(async () => expect((await saved()).terrains[1]!.name).toBe("Чаща"));
+    expect(screen.queryByLabelText("Название местности")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Добавить стандартный набор" })).toBeNull();
   });
 
   it("names, paints and removes the cell picked with the label tool", async () => {

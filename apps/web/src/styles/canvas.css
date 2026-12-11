@@ -222,3 +222,20 @@
   margin: 2px var(--sp-1);
   background: var(--border);
 }
+
+/* Editor of the brush terrain, hanging above the bar. */
+.canvas-bar .terrain-pop {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  translate: -50% 0;
+  z-index: var(--z-popover);
+  display: grid;
+  gap: var(--sp-2);
+  width: 240px;
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg-content);
+  box-shadow: var(--shadow-2);
+}

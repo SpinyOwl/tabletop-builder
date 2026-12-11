@@ -27,5 +27,5 @@ export function useTerrainActions() {
     if (wasEmpty && defaults[0]) setBrush(defaults[0].id);
   };
 
-  return { terrains, add, addDefaults, canAddDefaults: defaults.length > 0 };
+  return { terrains, add, addDefaults };
 }
