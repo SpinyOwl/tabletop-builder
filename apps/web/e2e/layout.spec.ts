@@ -115,7 +115,8 @@ test("tool bars move what doesn't fit into «Ещё» instead of clipping it", a
   await page.getByRole("button", { name: /Открыть демо/ }).click();
   const tree = page.getByRole("tree", { name: "Проект" });
   const item = (name: string) => tree.getByRole("treeitem", { name, exact: true });
-  for (const name of ["Таблицы 6", "Заклинания"]) await item(name).last().click();
+  // The table shares its name with the deck; Data comes before Build.
+  await item("Заклинания").first().click();
   await expect(page).toHaveURL(/\/t\/t_/);
   expect(await clippedTools(page)).toBe(0);
   await page.getByRole("button", { name: "Ещё", exact: true }).click();
