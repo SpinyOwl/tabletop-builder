@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
-import { cleanup, fireEvent, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { createProject } from "@ttb/core";
 import { createMemoryPlatform } from "@ttb/platform";
 import { stubLayoutApis } from "../test/layout";
@@ -63,12 +63,26 @@ describe("workbench", () => {
     expect(router.state.location.pathname).toBe(`/p/${project.id}`);
   });
 
-  it("adds a deck from the tree header", async () => {
-    const { sidebar } = await openWorkbench();
+  it("adds a deck over an existing template from the tree header and opens it", async () => {
+    const { sidebar, router, project } = await openWorkbench();
     fireEvent.click(within(sidebar).getByRole("button", { name: "Добавить" }));
-    fireEvent.click(within(sidebar).getByRole("menuitem", { name: "Колода" }));
+    fireEvent.click(within(sidebar).getByRole("menuitem", { name: "Колода…" }));
+    const dialog = screen.getByRole("dialog", { name: "Новая колода" });
+    const template = project.templates[0]!;
+    fireEvent.change(within(dialog).getByLabelText("Шаблон"), { target: { value: template.id } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Создать" }));
+    await waitFor(() => expect(router.state.location.pathname).toMatch(/\/d\/d_/));
     const tree = within(sidebar).getByRole("tree", { name: "Проект" });
     expect(await within(tree).findAllByRole("treeitem", { name: /^Колода 2/ })).not.toHaveLength(0);
+    expect(within(tree).queryAllByRole("treeitem", { name: /Колода 2»/ })).toHaveLength(0);
+  });
+
+  it("adds an empty table from the tree header and opens it", async () => {
+    const { sidebar, router } = await openWorkbench();
+    fireEvent.click(within(sidebar).getByRole("button", { name: "Добавить" }));
+    fireEvent.click(within(sidebar).getByRole("menuitem", { name: "Пустая таблица" }));
+    await waitFor(() => expect(router.state.location.pathname).toMatch(/\/t\/t_/));
+    expect(await screen.findByRole("columnheader", { name: /Название/ })).toBeTruthy();
   });
 
   it("adds an HTML card and opens its markup, and adds a stylesheet", async () => {

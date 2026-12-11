@@ -3,6 +3,7 @@ import type { Project, TreeSection } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
 import { NewTemplateDialog } from "../project/NewTemplateDialog";
 import { useAddResources } from "../project/useAddResources";
+import { useNewDeck } from "../project/useNewDeck";
 import { useUploads } from "../resources/useUploads";
 import type { MenuEntry } from "../ui/MenuButton";
 
@@ -13,9 +14,9 @@ import type { MenuEntry } from "../ui/MenuButton";
  */
 export function useSectionAdds(project: Project, onUploaded: (added: readonly unknown[]) => void) {
   const { t } = useI18n();
-  const { addDeck, addTemplate, addCsvTable, addHtml, addCode, addPrintProfile } = useAddResources(
-    project.id,
-  );
+  const { addTemplate, addTable, addCsvTable, addHtml, addCode, addPrintProfile } =
+    useAddResources(project.id);
+  const { openDeckDialog, dialog: deckDialog } = useNewDeck(project);
   const { uploadImages, uploadFonts } = useUploads();
   const [dialog, setDialog] = useState<ReactNode>(null);
   const pickTemplate = () =>
@@ -36,16 +37,17 @@ export function useSectionAdds(project: Project, onUploaded: (added: readonly un
       { label: t("tree.addStylesheet"), run: () => addCode("stylesheet") },
     ],
     data: [
+      { label: t("tree.addTable"), run: addTable },
       { label: t("tree.addCsvTable"), run: addCsvTable },
       { label: t("tree.uploadImages"), run: () => void uploadImages().then(onUploaded) },
       { label: t("tree.uploadFonts"), run: () => void uploadFonts().then(onUploaded) },
     ],
-    build: [{ label: t("tree.addDeck"), run: addDeck }],
+    build: [{ label: t("tree.addDeck"), run: openDeckDialog }],
     print: [{ label: t("tree.addPrintProfile"), run: addPrintProfile }],
   };
   /** Every section's entries, a separator between sections. */
   const all = Object.values(items).flatMap((entries, i) =>
     entries.map((entry, j) => (i > 0 && j === 0 ? { ...entry, separated: true } : entry)),
   );
-  return { items, all, dialog };
+  return { items, all, dialog: dialog ?? deckDialog };
 }

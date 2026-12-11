@@ -1,8 +1,9 @@
 import { useNavigate } from "react-router";
 import { useStore } from "zustand";
 import {
+  addDeckFrom,
+  addEmptyTable,
   addHtmlCard,
-  addStarterDeck,
   buildBoard,
   localizeTemplate,
   addTextResource,
@@ -16,17 +17,22 @@ import { useI18n } from "../i18n/useI18n";
 import { usePlatform } from "../platform/context";
 import { useProjectStore } from "../state/context";
 import { pickTableFile, tableName } from "../table/tableFile";
+import type { DeckChoice } from "./NewDeckDialog";
 import type { TemplateChoice } from "./NewTemplateDialog";
 
-/** Adds decks, templates, HTML cards, markups, styles, tables (from CSV or XLSX) and print profiles; a new one opens in its tab. */
+/** Adds decks, templates, HTML cards, markups, styles, tables (empty or from CSV or XLSX) and print profiles; a new one opens in its tab. */
 export function useAddResources(projectId: string) {
   const update = useStore(useProjectStore(), (s) => s.update);
   const navigate = useNavigate();
   const { t, locale } = useI18n();
   const platform = usePlatform();
 
-  const addDeck = () =>
-    update((d) => void addStarterDeck(d, `${t("preset.deck")} ${d.decks.length + 1}`, locale));
+  /** Adds a deck over the chosen template and table (new sample ones when not chosen) and opens it. */
+  const addDeck = ({ name, sources }: DeckChoice) => {
+    let id = "";
+    update((d) => void (id = addDeckFrom(d, name, sources, locale).id));
+    void navigate(`/p/${projectId}/d/${id}`);
+  };
 
   const addTemplate = (choice: TemplateChoice) => {
     const template =
@@ -37,6 +43,13 @@ export function useAddResources(projectId: string) {
           : createTemplate(choice.blank, { name: t(`kind.${choice.blank}`), ...choice.init });
     update((d) => void d.templates.push(template));
     void navigate(`/p/${projectId}/c/${template.id}`);
+  };
+
+  /** Adds a table with one name column and no rows, and opens it. */
+  const addTable = () => {
+    let id = "";
+    update((d) => void (id = addEmptyTable(d, t("tree.newTable"), locale).id));
+    void navigate(`/p/${projectId}/t/${id}`);
   };
 
   /** Picks a CSV or XLSX file (first sheet) and opens it as a new table. */
@@ -81,5 +94,5 @@ export function useAddResources(projectId: string) {
     void navigate(`/p/${projectId}/p/${id}`);
   };
 
-  return { addDeck, addTemplate, addCsvTable, addHtml, addCode, addPrintProfile };
+  return { addDeck, addTemplate, addTable, addCsvTable, addHtml, addCode, addPrintProfile };
 }

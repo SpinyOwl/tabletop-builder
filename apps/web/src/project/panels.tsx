@@ -12,6 +12,7 @@ import { TemplatePreview } from "../ui/TemplatePreview";
 import { Icon } from "../ui/Icon";
 import { NewTemplateDialog } from "./NewTemplateDialog";
 import { useAddResources } from "./useAddResources";
+import { useNewDeck } from "./useNewDeck";
 
 interface SectionProps {
   title: string;
@@ -86,14 +87,15 @@ function templateMeta(template: Template, t: I18n["t"]): string {
 
 export function DecksPanel({ project }: { project: Project }) {
   const { t } = useI18n();
-  const { addDeck } = useAddResources(project.id);
+  const { openDeckDialog, dialog } = useNewDeck(project);
   const byId = new Map(project.templates.map((c) => [c.id, c]));
   return (
     <OverviewSection
       title={t("tree.section.build")}
       addLabel={t("project.addDeck")}
-      onAdd={addDeck}
+      onAdd={openDeckDialog}
       empty={t("project.noDecks")}
+      after={dialog}
     >
       {project.decks.map((deck) => {
         const template = byId.get(deck.template);
