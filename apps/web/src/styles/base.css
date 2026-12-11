@@ -195,3 +195,27 @@ input[type="radio"] {
   flex-direction: column;
   gap: 20px;
 }
+
+/* Explanations under settings: smaller and quieter than the fields they explain. */
+.hint {
+  margin: 0;
+  color: var(--fg-muted);
+  font: var(--text-sm);
+  text-wrap: pretty;
+}
+
+.hint-more {
+  display: inline-flex;
+  margin-left: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg-faint);
+  vertical-align: -2px;
+  cursor: pointer;
+}
+
+.hint-more:hover,
+.hint-more[aria-expanded="true"] {
+  color: var(--accent);
+}

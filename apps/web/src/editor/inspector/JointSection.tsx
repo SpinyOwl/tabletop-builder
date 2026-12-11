@@ -20,6 +20,7 @@ import { getComponent } from "../commands";
 import { useEditor } from "../editorStore";
 import { CheckField, NumberField, Section, SelectField, TextField } from "../fields";
 import { parseStart } from "../parts/partActions";
+import { Hint } from "../../ui/Hint";
 
 type Motion = Joint["type"] | "none";
 type Patch = Record<string, unknown>;
@@ -232,8 +233,8 @@ function WindowList({ component }: { component: Component }) {
   const { t } = useI18n();
   const windows = windowNodes(component.face).map((id) => findNode(component.face, id)?.name || id);
   return (
-    <p className="muted small">
-      {windows.length ? `${t("joint.windows")}: ${windows.join(", ")}` : t("joint.noWindows")}
-    </p>
+    <Hint
+      text={windows.length ? `${t("joint.windows")}: ${windows.join(", ")}` : t("joint.noWindows")}
+    />
   );
 }

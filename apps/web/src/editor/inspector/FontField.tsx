@@ -5,6 +5,7 @@ import { usePlatform } from "../../platform/context";
 import { useProjectStore } from "../../state/context";
 import { Row } from "../fields";
 import { FONTS } from "../fonts";
+import { Hint } from "../../ui/Hint";
 
 /**
  * Installed families, where export can read their files (desktop). Listed on
@@ -74,7 +75,7 @@ export function FontField({ value, onChange }: Props) {
           {group(t("font.system", { count: systemOnly.length }), systemOnly)}
         </select>
       </Row>
-      {isSystem && <p className="muted small">{t("font.systemHint")}</p>}
+      {isSystem && <Hint text={t("font.systemHint")} />}
     </>
   );
 }

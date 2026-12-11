@@ -4,6 +4,7 @@ import { ColorField, NumberField, Section, SelectField, TextField } from "../fie
 import { FontField } from "./FontField";
 import { IconInsertField } from "./TextLinkFields";
 import type { Setter } from "./types";
+import { Hint } from "../../ui/Hint";
 
 export function TextSection({ node, set }: { node: Extract<Node, { type: "text" }>; set: Setter }) {
   const { t } = useI18n();
@@ -16,7 +17,7 @@ export function TextSection({ node, set }: { node: Extract<Node, { type: "text" 
         value={richTextToMarkup(node.content)}
         onChange={(v) => set("content", parseRichText(v))}
       />
-      <p className="muted small">{t("editor.markupHint")}</p>
+      <Hint text={t("editor.markupHint")} />
       <IconInsertField node={node} set={set} />
       <FontField value={ts.font} onChange={(v) => set("textStyle.font", v)} />
       <div className="f-pair">

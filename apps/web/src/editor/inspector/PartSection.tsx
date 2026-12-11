@@ -6,6 +6,7 @@ import { useEditor } from "../editorStore";
 import { CheckField, Section, SelectField, TextField } from "../fields";
 import { makePartFromSelection } from "../parts/partActions";
 import { JointSection } from "./JointSection";
+import { Hint } from "../../ui/Hint";
 
 interface Props {
   component: Component;
@@ -69,7 +70,7 @@ function PartFields({ component, part }: { component: Component; part: Part }) {
           checked={part.separate}
           onChange={(separate) => edit((c) => updatePart(c, part.id, { separate }))}
         />
-        <p className="muted small">{t("parts.order")}</p>
+        <Hint text={t("parts.order")} />
         <button type="button" className="btn" onClick={() => edit((c) => removePart(c, part.id))}>
           {t("parts.unmake")}
         </button>
