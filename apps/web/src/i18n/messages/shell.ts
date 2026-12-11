@@ -9,6 +9,16 @@ export const shellMessages = defineMessages(
     "app.later": "Позже",
     "app.ok": "Понятно",
     "app.tagline": "Редактор ассетов для настольных игр: колоды, карты персонажей, поля и жетоны.",
+    "about.license":
+      "Лицензия {license}: код открыт, но продавать программу или похожий продукт на её основе нельзя.",
+    "about.yourWork":
+      "Проекты и экспортированные файлы принадлежат вам: лицензия программы на них не распространяется.",
+    "licenses.title": "Лицензии",
+    "licenses.search": "Найти пакет или лицензию",
+    "licenses.thirdParty": "Сторонние компоненты: {count}",
+    "licenses.noText":
+      "Пакет не приложил текст лицензии; действует лицензия, указанная в заголовке.",
+    "licenses.loadFailed": "Не удалось загрузить лицензии: {error}",
     "theme.auto": "Авто",
     "theme.light": "Светлая",
     "theme.dark": "Тёмная",
@@ -61,6 +71,15 @@ export const shellMessages = defineMessages(
     "app.later": "Later",
     "app.ok": "Got it",
     "app.tagline": "An asset editor for tabletop games: decks, character cards, boards and tokens.",
+    "about.license":
+      "License {license}: the code is open, but selling the app or a similar product built on it is not allowed.",
+    "about.yourWork":
+      "Projects and exported files are yours: the app's license does not apply to them.",
+    "licenses.title": "Licenses",
+    "licenses.search": "Find a package or license",
+    "licenses.thirdParty": "Third-party components: {count}",
+    "licenses.noText": "The package ships no license text; the license named in the title applies.",
+    "licenses.loadFailed": "Could not load the licenses: {error}",
     "theme.auto": "Auto",
     "theme.light": "Light",
     "theme.dark": "Dark",

@@ -5,7 +5,7 @@
   "identifier": "com.spinyowl.tabletop-builder",
   "build": {
     "beforeDevCommand": "pnpm --filter @ttb/web dev",
-    "beforeBuildCommand": "pnpm --filter @ttb/web build",
+    "beforeBuildCommand": "pnpm --filter @ttb/web build && pnpm -w licenses:desktop",
     "devUrl": "http://localhost:5173",
     "frontendDist": "../../web/dist"
   },
@@ -27,6 +27,9 @@
     "active": true,
     "targets": "all",
     "category": "GraphicsAndDesign",
+    "copyright": "Copyright (c) 2026 SpinyOwl",
+    "license": "LicenseRef-FCL-1.0-MIT",
+    "licenseFile": "../../../LICENSE",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

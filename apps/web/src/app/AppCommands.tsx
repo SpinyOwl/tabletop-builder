@@ -8,7 +8,7 @@ import { usePlatform } from "../platform/context";
 import { pickAndImport } from "../state/files";
 import { useProjectFolders } from "../state/folderLinks";
 import { Toast } from "../ui/Toast";
-import { AboutDialog } from "./AboutDialog";
+import { AboutDialog } from "./about/AboutDialog";
 import { useRegisterCommands, type AppCommand } from "./commands";
 
 const noop = () => undefined;
