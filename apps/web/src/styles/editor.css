@@ -287,3 +287,61 @@
 .data-bar .muted {
   font: var(--text-sm);
 }
+
+/* The part of a tool bar that moves into «⋯» instead of clipping (ToolbarOverflow). */
+.tb-overflow {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.tb-overflow.end {
+  justify-content: flex-end;
+}
+
+.tb-item {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.tb-more {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: var(--z-popover);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  width: max-content;
+  max-width: min(360px, 90vw);
+  padding: var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg-content);
+  box-shadow: var(--shadow-2);
+}
+
+/* In the menu, buttons show their labels again. */
+.tb-more .tb-label,
+.tb-more .tb-label-late {
+  display: contents;
+}
+
+.tb-size {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+.tb-item:empty {
+  display: none;
+}
+
+.tb-more .deck-vsep {
+  display: none;
+}
