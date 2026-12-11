@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowUp, Equal, Filter } from "lucide-react";
 import type { Column, LocaleRequest, Row } from "@ttb/core";
+import type { PointerEventHandler } from "react";
 import { useI18n } from "../i18n/useI18n";
 import { Icon } from "../ui/Icon";
 import { CellInput } from "./CellInput";
@@ -16,6 +17,8 @@ export function HeaderCell({
   sorted,
   filtered,
   onMenu,
+  onResizeStart,
+  onFit,
 }: {
   column: Column;
   locales: string[];
@@ -27,6 +30,9 @@ export function HeaderCell({
   same: boolean;
   shown: string;
   onMenu(anchor: DOMRect): void;
+  /** Dragging the right edge sets the width; a double-click fits the content. */
+  onResizeStart: PointerEventHandler<HTMLElement>;
+  onFit(): void;
 }) {
   const { t } = useI18n();
   return (
@@ -68,6 +74,15 @@ export function HeaderCell({
           </span>
         )}
       </button>
+      <span
+        className="tg-resize"
+        role="separator"
+        aria-orientation="vertical"
+        aria-label={t("table.resize", { name: column.name })}
+        title={t("table.resizeHint")}
+        onPointerDown={onResizeStart}
+        onDoubleClick={onFit}
+      />
     </th>
   );
 }

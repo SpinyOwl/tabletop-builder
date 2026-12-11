@@ -20,6 +20,9 @@ export interface ColumnView {
   filter: string;
   sort(descending: boolean | null): void;
   setFilter(text: string): void;
+  /** Only for the first column: whether it stays in place while scrolling sideways. */
+  frozen?: boolean | undefined;
+  setFrozen?(on: boolean): void;
 }
 
 interface Props {
@@ -138,6 +141,8 @@ export function ColumnMenu(props: Props) {
         view.descending === true,
       )}
       <FilterField view={view} />
+      {view.setFrozen &&
+        item(t("table.freeze"), () => view.setFrozen?.(!view.frozen), !!view.frozen)}
       {!fixed && (
         <>
           <div className="menu-sep" role="separator" />

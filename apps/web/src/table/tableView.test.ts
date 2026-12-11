@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Column, Row } from "@ttb/core";
-import { activeFilters, parseView, viewRows } from "./tableView";
+import { activeFilters, parseView, PLAIN_VIEW, viewRows } from "./tableView";
 
 const columns: Column[] = [
   { id: "name", name: "Name", type: "text", translatable: false },
@@ -25,28 +25,35 @@ describe("table view", () => {
   });
 
   it("sorts numbers by value with empty cells last, both ways", () => {
-    const up = { sort: { column: "cost", descending: false }, filters: {} };
+    const up = { ...PLAIN_VIEW, sort: { column: "cost", descending: false } };
     expect(ids(viewRows(rows, columns, req, up))).toEqual(["d", "a", "b", "c"]);
     const down = { ...up, sort: { column: "cost", descending: true } };
     expect(ids(viewRows(rows, columns, req, down))).toEqual(["c", "b", "a", "d"]);
   });
 
   it("keeps rows whose cell contains the filter text, ignoring case", () => {
-    const view = { sort: null, filters: { name: "ha" } };
+    const view = { ...PLAIN_VIEW, filters: { name: "ha" } };
     expect(ids(viewRows(rows, columns, req, view))).toEqual(["d"]);
   });
 
   it("ignores sort and filters of deleted columns", () => {
-    const view = { sort: { column: "gone", descending: false }, filters: { gone: "x" } };
+    const view = {
+      ...PLAIN_VIEW,
+      sort: { column: "gone", descending: false },
+      filters: { gone: "x" },
+    };
     expect(viewRows(rows, columns, req, view)).toEqual(rows);
     expect(activeFilters(view, columns)).toBe(0);
   });
 
   it("drops broken stored views", () => {
-    expect(parseView("{")).toEqual({ sort: null, filters: {} });
-    expect(parseView('{"sort":{"column":1},"filters":{"a":"","b":"x","c":2}}')).toEqual({
+    expect(parseView("{")).toEqual(PLAIN_VIEW);
+    const raw = '{"sort":{"column":1},"filters":{"a":"","b":"x","c":2},"widths":{"a":120,"b":-1}}';
+    expect(parseView(raw)).toEqual({
       sort: null,
       filters: { b: "x" },
+      widths: { a: 120 },
+      frozen: false,
     });
   });
 });

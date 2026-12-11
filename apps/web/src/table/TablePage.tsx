@@ -90,6 +90,7 @@ function TableView({ project, table }: { project: Project; table: Table }) {
         selected={rows.selected}
         onPickRow={rows.pick}
         view={tab.view}
+        onWidth={tab.setWidth}
         onColumnMenu={(column, anchor) => setMenu({ column, anchor })}
         focusRow={params.get("row")}
       />
@@ -102,6 +103,10 @@ function TableView({ project, table }: { project: Project; table: Table }) {
             sort: (descending) =>
               tab.sortBy(descending === null ? null : { column: menu.column.id, descending }),
             setFilter: (text) => tab.filter(menu.column.id, text),
+            ...(table.columns[0]?.id === menu.column.id && {
+              frozen: tab.view.frozen,
+              setFrozen: tab.setFrozen,
+            }),
           }}
           anchor={menu.anchor}
           actions={actions.column(menu.column)}

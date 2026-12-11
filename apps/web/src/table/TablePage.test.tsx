@@ -139,6 +139,24 @@ describe("table page view", () => {
     expect(names()).toEqual(before);
   });
 
+  it("drags a column wider, keeps the width and freezes the first column", async () => {
+    const { project } = await openTable();
+    const grid = await screen.findByRole("grid");
+    const handle = screen.getByRole("separator", { name: "Ширина колонки «Cost»" });
+    fireEvent.pointerDown(handle, { clientX: 100, pointerId: 1 });
+    fireEvent.pointerMove(handle, { clientX: 160, pointerId: 1 });
+    fireEvent.pointerUp(handle, { clientX: 160, pointerId: 1 });
+    const cols = () => [...grid.querySelectorAll("col")].map((c) => c.style.width);
+    expect(cols()[2]).toBe("156px");
+    const stored = localStorage.getItem(`ttb:table-view:${project.tables[0]!.id}`)!;
+    expect(JSON.parse(stored).widths).toEqual({ [project.tables[0]!.columns[1]!.id]: 156 });
+    fireEvent.click(screen.getByRole("button", { name: /Name/ }));
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "Закрепить первую колонку" }));
+    expect(grid.classList.contains("tg-frozen")).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: /Cost/ }));
+    expect(screen.queryByRole("menuitemcheckbox", { name: "Закрепить первую колонку" })).toBeNull();
+  });
+
   it("finds rows by their text and links the decks that use the table", async () => {
     await openTable();
     const grid = await screen.findByRole("grid");

@@ -13,9 +13,22 @@ export interface TableView {
   sort: TableSort | null;
   /** Column id → text its cells must contain. */
   filters: Record<string, string>;
+  /** Column id → width in CSS pixels, set by dragging the header edge. */
+  widths: Record<string, number>;
+  /** The first column stays in place while scrolling sideways. */
+  frozen: boolean;
 }
 
-export const PLAIN_VIEW: TableView = { sort: null, filters: {} };
+export const PLAIN_VIEW: TableView = { sort: null, filters: {}, widths: {}, frozen: false };
+
+/** Entries of a stored record whose values pass `keep`. */
+function entriesOf<T>(value: unknown, keep: (v: unknown) => v is T): Record<string, T> {
+  const entries = Object.entries((value ?? {}) as Record<string, unknown>);
+  return Object.fromEntries(entries.filter((e): e is [string, T] => keep(e[1])));
+}
+
+const isText = (v: unknown): v is string => typeof v === "string" && v !== "";
+const isWidth = (v: unknown): v is number => typeof v === "number" && v > 0;
 
 function isSort(value: unknown): value is TableSort {
   const sort = value as Partial<TableSort> | null;
@@ -26,10 +39,12 @@ function isSort(value: unknown): value is TableSort {
 export function parseView(raw: string | null): TableView {
   try {
     const stored = JSON.parse(raw ?? "{}") as Partial<Record<keyof TableView, unknown>>;
-    const filters = Object.entries((stored.filters ?? {}) as Record<string, unknown>).filter(
-      (entry): entry is [string, string] => typeof entry[1] === "string" && entry[1] !== "",
-    );
-    return { sort: isSort(stored.sort) ? stored.sort : null, filters: Object.fromEntries(filters) };
+    return {
+      sort: isSort(stored.sort) ? stored.sort : null,
+      filters: entriesOf(stored.filters, isText),
+      widths: entriesOf(stored.widths, isWidth),
+      frozen: stored.frozen === true,
+    };
   } catch {
     return PLAIN_VIEW;
   }
@@ -65,7 +80,7 @@ export function activeFilters(view: TableView, columns: readonly Column[]): numb
 
 const keyOf = (tableId: string) => `table-view:${tableId}`;
 
-/** The table tab's sort and filters, remembered in this browser. */
+/** The table tab's sort, filters and column widths, remembered in this browser. */
 export function useTableView(tableId: string) {
   const [view, setView] = useState(() => parseView(readSetting(keyOf(tableId))));
   const update = useCallback(
@@ -86,6 +101,10 @@ export function useTableView(tableId: string) {
         const own = text.trim() ? [[columnId, text.trim()]] : [];
         return { ...v, filters: Object.fromEntries([...others, ...own]) };
       }),
-    reset: () => update(() => PLAIN_VIEW),
+    setWidth: (columnId: string, width: number) =>
+      update((v) => ({ ...v, widths: { ...v.widths, [columnId]: width } })),
+    setFrozen: (frozen: boolean) => update((v) => ({ ...v, frozen })),
+    /** Clears sort and filters; widths and the frozen column stay. */
+    reset: () => update((v) => ({ ...v, sort: null, filters: {} })),
   };
 }

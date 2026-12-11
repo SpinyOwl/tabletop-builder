@@ -5,6 +5,7 @@ import { BodyRow, HeaderCell } from "./GridParts";
 import { useGridKeys } from "./useGridKeys";
 import type { RowPick } from "./useRowSelection";
 import type { TableView } from "./tableView";
+import { fitWidth, NUMBER_COLUMN_WIDTH, useColumnResize } from "./columnWidths";
 import type { TableActions } from "./useTableActions";
 
 const ROW_HEIGHT = 30;
@@ -21,8 +22,9 @@ interface Props {
   actions: TableActions;
   selected: readonly string[];
   onPickRow(index: number, pick: RowPick): void;
-  /** Sort and filters, marked in the column headers. */
+  /** Sort and filters, marked in the column headers; column widths; the frozen first column. */
   view: TableView;
+  onWidth(columnId: string, width: number): void;
   onColumnMenu(column: Column, anchor: DOMRect): void;
   /** Row to scroll to and pick once, e.g. from the Translations tab (?row=<id>). */
   focusRow?: string | null | undefined;
@@ -31,7 +33,11 @@ interface Props {
 /** The rows of a table as an editable spreadsheet grid; only visible rows are rendered. */
 export function TableGrid(props: Props) {
   const { table, rows, req, locales, same, label, actions, selected, onPickRow } = props;
-  const { view, onColumnMenu } = props;
+  const { view, onWidth, onColumnMenu } = props;
+  const grid = useRef<HTMLTableElement>(null);
+  const resize = useColumnResize(onWidth);
+  const widths = table.columns.map((column) => resize.widthOf(column, view.widths));
+  const total = widths.reduce((sum, w) => sum + w, NUMBER_COLUMN_WIDTH);
   const { focusRow } = props;
   const scroller = useRef<HTMLDivElement>(null);
   // eslint-disable-next-line react-hooks/incompatible-library -- the grid re-renders on scroll by design
@@ -70,13 +76,26 @@ export function TableGrid(props: Props) {
 
   return (
     <div className="tg-scroll" ref={scroller} tabIndex={0} onKeyDown={onKeyDown} onPaste={onPaste}>
-      <table className="tg" role="grid" aria-label={label} aria-rowcount={rows.length + 1}>
+      <table
+        ref={grid}
+        className={view.frozen ? "tg tg-frozen" : "tg"}
+        role="grid"
+        aria-label={label}
+        aria-rowcount={rows.length + 1}
+        style={{ width: total }}
+      >
+        <colgroup>
+          <col style={{ width: NUMBER_COLUMN_WIDTH }} />
+          {table.columns.map((column, i) => (
+            <col key={column.id} style={{ width: widths[i] }} />
+          ))}
+        </colgroup>
         <thead>
           <tr>
             <th scope="col" className="tg-num">
               #
             </th>
-            {table.columns.map((column) => (
+            {table.columns.map((column, i) => (
               <HeaderCell
                 key={column.id}
                 column={column}
@@ -88,6 +107,8 @@ export function TableGrid(props: Props) {
                 }
                 filtered={column.id in view.filters}
                 onMenu={(anchor) => onColumnMenu(column, anchor)}
+                onResizeStart={resize.start(column.id, widths[i]!)}
+                onFit={() => grid.current && onWidth(column.id, fitWidth(grid.current, i))}
               />
             ))}
           </tr>

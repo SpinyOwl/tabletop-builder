@@ -14,18 +14,18 @@
   overflow: auto;
 }
 
+/* Fixed layout: widths come from the <col>s, so scrolling new rows in never moves the columns. */
 .tg {
+  table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
   font: var(--text-md);
   font-variant-numeric: tabular-nums;
-  min-width: 100%;
 }
 
 .tg th,
 .tg td {
   height: 30px;
-  max-width: 360px;
   padding: 0 var(--sp-2);
   border-right: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
@@ -62,7 +62,6 @@
 .tg .tg-num {
   position: sticky;
   left: 0;
-  width: 40px;
   text-align: right;
   color: var(--fg-faint);
   background: var(--bg-panel);
@@ -428,4 +427,38 @@
   outline: none;
   background: transparent;
   color: var(--fg);
+}
+
+.tg-resize {
+  position: absolute;
+  top: 0;
+  right: -3px;
+  bottom: 0;
+  z-index: 1;
+  width: 6px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.tg-resize:hover,
+.tg-resize:active {
+  background: var(--accent);
+}
+
+/* Frozen first column: sticks after the row numbers (44 px, NUMBER_COLUMN_WIDTH). */
+.tg-frozen tbody td:nth-child(2) {
+  position: sticky;
+  left: 44px;
+  z-index: 1;
+  background: var(--bg-content);
+  box-shadow: 1px 0 0 var(--border-strong, var(--border));
+}
+
+.tg-frozen thead th:nth-child(2) {
+  left: 44px;
+  z-index: 2;
+}
+
+.tg-frozen tr.tg-sel td:nth-child(2) {
+  background: var(--bg-selected);
 }
