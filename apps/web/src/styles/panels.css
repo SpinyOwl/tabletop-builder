@@ -238,3 +238,15 @@
   cursor: default;
   opacity: 1;
 }
+
+.layer-hint {
+  flex: none;
+  margin-left: auto;
+  color: var(--fg-faint);
+  font: var(--text-xs);
+}
+
+.layer:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}

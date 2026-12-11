@@ -23,6 +23,7 @@ export const gridMessages = defineMessages(
     "toolbar.spaceLabelHint": "Двойной клик по клетке — подпись",
     "toolbar.less": "Меньше",
     "toolbar.more": "Больше",
+    "toolbar.overflow": "Ещё",
     "terrain.title": "Местность",
     "terrain.hint":
       "Щелчок по образцу выбирает кисть. Местность, режим и размер кисти правятся в панели на холсте: двойной щелчок по образцу открывает его правку. Цвета и значки местности хранятся в проекте.",
@@ -96,6 +97,7 @@ export const gridMessages = defineMessages(
     "toolbar.spaceLabelHint": "Double-click a space to label it",
     "toolbar.less": "Less",
     "toolbar.more": "More",
+    "toolbar.overflow": "More tools",
     "terrain.title": "Terrain",
     "terrain.hint":
       "A click on a swatch picks the brush. Terrains, brush mode and size are edited in the canvas bar: a double click on a swatch opens its editor. Terrain colours and icons live in the project.",
