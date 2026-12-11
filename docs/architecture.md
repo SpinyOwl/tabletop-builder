@@ -81,11 +81,86 @@ Exports draw text as curves, so files need no fonts: `RenderContext.outline` get
 ## Storage
 
 - Web: IndexedDB database `tabletop-builder` with stores `projects`, `summaries` and `folders` (directory handles by `FolderRef.id`, since version 2). Asset bytes (keyed by SHA-256, shared between projects) live as files in the Origin Private File System, folder `assets/` (`packages/platform/src/web/opfsAssets.ts`). Assets saved by older versions in the IndexedDB `assets` store are moved there in the background at start-up and on first read; browsers without a writable OPFS keep using that store.
-- Exchange: `.ttb` file, see [file-format.md](file-format.md).
-- **Planned:** the project becomes a folder of files (one JSON per resource) and `.ttb` a zip of exactly that folder ([ADR 0006](adr/0006-file-based-project.md)).
+- Project folder: one JSON per resource, named by resource name; `.ttb` is a zip of exactly that folder ([ADR 0006](adr/0006-file-based-project.md), [file-format.md](file-format.md)).
 
 ## Roadmap stages
 
-0 scaffold → 1 model, storage, `Platform` → 2 canvas editor (+ templates, icons, variables, IDE workbench) → 3 data tables and decks → 4 print and PDF → 5 Tauri desktop (+ CLI `ttb build`, CMYK) → 6 moving parts (+ cut-line file) → 7 boards and tokens → 8 boxes and deck sandbox.
+0 scaffold → 1 model, storage, `Platform` → 2 canvas editor (+ templates, icons, variables, IDE workbench) → 3 data tables and decks → 4 print and PDF → 5 Tauri desktop (+ CLI `ttb build`, CMYK) → 6 moving parts (+ cut-line file) → 7 boards and tokens → 8 boxes and deck sandbox. Stages 0–4 are done; stage 5 is done without the CLI, CMYK and auto-update (postponed); stages 6 and 7 are mostly merged (cut lines, grids and tracks are in review).
 
 The model already holds fields for later stages (moving parts, print profiles, effects, export flags) so documents need no breaking change when the UI arrives.
+
+## Components and status
+
+Every package, module and screen the plan needs, with the stage that brings it. Screen codes S1–S13 come from the UI/UX plan. Status: ✅ done, 🟡 partly done, ⏳ planned, ⏸ postponed.
+
+| Layer    | Component              | Role                                                                       | Stage | Status                                     |
+| -------- | ---------------------- | -------------------------------------------------------------------------- | ----- | ------------------------------------------ |
+| apps     | `apps/web`             | React app; works offline (PWA)                                             | 0     | ✅                                         |
+| apps     | `apps/desktop`         | Tauri 2 app: folder projects, native menu, system fonts, release workflow  | 0 / 5 | ✅ unsigned, no auto-update                |
+| apps     | `apps/cli`             | `ttb build project --pdf` without UI, for CI and scripts                   | 5     | ⏸                                          |
+| web      | `library`              | S1 project library                                                         | 2     | ✅                                         |
+| web      | `project`, `workbench` | S2 overview; tree, tabs, problems, palette                                 | 2     | ✅                                         |
+| web      | `editor`               | S3 canvas, layers, inspector, data bindings, card edits, variants, parts   | 2–6   | ✅                                         |
+| web      | `code`, `html`         | HTML/CSS templates: markup and style tabs (Monaco), live preview           | 2     | ✅                                         |
+| web      | `resources`            | S10 variables, icons, keywords                                             | 2     | ✅                                         |
+| web      | `table`                | S4 tables: CSV, XLSX, Google Sheet                                         | 3     | ✅                                         |
+| web      | `translations`         | S13 every project text, source → target, whole-project CSV                 | 3     | ✅                                         |
+| web      | `deck`                 | S5 all cards of a deck, card viewer, deal a hand                           | 3     | ✅                                         |
+| web      | `print`, `export`      | S8 print profile, PDF, PNG, TTS, atlas, big boards on several pages        | 4 / 7 | 🟡 cut lines in review                     |
+| web      | `play`                 | S6 Play mode: turn dials, move sliders                                     | 6     | ✅                                         |
+| web      | board editor           | S7 hex and square grids, terrain, tracks                                   | 7     | 🟡 tokens and tiling done; grids in review |
+| web      | `box`, `sandbox`       | S12 box from a dieline; S11 shuffle, draw, discard                         | 8     | ⏳                                         |
+| packages | `render-svg`           | component → SVG                                                            | 2     | ✅                                         |
+| packages | `render-html`          | HTML/CSS template → SVG via Takumi                                         | 2     | ✅                                         |
+| packages | `export`               | imposition, duplex, PDF, TTS, atlas, parts apart, tiling; cut lines, CMYK  | 4–7   | 🟡 cut lines in review, CMYK ⏸             |
+| packages | `platform`             | web (IndexedDB + OPFS), memory, Tauri                                      | 1 / 5 | ✅                                         |
+| core     | `model`, `file`        | schemas, migrations, project folder, `.ttb`, CSV, XLSX                     | 1     | ✅                                         |
+| core     | `tree`, `presets`      | project tree, folders, references; presets and sizes                       | 2     | ✅                                         |
+| core     | `data`, `locale`       | bindings, structural patches, decks, expressions; languages, project texts | 3     | ✅                                         |
+| core     | `mechanics`, `outline` | parts and joints, limits, start values; component shapes                   | 6 / 7 | ✅                                         |
+| core     | dielines               | box dielines                                                               | 8     | ⏳                                         |
+
+## Use cases
+
+Actors and what they do with the app. Stage in brackets; ⏳ = planned or in review, ⏸ = postponed.
+
+```mermaid
+flowchart LR
+  designer([Designer])
+  translator([Translator])
+  sheet([Google Sheet])
+  cli([CI / script])
+  printer([Home printer])
+  shop([Print shop])
+  plotter([Cutting plotter])
+  tester([Playtester])
+  vtt([TTS / Screentop])
+  subgraph app [Tabletop Builder]
+    uc1(Draw a card template, visual or HTML/CSS · 2)
+    uc2(Fill a table, import CSV / XLSX · 3)
+    uc3(Bind layers to data · 3)
+    uc4(Build a deck, edit one card or a variant · 3)
+    uc5(Translate every text · 3)
+    uc6(Refresh from a Google Sheet · 3)
+    uc7(Keep the project in a folder / git · 1 / 5)
+    pe1(Check problems and download a print PDF · 4)
+    pe2(Calibrate duplex · 4)
+    pe3(Export PNG, TTS sheets, atlas · 4)
+    pe4(ttb build · 5 ⏸)
+    pe5(CMYK PDF/X · 5 ⏸)
+    pe6(Cut-line file · 6 ⏳)
+    pl1(Play mode: turn dials · 6)
+    pl2(Tokens, big boards on pages · 7)
+    pl4(Grids and tracks · 7 ⏳)
+    pl3(Boxes, deck sandbox · 8 ⏳)
+  end
+  designer --- uc1 & uc2 & uc3 & uc4 & uc7 & pe1 & pe3 & pl2 & pl4
+  translator --- uc5
+  sheet --- uc6
+  cli --- pe4
+  printer --- pe1 & pe2
+  shop --- pe5
+  plotter --- pe6
+  tester --- pl1 & pl3
+  vtt --- pe3
+```
