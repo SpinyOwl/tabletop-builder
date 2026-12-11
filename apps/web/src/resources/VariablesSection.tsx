@@ -30,6 +30,15 @@ export function VariablesSection({ project }: { project: Project }) {
       title={t("res.variables")}
       hint={t("res.variablesHint")}
       count={entries.length}
+      tools={
+        <NewNameForm
+          label={t("res.newVariable")}
+          placeholder="gameName"
+          submitLabel={t("res.addVariable")}
+          accepts={(name) => isNewVariableName(project, name)}
+          onAdd={(name) => setVariable(name, { type: "text", value: "" })}
+        />
+      }
     >
       {entries.length === 0 && <ResourceEmpty icon={Braces} text={t("res.noVariables")} />}
       <ul className="res-list">
@@ -68,13 +77,6 @@ export function VariablesSection({ project }: { project: Project }) {
           </li>
         ))}
       </ul>
-      <NewNameForm
-        label={t("res.newVariable")}
-        placeholder="gameName"
-        submitLabel={t("res.addVariable")}
-        accepts={(name) => isNewVariableName(project, name)}
-        onAdd={(name) => setVariable(name, { type: "text", value: "" })}
-      />
     </ResourceTabLayout>
   );
 }

@@ -85,14 +85,14 @@ function CardPreview(props: PreviewProps & { template: Template }) {
   };
   return (
     <section className="markup-preview" aria-label={t("code.preview")}>
-      <header className="markup-preview-bar">
-        <span className="muted">{template.name}</span>
-        <PreviewRowChip project={project} preview={preview} />
-      </header>
       <div className="markup-preview-card" title={t("code.previewJump")} onClick={locate}>
         {toReact(svg)}
       </div>
       <HtmlIssueList issues={issues} />
+      <footer className="markup-preview-bar">
+        <span className="muted">{template.name}</span>
+        <PreviewRowChip project={project} preview={preview} />
+      </footer>
     </section>
   );
 }

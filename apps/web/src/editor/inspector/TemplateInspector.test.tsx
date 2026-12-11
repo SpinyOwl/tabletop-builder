@@ -18,7 +18,7 @@ async function openEditor() {
   const project = createProject("Tokens", "deck");
   await platform.projects.save(project);
   renderApp(`/p/${project.id}/c/${project.templates[0]!.id}`, platform);
-  await screen.findByRole("tree", { name: "Слои" });
+  await screen.findByRole("tree", { name: "Элементы" });
   const saved = async () => ((await platform.projects.load(project.id)) as Project).templates[0]!;
   return { saved };
 }

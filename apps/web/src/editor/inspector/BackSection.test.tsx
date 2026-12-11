@@ -25,7 +25,7 @@ async function openTemplate(edit?: (p: Project) => void) {
   await platform.projects.save(project);
   const id = project.templates[0]!.id;
   renderApp(`/p/${project.id}/c/${id}`, platform);
-  await screen.findByRole("tree", { name: "Слои" });
+  await screen.findByRole("tree", { name: "Элементы" });
   const saved = async () =>
     ((await platform.projects.load(project.id)) as Project).templates.find((c) => c.id === id)!;
   return { saved };

@@ -54,6 +54,6 @@ describe("this card only", () => {
     fireEvent.change(screen.getByLabelText("X"), { target: { value: String(x + 5) } });
     fireEvent.click(await screen.findByRole("button", { name: "Сбросить к шаблону" }));
     await waitFor(async () => expect((await load()).decks[0]!.overrides).toEqual({}));
-    expect(screen.getByText("У слоя нет своих правок на этой карте.")).toBeTruthy();
+    expect(screen.getByText("У элемента нет своих правок на этой карте.")).toBeTruthy();
   });
 });

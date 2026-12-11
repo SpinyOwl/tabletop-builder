@@ -20,7 +20,7 @@ async function insertTrack() {
   const project = createProject("Score", "deck");
   await platform.projects.save(project);
   renderApp(`/p/${project.id}/c/${project.templates[0]!.id}`, platform);
-  await screen.findByRole("tree", { name: "Слои" });
+  await screen.findByRole("tree", { name: "Элементы" });
   insertFromToolbar("Дорожка");
   await screen.findByLabelText("Путь дорожки", { selector: "select" });
   return async () => {

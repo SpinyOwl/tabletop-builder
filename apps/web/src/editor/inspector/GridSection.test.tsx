@@ -28,7 +28,7 @@ async function openMap() {
   sideRoot(project.templates[0]!, "face")!.children.push(grid);
   await platform.projects.save(project);
   renderApp(`/p/${project.id}/c/${project.templates[0]!.id}`, platform);
-  await screen.findByRole("tree", { name: "Слои" });
+  await screen.findByRole("tree", { name: "Элементы" });
   useEditor.getState().select([grid.id]);
   await screen.findByRole("heading", { name: "Местность" });
   const saved = async () => (await platform.projects.load(project.id)) as Project;
