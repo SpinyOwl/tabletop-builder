@@ -35,6 +35,8 @@ export const tableMessages = defineMessages(
     "table.makeTranslatable": "Сделать переводимой",
     "table.makeTranslatableMany": "Сделать переводимыми",
     "table.hideHint": "Скрыть",
+    "table.confirmPlain":
+      "Колонка «{name}» станет одной для всех языков. Тексты на других языках удалятся: {count}. Продолжить?",
     "table.translation": "Перевод {code}",
     "table.exportTranslation": "Выгрузить CSV для перевода на {code}",
     "table.importTranslation": "Загрузить перевод {code} из CSV",
@@ -105,6 +107,8 @@ export const tableMessages = defineMessages(
     "table.makeTranslatable": "Make translatable",
     "table.makeTranslatableMany": "Make them translatable",
     "table.hideHint": "Hide",
+    "table.confirmPlain":
+      'Column "{name}" becomes the same for all languages. {count} texts in other languages will be deleted. Continue?',
     "table.translation": "Translation {code}",
     "table.exportTranslation": "Export CSV to translate into {code}",
     "table.importTranslation": "Import {code} translation from CSV",

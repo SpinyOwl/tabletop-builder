@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Table } from "../model/data";
-import { convertScalar, setColumnType, setTranslatable } from "./columnKind";
+import { convertScalar, setColumnType, setTranslatable, textsLostWhenPlain } from "./columnKind";
 
 function table(): Table {
   return {
@@ -62,5 +62,23 @@ describe("setTranslatable", () => {
     t.rows[1]!.cells.c = { en: "", ru: "Лёд" };
     setTranslatable(t, "c", false, "en");
     expect(t.rows.map((r) => r.cells.c)).toEqual(["Fire", "Лёд", undefined]);
+  });
+});
+
+describe("textsLostWhenPlain", () => {
+  it("counts the other-language texts that turning translation off drops", () => {
+    const table: Table = {
+      id: "t",
+      name: "T",
+      columns: [{ id: "c", name: "Name", type: "text", translatable: true }],
+      rows: [
+        { id: "a", cells: { c: { ru: "Огонь", en: "Fire" } } },
+        { id: "b", cells: { c: { ru: "Лёд" } } },
+        { id: "c", cells: { c: { en: "Heal" } } },
+      ],
+      source: { kind: "local" },
+      trash: [{ id: "d", cells: { c: { ru: "Тень", en: "Shade", de: "" } } }],
+    };
+    expect(textsLostWhenPlain(table, "c", "ru")).toBe(2);
   });
 });

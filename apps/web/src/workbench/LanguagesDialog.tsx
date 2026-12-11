@@ -7,6 +7,7 @@ import { useI18n } from "../i18n/useI18n";
 import { useProjectStore } from "../state/context";
 import { Dialog } from "../ui/Dialog";
 import { Icon } from "../ui/Icon";
+import { TranslatableOffer } from "./TranslatableOffer";
 
 /** Content languages of the project: add, remove, pick the default, fallback fonts. */
 export function LanguagesDialog({ onClose }: { onClose(): void }) {
@@ -77,6 +78,7 @@ export function LanguagesDialog({ onClose }: { onClose(): void }) {
           {t("lang.add")}
         </button>
       </form>
+      {project.locales.length > 1 && <TranslatableOffer project={project} update={update} />}
       {invalid && (
         <p className="dialog-error" role="alert">
           {t("lang.invalid")}
