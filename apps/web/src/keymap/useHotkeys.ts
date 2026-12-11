@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { useActiveHotkeys } from "./activeHotkeys";
 import type { HotkeyId } from "./catalog";
 import { chordMatches, parseChord } from "./chord";
 import { keysOf, useKeymap, type KeymapOverrides } from "./keymapStore";
@@ -64,4 +65,16 @@ export function useHotkeys(handlers: HotkeyHandlers, options: HotkeyOptions = {}
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [enabled, inTextFields]);
+  useAnnounce(enabled ? (Object.keys(handlers) as HotkeyId[]) : []);
+}
+
+/** Tells the cheat sheet which actions are handled while mounted. */
+function useAnnounce(ids: readonly HotkeyId[]) {
+  const key = [...ids].sort().join(" ");
+  useEffect(() => {
+    if (!key) return;
+    const list = key.split(" ") as HotkeyId[];
+    useActiveHotkeys.getState().add(list);
+    return () => useActiveHotkeys.getState().remove(list);
+  }, [key]);
 }

@@ -40,6 +40,7 @@ export interface HotkeyAction {
 export const HOTKEYS = [
   { id: "app.palette", scope: "global", label: "palette.title", keys: ["CmdOrCtrl+K"] },
   { id: "app.hotkeys", scope: "global", label: "keys.title", keys: ["CmdOrCtrl+/"] },
+  { id: "app.cheatSheet", scope: "global", label: "keys.cheatSheet", keys: ["?"] },
   { id: "app.export", scope: "workbench", label: "print.export", keys: ["CmdOrCtrl+P"] },
   { id: "app.undo", scope: "workbench", label: "editor.undo", keys: ["CmdOrCtrl+Z"] },
   {

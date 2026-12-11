@@ -7,6 +7,7 @@ import { chordLabel, isMacPlatform } from "../keymap/chord";
 import { keysOf, useKeymap } from "../keymap/keymapStore";
 import { Icon } from "../ui/Icon";
 import { HotkeyRow } from "./HotkeyRow";
+import { KeymapTools } from "./KeymapTools";
 import { matchHotkeys } from "./hotkeySearch";
 import { useChordCapture } from "./useChordCapture";
 
@@ -85,6 +86,7 @@ export function HotkeysPage() {
             {t("keys.resetAll")}
           </button>
         </div>
+        <KeymapTools />
       </div>
       {groups.length === 0 && <p className="empty">{t("keys.nothing")}</p>}
       {groups.map(({ scope, actions }) => (

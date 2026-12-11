@@ -82,7 +82,8 @@
 }
 
 .keys-page kbd,
-.keys-page .kbd {
+.keys-page .kbd,
+.keys-sheet kbd {
   display: inline-flex;
   align-items: center;
   height: var(--ctl-sm);
@@ -157,4 +158,47 @@
   padding: var(--sp-2) var(--sp-3);
   background: var(--warn-soft);
   border-radius: var(--r-sm);
+}
+
+.keys-preset {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+/* Cheat sheet dialog: name → keys per scope. */
+.keys-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  max-height: 60vh;
+  overflow: auto;
+  min-width: min(420px, 80vw);
+}
+
+.keys-sheet h3 {
+  margin: 0 0 var(--sp-1);
+  font: var(--w-strong) var(--text-sm);
+  color: var(--fg-muted);
+}
+
+.keys-sheet dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-1);
+}
+
+.keys-sheet dl > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sp-2);
+  font: var(--text-md);
+}
+
+.keys-sheet dd {
+  margin: 0;
+  display: flex;
+  gap: var(--sp-1);
 }
