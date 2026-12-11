@@ -1,11 +1,11 @@
 import { useMemo, useRef, useState, type PointerEvent as RPointerEvent } from "react";
-import { findNode, type Component, type GroupNode, type Project } from "@ttb/core";
+import { findNode, withGridTables, type Component, type GroupNode, type Project } from "@ttb/core";
 import { renderSide, type RenderContext } from "@ttb/render-svg";
 import { useStore } from "zustand";
 import { useProjectStore } from "../state/context";
 import { getComponent, globalBounds, sideRoot } from "./commands";
 import { useMechanicsContext } from "./parts/useMechanicsContext";
-import { useEditor } from "./editorStore";
+import { useEditor, type Side } from "./editorStore";
 import { toReact } from "./toReact";
 import { normBox, sizeOf, type Box, type Pt } from "./canvas/geometry";
 import { useElementSize, useSpaceHeld, useWheelNavigation } from "./canvas/hooks";
@@ -52,6 +52,12 @@ function selectionBoxes(root: GroupNode, selection: string[]) {
   return { boxes, handles: resizable ? boxes[0]?.b : undefined };
 }
 
+/** The edited side with map cells as drawn (linked tables included), for hit tests and the brush. */
+function shownRoot(component: Component, side: Side, project: Project): GroupNode | undefined {
+  const root = sideRoot(component, side);
+  return root && withGridTables(root, project);
+}
+
 export function Canvas(props: Props) {
   const { componentId, renderCtx, onPlaceImage, onCursor, shown } = props;
   const store = useProjectStore();
@@ -74,7 +80,7 @@ export function Canvas(props: Props) {
     () => renderSide(component, side, side === "face" ? faceCtx : renderCtx),
     [component, side, renderCtx, faceCtx],
   );
-  const root = sideRoot(component, side);
+  const root = shownRoot(component, side, project);
   if (!root) return <div ref={wrap} className="canvas-wrap" />;
 
   const { begin, commit } = store.getState();

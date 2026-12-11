@@ -23,7 +23,11 @@ function renderBar(prepare?: (c: Component) => void) {
   render(
     <I18nProvider>
       <ProjectStoreContext value={store}>
-        <StatusBar component={component} cursor={{ x: 1.25, y: 2 }} terrains={TERRAINS} />
+        <StatusBar
+          component={component}
+          cursor={{ x: 1.25, y: 2 }}
+          maps={{ terrains: TERRAINS, tables: [] }}
+        />
       </ProjectStoreContext>
     </I18nProvider>,
   );
