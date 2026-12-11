@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router";
 import { useStore } from "zustand";
 import { resolveTemplate, type Node } from "@ttb/core";
@@ -27,7 +27,6 @@ import { ToolPalette } from "./ToolPalette";
 import { CanvasToolBar } from "./toolbar/CanvasToolBar";
 import { usePlaceImage } from "./usePlaceImage";
 import { useRenderContext } from "./useRenderContext";
-import { ShapeMode } from "./shape/ShapeMode";
 import { useShapeEditor } from "./shape/shapeStore";
 
 export function EditorPage() {
@@ -62,6 +61,9 @@ export function EditorPage() {
   return <EditorOrShape templateId={templateId} />;
 }
 
+/** The Shape mode is loaded on first use: most sessions never open it. */
+const ShapeMode = lazy(() => import("./shape/ShapeMode").then((m) => ({ default: m.ShapeMode })));
+
 /** The template's content editor, or its Shape mode. */
 function EditorOrShape({ templateId }: { templateId: string }) {
   const project = useStore(useProjectStore(), (s) => s.project)!;
@@ -70,12 +72,14 @@ function EditorOrShape({ templateId }: { templateId: string }) {
   if (!shapeMode) return <Editor templateId={templateId} />;
   const template = getTemplate(project, templateId)!;
   return (
-    <ShapeMode
-      template={template}
-      renderCtx={renderCtx}
-      maps={project}
-      sideSwitch={<SideSwitch template={template} />}
-    />
+    <Suspense fallback={null}>
+      <ShapeMode
+        template={template}
+        renderCtx={renderCtx}
+        maps={project}
+        sideSwitch={<SideSwitch template={template} />}
+      />
+    </Suspense>
   );
 }
 
