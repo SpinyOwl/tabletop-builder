@@ -25,6 +25,16 @@ export const tableMessages = defineMessages(
     "lang.preview": "Язык просмотра",
     "lang.texts": "Тексты",
     "lang.sharedHint": "Язык текстов карт — общий для всех вкладок",
+    "table.sameForAll": "одна для всех",
+    "table.sameForAllHint": "Колонка одна для всех языков: на {code} карты покажут этот же текст.",
+    "table.missingHint": "Нет перевода на {code} — показан текст {fallback}.",
+    "table.hintOne":
+      "На {code} колонка «{names}» одна для всех языков, поэтому показан текст {fallback}.",
+    "table.hintMany":
+      "На {code} колонки {names} одни для всех языков, поэтому показан текст {fallback}.",
+    "table.makeTranslatable": "Сделать переводимой",
+    "table.makeTranslatableMany": "Сделать переводимыми",
+    "table.hideHint": "Скрыть",
     "table.translation": "Перевод {code}",
     "table.exportTranslation": "Выгрузить CSV для перевода на {code}",
     "table.importTranslation": "Загрузить перевод {code} из CSV",
@@ -84,6 +94,17 @@ export const tableMessages = defineMessages(
     "lang.preview": "Preview language",
     "lang.texts": "Texts",
     "lang.sharedHint": "Card text language — shared by all tabs",
+    "table.sameForAll": "same for all",
+    "table.sameForAllHint":
+      "One value for every language: in {code} the cards show this same text.",
+    "table.missingHint": "No {code} translation — showing the {fallback} text.",
+    "table.hintOne":
+      'In {code} the column "{names}" is the same for every language, so the {fallback} text shows.',
+    "table.hintMany":
+      "In {code} the columns {names} are the same for every language, so the {fallback} text shows.",
+    "table.makeTranslatable": "Make translatable",
+    "table.makeTranslatableMany": "Make them translatable",
+    "table.hideHint": "Hide",
     "table.translation": "Translation {code}",
     "table.exportTranslation": "Export CSV to translate into {code}",
     "table.importTranslation": "Import {code} translation from CSV",

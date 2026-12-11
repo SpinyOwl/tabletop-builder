@@ -14,6 +14,8 @@ interface Props {
   rows: readonly Row[];
   req: LocaleRequest;
   locales: string[];
+  /** Columns that show one value in every language. */
+  same: ReadonlySet<string>;
   label: string;
   actions: TableActions;
   selected: readonly string[];
@@ -25,7 +27,8 @@ interface Props {
 
 /** The rows of a table as an editable spreadsheet grid; only visible rows are rendered. */
 export function TableGrid(props: Props) {
-  const { table, rows, req, locales, label, actions, selected, onPickRow, onColumnMenu } = props;
+  const { table, rows, req, locales, same, label, actions, selected, onPickRow } = props;
+  const { onColumnMenu } = props;
   const { focusRow } = props;
   const scroller = useRef<HTMLDivElement>(null);
   // eslint-disable-next-line react-hooks/incompatible-library -- the grid re-renders on scroll by design
@@ -75,6 +78,8 @@ export function TableGrid(props: Props) {
                 key={column.id}
                 column={column}
                 locales={locales}
+                same={same.has(column.id)}
+                shown={req.locale}
                 onMenu={(anchor) => onColumnMenu(column, anchor)}
               />
             ))}
@@ -94,6 +99,7 @@ export function TableGrid(props: Props) {
               number={table.rows.indexOf(rows[item.index]!) + 1}
               columns={table.columns}
               req={req}
+              same={same}
               cursor={cursor}
               editing={editing}
               selected={selected.includes(rows[item.index]!.id)}

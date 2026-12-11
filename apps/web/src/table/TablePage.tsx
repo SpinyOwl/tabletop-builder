@@ -5,6 +5,7 @@ import { useI18n } from "../i18n/useI18n";
 import { useOpenProject } from "../state/useOpenProject";
 import { Slot } from "../workbench/slots";
 import { ColumnMenu } from "./ColumnMenu";
+import { LanguageHint } from "./LanguageHint";
 import { CsvMenu } from "./CsvMenu";
 import { TableGrid } from "./TableGrid";
 import { TableToolbar } from "./TableToolbar";
@@ -20,7 +21,7 @@ import { useSheetSource } from "./useSheetSource";
 function TableView({ project, table }: { project: Project; table: Table }) {
   const [menu, setMenu] = useState<{ column: Column; anchor: DOMRect } | null>(null);
   const [linking, setLinking] = useState(false);
-  const { req, rows: shown, tools } = useLanguageView(project, table);
+  const { req, rows: shown, tools, same } = useLanguageView(project, table);
   const sheet = useSheetSource(project, table);
   const editable = useTableActions(project, table, req.locale);
   const { t } = useI18n();
@@ -67,11 +68,20 @@ function TableView({ project, table }: { project: Project; table: Table }) {
           </>
         }
       />
+      {!sheet.linked && (
+        <LanguageHint
+          columns={same}
+          code={req.locale}
+          fallback={req.fallback}
+          onTranslate={(columns) => columns.forEach((c) => actions.column(c).setTranslatable(true))}
+        />
+      )}
       <TableGrid
         table={table}
         rows={shown}
         req={req}
         locales={project.locales}
+        same={new Set(same.map((c) => c.id))}
         label={table.name}
         actions={{ ...actions, deleteRows: deleteSelected }}
         selected={rows.selected}

@@ -1,3 +1,4 @@
+import { Equal } from "lucide-react";
 import type { Column, LocaleRequest, Row } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
 import { Icon } from "../ui/Icon";
@@ -10,10 +11,15 @@ import type { RowPick } from "./useRowSelection";
 export function HeaderCell({
   column,
   locales,
+  same,
+  shown,
   onMenu,
 }: {
   column: Column;
   locales: string[];
+  /** Shows one value in every language although the shown one isn't the default. */
+  same: boolean;
+  shown: string;
   onMenu(anchor: DOMRect): void;
 }) {
   const { t } = useI18n();
@@ -30,7 +36,18 @@ export function HeaderCell({
           <Icon of={COLUMN_TYPE_ICONS[column.type]} size={13} />
         </span>
         {column.name}
-        {column.translatable && <span className="tg-locales">{locales.join(" · ")}</span>}
+        {column.translatable && (
+          <span className="tg-locales">{locales.map((l) => l.toUpperCase()).join(" ")}</span>
+        )}
+        {same && (
+          <span
+            className="tg-locales tg-same-tag"
+            title={t("table.sameForAllHint", { code: shown.toUpperCase() })}
+          >
+            <Icon of={Equal} size={11} />
+            {t("table.sameForAll")}
+          </span>
+        )}
       </button>
     </th>
   );
@@ -50,6 +67,8 @@ interface RowProps {
   number: number;
   columns: Column[];
   req: LocaleRequest;
+  /** Columns that show one value in every language: drawn muted. */
+  same: ReadonlySet<string>;
   cursor: Cursor | null;
   editing: Editing | null;
   selected: boolean;
@@ -58,7 +77,10 @@ interface RowProps {
 }
 
 export function BodyRow(props: RowProps) {
-  const { row, index, number, columns, req, cursor, editing, selected, onPick, onPickRow } = props;
+  const { row, index, number, columns, req, same, cursor, editing, selected } = props;
+  const { onPick, onPickRow } = props;
+  const { t } = useI18n();
+  const codes = { code: req.locale.toUpperCase(), fallback: req.fallback.toUpperCase() };
   return (
     <tr className={selected ? "tg-sel" : undefined} aria-selected={selected}>
       <th
@@ -72,13 +94,25 @@ export function BodyRow(props: RowProps) {
       {columns.map((column, col) => {
         const { text, missing } = cellView(row.cells[column.id], column, req);
         const current = cursor?.row === index && cursor.col === col;
-        const classes = [`tg-${column.type}`, missing && "tg-missing", current && "tg-cur"];
+        const muted = same.has(column.id);
+        const classes = [
+          `tg-${column.type}`,
+          missing && "tg-missing",
+          muted && "tg-same",
+          current && "tg-cur",
+        ];
+        const hint = missing
+          ? t("table.missingHint", codes)
+          : muted
+            ? t("table.sameForAllHint", codes)
+            : undefined;
         return (
           <td
             key={column.id}
             role="gridcell"
             className={classes.filter(Boolean).join(" ")}
             aria-selected={current}
+            title={hint}
             onClick={() => onPick({ row: index, col }, false)}
             onDoubleClick={() => onPick({ row: index, col }, true)}
           >
