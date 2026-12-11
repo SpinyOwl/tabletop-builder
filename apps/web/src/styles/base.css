@@ -77,6 +77,81 @@ textarea:focus-visible {
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
+/* Native option lists follow the theme too (browsers without a styleable picker). */
+option,
+optgroup {
+  background-color: var(--bg-content);
+  color: var(--fg);
+}
+
+/* Chromium draws the option list in the page, so it can wear the app's tokens. */
+@supports (appearance: base-select) {
+  select,
+  ::picker(select) {
+    appearance: base-select;
+  }
+
+  select {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-1);
+    cursor: pointer;
+  }
+
+  select::picker-icon {
+    content: "";
+    width: 12px;
+    height: 12px;
+    background-color: var(--fg-muted);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    transition: rotate var(--dur-fast);
+  }
+
+  select:open::picker-icon {
+    rotate: 180deg;
+  }
+
+  ::picker(select) {
+    max-height: min(320px, 60vh);
+    margin-block: 2px;
+    padding: var(--sp-1);
+    overflow-y: auto;
+    color: var(--fg);
+    background: var(--bg-content);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-md);
+    box-shadow: var(--shadow-2);
+  }
+
+  option {
+    gap: var(--sp-2);
+    min-height: var(--ctl-sm);
+    padding: 2px var(--sp-2);
+    border-radius: var(--r-xs);
+    font: var(--text-md);
+    background: none;
+  }
+
+  option:hover,
+  option:focus-visible {
+    outline: none;
+    background: var(--bg-hover);
+  }
+
+  option:checked {
+    background: var(--bg-selected);
+  }
+
+  option::checkmark {
+    color: var(--accent);
+  }
+
+  option:disabled {
+    opacity: 0.4;
+  }
+}
+
 input[type="checkbox"],
 input[type="radio"] {
   min-height: 0;
