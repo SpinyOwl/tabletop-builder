@@ -21,6 +21,7 @@ Statuses: **Accepted** (in force), **Accepted, planned** (decided, not implement
 | [0013](0013-moving-parts.md)                    | Moving parts: parts in the face tree, joints counted in steps | Accepted          |
 | [0014](0014-map-grids-and-tracks.md)            | Map cells live in the grid node; tracks are a node type       | Accepted          |
 | [0015](0015-kindless-templates.md)              | One kind of template; the tree in four sections               | Accepted          |
+| [0016](0016-editable-template-shapes.md)        | Editable template shapes: point contours, Clipper2, paper.js  | Accepted          |
 
 ## Template
 
