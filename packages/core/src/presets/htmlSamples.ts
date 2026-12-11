@@ -112,9 +112,15 @@ export function localTable(
   };
 }
 
-/** A deck of the component over the table; copies from its last number column. */
-export function addDeck(project: Project, name: string, template: string, table: Table): void {
-  const count = table.columns.find((c) => c.name === "Count");
+/** A deck of the component over the table; copies from the `countName` column. */
+export function addDeck(
+  project: Project,
+  name: string,
+  template: string,
+  table: Table,
+  countName = "Count",
+): void {
+  const count = table.columns.find((c) => c.name === countName);
   const deck: Deck = {
     id: newId("d"),
     name,

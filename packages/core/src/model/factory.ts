@@ -1,6 +1,13 @@
 import { webCrypto } from "../crypto";
 import { addHeroDial } from "../presets/heroDial";
 import { addHtmlSamples } from "../presets/htmlSamples";
+import {
+  type ContentLang,
+  localizeComponent,
+  localizeProject,
+  localName,
+  STARTER_TEXT,
+} from "../presets/presetText";
 import { CARD_SIZES, PAPER_SIZES } from "../presets/sizes";
 import type { Component, ComponentKind } from "./component";
 import type { Deck, Table } from "./data";
@@ -76,7 +83,12 @@ export function createPrintProfile(init: Partial<PrintProfile> = {}): PrintProfi
 
 export type ProjectPreset = "blank" | "deck" | "character" | "board" | "html" | "dial";
 
-export function createProject(name: string, preset: ProjectPreset = "blank"): Project {
+/** A new project from `preset`, with names and sample data written in `lang`. */
+export function createProject(
+  name: string,
+  preset: ProjectPreset = "blank",
+  lang: ContentLang = "en",
+): Project {
   const now = nowIso();
   const project: Project = {
     schemaVersion: CURRENT_SCHEMA_VERSION,
@@ -101,18 +113,19 @@ export function createProject(name: string, preset: ProjectPreset = "blank"): Pr
     stylesheets: [],
     folders: [],
   };
-  if (preset === "deck") addStarterDeck(project);
+  if (preset === "deck") addStarterDeck(project, localName("Deck", lang), lang);
   if (preset === "character") {
     project.components.push(createComponent("character", { name: "Character" }));
   }
   if (preset === "board") project.components.push(createComponent("board", { name: "Board" }));
   if (preset === "html") addHtmlSamples(project);
-  if (preset === "dial") addHeroDial(project);
-  return project;
+  if (preset === "dial") addHeroDial(project, lang);
+  return localizeProject(project, lang);
 }
 
 /** A poker card template bound to a small table: name, cost, text. */
-export function addStarterDeck(project: Project, name = "Deck"): Deck {
+export function addStarterDeck(project: Project, name = "Deck", lang: ContentLang = "en"): Deck {
+  const text = STARTER_TEXT[lang];
   const poker = CARD_SIZES[0]!;
   const col = (n: string) => ({
     id: newId("col"),
@@ -120,10 +133,10 @@ export function addStarterDeck(project: Project, name = "Deck"): Deck {
     type: "text" as const,
     translatable: false,
   });
-  const cName = col("Name");
-  const cCost = { ...col("Cost"), type: "number" as const };
-  const cText = col("Text");
-  const cCount = { ...col("Count"), type: "number" as const };
+  const cName = col(text.columns.name);
+  const cCost = { ...col(text.columns.cost), type: "number" as const };
+  const cText = col(text.columns.text);
+  const cCount = { ...col(text.columns.count), type: "number" as const };
   const row = (n: string, cost: number, text: string, count: number) => ({
     id: newId("r"),
     cells: { [cName.id]: n, [cCost.id]: cost, [cText.id]: text, [cCount.id]: count },
@@ -132,16 +145,12 @@ export function addStarterDeck(project: Project, name = "Deck"): Deck {
     id: newId("t"),
     name,
     columns: [cName, cCost, cText, cCount],
-    rows: [
-      row("Fireball", 3, "Deal 4 damage. :fire:", 2),
-      row("Heal", 2, "Restore 3 HP.", 3),
-      row("Ice wall", 4, "Block for **1 turn**.", 1),
-    ],
+    rows: text.rows.map((r) => row(...r)),
     source: { kind: "local" },
     trash: [],
   };
   const template = createComponent("card", {
-    name: `${name} template`,
+    name: text.template(name),
     width: poker.width,
     height: poker.height,
     face: createGroup(
@@ -168,8 +177,8 @@ export function addStarterDeck(project: Project, name = "Deck"): Deck {
           name: "Name",
           transform: { x: 6, y: 7, rotate: 0, scaleX: 1, scaleY: 1 },
           box: { w: 40, h: 7, fit: "shrink" },
-          content: parseRichText("{{Name}}"),
-          bind: { text: { kind: "template", template: "{{Name}}" } },
+          content: parseRichText(`{{${cName.name}}}`),
+          bind: { text: { kind: "template", template: `{{${cName.name}}}` } },
         }),
         createNode({
           type: "ellipse",
@@ -184,8 +193,8 @@ export function addStarterDeck(project: Project, name = "Deck"): Deck {
           name: "Text",
           transform: { x: 6, y: 52, rotate: 0, scaleX: 1, scaleY: 1 },
           box: { w: 51, h: 28, fit: "shrink" },
-          content: parseRichText("{{Text}}"),
-          bind: { text: { kind: "template", template: "{{Text}}" } },
+          content: parseRichText(`{{${cText.name}}}`),
+          bind: { text: { kind: "template", template: `{{${cText.name}}}` } },
         }),
       ],
       "Face",
@@ -199,7 +208,7 @@ export function addStarterDeck(project: Project, name = "Deck"): Deck {
     countColumn: cCount.id,
     overrides: {},
   };
-  project.components.push(template);
+  project.components.push(localizeComponent(template, lang));
   project.tables.push(table);
   project.decks.push(deck);
   return deck;

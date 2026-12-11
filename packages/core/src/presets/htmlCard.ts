@@ -3,9 +3,15 @@ import { createComponent, createGroup, createNode, newId } from "../model/factor
 import type { Markup } from "../model/markup";
 import type { Project } from "../model/project";
 import { nextNumberedName } from "../model/tree";
+import { type ContentLang, STARTER_TEXT } from "./presetText";
 
-/** Starter markup of a new HTML card: a frame, a title, an art box and a text box. */
-export const STARTER_MARKUP = `<style>
+/**
+ * Starter markup of a new HTML card: a frame, a title, an art box and a text
+ * box, bound to the starter deck's columns in `lang`.
+ */
+export function starterMarkup(lang: ContentLang = "en"): string {
+  const { name, text } = STARTER_TEXT[lang].columns;
+  return `<style>
   .card {
     height: 100%;
     display: flex;
@@ -22,11 +28,14 @@ export const STARTER_MARKUP = `<style>
   .text { flex: 1; padding: 2mm; border-radius: 2mm; background: #fff; line-height: 1.35; }
 </style>
 <div class="card">
-  <h1 class="title">{{Name}}</h1>
+  <h1 class="title">{{${name}}}</h1>
   <div class="art"></div>
-  <p class="text">{{Text}}</p>
+  <p class="text">{{${text}}}</p>
 </div>
 `;
+}
+
+export const STARTER_MARKUP = starterMarkup();
 
 /** CSS variables every html node of an HTML card sets: card bleed and safe zone. */
 function cardVars(component: Component): Record<string, string> {
@@ -35,8 +44,9 @@ function cardVars(component: Component): Record<string, string> {
 
 export interface HtmlCardOptions {
   kind?: ComponentKind;
-  /** Markup source; the starter card when absent. */
+  /** Markup source; the starter card in `lang` when absent. */
   html?: string;
+  lang?: ContentLang;
 }
 
 /**
@@ -46,7 +56,7 @@ export interface HtmlCardOptions {
 export function addHtmlCard(
   project: Project,
   name: string,
-  { kind = "card", html = STARTER_MARKUP }: HtmlCardOptions = {},
+  { kind = "card", lang = "en", html = starterMarkup(lang) }: HtmlCardOptions = {},
 ): { component: Component; markup: Markup } {
   const names = new Set([...project.components, ...project.markups].map((x) => x.name));
   const unique = names.has(name) ? nextNumberedName(name, names) : name;
