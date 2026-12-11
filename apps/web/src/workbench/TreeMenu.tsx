@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ResourceRef, TreeNode } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
+import { useHotkeyLabel } from "../keymap/useHotkeyLabel";
 
 type Command = (() => void) | undefined;
 
@@ -31,6 +32,8 @@ interface Props {
 /** Context menu of a resource row; "find usages" swaps the items for the list of users. */
 export function TreeMenu({ node, at, commands, onClose }: Props) {
   const { t } = useI18n();
+  const renameKey = useHotkeyLabel("tree.rename");
+  const removeKey = useHotkeyLabel("tree.remove");
   const ref = useRef<HTMLUListElement>(null);
   const [usages, setUsages] = useState<ResourceRef[] | null>(null);
 
@@ -71,7 +74,7 @@ export function TreeMenu({ node, at, commands, onClose }: Props) {
     : [
         item(t("common.open"), commands.open),
         item(t("tree.newFolder"), commands.newFolder),
-        item(t("tree.rename"), commands.rename, "F2"),
+        item(t("tree.rename"), commands.rename, renameKey),
         item(t("tree.duplicate"), commands.duplicate),
         item(t("tree.variant"), commands.variant),
         item(t("tree.tokenSet"), commands.tokenSet),
@@ -89,7 +92,7 @@ export function TreeMenu({ node, at, commands, onClose }: Props) {
         ),
         item(t("tree.copyReference"), commands.copyReference),
         commands.remove && <li role="separator" key="sep" className="menu-sep" />,
-        item(t("common.delete"), commands.remove, "Del", true),
+        item(t("common.delete"), commands.remove, removeKey, true),
       ];
 
   return (
