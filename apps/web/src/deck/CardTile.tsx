@@ -101,6 +101,12 @@ function CardMarks({ problems, edited }: { problems: string[] | undefined; edite
   );
 }
 
+/** A stack of copies is drawn behind every shown side, so face + back read as two stacks. */
+function faceClass(stacked: boolean, pair: boolean): string {
+  if (!stacked) return "deck-face";
+  return pair ? "deck-face deck-stack pair" : "deck-face deck-stack";
+}
+
 /** One card of the deck grid; drawn once it scrolls into view. */
 export function CardTile(props: Props) {
   const [ref, seen] = useInView<HTMLLIElement>();
@@ -128,7 +134,7 @@ export function CardTile(props: Props) {
         props.onMenu(card.index, { x: e.clientX, y: e.clientY });
       }}
     >
-      <div className={copies > 1 ? "deck-face deck-stack" : "deck-face"}>
+      <div className={faceClass(copies > 1, side === "both")}>
         {seen &&
           shownSides(side, face, back).map((drawn, i) =>
             drawn ? (

@@ -4,6 +4,8 @@ import type { PrintProfile, Project } from "@ttb/core";
 import { useRenderContext } from "../editor/useRenderContext";
 import { useI18n } from "../i18n/useI18n";
 import { useOpenProject } from "../state/useOpenProject";
+import { ZoomIn } from "lucide-react";
+import { Icon } from "../ui/Icon";
 import { LocaleSwitch } from "../ui/LocaleSwitch";
 import { useProblems } from "../workbench/problemText";
 import { Slot } from "../workbench/slots";
@@ -59,6 +61,9 @@ function PrintProfileView({ project, profile }: { project: Project; profile: Pri
         <span className="grow" />
         <span className="muted tb-count">{printCount(t, language, pages, cards.length)}</span>
         <ExportBar project={project} profile={profile} target={target} problems={problems} />
+        <span className="size-icon" title={t("print.sheetSize")} aria-hidden>
+          <Icon of={ZoomIn} size={14} />
+        </span>
         <input
           className="deck-size"
           type="range"

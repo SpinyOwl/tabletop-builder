@@ -1,4 +1,4 @@
-import { Hand, Layers, LayoutGrid, Search, TriangleAlert } from "lucide-react";
+import { Hand, Layers, LayoutGrid, Search, TriangleAlert, ZoomIn } from "lucide-react";
 import type { LocaleRequest, Project, Table } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
 import { Icon } from "../ui/Icon";
@@ -147,6 +147,9 @@ export function DeckToolbar(props: Props) {
         <span className="tb-label">{t("deck.dealHand")}</span>
       </button>
       <span className="grow" />
+      <span className="size-icon" title={t("deck.size")} aria-hidden>
+        <Icon of={ZoomIn} size={14} />
+      </span>
       <input
         className="deck-size"
         type="range"
