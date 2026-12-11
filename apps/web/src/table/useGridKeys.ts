@@ -38,6 +38,8 @@ const GRID_KEYS: readonly HotkeyId[] = [
   "table.clear",
   "table.fillDown",
   "table.edit",
+  "table.insertRowAbove",
+  "table.insertRowBelow",
 ];
 
 /** The table action of a key press, from the keymap. */
@@ -124,6 +126,11 @@ export function useGridKeys({ table, rows: shown, req, actions, selected, reveal
     if (action === "app.undo" || action === "app.redo") return actions.undo(action === "app.redo");
     if (action === "table.clear" && selected.length > 0) return actions.deleteRows(selected);
     if (!cursor) return;
+    if (action === "table.insertRowAbove" || action === "table.insertRowBelow") {
+      e.preventDefault();
+      const at = table.rows.indexOf(shown[cursor.row]!);
+      return actions.insertRow(at + (action === "table.insertRowBelow" ? 1 : 0));
+    }
     if (action === "table.fillDown") {
       e.preventDefault();
       return fillDown(cursor);

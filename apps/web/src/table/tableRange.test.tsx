@@ -68,3 +68,42 @@ describe("cell ranges", () => {
     expect((await saved()).rows[0]!.cells[name]).toBeNull();
   });
 });
+
+describe("row moves", () => {
+  const names = async (saved: () => Promise<{ rows: { cells: Record<string, unknown> }[] }>) => {
+    const table = await saved();
+    return table.rows.map((r) => Object.values(r.cells)[0] ?? "");
+  };
+
+  it("inserts rows above and below from the keyboard and the row menu", async () => {
+    const { grid, saved } = await openGrid();
+    fireEvent.mouseDown(within(grid).getByText("Fireball"));
+    fireEvent.keyDown(grid, { key: "Enter", code: "Enter", ctrlKey: true });
+    await waitFor(async () => expect((await saved()).rows).toHaveLength(4));
+    expect(Object.keys((await saved()).rows[1]!.cells)).toHaveLength(0);
+    const numbers = within(grid).getAllByRole("rowheader");
+    fireEvent.contextMenu(numbers[0]!);
+    fireEvent.click(screen.getByRole("menuitem", { name: /Вставить строку выше/ }));
+    await waitFor(async () => expect((await saved()).rows).toHaveLength(5));
+    expect(Object.keys((await saved()).rows[0]!.cells)).toHaveLength(0);
+  });
+
+  it("moves a row by dragging its number onto another row", async () => {
+    const { grid, saved } = await openGrid();
+    const first = (await names(saved))[0];
+    const data = new Map<string, string>();
+    const dataTransfer = {
+      setData: (type: string, value: string) => data.set(type, value),
+      getData: (type: string) => data.get(type) ?? "",
+      get types() {
+        return [...data.keys()];
+      },
+    };
+    const rows = within(grid).getAllByRole("row");
+    fireEvent.dragStart(within(rows[1]!).getByRole("rowheader"), { dataTransfer });
+    fireEvent.dragOver(rows[3]!, { dataTransfer });
+    expect(rows[3]!.className).toContain("tg-drop-before");
+    fireEvent.drop(rows[3]!, { dataTransfer });
+    await waitFor(async () => expect((await names(saved))[1]).toBe(first));
+  });
+});

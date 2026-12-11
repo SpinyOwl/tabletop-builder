@@ -4,6 +4,7 @@ import {
   deleteColumn,
   deleteRows,
   emptyTrash,
+  moveRow,
   renameColumn,
   restoreRows,
   setCell,
@@ -25,10 +26,16 @@ import { fillDown, pasteBlock, type CellAt } from "./paste";
 import { useTableUpdate } from "./useTableUpdate";
 
 export interface TableActions {
+  /** The table follows a Google Sheet: every edit is ignored. */
+  readOnly: boolean;
   setCell(rowId: string, columnId: string, value: Scalar): void;
   /** Empties the given cells in one step (one undo). */
   clearCells(cells: readonly { rowId: string; columnId: string }[]): void;
   addRow(): void;
+  /** Adds an empty row at `at` in the table's own order. */
+  insertRow(at: number): void;
+  /** Moves a row next to `target`: before it, or after it. */
+  moveRow(rowId: string, target: string, after: boolean): void;
   /** Adds a column at `at`, at the end by default. */
   addColumn(column: NewColumn, at?: number): void;
   column(column: Column): ColumnActions;
@@ -55,6 +62,7 @@ export function useTableActions(project: Project, table: Table, locale: string):
         : undefined;
 
   return {
+    readOnly: false,
     setCell: (rowId, columnId, value) =>
       edit((tb) => setCell(tb, rowId, columnId, value, languageOf(tb)(columnId))),
     clearCells: (cells) =>
@@ -64,6 +72,13 @@ export function useTableActions(project: Project, table: Table, locale: string):
         ),
       ),
     addRow: () => edit((tb) => void addRow(tb)),
+    insertRow: (at) => edit((tb) => void addRow(tb, {}, at)),
+    moveRow: (rowId, target, after) =>
+      edit((tb) => {
+        const index = (id: string) => tb.rows.findIndex((r) => r.id === id);
+        const to = index(target) + (after ? 1 : 0);
+        moveRow(tb, rowId, index(rowId) < to ? to - 1 : to);
+      }),
     addColumn: ({ name, type, translatable }, at) =>
       edit((tb) => void (addColumn(tb, name, type, at).translatable = translatable)),
     column: (column) => ({
@@ -99,9 +114,12 @@ const ignore = () => undefined;
 export function readOnly(actions: TableActions): TableActions {
   return {
     ...actions,
+    readOnly: true,
     setCell: ignore,
     clearCells: ignore,
     addRow: ignore,
+    insertRow: ignore,
+    moveRow: ignore,
     addColumn: ignore,
     deleteRows: ignore,
     paste: ignore,

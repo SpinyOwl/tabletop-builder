@@ -471,3 +471,17 @@
 .tg tbody td {
   user-select: none;
 }
+
+.tg tbody .tg-num[draggable="true"] {
+  cursor: grab;
+}
+
+.tg tr.tg-drop-before td,
+.tg tr.tg-drop-before th {
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+
+.tg tr.tg-drop-after td,
+.tg tr.tg-drop-after th {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}

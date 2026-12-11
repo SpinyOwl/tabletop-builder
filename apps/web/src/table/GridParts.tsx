@@ -8,6 +8,8 @@ import { cellView } from "./cellText";
 import { COLUMN_TYPE_ICONS } from "./columnIcons";
 import { inRange, type CellRange, type Cursor } from "./gridKeys";
 import type { RowPick } from "./useRowSelection";
+import type { useRowDrag } from "./useRowDrag";
+import { RowNumber, type RowActions } from "./RowMenu";
 
 export function HeaderCell({
   column,
@@ -111,23 +113,32 @@ interface RowProps {
   /** `extend`: stretch the picked block to this cell instead of starting a new one. */
   onPick(cursor: Cursor, edit: boolean, extend?: boolean): void;
   onPickRow(index: number, pick: RowPick): void;
+  /** Dragging the row number moves the row. */
+  drag: ReturnType<typeof useRowDrag>;
+  /** Insert next to the row or delete it, from the row-number menu; absent when read-only. */
+  rowActions: RowActions | null;
 }
 
 export function BodyRow(props: RowProps) {
   const { row, index, number, columns, req, same, cursor, range, editing, selected } = props;
-  const { onPick, onPickRow } = props;
+  const { onPick, onPickRow, drag, rowActions } = props;
   const { t } = useI18n();
   const codes = { code: req.locale.toUpperCase(), fallback: req.fallback.toUpperCase() };
   return (
-    <tr className={selected ? "tg-sel" : undefined} aria-selected={selected}>
-      <th
-        scope="row"
-        className="tg-num"
-        onMouseDown={(e) => e.shiftKey && e.preventDefault()}
-        onClick={(e) => onPickRow(index, { range: e.shiftKey, toggle: e.ctrlKey || e.metaKey })}
-      >
-        {number}
-      </th>
+    <tr
+      className={[selected && "tg-sel", drag.markOf(row.id)].filter(Boolean).join(" ") || undefined}
+      aria-selected={selected}
+      {...drag.target(row.id)}
+    >
+      <RowNumber
+        number={number}
+        actions={rowActions}
+        handlers={{
+          ...drag.source(row.id),
+          onMouseDown: (e) => e.shiftKey && e.preventDefault(),
+          onClick: (e) => onPickRow(index, { range: e.shiftKey, toggle: e.ctrlKey || e.metaKey }),
+        }}
+      />
       {columns.map((column, col) => {
         const { text, missing } = cellView(row.cells[column.id], column, req);
         const current = cursor?.row === index && cursor.col === col;

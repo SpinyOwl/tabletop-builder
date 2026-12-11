@@ -3,6 +3,7 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import type { Column, LocaleRequest, Row, Table } from "@ttb/core";
 import { BodyRow, HeaderCell } from "./GridParts";
 import { useGridKeys } from "./useGridKeys";
+import { useRowMoves } from "./useRowDrag";
 import type { RowPick } from "./useRowSelection";
 import type { TableView } from "./tableView";
 import { fitWidth, NUMBER_COLUMN_WIDTH, useColumnResize } from "./columnWidths";
@@ -42,10 +43,30 @@ function GridColumns({ ids, widths }: { ids: string[]; widths: number[] }) {
   );
 }
 
+/** Scrolls to the row named in the address (?row=<id>) and picks it, once per id. */
+function useFocusRow(
+  focusRow: string | null | undefined,
+  rows: readonly Row[],
+  virtual: { scrollToIndex(index: number, options?: { align: "center" }): void },
+  onPickRow: (index: number, pick: RowPick) => void,
+) {
+  const focused = useRef<string | null>(null);
+  useEffect(() => {
+    if (!focusRow || focused.current === focusRow) return;
+    const index = rows.findIndex((r) => r.id === focusRow);
+    if (index < 0) return;
+    focused.current = focusRow;
+    virtual.scrollToIndex(index, { align: "center" });
+    onPickRow(index, { range: false, toggle: false });
+  }, [focusRow, rows, virtual, onPickRow]);
+}
+
 /** The rows of a table as an editable spreadsheet grid; only visible rows are rendered. */
 export function TableGrid(props: Props) {
   const { table, rows, req, locales, same, label, actions, selected, onPickRow } = props;
   const { view, onWidth, onColumnMenu } = props;
+  // In a sorted view the shown order isn't the table's, so rows can't be moved there.
+  const { drag, rowActions } = useRowMoves(table, actions, !!view.sort);
   const grid = useRef<HTMLTableElement>(null);
   const resize = useColumnResize(onWidth);
   const widths = table.columns.map((column) => resize.widthOf(column, view.widths));
@@ -72,19 +93,12 @@ export function TableGrid(props: Props) {
     selected,
     reveal,
   });
-  const focused = useRef<string | null>(null);
-  useEffect(() => {
-    if (!focusRow || focused.current === focusRow) return;
-    const index = rows.findIndex((r) => r.id === focusRow);
-    if (index < 0) return;
-    focused.current = focusRow;
-    virtual.scrollToIndex(index, { align: "center" });
-    onPickRow(index, { range: false, toggle: false });
-  }, [focusRow, rows, virtual, onPickRow]);
+  useFocusRow(focusRow, rows, virtual, onPickRow);
   const items = virtual.getVirtualItems();
   const top = items[0]?.start ?? 0;
   const bottom = virtual.getTotalSize() - (items.at(-1)?.end ?? 0);
   const span = table.columns.length + 1;
+  const numberOf = (row: Row) => table.rows.indexOf(row) + 1;
 
   return (
     <div
@@ -139,7 +153,7 @@ export function TableGrid(props: Props) {
               key={rows[item.index]!.id}
               row={rows[item.index]!}
               index={item.index}
-              number={table.rows.indexOf(rows[item.index]!) + 1}
+              number={numberOf(rows[item.index]!)}
               columns={table.columns}
               req={req}
               same={same}
@@ -149,6 +163,8 @@ export function TableGrid(props: Props) {
               selected={selected.includes(rows[item.index]!.id)}
               onPick={pick}
               onPickRow={onPickRow}
+              drag={drag}
+              rowActions={rowActions(rows[item.index]!)}
             />
           ))}
           {bottom > 0 && (

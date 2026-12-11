@@ -159,6 +159,18 @@ export const HOTKEYS = [
   { id: "table.clear", scope: "table", label: "keys.clearCells", keys: ["Delete", "Backspace"] },
   { id: "table.fillDown", scope: "table", label: "keys.fillDown", keys: ["CmdOrCtrl+D"] },
   {
+    id: "table.insertRowAbove",
+    scope: "table",
+    label: "table.insertRowAbove",
+    keys: ["CmdOrCtrl+Shift+Enter"],
+  },
+  {
+    id: "table.insertRowBelow",
+    scope: "table",
+    label: "table.insertRowBelow",
+    keys: ["CmdOrCtrl+Enter"],
+  },
+  {
     id: "play.increase",
     scope: "play",
     label: "keys.turnForward",
