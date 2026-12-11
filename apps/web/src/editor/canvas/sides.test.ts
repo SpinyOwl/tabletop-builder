@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { createComponent } from "@ttb/core";
+import { createTemplate } from "@ttb/core";
 import { ensureSide } from "../commands";
 import { frameAt, framesSpan, sideFrames } from "./sides";
 
 const card = (withBack: boolean) => {
-  const c = createComponent("card", { width: 60, height: 90, bleed: 3 });
+  const c = createTemplate("card", { width: 60, height: 90, bleed: 3 });
   if (withBack) ensureSide(c, "back");
   return c;
 };

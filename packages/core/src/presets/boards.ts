@@ -1,6 +1,6 @@
 import { gridSize } from "../grid/geometry";
-import type { Component } from "../model/component";
-import { createComponent, createGroup, createNode } from "../model/factory";
+import type { Template } from "../model/template";
+import { createTemplate, createGroup, createNode } from "../model/factory";
 import type { GridNode, Node } from "../model/node";
 import { PAPER_SIZES, type SizePreset } from "./sizes";
 
@@ -85,7 +85,7 @@ function content(kind: BoardKind, w: number, h: number): Node[] {
 }
 
 /** A new board: paper background plus a fitted hex map, square map or score track. */
-export function buildBoard({ kind, name, width, height }: BoardSpec): Component {
+export function buildBoard({ kind, name, width, height }: BoardSpec): Template {
   const paper = createNode({
     type: "rect",
     name: "Background",
@@ -95,7 +95,7 @@ export function buildBoard({ kind, name, width, height }: BoardSpec): Component 
     transform: at(-3, -3),
   });
   const face = createGroup([paper, ...content(kind, width, height)], "Face");
-  return createComponent("board", { name, width, height, face });
+  return createTemplate("board", { name, width, height, face });
 }
 
 /** Pages along one side when tiles overlap by `overlap`. */

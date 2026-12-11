@@ -1,8 +1,8 @@
-import { isWholePart, removePart, updatePart, type Component, type Part } from "@ttb/core";
+import { isWholePart, removePart, updatePart, type Template, type Part } from "@ttb/core";
 import { useI18n } from "../../i18n/useI18n";
 import { useHotkeyHint } from "../../keymap/useHotkeyLabel";
 import { useProjectStore } from "../../state/context";
-import { getComponent } from "../commands";
+import { getTemplate } from "../commands";
 import { useEditor } from "../editorStore";
 import { CheckField, Section, SelectField, TextField } from "../fields";
 import { makePartFromSelection } from "../parts/partActions";
@@ -10,25 +10,25 @@ import { JointSection } from "./JointSection";
 import { Hint } from "../../ui/Hint";
 
 interface Props {
-  component: Component;
+  template: Template;
   selection: string[];
 }
 
 /** The selected part's fields, or a button that makes the selection a part. */
-export function PartSection({ component, selection }: Props) {
-  const part = component.parts.find((p) => isWholePart(p, selection));
-  if (part) return <PartFields component={component} part={part} />;
-  return <MakePart component={component} selection={selection} />;
+export function PartSection({ template, selection }: Props) {
+  const part = template.parts.find((p) => isWholePart(p, selection));
+  if (part) return <PartFields template={template} part={part} />;
+  return <MakePart template={template} selection={selection} />;
 }
 
-function MakePart({ component, selection }: Props) {
+function MakePart({ template, selection }: Props) {
   const store = useProjectStore();
   const { t } = useI18n();
   const hint = useHotkeyHint(t("parts.makeHint"), "editor.makePart");
   const make = () => {
     let ids = selection;
     store.getState().update((d) => {
-      ids = makePartFromSelection(d, component.id, selection, t("parts.newName"));
+      ids = makePartFromSelection(d, template.id, selection, t("parts.newName"));
     });
     useEditor.getState().select(ids);
   };
@@ -41,11 +41,11 @@ function MakePart({ component, selection }: Props) {
   );
 }
 
-function PartFields({ component, part }: { component: Component; part: Part }) {
+function PartFields({ template, part }: { template: Template; part: Part }) {
   const store = useProjectStore();
   const { t } = useI18n();
-  const edit = (fn: (c: Component) => void) =>
-    store.getState().update((d) => fn(getComponent(d, component.id)!));
+  const edit = (fn: (c: Template) => void) =>
+    store.getState().update((d) => fn(getTemplate(d, template.id)!));
   const outlines = [
     { value: "auto", label: t("parts.outlineAuto") },
     ...part.nodes.map((id) => ({ value: id, label: id })),
@@ -74,7 +74,7 @@ function PartFields({ component, part }: { component: Component; part: Part }) {
           {t("parts.unmake")}
         </button>
       </Section>
-      <JointSection component={component} part={part} />
+      <JointSection template={template} part={part} />
     </>
   );
 }

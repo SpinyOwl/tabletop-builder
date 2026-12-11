@@ -1,5 +1,5 @@
 import type { Point } from "../model/common";
-import type { Joint, RotateJoint, SlideJoint } from "../model/component";
+import type { Joint, RotateJoint, SlideJoint } from "../model/template";
 
 /**
  * Joint values are counted in steps. A joint without steps moves freely and

@@ -17,7 +17,7 @@ async function openEditor() {
   const platform = createMemoryPlatform();
   const project = createProject("Spells", "deck");
   await platform.projects.save(project);
-  renderApp(`/p/${project.id}/c/${project.components[0]!.id}`, platform);
+  renderApp(`/p/${project.id}/c/${project.templates[0]!.id}`, platform);
   return screen.findByRole("tree", { name: "Слои" });
 }
 
@@ -70,7 +70,7 @@ describe("layers panel", () => {
     expect(items(tree)).toHaveLength(before + 1);
   });
 
-  it("says when the component has no back", async () => {
+  it("says when the template has no back", async () => {
     await openEditor();
     act(() => useEditor.getState().setSide("back"));
     expect(screen.getByText("У компонента нет рубашки.")).toBeTruthy();

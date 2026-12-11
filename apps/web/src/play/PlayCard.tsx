@@ -1,11 +1,11 @@
 import { useMemo, useRef, type PointerEvent as RPointerEvent, type WheelEvent } from "react";
-import { snapValue, valueFromDrag, type Component, type Joint, type Point } from "@ttb/core";
-import { renderComponentSvg, type RenderContext } from "@ttb/render-svg";
+import { snapValue, valueFromDrag, type Template, type Joint, type Point } from "@ttb/core";
+import { renderTemplateSvg, type RenderContext } from "@ttb/render-svg";
 import { toReact } from "../editor/toReact";
 import { jointAt, stepJoint, type PlayValues } from "./playState";
 
 interface Props {
-  component: Component;
+  template: Template;
   ctx: RenderContext;
   values: PlayValues;
   onChange(id: string, value: number): void;
@@ -32,13 +32,13 @@ function hitChain(target: EventTarget | null): string[] {
 }
 
 /** The card with its parts at their values: drag or scroll a part to move it. */
-export function PlayCard({ component, ctx, values, onChange, active, onActive }: Props) {
+export function PlayCard({ template, ctx, values, onChange, active, onActive }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
   const svg = useMemo(
     () =>
-      renderComponentSvg(
-        component,
+      renderTemplateSvg(
+        template,
         "face",
         {
           ...ctx,
@@ -47,7 +47,7 @@ export function PlayCard({ component, ctx, values, onChange, active, onActive }:
         },
         { bleed: false },
       ),
-    [component, ctx, values],
+    [template, ctx, values],
   );
 
   /** Pointer in card mm. */
@@ -58,7 +58,7 @@ export function PlayCard({ component, ctx, values, onChange, active, onActive }:
     return { x: p.x, y: p.y };
   };
   const jointUnder = (target: EventTarget | null) =>
-    jointAt(component.parts, component.joints, hitChain(target));
+    jointAt(template.parts, template.joints, hitChain(target));
 
   const down = (e: RPointerEvent<HTMLDivElement>) => {
     // A dial under a cover can be turned from anywhere on the card.

@@ -1,6 +1,6 @@
 import {
   hasHtml,
-  type Component,
+  type Template,
   type DeckProblem,
   type PrintProfile,
   type Project,
@@ -53,10 +53,10 @@ export interface ExportResult {
   htmlIssues: HtmlBlockIssue[];
 }
 
-function drawnComponents(sets: readonly ExportSet[]): Component[] {
+function drawnTemplates(sets: readonly ExportSet[]): Template[] {
   const cards: ExportCard[] = sets.flatMap((s) => s.cards);
   return [
-    ...new Set(cards.flatMap((c) => (c.back ? [c.component, c.back.component] : [c.component]))),
+    ...new Set(cards.flatMap((c) => (c.back ? [c.template, c.back.template] : [c.template]))),
   ];
 }
 
@@ -87,9 +87,9 @@ async function setFiles(
 export async function runExport(job: ExportJob, sources: FontSources): Promise<ExportResult> {
   const { project, profile } = job;
   const plan = planExport(project, job.target, profile, job.date);
-  const components = drawnComponents(plan.sets);
-  const html = hasHtml(components);
-  const queries = [...fontQueries(components), ...(html ? htmlFontQueries(project) : [])];
+  const templates = drawnTemplates(plan.sets);
+  const html = hasHtml(templates);
+  const queries = [...fontQueries(templates), ...(html ? htmlFontQueries(project) : [])];
   const fonts = await loadFontLibrary(project, queries, sources);
   const images = await assetDataUrls(project, sources.assets);
   const target = job.format === "pdf" ? "print" : "digital";

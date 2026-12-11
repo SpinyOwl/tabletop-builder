@@ -1,5 +1,5 @@
-import { makePart, nextNumberedName, type Component, type Project } from "@ttb/core";
-import { getComponent, groupNodes, topLevelOnly } from "../commands";
+import { makePart, nextNumberedName, type Template, type Project } from "@ttb/core";
+import { getTemplate, groupNodes, topLevelOnly } from "../commands";
 
 /**
  * Makes the selected face layers one part: several layers are grouped first,
@@ -7,11 +7,11 @@ import { getComponent, groupNodes, topLevelOnly } from "../commands";
  */
 export function makePartFromSelection(
   project: Project,
-  componentId: string,
+  templateId: string,
   selection: string[],
   baseName: string,
 ): string[] {
-  const c = getComponent(project, componentId);
+  const c = getTemplate(project, templateId);
   if (!c || selection.length === 0) return selection;
   const top = topLevelOnly(c.face, selection);
   const id = top.length > 1 ? groupNodes(c, "face", top) : top[0];
@@ -22,7 +22,7 @@ export function makePartFromSelection(
 }
 
 /** Short motion label of a part: its joint type. */
-export function jointKind(c: Component, partId: string): "rotate" | "slide" | "none" {
+export function jointKind(c: Template, partId: string): "rotate" | "slide" | "none" {
   return c.joints.find((j) => j.part === partId)?.type ?? "none";
 }
 

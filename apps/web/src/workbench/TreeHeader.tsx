@@ -4,7 +4,7 @@ import { ChevronsDownUp, Ellipsis, Plus, type LucideIcon } from "lucide-react";
 import type { Project } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
 import { usePlatform } from "../platform/context";
-import { NewComponentDialog } from "../project/NewComponentDialog";
+import { NewTemplateDialog } from "../project/NewTemplateDialog";
 import { useAddResources } from "../project/useAddResources";
 import { exportProjectFile } from "../state/files";
 import { Icon } from "../ui/Icon";
@@ -39,14 +39,14 @@ export function TreeHeader({
   const { t } = useI18n();
   const platform = usePlatform();
   const navigate = useNavigate();
-  const { addDeck, addComponent, addCsvTable, addHtml, addCode } = useAddResources(project.id);
+  const { addDeck, addTemplate, addCsvTable, addHtml, addCode } = useAddResources(project.id);
   const [dialog, setDialog] = useState<ReactNode>(null);
-  const pickComponent = () =>
+  const pickTemplate = () =>
     setDialog(
-      <NewComponentDialog
+      <NewTemplateDialog
         onPick={(choice) => {
           setDialog(null);
-          addComponent(choice);
+          addTemplate(choice);
         }}
         onClose={() => setDialog(null)}
       />,
@@ -61,7 +61,7 @@ export function TreeHeader({
         icon={Plus}
         label={t("tree.add")}
         items={[
-          { label: t("tree.addComponent"), run: pickComponent },
+          { label: t("tree.addTemplate"), run: pickTemplate },
           { label: t("tree.addHtmlCard"), run: addHtml },
           { label: t("tree.addMarkup"), run: () => addCode("markup") },
           { label: t("tree.addStylesheet"), run: () => addCode("stylesheet") },

@@ -5,16 +5,16 @@ import { addHtmlCard, addTextResource, STARTER_MARKUP } from "./htmlCard";
 describe("HTML card preset", () => {
   it("adds a markup and a card covered, bleed included, by one html node", () => {
     const project = createProject("p");
-    const { component, markup } = addHtmlCard(project, "Spell");
+    const { template, markup } = addHtmlCard(project, "Spell");
     expect(project.markups).toEqual([markup]);
     expect(markup).toMatchObject({ name: "Spell", html: STARTER_MARKUP });
-    const [node] = component.face.children;
+    const [node] = template.face.children;
     expect(node).toMatchObject({
       type: "html",
       markup: markup.id,
-      w: component.width + 2 * component.bleed,
-      h: component.height + 2 * component.bleed,
-      transform: { x: -component.bleed, y: -component.bleed },
+      w: template.width + 2 * template.bleed,
+      h: template.height + 2 * template.bleed,
+      transform: { x: -template.bleed, y: -template.bleed },
       vars: { "--bleed": "3mm", "--safe": "3mm" },
     });
   });

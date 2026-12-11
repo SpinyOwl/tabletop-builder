@@ -25,15 +25,15 @@ async function openMap() {
     cell: 10,
     cells: { "0,0": { terrain: "forest" }, "1,0": { terrain: "forest" } },
   });
-  sideRoot(project.components[0]!, "face")!.children.push(grid);
+  sideRoot(project.templates[0]!, "face")!.children.push(grid);
   await platform.projects.save(project);
-  renderApp(`/p/${project.id}/c/${project.components[0]!.id}`, platform);
+  renderApp(`/p/${project.id}/c/${project.templates[0]!.id}`, platform);
   await screen.findByRole("tree", { name: "Слои" });
   useEditor.getState().select([grid.id]);
   await screen.findByRole("heading", { name: "Местность" });
   const saved = async () => (await platform.projects.load(project.id)) as Project;
   const savedGrid = async () =>
-    sideRoot((await saved()).components[0]!, "face")!.children.at(-1) as GridNode;
+    sideRoot((await saved()).templates[0]!, "face")!.children.at(-1) as GridNode;
   return { saved, savedGrid };
 }
 

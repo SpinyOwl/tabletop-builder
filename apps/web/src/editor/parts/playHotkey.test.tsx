@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
-import { createComponent } from "@ttb/core";
+import { createTemplate } from "@ttb/core";
 import { I18nProvider } from "../../i18n/I18nProvider";
 import { useKeymap } from "../../keymap/keymapStore";
 import { PlayButton } from "./PlayButton";
@@ -12,10 +12,10 @@ afterEach(() => {
 });
 
 function renderButton() {
-  const component = createComponent("card", { name: "Dial" });
-  component.joints.push({ id: "j1" } as never);
+  const template = createTemplate("card", { name: "Dial" });
+  template.joints.push({ id: "j1" } as never);
   const router = createMemoryRouter(
-    [{ path: "*", element: <PlayButton projectId="p1" component={component} /> }],
+    [{ path: "*", element: <PlayButton projectId="p1" template={template} /> }],
     { initialEntries: ["/p/p1/c/x"] },
   );
   render(

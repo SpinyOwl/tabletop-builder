@@ -17,14 +17,14 @@ async function openEditor() {
   const platform = createMemoryPlatform();
   const project = createProject("Tokens", "deck");
   await platform.projects.save(project);
-  renderApp(`/p/${project.id}/c/${project.components[0]!.id}`, platform);
+  renderApp(`/p/${project.id}/c/${project.templates[0]!.id}`, platform);
   await screen.findByRole("tree", { name: "Слои" });
-  const saved = async () => ((await platform.projects.load(project.id)) as Project).components[0]!;
+  const saved = async () => ((await platform.projects.load(project.id)) as Project).templates[0]!;
   return { saved };
 }
 
-describe("component inspector shape", () => {
-  it("switches the component to a flat hex and hides the corner radius", async () => {
+describe("template inspector shape", () => {
+  it("switches the template to a flat hex and hides the corner radius", async () => {
     const { saved } = await openEditor();
     expect(screen.getByLabelText("Скругление")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Форма"), { target: { value: "hexFlat" } });

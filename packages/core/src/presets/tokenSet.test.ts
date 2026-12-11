@@ -13,7 +13,7 @@ describe("addTokenSet", () => {
   it("adds a round token template and a deck over the table", () => {
     const { p, table } = project();
     const deck = addTokenSet(p, table.id, "Monster tokens")!;
-    const template = p.components.find((c) => c.id === deck.template)!;
+    const template = p.templates.find((c) => c.id === deck.template)!;
     expect([template.shape, template.name]).toEqual([{ kind: "ellipse" }, "Monster tokens"]);
     expect(deck.table).toBe(table.id);
     expect(p.decks).toContain(deck);
@@ -30,7 +30,7 @@ describe("addTokenSet", () => {
     const { p, table } = project();
     table.columns.find((c) => c.name === "Name")!.name = "Монстр";
     const deck = addTokenSet(p, table.id, "Set")!;
-    const label = p.components
+    const label = p.templates
       .find((c) => c.id === deck.template)!
       .face.children.find((n) => n.name === "Name");
     expect(label?.type === "text" && label.content).toEqual([{ t: "field", name: "Монстр" }]);

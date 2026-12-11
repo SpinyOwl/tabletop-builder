@@ -18,8 +18,8 @@ import { editorPath, resourceAt } from "./tabs";
 import { useTabs } from "./tabsStore";
 import { useStoredSet } from "./useStoredSet";
 
-const OPEN_BY_DEFAULT = ["category:decks", "category:components"];
-const DUPLICABLE = new Set(["component", "deck", "table", "asset", "printProfile"]);
+const OPEN_BY_DEFAULT = ["category:decks", "category:templates"];
+const DUPLICABLE = new Set(["template", "deck", "table", "asset", "printProfile"]);
 
 /** Tab path of a category edited as a whole on a resource tab. */
 function categoryTabPath(category: string | undefined): string | undefined {
@@ -100,7 +100,7 @@ export function ResourceTree({ project }: { project: Project }) {
     open: editorPath(ref) === undefined ? undefined : () => open(node),
     rename: () => setRenaming(node.key),
     duplicate: DUPLICABLE.has(ref.kind) ? () => actions.duplicate(ref) : undefined,
-    variant: ref.kind === "component" ? () => addVariant(ref.id, node.label) : undefined,
+    variant: ref.kind === "template" ? () => addVariant(ref.id, node.label) : undefined,
     tokenSet: ref.kind === "table" ? () => addTokenSet(ref.id, node.label) : undefined,
     usages: () => findUsages(project, ref),
     copyReference: () => actions.copyReference(ref),

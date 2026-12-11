@@ -1,5 +1,5 @@
 import { Play, RotateCcw } from "lucide-react";
-import { snapValue, type Component, type Joint, type Part } from "@ttb/core";
+import { snapValue, type Template, type Joint, type Part } from "@ttb/core";
 import { useI18n } from "../../i18n/useI18n";
 import { Icon } from "../../ui/Icon";
 import { Stepper } from "./Stepper";
@@ -15,7 +15,7 @@ import {
 } from "../parts/useJointEdit";
 
 interface Props {
-  component: Component;
+  template: Template;
   part: Part;
   joint: Joint;
 }
@@ -53,9 +53,9 @@ function TestControls({ joint }: { joint: Joint }) {
 }
 
 /** Moving part bar: its motion, a canvas test of it and the joint's steps, stops and start. */
-export function MotionBar({ component, part, joint }: Props) {
+export function MotionBar({ template, part, joint }: Props) {
   const { t } = useI18n();
-  const { patch } = useJointEdit(component, part.id);
+  const { patch } = useJointEdit(template, part.id);
   const value = useTestValue(joint);
   const stops = joint.type === "rotate" && hasStops(joint);
   return (

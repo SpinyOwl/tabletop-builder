@@ -83,7 +83,7 @@ describe("problem marks in the deck tab", () => {
   it("marks a card with its own edits and offers no filter without problems", async () => {
     const grid = await openDeck((p) => {
       const rowId = p.tables[0]!.rows[0]!.id;
-      const node = p.components[0]!.face.children[0]!;
+      const node = p.templates[0]!.face.children[0]!;
       p.decks[0]!.overrides[rowId] = { [node.id]: { name: "Mine" } } as never;
     });
     const fire = grid.getByRole("option", { name: "Fireball ×2" });

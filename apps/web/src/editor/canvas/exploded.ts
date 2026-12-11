@@ -1,4 +1,4 @@
-import { partBounds, type Component, type Part, type Rect } from "@ttb/core";
+import { partBounds, type Template, type Part, type Rect } from "@ttb/core";
 
 /** Space between the card and the parts row, and between parts, in mm. */
 export const EXPLODED_GAP_MM = 8;
@@ -12,12 +12,12 @@ export interface ExplodedSlot {
 }
 
 /** Separate parts laid out in a row under the card, as they come off the sheet. */
-export function explodedSlots(component: Component): ExplodedSlot[] {
-  const y = component.height + component.bleed + EXPLODED_GAP_MM;
+export function explodedSlots(template: Template): ExplodedSlot[] {
+  const y = template.height + template.bleed + EXPLODED_GAP_MM;
   let x = 0;
   const slots: ExplodedSlot[] = [];
-  for (const part of component.parts) {
-    const bounds = part.separate ? partBounds(component.face, part) : undefined;
+  for (const part of template.parts) {
+    const bounds = part.separate ? partBounds(template.face, part) : undefined;
     if (!bounds) continue;
     slots.push({ part, bounds, at: { x, y } });
     x += bounds.w + EXPLODED_GAP_MM;

@@ -1,4 +1,4 @@
-import { cardContext, renderComponentSvg, type RenderContext, type SvgEl } from "@ttb/render-svg";
+import { cardContext, renderTemplateSvg, type RenderContext, type SvgEl } from "@ttb/render-svg";
 import type { Page } from "./duplex";
 import { flatCardArt, type Rasterizer } from "./flatArt";
 import type { ExportCard } from "./plan";
@@ -14,7 +14,7 @@ export interface PageOptions {
 }
 
 type DrawSide<T> = (
-  component: ExportCard["component"],
+  template: ExportCard["template"],
   side: "face" | "back",
   ctx: RenderContext,
 ) => T;
@@ -31,8 +31,8 @@ function pageArts<T>(
     const card = cards[p.item]!;
     const ctx = cardContext({ ...base, idPrefix: `${prefix}c${i}_` }, card.scope);
     if (page.side === "front")
-      return draw(card.component, "face", { ...ctx, mechanics: card.mechanics });
-    return card.back && draw(card.back.component, card.back.side, ctx);
+      return draw(card.template, "face", { ...ctx, mechanics: card.mechanics });
+    return card.back && draw(card.back.template, card.back.side, ctx);
   });
 }
 
@@ -56,7 +56,7 @@ export function pageSvg(
   options: PageOptions,
 ): SvgEl {
   const prefix = prefixOf(base, options);
-  const arts = pageArts(page, cards, base, prefix, renderComponentSvg);
+  const arts = pageArts(page, cards, base, prefix, renderTemplateSvg);
   return sheetSvg(page.sheet, arts, sheetOptions(options, prefix));
 }
 
@@ -69,8 +69,8 @@ export async function flatPageSvg(
 ): Promise<SvgEl> {
   const prefix = prefixOf(base, options);
   const arts = await Promise.all(
-    pageArts(page, cards, base, prefix, (component, side, ctx) =>
-      flatCardArt(component, side, ctx, options.rasterize),
+    pageArts(page, cards, base, prefix, (template, side, ctx) =>
+      flatCardArt(template, side, ctx, options.rasterize),
     ),
   );
   return sheetSvg(page.sheet, arts, sheetOptions(options, prefix));

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { CardScope } from "../data/cardFields";
 import { createProject } from "../model/factory";
-import { JointSchema, type Fastener } from "../model/component";
+import { JointSchema, type Fastener } from "../model/template";
 import { fastenerHole } from "./fastener";
 import { startValue, startValues } from "./start";
 

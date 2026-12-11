@@ -1,7 +1,7 @@
 import { findNode } from "../model/tree";
 import { createGroup, createNode } from "../model/factory";
 import { parseRichText } from "../model/richtext";
-import type { Component } from "../model/component";
+import type { Template } from "../model/template";
 import { TextStyleSchema, type Node } from "../model/node";
 import { makePart, setJointType, updateJoint } from "../mechanics/edit";
 
@@ -19,7 +19,7 @@ export interface RigOptions {
 /** Ready-made layers plus how to rig them once they are on the face. */
 export interface MechanicsPreset {
   nodes: Node[];
-  rig(component: Component, options: RigOptions): void;
+  rig(template: Template, options: RigOptions): void;
 }
 
 const at = (p: Pt) => ({ x: p.x, y: p.y, rotate: 0, scaleX: 1, scaleY: 1 });
@@ -94,9 +94,9 @@ export function dialPreset(o: Pt): MechanicsPreset {
   const cover = coverRect("Cover", o, d.cover, d.cover, hole.id);
   return {
     nodes: [dial, hole, cover],
-    rig: (component, { name }) => {
-      const part = makePart(component, [dial.id], name);
-      updateJoint(component, part, { pivot: c, steps: d.steps });
+    rig: (template, { name }) => {
+      const part = makePart(template, [dial.id], name);
+      updateJoint(template, part, { pivot: c, steps: d.steps });
     },
   };
 }
@@ -150,12 +150,12 @@ export function sliderPreset(o: Pt): MechanicsPreset {
   const cover = coverRect("Cover", o, s.w, s.h, hole.id);
   return {
     nodes: [slider, hole, cover],
-    rig: (component, { name }) => {
-      const part = makePart(component, [slider.id], name);
+    rig: (template, { name }) => {
+      const part = makePart(template, [slider.id], name);
       const travel = s.steps * s.cell;
       // Moving left brings the next cell under the window.
-      setJointType(component, part, "slide");
-      updateJoint(component, part, { to: { x: -travel, y: 0 }, steps: s.steps });
+      setJointType(template, part, "slide");
+      updateJoint(template, part, { to: { x: -travel, y: 0 }, steps: s.steps });
     },
   };
 }
@@ -165,9 +165,9 @@ export function windowPreset(o: Pt): MechanicsPreset {
   const hole = windowRect("Window", o, 10, 10);
   return {
     nodes: [hole],
-    rig: (component, { target }) => {
-      const node = target ? findNode(component.face, target) : undefined;
-      if (!node || !component.face.children.some((n) => n.id === target)) return;
+    rig: (template, { target }) => {
+      const node = target ? findNode(template.face, target) : undefined;
+      if (!node || !template.face.children.some((n) => n.id === target)) return;
       node.mask = hole.id;
       node.maskMode = "subtract";
     },

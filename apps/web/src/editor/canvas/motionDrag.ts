@@ -17,10 +17,10 @@ export function followPointer(drag: MotionDrag, at: Pt): { drag: MotionDrag; ste
 
 /** With the motion test on, a press on the selected moving part moves it by its joint. */
 export function startMotion(ctx: PointerContext, e: PointerInput): boolean {
-  const { editor, component, root } = ctx;
+  const { editor, template, root } = ctx;
   if (!editor.motionTest || editor.tool !== "select") return false;
-  const part = selectedPart(component, editor.side, editor.selection);
-  const joint = part && jointOf(component, part.id);
+  const part = selectedPart(template, editor.side, editor.selection);
+  const joint = part && jointOf(template, part.id);
   if (!part || !joint) return false;
   const onPart =
     hitChain(e.target).some((id) => part.nodes.includes(id)) ||

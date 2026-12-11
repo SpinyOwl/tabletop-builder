@@ -1,8 +1,8 @@
 import { useRef, type PointerEvent as RPointerEvent } from "react";
-import { partBounds, updateJoint, type Component, type Part } from "@ttb/core";
+import { partBounds, updateJoint, type Template, type Part } from "@ttb/core";
 import { useI18n } from "../../i18n/useI18n";
 import { useProjectStore } from "../../state/context";
-import { getComponent } from "../commands";
+import { getTemplate } from "../commands";
 import type { Side } from "../editorStore";
 import { selectedPart } from "../parts/useJointEdit";
 import {
@@ -21,7 +21,7 @@ const TAG_PX = 10;
 const TAG_GAP_PX = 6;
 
 interface Props {
-  component: Component;
+  template: Template;
   part: Part;
   /** One screen pixel in mm. */
   px: number;
@@ -29,31 +29,31 @@ interface Props {
 
 /** Joint handles of the part whose layers are selected on the face, if any. */
 export function SelectedJointHandles({
-  component,
+  template,
   side,
   selection,
   px,
   hidden,
 }: {
-  component: Component;
+  template: Template;
   side: Side;
   selection: string[];
   px: number;
   /** Hidden while another canvas gesture runs. */
   hidden: boolean;
 }) {
-  const part = hidden ? undefined : selectedPart(component, side, selection);
-  return part ? <JointHandles component={component} part={part} px={px} /> : null;
+  const part = hidden ? undefined : selectedPart(template, side, selection);
+  return part ? <JointHandles template={template} part={part} px={px} /> : null;
 }
 
 /** Pivot or slide-end handles of the selected part, with its step ticks and stops arc. */
-export function JointHandles({ component, part, px }: Props) {
+export function JointHandles({ template, part, px }: Props) {
   const store = useProjectStore();
   const { t } = useI18n();
   const layer = useRef<SVGGElement>(null);
   const dragging = useRef<JointHandleKey | null>(null);
-  const joint = component.joints.find((j) => j.part === part.id);
-  const bounds = partBounds(component.face, part);
+  const joint = template.joints.find((j) => j.part === part.id);
+  const bounds = partBounds(template.face, part);
   if (!joint || !bounds) return null;
 
   /** Pointer in this layer's mm, i.e. the edited side's coordinates. */
@@ -73,7 +73,7 @@ export function JointHandles({ component, part, px }: Props) {
     if (!key) return;
     e.stopPropagation();
     const patch = dragHandle(key, local(e), bounds, px);
-    store.getState().update((d) => updateJoint(getComponent(d, component.id)!, part.id, patch));
+    store.getState().update((d) => updateJoint(getTemplate(d, template.id)!, part.id, patch));
   };
   const up = (e: RPointerEvent) => {
     if (!dragging.current) return;

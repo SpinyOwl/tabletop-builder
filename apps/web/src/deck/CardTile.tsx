@@ -113,13 +113,13 @@ export function CardTile(props: Props) {
   useEffect(() => {
     if (selected) ref.current?.scrollIntoView?.({ block: "nearest" });
   }, [selected, ref]);
-  const face: DrawnSide = { component: card.component, side: "face" };
-  const aspect = `${card.component.width} / ${card.component.height}`;
+  const face: DrawnSide = { template: card.template, side: "face" };
+  const aspect = `${card.template.width} / ${card.template.height}`;
   return (
     <li
       ref={ref}
       className="deck-card"
-      data-shape={card.component.shape.kind}
+      data-shape={card.template.shape.kind}
       role="option"
       tabIndex={props.tabStop ? 0 : -1}
       data-index={card.index}

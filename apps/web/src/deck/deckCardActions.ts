@@ -47,7 +47,7 @@ export interface CardContext {
  * the editor's preview chip counts them.
  */
 export function previewIndex(cards: readonly DeckCard[], card: DeckCard): number {
-  return cards.filter((c) => c.component.id === card.component.id && c.index <= card.index).length;
+  return cards.filter((c) => c.template.id === card.template.id && c.index <= card.index).length;
 }
 
 /** Saves one card's face as a PNG; the export code loads on first use. */
@@ -58,7 +58,7 @@ async function saveCardPng(
 ) {
   const { cardPng } = await import("../export/cardPng");
   const cardScope = { ...scope, row: card.row, index: card.index, copy: card.copy };
-  const file = await cardPng(project, card.component, cardScope, captionOf(card), platform);
+  const file = await cardPng(project, card.template, cardScope, captionOf(card), platform);
   await platform.files.saveAs(file.name, file.bytes, file.mime);
 }
 
@@ -81,9 +81,9 @@ export function useDeckCardActions(context: CardContext): (card: DeckCard) => Ca
   const updateTable = useTableUpdate(table?.id ?? "");
 
   const edit = (card: DeckCard, cardOnly: boolean) => {
-    pick(card.component.id, { deck: deck.id, index: previewIndex(cards, card) });
+    pick(card.template.id, { deck: deck.id, index: previewIndex(cards, card) });
     setCardOnly(cardOnly);
-    void navigate(`/p/${project.id}/c/${card.component.id}`);
+    void navigate(`/p/${project.id}/c/${card.template.id}`);
   };
   const editable = table && table.source.kind !== "gsheet";
   const copyActions = (card: DeckCard): CardAction[] => {
@@ -123,12 +123,12 @@ export function useDeckCardActions(context: CardContext): (card: DeckCard) => Ca
       ...hint("deck.open"),
       run: () => context.openLarge(card.index),
     },
-    ...(card.component.joints.length
+    ...(card.template.joints.length
       ? [
           {
             id: "play" as const,
             label: t("play.open"),
-            run: () => navigate(playPath(project.id, card.component.id, card.row.id)),
+            run: () => navigate(playPath(project.id, card.template.id, card.row.id)),
           },
         ]
       : []),

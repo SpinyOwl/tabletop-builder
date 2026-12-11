@@ -29,7 +29,7 @@ export interface ProjectSummary {
   name: string;
   updatedAt: string;
   /** Counts for the library tile. */
-  components: number;
+  templates: number;
   decks: number;
 }
 

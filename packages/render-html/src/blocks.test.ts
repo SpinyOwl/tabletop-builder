@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createComponent, createGroup, createNode, type Markup } from "@ttb/core";
-import { createContext, renderComponentSvg, toSvgString, type SvgEl } from "@ttb/render-svg";
+import { createTemplate, createGroup, createNode, type Markup } from "@ttb/core";
+import { createContext, renderTemplateSvg, toSvgString, type SvgEl } from "@ttb/render-svg";
 import { HtmlBlocks, type HtmlProject } from "./blocks";
 import type { HtmlEngine, HtmlRenderRequest, LayoutBox } from "./engine/types";
 
@@ -22,7 +22,7 @@ function fakeEngine(overflow = false) {
 const markup: Markup = { id: "mk1", name: "Card", html: "<b>{{Name}}</b>", folder: undefined };
 const project: HtmlProject = { markups: [markup], stylesheets: [], assets: [] };
 const node = createNode({ type: "html", w: 20, h: 10, markup: "mk1" });
-const card = createComponent("card", { width: 20, height: 10, face: createGroup([node]) });
+const card = createTemplate("card", { width: 20, height: 10, face: createGroup([node]) });
 
 const ctxFor = (blocks: HtmlBlocks, name: string) =>
   createContext({
@@ -31,7 +31,7 @@ const ctxFor = (blocks: HtmlBlocks, name: string) =>
     resolveField: (f) => (f === "Name" ? name : undefined),
   });
 const draw = (blocks: HtmlBlocks, name: string) =>
-  toSvgString(renderComponentSvg(card, "face", ctxFor(blocks, name)));
+  toSvgString(renderTemplateSvg(card, "face", ctxFor(blocks, name)));
 
 describe("HtmlBlocks", () => {
   it("draws blocks in a second pass and reuses equal ones", async () => {

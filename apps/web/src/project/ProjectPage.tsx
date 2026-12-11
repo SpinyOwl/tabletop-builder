@@ -6,7 +6,7 @@ import { useProjectStore } from "../state/context";
 import { useOpenProject } from "../state/useOpenProject";
 import { useI18n } from "../i18n/useI18n";
 import { exportProjectFile } from "../state/files";
-import { ComponentsPanel, DecksPanel } from "./panels";
+import { TemplatesPanel, DecksPanel } from "./panels";
 import { Download } from "lucide-react";
 import { Icon } from "../ui/Icon";
 
@@ -32,7 +32,7 @@ function ProjectOverview({ project }: { project: Project }) {
     <div className="page wide overview">
       <ProjectHeader project={project} />
       <DecksPanel project={project} />
-      <ComponentsPanel project={project} />
+      <TemplatesPanel project={project} />
     </div>
   );
 }

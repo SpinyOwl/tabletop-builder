@@ -12,7 +12,7 @@ interface Props {
   px: number;
 }
 
-/** Outlines of the cells as one path in component coordinates. */
+/** Outlines of the cells as one path in template coordinates. */
 function cellsPath(root: GroupNode, grid: GridNode, cells: Cell[]): string {
   const ring = (cell: Cell) =>
     cellPolygon(grid, cell)

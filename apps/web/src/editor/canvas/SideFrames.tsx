@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from "react";
-import { outlinePath, type Component } from "@ttb/core";
+import { outlinePath, type Template } from "@ttb/core";
 import { renderSide, type RenderContext } from "@ttb/render-svg";
 import { useI18n } from "../../i18n/useI18n";
 import { toReact } from "../toReact";
@@ -8,19 +8,19 @@ import type { SideFrame } from "./sides";
 
 const LABEL_PX = { font: 12, gap: 10 };
 
-/** The card's paper with bleed, under its content, cut to the component's shape. */
-export function Paper({ component }: { component: Component }) {
-  return <path className="paper" d={outlinePath(component, component.bleed)} />;
+/** The card's paper with bleed, under its content, cut to the template's shape. */
+export function Paper({ template }: { template: Template }) {
+  return <path className="paper" d={outlinePath(template, template.bleed)} />;
 }
 
 /** "Face" / "Back" over a side drawn side by side with the other one. */
-export function SideLabel({ component, frame, px, active }: LabelProps) {
+export function SideLabel({ template, frame, px, active }: LabelProps) {
   const { t } = useI18n();
   return (
     <text
       className={active ? "side-label active" : "side-label"}
-      x={frame.x + component.width / 2}
-      y={-component.bleed - LABEL_PX.gap * px}
+      x={frame.x + template.width / 2}
+      y={-template.bleed - LABEL_PX.gap * px}
       fontSize={LABEL_PX.font * px}
       textAnchor="middle"
       pointerEvents="none"
@@ -31,7 +31,7 @@ export function SideLabel({ component, frame, px, active }: LabelProps) {
 }
 
 interface LabelProps {
-  component: Component;
+  template: Template;
   frame: SideFrame;
   px: number;
   active: boolean;
@@ -43,22 +43,22 @@ export function AtFrame({ frame, children }: { frame: SideFrame; children: React
 }
 
 interface OtherProps {
-  component: Component;
+  template: Template;
   frame: SideFrame;
   renderCtx: RenderContext;
 }
 
 /** A side shown but not edited: drawn as is, a click on it switches editing to it. */
-export function OtherSide({ component, frame, renderCtx }: OtherProps) {
+export function OtherSide({ template, frame, renderCtx }: OtherProps) {
   const rendered = useMemo(
-    () => renderSide(component, frame.side, { ...renderCtx, idPrefix: `${renderCtx.idPrefix}o` }),
-    [component, frame.side, renderCtx],
+    () => renderSide(template, frame.side, { ...renderCtx, idPrefix: `${renderCtx.idPrefix}o` }),
+    [template, frame.side, renderCtx],
   );
   return (
     <AtFrame frame={frame}>
       <g className="side-other" pointerEvents="none" data-side={frame.side}>
         <defs>{rendered.defs.map((d, i) => toReact(d, i))}</defs>
-        <Paper component={component} />
+        <Paper template={template} />
         {toReact(rendered.content)}
       </g>
     </AtFrame>
@@ -66,7 +66,7 @@ export function OtherSide({ component, frame, renderCtx }: OtherProps) {
 }
 
 interface OverlayProps {
-  component: Component;
+  template: Template;
   frames: SideFrame[];
   active: SideFrame;
   px: number;
@@ -74,7 +74,7 @@ interface OverlayProps {
 }
 
 /** Guides of the sides not edited and, with both shown, a label over each side. */
-export function OtherSidesOverlay({ component, frames, active, px, showGuides }: OverlayProps) {
+export function OtherSidesOverlay({ template, frames, active, px, showGuides }: OverlayProps) {
   const others = frames.filter((f) => f !== active);
   if (others.length === 0) return null;
   return (
@@ -82,11 +82,11 @@ export function OtherSidesOverlay({ component, frames, active, px, showGuides }:
       {showGuides &&
         others.map((f) => (
           <AtFrame key={f.side} frame={f}>
-            <Guides component={component} px={px} />
+            <Guides template={template} px={px} />
           </AtFrame>
         ))}
       {frames.map((f) => (
-        <SideLabel key={f.side} component={component} frame={f} px={px} active={f === active} />
+        <SideLabel key={f.side} template={template} frame={f} px={px} active={f === active} />
       ))}
     </>
   );

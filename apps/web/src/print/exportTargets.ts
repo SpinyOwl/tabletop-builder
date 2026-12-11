@@ -1,7 +1,7 @@
 import type { Project } from "@ttb/core";
 import type { ExportTarget } from "@ttb/export";
 
-/** A target as a select value: "project", "deck:<id>" or "component:<id>". */
+/** A target as a select value: "project", "deck:<id>" or "template:<id>". */
 export function targetValue(target: ExportTarget): string {
   return target.kind === "project" ? "project" : `${target.kind}:${target.id}`;
 }
@@ -10,7 +10,7 @@ export function targetValue(target: ExportTarget): string {
 export function parseTarget(project: Project, value: string | null): ExportTarget {
   const [kind, id = ""] = (value ?? "").split(":");
   if (kind === "deck" && project.decks.some((d) => d.id === id)) return { kind, id };
-  if (kind === "component" && project.components.some((c) => c.id === id)) return { kind, id };
+  if (kind === "template" && project.templates.some((c) => c.id === id)) return { kind, id };
   return { kind: "project" };
 }
 
@@ -21,9 +21,9 @@ export function targetOptions(project: Project, wholeProject: string) {
       value: targetValue({ kind: "deck", id: d.id }),
       label: d.name,
     })),
-    ...project.components
+    ...project.templates
       .filter((c) => !c.extends)
-      .map((c) => ({ value: targetValue({ kind: "component", id: c.id }), label: c.name })),
+      .map((c) => ({ value: targetValue({ kind: "template", id: c.id }), label: c.name })),
     { value: "project", label: wholeProject },
   ];
 }

@@ -1,10 +1,10 @@
 import { nodeBounds, unionBounds, type Rect } from "../geometry";
 import type { Point } from "../model/common";
-import type { Component, Part } from "../model/component";
+import type { Template, Part } from "../model/template";
 import type { GroupNode, Node } from "../model/node";
 import { childrenOf, findNode, walk } from "../model/tree";
 
-/** Something about a component's moving parts that won't work on the table. */
+/** Something about a template's moving parts that won't work on the table. */
 export type MechanicsIssue =
   | { kind: "missingPartNode"; part: string; node: string }
   | { kind: "jointWithoutPart"; joint: string }
@@ -65,21 +65,21 @@ export function windowNodes(face: GroupNode): string[] {
   return [...new Set(ids)];
 }
 
-function partIssues(component: Component): MechanicsIssue[] {
-  const jointParts = new Set(component.joints.map((j) => j.part));
-  return component.parts.flatMap((part): MechanicsIssue[] => [
+function partIssues(template: Template): MechanicsIssue[] {
+  const jointParts = new Set(template.joints.map((j) => j.part));
+  return template.parts.flatMap((part): MechanicsIssue[] => [
     ...part.nodes
-      .filter((node) => !findNode(component.face, node))
+      .filter((node) => !findNode(template.face, node))
       .map((node): MechanicsIssue => ({ kind: "missingPartNode", part: part.id, node })),
     ...(jointParts.has(part.id) ? [] : [{ kind: "partWithoutJoint" as const, part: part.id }]),
   ]);
 }
 
-function jointIssues(component: Component): MechanicsIssue[] {
-  return component.joints.flatMap((joint): MechanicsIssue[] => {
-    const part = component.parts.find((p) => p.id === joint.part);
+function jointIssues(template: Template): MechanicsIssue[] {
+  return template.joints.flatMap((joint): MechanicsIssue[] => {
+    const part = template.parts.find((p) => p.id === joint.part);
     if (!part) return [{ kind: "jointWithoutPart", joint: joint.id }];
-    const bounds = partBounds(component.face, part);
+    const bounds = partBounds(template.face, part);
     if (joint.type === "rotate" && bounds && !contains(bounds, joint.pivot)) {
       return [{ kind: "pivotOutsidePart", joint: joint.id }];
     }
@@ -87,18 +87,18 @@ function jointIssues(component: Component): MechanicsIssue[] {
   });
 }
 
-function windowIssues(component: Component): MechanicsIssue[] {
-  if (!component.parts.length) return [];
-  const parts = component.parts.flatMap((p) => partBounds(component.face, p) ?? []);
-  return windowNodes(component.face)
+function windowIssues(template: Template): MechanicsIssue[] {
+  if (!template.parts.length) return [];
+  const parts = template.parts.flatMap((p) => partBounds(template.face, p) ?? []);
+  return windowNodes(template.face)
     .filter((id) => {
-      const b = faceBounds(component.face, id);
+      const b = faceBounds(template.face, id);
       return b !== undefined && !parts.some((p) => overlaps(p, b));
     })
     .map((node): MechanicsIssue => ({ kind: "windowOverNothing", node }));
 }
 
-/** Every moving-parts problem of a component, for the problems list. */
-export function mechanicsIssues(component: Component): MechanicsIssue[] {
-  return [...partIssues(component), ...jointIssues(component), ...windowIssues(component)];
+/** Every moving-parts problem of a template, for the problems list. */
+export function mechanicsIssues(template: Template): MechanicsIssue[] {
+  return [...partIssues(template), ...jointIssues(template), ...windowIssues(template)];
 }

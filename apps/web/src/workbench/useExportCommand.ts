@@ -6,16 +6,16 @@ import { useProjectStore } from "../state/context";
 import { activePath, resourceAt } from "./tabs";
 import { useTabs } from "./tabsStore";
 
-/** What the open tab would print: its deck or component; nothing for other tabs. */
+/** What the open tab would print: its deck or template; nothing for other tabs. */
 function exportedHere(path: string): string | undefined {
   const ref = resourceAt(path);
-  if (ref?.kind === "deck" || ref?.kind === "component") return `${ref.kind}:${ref.id}`;
+  if (ref?.kind === "deck" || ref?.kind === "template") return `${ref.kind}:${ref.id}`;
   return undefined;
 }
 
 /**
  * "Export" (title bar, palette, Ctrl+P / Cmd+P): opens the first print profile
- * set to print the open deck or component, making a profile if there is none.
+ * set to print the open deck or template, making a profile if there is none.
  */
 export function useExportCommand(project: Project): () => void {
   const navigate = useNavigate();

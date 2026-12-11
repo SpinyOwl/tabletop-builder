@@ -17,7 +17,7 @@ afterEach(() => {
 async function setup(path: (project: Project, variant: string) => string) {
   const platform = createMemoryPlatform();
   const project = createProject("Spells", "deck");
-  const base = project.components[0]!;
+  const base = project.templates[0]!;
   const variant = addVariant(project, base.id, "Rare")!;
   await platform.projects.save(project);
   const app = renderApp(`/p/${project.id}/${path(project, variant.id)}`, platform);
@@ -37,16 +37,16 @@ describe("template variants", () => {
       target: { value: String(title.transform.x + 4) },
     });
     await waitFor(async () =>
-      expect((await load()).components.find((c) => c.id === variant)?.patches).toEqual({
+      expect((await load()).templates.find((c) => c.id === variant)?.patches).toEqual({
         [title.id]: { "transform.x": title.transform.x + 4 },
       }),
     );
-    expect((await load()).components[0]!.face.children.find((n) => n.id === title.id)).toEqual(
+    expect((await load()).templates[0]!.face.children.find((n) => n.id === title.id)).toEqual(
       title,
     );
     fireEvent.click(screen.getByRole("button", { name: "Вернуть как в базе" }));
     await waitFor(async () =>
-      expect((await load()).components.find((c) => c.id === variant)?.patches).toEqual({}),
+      expect((await load()).templates.find((c) => c.id === variant)?.patches).toEqual({}),
     );
   });
 
@@ -57,11 +57,11 @@ describe("template variants", () => {
     fireEvent.click(within(header as HTMLElement).getByTitle("Вставить"));
     fireEvent.click(screen.getByRole("menuitem", { name: /Шестерня/ }));
     await waitFor(async () => {
-      const patches = (await load()).components.find((c) => c.id === variant.id)!.patches;
+      const patches = (await load()).templates.find((c) => c.id === variant.id)!.patches;
       expect(Object.values(patches).some((p) => p.$node)).toBe(true);
     });
     expect(within(tree).getByText("добавлен здесь")).toBeTruthy();
-    expect((await load()).components[0]!.face.children).toHaveLength(base.face.children.length);
+    expect((await load()).templates[0]!.face.children).toHaveLength(base.face.children.length);
   });
 
   it("deletes a base layer in the variant and restores it", async () => {
@@ -70,13 +70,13 @@ describe("template variants", () => {
     act(() => useEditor.getState().select([title.id]));
     fireEvent.keyDown(window, { key: "Delete" });
     await waitFor(async () =>
-      expect((await load()).components.find((c) => c.id === variant.id)?.patches).toEqual({
+      expect((await load()).templates.find((c) => c.id === variant.id)?.patches).toEqual({
         [title.id]: { $deleted: true },
       }),
     );
     fireEvent.click(screen.getByRole("button", { name: "Вернуть" }));
     await waitFor(async () =>
-      expect((await load()).components.find((c) => c.id === variant.id)?.patches).toEqual({}),
+      expect((await load()).templates.find((c) => c.id === variant.id)?.patches).toEqual({}),
     );
   });
 });

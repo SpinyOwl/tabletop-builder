@@ -1,16 +1,16 @@
-import type { Component, ComponentKind } from "../model/component";
-import { createComponent, createGroup, createNode } from "../model/factory";
+import type { Template, TemplateKind } from "../model/template";
+import { createTemplate, createGroup, createNode } from "../model/factory";
 import type { Node } from "../model/node";
 import { ACCENT, INK, PAPER, T, background, text } from "./presetNodes";
 import { STANDEE_PRESET } from "./standee";
 import { TOKEN_PRESETS } from "./tokens";
 
-/** Component presets offered when adding a component. */
-export interface ComponentPreset {
+/** Template presets offered when adding a template. */
+export interface TemplatePreset {
   id: string;
-  kind: ComponentKind;
+  kind: TemplateKind;
   name: { ru: string; en: string };
-  build(): Component;
+  build(): Template;
 }
 
 function artSlot(x: number, y: number, w: number, h: number, radius = 1.5): Node {
@@ -24,8 +24,8 @@ function artSlot(x: number, y: number, w: number, h: number, radius = 1.5): Node
   });
 }
 
-function card(name: string, children: Node[], w = 63, h = 88, radius = 3): Component {
-  return createComponent("card", {
+function card(name: string, children: Node[], w = 63, h = 88, radius = 3): Template {
+  return createTemplate("card", {
     name,
     width: w,
     height: h,
@@ -34,7 +34,7 @@ function card(name: string, children: Node[], w = 63, h = 88, radius = 3): Compo
   });
 }
 
-export const COMPONENT_PRESETS: readonly ComponentPreset[] = [
+export const TEMPLATE_PRESETS: readonly TemplatePreset[] = [
   {
     id: "classic",
     kind: "card",
@@ -247,7 +247,7 @@ export const COMPONENT_PRESETS: readonly ComponentPreset[] = [
     kind: "character",
     name: { ru: "Лист персонажа", en: "Character sheet" },
     build: () =>
-      createComponent("character", {
+      createTemplate("character", {
         name: "Character",
         width: 148,
         height: 210,
@@ -295,6 +295,6 @@ export const COMPONENT_PRESETS: readonly ComponentPreset[] = [
   },
 ];
 
-export function findComponentPreset(id: string): ComponentPreset | undefined {
-  return COMPONENT_PRESETS.find((t) => t.id === id);
+export function findTemplatePreset(id: string): TemplatePreset | undefined {
+  return TEMPLATE_PRESETS.find((t) => t.id === id);
 }

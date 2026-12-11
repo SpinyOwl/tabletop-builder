@@ -28,7 +28,7 @@ export interface RowLook {
 function countResources(node: TreeNode): number {
   return node.children.reduce((n, c) => {
     if (c.folder) return n + countResources(c);
-    return n + 1 + (c.ref?.kind === "component" ? countResources(c) : 0);
+    return n + 1 + (c.ref?.kind === "template" ? countResources(c) : 0);
   }, 0);
 }
 
@@ -39,7 +39,7 @@ function deckRole(node: TreeNode): "template" | "table" | undefined {
 }
 
 const templateOf = (ref: ResourceRef, look: RowLook) =>
-  ref.kind === "component" ? look.templates.get(ref.id) : undefined;
+  ref.kind === "template" ? look.templates.get(ref.id) : undefined;
 
 /**
  * A template shows its outline; a deck of round, hex or shaped pieces

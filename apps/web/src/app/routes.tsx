@@ -24,8 +24,8 @@ export const routes: RouteObject[] = [
         element: <Workbench />,
         children: [
           { index: true, element: <ProjectPage /> },
-          { path: "c/:componentId", element: <EditorPage /> },
-          { path: "play/:componentId", element: <PlayPage /> },
+          { path: "c/:templateId", element: <EditorPage /> },
+          { path: "play/:templateId", element: <PlayPage /> },
           { path: "t/:tableId", element: <TablePage /> },
           { path: "d/:deckId", element: <DeckPage /> },
           { path: "p/:profileId", element: <PrintProfilePage /> },

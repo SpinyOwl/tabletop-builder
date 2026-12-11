@@ -11,7 +11,7 @@ interface Props {
 
 type Flag = "marks" | "assembly" | "rotate";
 
-/** «Большие поля»: how a component larger than the paper prints. */
+/** «Большие поля»: how a template larger than the paper prints. */
 export function TilingPart({ profile, edit }: Props) {
   const { t } = useI18n();
   const { tiling } = profile;

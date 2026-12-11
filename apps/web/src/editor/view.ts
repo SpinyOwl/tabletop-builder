@@ -1,10 +1,10 @@
-import type { Component } from "@ttb/core";
+import type { Template } from "@ttb/core";
 import { framesSpan, sideFrames } from "./canvas/sides";
 import { MAX_ZOOM, MIN_ZOOM, type SideView } from "./editorStore";
 
-/** Zooms so every shown side of the component with bleed fits the viewport, centred. */
+/** Zooms so every shown side of the template with bleed fits the viewport, centred. */
 export function fitView(
-  c: Component,
+  c: Template,
   sideView: SideView,
   size: { w: number; h: number },
   setView: (z: number, p: { x: number; y: number }) => void,

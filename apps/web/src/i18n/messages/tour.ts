@@ -138,7 +138,7 @@ export const tourMessages = defineMessages(
       "Works like a spreadsheet: arrows, {edit} edits a cell, {fill} fills down, paste from Excel.",
     "tour.print.tools.title": "What to print",
     "tour.print.tools.text":
-      "A deck, a component or the whole project, the language and the format: PDF for print, card PNGs, Tabletop Simulator sheets.",
+      "A deck, a template or the whole project, the language and the format: PDF for print, card PNGs, Tabletop Simulator sheets.",
     "tour.print.pages.title": "Sheets",
     "tour.print.pages.text":
       "The preview matches the PDF exactly. A click opens a sheet large with zoom.",
@@ -164,8 +164,8 @@ export const tourMessages = defineMessages(
       "It has everything the app can do: decks, tokens, boards, moving parts. Let's walk through the essentials — it takes a couple of minutes.",
     "tour.tree.title": "Project tree",
     "tour.tree.text":
-      "Everything your game is made of: decks, components, tables, boards and print profiles. “+” adds something new, right click opens actions.",
-    "tour.canvas.title": "Component editor",
+      "Everything your game is made of: decks, templates, tables, boards and print profiles. “+” adds something new, right click opens actions.",
+    "tour.canvas.title": "Template editor",
     "tour.canvas.text":
       "A card template on a cutting mat with a millimetre grid. The card edge is the cut line, the hatching beyond it is the bleed.",
     "tour.tools.title": "Tools",
@@ -196,7 +196,7 @@ export const tourMessages = defineMessages(
     "tour.print.text":
       "A print profile lays cards out on sheets: paper, margins, cut marks, double-sided printing.",
     "tour.export.title": "Export",
-    "tour.export.text": "PDF for print or PNG per component — the Export button or {export}.",
+    "tour.export.text": "PDF for print or PNG per template — the Export button or {export}.",
     "tour.search.title": "Search and commands",
     "tour.search.text":
       "{palette} finds any resource or command. Take the tour again from ☰ → Help → “Guided tour”.",

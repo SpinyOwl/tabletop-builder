@@ -3,14 +3,14 @@ import { IdSchema, MmSchema, PointSchema, FolderIdSchema } from "./common";
 import { NodeSchema, type GroupNode, type Node } from "./node";
 
 /**
- * Where a new component starts: its default size, corner and name. Not
- * stored — once made, a component is what its shape, size and content say.
+ * Where a new template starts: its default size, corner and name. Not
+ * stored — once made, a template is what its shape, size and content say.
  */
-export type ComponentKind = "card" | "character" | "board" | "token" | "sheet" | "box";
+export type TemplateKind = "card" | "character" | "board" | "token" | "sheet" | "box";
 
-/** Outline the component is cut along; the trim box is width × height. */
+/** Outline the template is cut along; the trim box is width × height. */
 export const ShapeSchema = z.discriminatedUnion("kind", [
-  /** Rectangle with the component's corner radius. */
+  /** Rectangle with the template's corner radius. */
   z.object({ kind: z.literal("rect") }),
   /** Circle or ellipse inscribed in the trim box. */
   z.object({ kind: z.literal("ellipse") }),
@@ -76,7 +76,7 @@ export type SlideJoint = Extract<Joint, { type: "slide" }>;
 
 const SideSchema = NodeSchema as z.ZodType<Node>;
 
-export const ComponentSchema = z.object({
+export const TemplateSchema = z.object({
   /** User folder in the project tree; absent = category root. */
   folder: FolderIdSchema,
   id: IdSchema,
@@ -89,15 +89,15 @@ export const ComponentSchema = z.object({
   safe: MmSchema.nonnegative().default(3),
   face: SideSchema,
   back: SideSchema.optional(),
-  /** Another component drawn as this one's back (a shared card back); wins over `back`. */
+  /** Another template drawn as this one's back (a shared card back); wins over `back`. */
   sharedBack: IdSchema.optional(),
-  /** Variant of another component: stores only differences (node patches by id). */
+  /** Variant of another template: stores only differences (node patches by id). */
   extends: IdSchema.optional(),
   patches: z.record(IdSchema, z.record(z.string(), z.unknown())).default({}),
   parts: z.array(PartSchema).default([]),
   joints: z.array(JointSchema).default([]),
 });
-export type Component = Omit<z.infer<typeof ComponentSchema>, "face" | "back"> & {
+export type Template = Omit<z.infer<typeof TemplateSchema>, "face" | "back"> & {
   face: GroupNode;
   back?: GroupNode | undefined;
 };

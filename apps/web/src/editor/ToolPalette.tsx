@@ -6,7 +6,7 @@ import { MAP_TOOLS, TOOL_GROUPS, type ToolDef } from "./tools";
 
 interface Props {
   onPlaceImage(): void;
-  /** Shows the brush and cell eraser: the component has a map grid. */
+  /** Shows the brush and cell eraser: the template has a map grid. */
   mapTools: boolean;
 }
 

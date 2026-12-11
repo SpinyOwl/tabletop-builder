@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { createComponent, createGroup, createNode, parseRichText } from "@ttb/core";
+import { createTemplate, createGroup, createNode, parseRichText } from "@ttb/core";
 import { createContext, type TextOutliner } from "./context";
 import { toSvgString } from "./el";
-import { renderComponentSvg } from "./render";
+import { renderTemplateSvg } from "./render";
 
 const text = createNode({
   type: "text",
   content: parseRichText("Fire **ball** :zz:"),
   box: { w: 50, h: 20, fit: "none" },
 });
-const card = createComponent("card", { face: createGroup([text]) });
+const card = createTemplate("card", { face: createGroup([text]) });
 const render = (outline?: TextOutliner) =>
-  toSvgString(renderComponentSvg(card, "face", createContext({ target: "print", outline })));
+  toSvgString(renderTemplateSvg(card, "face", createContext({ target: "print", outline })));
 
 describe("text outlines", () => {
   it("draws text runs as paths at their place when an outliner is given", () => {

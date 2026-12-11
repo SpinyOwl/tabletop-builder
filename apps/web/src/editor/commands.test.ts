@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createComponent, createGroup, createNode } from "@ttb/core";
+import { createTemplate, createGroup, createNode } from "@ttb/core";
 import { produce } from "immer";
 import {
   ancestorOffset,
@@ -19,7 +19,7 @@ function setup() {
   const inner = createNode({ type: "rect", name: "inner", w: 1, h: 1, transform: T(2, 2) });
   const g = createGroup([inner], "g");
   g.transform = T(10, 20);
-  const c = createComponent("card", { face: createGroup([a, b, g]) });
+  const c = createTemplate("card", { face: createGroup([a, b, g]) });
   return { c, a, b, g, inner };
 }
 

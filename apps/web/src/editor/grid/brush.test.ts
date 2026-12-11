@@ -10,7 +10,7 @@ const rootOf = (...children: GridNode[]) =>
   createNode({ type: "group", children }) as unknown as GroupNode;
 
 describe("map brush geometry", () => {
-  it("maps component points into a moved and rotated grid", () => {
+  it("maps template points into a moved and rotated grid", () => {
     const grid = square({ transform: { x: 100, y: 50, rotate: 90 } });
     const p = toNodeSpace(rootOf(grid), grid, { x: 125, y: 75 });
     expect(p.x).toBeCloseTo(25);

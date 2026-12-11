@@ -1,7 +1,7 @@
 import {
   findNode,
   mechanicsIssues,
-  type Component,
+  type Template,
   type MechanicsIssue,
   type Project,
 } from "@ttb/core";
@@ -18,21 +18,21 @@ const TEXT: Record<MechanicsIssue["kind"], MessageKey> = {
 };
 
 /** Names the issue's part and layer the way the parts panel and layers show them. */
-function names(component: Component, issue: MechanicsIssue) {
-  const joint = "joint" in issue ? component.joints.find((j) => j.id === issue.joint) : undefined;
+function names(template: Template, issue: MechanicsIssue) {
+  const joint = "joint" in issue ? template.joints.find((j) => j.id === issue.joint) : undefined;
   const partId = "part" in issue ? issue.part : joint?.part;
-  const part = component.parts.find((p) => p.id === partId)?.name ?? partId ?? "";
+  const part = template.parts.find((p) => p.id === partId)?.name ?? partId ?? "";
   const nodeId = "node" in issue ? issue.node : "";
-  const layer = (nodeId && findNode(component.face, nodeId)?.name) || nodeId;
-  return { component: component.name, part, layer };
+  const layer = (nodeId && findNode(template.face, nodeId)?.name) || nodeId;
+  return { template: template.name, part, layer };
 }
 
-/** Moving-part problems of every component; a click opens the component. */
+/** Moving-part problems of every template; a click opens the template. */
 export function mechanicsProblems(project: Project, t: I18n["t"]): Problem[] {
-  return project.components.flatMap((component) =>
-    mechanicsIssues(component).map((issue) => ({
-      text: t(TEXT[issue.kind], names(component, issue)),
-      target: { kind: "component" as const, id: component.id },
+  return project.templates.flatMap((template) =>
+    mechanicsIssues(template).map((issue) => ({
+      text: t(TEXT[issue.kind], names(template, issue)),
+      target: { kind: "template" as const, id: template.id },
     })),
   );
 }

@@ -10,9 +10,9 @@ describe("mechanics problems", () => {
     expect(mechanicsProblems(createProject("Heroes", "dial"), t)).toEqual([]);
   });
 
-  it("names a still part and an empty window, and opens the component", () => {
+  it("names a still part and an empty window, and opens the template", () => {
     const project = createProject("Heroes", "dial");
-    const card = project.components[0]!;
+    const card = project.templates[0]!;
     clearJoint(card, card.parts[0]!.id);
     const hole = createNode({ type: "rect", name: "Peek", w: 5, h: 5 });
     hole.transform.x = 1;
@@ -29,9 +29,9 @@ describe("mechanics problems", () => {
 
     const problems = mechanicsProblems(project, t);
     expect(problems.map((p) => p.text)).toEqual([
-      'problems.partWithoutJoint {"component":"Hero","part":"Health dial","layer":""}',
-      'problems.windowOverNothing {"component":"Hero","part":"","layer":"Peek"}',
+      'problems.partWithoutJoint {"template":"Hero","part":"Health dial","layer":""}',
+      'problems.windowOverNothing {"template":"Hero","part":"","layer":"Peek"}',
     ]);
-    expect(problems[0]!.target).toEqual({ kind: "component", id: card.id });
+    expect(problems[0]!.target).toEqual({ kind: "template", id: card.id });
   });
 });

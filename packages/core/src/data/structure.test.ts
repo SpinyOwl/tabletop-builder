@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { createProject } from "../model/factory";
-import type { Component } from "../model/component";
+import type { Template } from "../model/template";
 import type { GroupNode, Node } from "../model/node";
 import { cloneJson, diffPatches, withPatches } from "./patches";
 
-const template = (): Component => createProject("Spells", "deck").components[0]!;
+const template = (): Template => createProject("Spells", "deck").templates[0]!;
 const ids = (g: GroupNode) => g.children.map((n) => n.id);
 const rect = (id: string): Node =>
   ({
@@ -17,7 +17,7 @@ const rect = (id: string): Node =>
     style: {},
   }) as unknown as Node;
 
-function roundTrip(edit: (c: Component) => void) {
+function roundTrip(edit: (c: Template) => void) {
   const base = template();
   const edited = cloneJson(base);
   edit(edited);

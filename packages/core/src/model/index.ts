@@ -2,7 +2,7 @@ export * from "./common";
 export * from "./binding";
 export * from "./richtext";
 export * from "./node";
-export * from "./component";
+export * from "./template";
 export * from "./data";
 export * from "./print";
 export * from "./terrain";

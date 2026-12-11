@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Component } from "../model/component";
+import type { Template } from "../model/template";
 import type { Table } from "../model/data";
 import type { Node } from "../model/node";
 import { ProjectSchema, type Project } from "../model/project";
@@ -10,18 +10,18 @@ import { sharedBackMismatch } from "../data/backs";
 import { createDemoProject } from "./demo";
 import { DEMO_TEXT } from "./demoText";
 
-function nodesOf(component: Component): Node[] {
+function nodesOf(template: Template): Node[] {
   const nodes: Node[] = [];
-  for (const side of [component.face, component.back])
+  for (const side of [template.face, template.back])
     if (side) walk(side, (n) => void nodes.push(n));
   return nodes;
 }
 
-const allNodes = (project: Project) => project.components.flatMap(nodesOf);
+const allNodes = (project: Project) => project.templates.flatMap(nodesOf);
 
 /** {{Field}} names a text layer reads from its row; $-system fields and variables excluded. */
-function fieldsOf(component: Component, project: Project): string[] {
-  return nodesOf(component).flatMap((n) =>
+function fieldsOf(template: Template, project: Project): string[] {
+  return nodesOf(template).flatMap((n) =>
     n.type === "text"
       ? [...richTextToMarkup(n.content).matchAll(/\{\{([^}$:]+)\}\}/g)]
           .map((m) => m[1]!)
@@ -43,7 +43,7 @@ describe.each(["en", "ru"] as const)("demo project (%s)", (lang) => {
   });
 
   it("holds every kind of template the editor makes", () => {
-    const shapes = new Set(project.components.map((c) => c.shape.kind));
+    const shapes = new Set(project.templates.map((c) => c.shape.kind));
     expect([...shapes].sort()).toEqual(["ellipse", "hex", "path", "rect"]);
     const types = new Set(allNodes(project).map((n) => n.type));
     for (const t of ["html", "grid", "track", "repeat", "dieline"] as const)
@@ -51,18 +51,16 @@ describe.each(["en", "ru"] as const)("demo project (%s)", (lang) => {
   });
 
   it("shows backs, a variant picked per row and moving parts", () => {
-    expect(project.components.some((c) => c.back)).toBe(true);
-    const templates = project.decks.map((d) =>
-      project.components.find((c) => c.id === d.template)!,
-    );
+    expect(project.templates.some((c) => c.back)).toBe(true);
+    const templates = project.decks.map((d) => project.templates.find((c) => c.id === d.template)!);
     expect(templates.filter((c) => c.sharedBack)).toHaveLength(2);
     for (const c of templates) expect(sharedBackMismatch(project, c)).toBeUndefined();
-    const variant = project.components.find((c) => c.extends);
+    const variant = project.templates.find((c) => c.extends);
     expect(variant?.name).toBe(text.legendary.name);
     expect(project.decks.some((d) => d.templateColumn)).toBe(true);
-    const joints = project.components.flatMap((c) => c.joints.map((j) => j.type));
+    const joints = project.templates.flatMap((c) => c.joints.map((j) => j.type));
     expect(joints.sort()).toEqual(["rotate", "slide"]);
-    for (const c of project.components.filter((c) => c.parts.length))
+    for (const c of project.templates.filter((c) => c.parts.length))
       expect(mechanicsIssues(c)).toEqual([]);
   });
 
@@ -89,7 +87,7 @@ describe.each(["en", "ru"] as const)("demo project (%s)", (lang) => {
     for (const [, v] of captions)
       expect(v.value).toEqual({ ru: expect.any(String), en: expect.any(String) });
     const markup = [
-      ...project.components
+      ...project.templates
         .flatMap(nodesOf)
         .flatMap((n) => (n.type === "text" ? [richTextToMarkup(n.content)] : [])),
       ...project.markups.map((m) => m.html),
@@ -101,7 +99,7 @@ describe.each(["en", "ru"] as const)("demo project (%s)", (lang) => {
 
   it("binds every deck's template to columns of its own table", () => {
     for (const deck of project.decks) {
-      const template = project.components.find((c) => c.id === deck.template)!;
+      const template = project.templates.find((c) => c.id === deck.template)!;
       const table = project.tables.find((t) => t.id === deck.table)!;
       const columns = table.columns.map((c) => c.name);
       for (const field of fieldsOf(template, project)) expect(columns).toContain(field);
@@ -112,7 +110,7 @@ describe.each(["en", "ru"] as const)("demo project (%s)", (lang) => {
 it("writes the demo in Russian when asked", () => {
   const project = createDemoProject("Демо", "ru");
   const names = [
-    ...project.components.map((c) => c.name),
+    ...project.templates.map((c) => c.name),
     ...project.decks.map((d) => d.name),
     ...project.tables.map((t) => t.name),
   ];

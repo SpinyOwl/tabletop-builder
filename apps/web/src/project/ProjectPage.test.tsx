@@ -24,7 +24,7 @@ async function openSaved(name = "Alpha") {
 }
 
 describe("project page", () => {
-  it("shows decks and components as previews without a back link", async () => {
+  it("shows decks and templates as previews without a back link", async () => {
     const platform = createMemoryPlatform();
     const project = createProject("Spells", "deck");
     await platform.projects.save(project);
@@ -69,7 +69,7 @@ describe("project page", () => {
     );
     await waitFor(async () => {
       const saved = (await platform.projects.load(project.id)) as Project;
-      expect(saved.components.at(-1)?.shape).toEqual({ kind: "hex", orientation: "pointy" });
+      expect(saved.templates.at(-1)?.shape).toEqual({ kind: "hex", orientation: "pointy" });
     });
     await waitFor(() => expect(router.state.location.pathname).toMatch(/\/c\/c_/));
     void router.navigate(`/p/${project.id}`);
@@ -78,17 +78,17 @@ describe("project page", () => {
     await waitFor(() => expect(view().queryByRole("link", { name: /^Жетон/ })).toBeNull());
   });
 
-  it("adds a component from a preset", async () => {
+  it("adds a template from a preset", async () => {
     const { platform, project } = await openSaved();
     fireEvent.click(view().getByRole("button", { name: "Компонент" }));
     fireEvent.click(screen.getByRole("button", { name: /Заклинание/ }));
     await waitFor(async () => {
       const saved = await platform.projects.load(project.id);
-      expect(saved?.components.map((c) => c.name)).toHaveLength(1);
+      expect(saved?.templates.map((c) => c.name)).toHaveLength(1);
     });
   });
 
-  it("closes the new component dialog with Escape", async () => {
+  it("closes the new template dialog with Escape", async () => {
     await openSaved();
     fireEvent.click(view().getByRole("button", { name: "Компонент" }));
     fireEvent.keyDown(window, { key: "Escape" });

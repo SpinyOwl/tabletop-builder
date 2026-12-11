@@ -6,7 +6,7 @@ export function summarize(p: Project): ProjectSummary {
     id: p.id,
     name: p.name,
     updatedAt: p.updatedAt,
-    components: p.components.length,
+    templates: p.templates.length,
     decks: p.decks.length,
   };
 }

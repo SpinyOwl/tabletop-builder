@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addVariant, createComponent, createProject } from "@ttb/core";
+import { addVariant, createTemplate, createProject } from "@ttb/core";
 import { defaultTarget, parseTarget, targetOptions, targetValue } from "./exportTargets";
 
 const project = createProject("p", "deck");
@@ -25,7 +25,7 @@ describe("export targets", () => {
 
   it("offers every template on its own, but not variants", () => {
     const p = createProject("p", "deck");
-    p.components.push(createComponent("board", { id: "map", name: "Map" }));
+    p.templates.push(createTemplate("board", { id: "map", name: "Map" }));
     addVariant(p, "map", "Map at night");
     const labels = targetOptions(p, "All").map((o) => o.label);
     expect(labels).toContain("Map");

@@ -10,7 +10,7 @@ import {
   reorderNode,
   walk,
   type Binding,
-  type Component,
+  type Template,
   type GroupNode,
   type Node,
   type Project,
@@ -22,28 +22,28 @@ import type { Side } from "./editorStore";
  * mutating the draft is safe and every call becomes an undoable patch set.
  */
 
-export function sideRoot(c: Component, side: Side): GroupNode | undefined {
+export function sideRoot(c: Template, side: Side): GroupNode | undefined {
   return side === "face" ? c.face : c.back;
 }
 
-export function getComponent(p: Project, id: string): Component | undefined {
-  return p.components.find((c) => c.id === id);
+export function getTemplate(p: Project, id: string): Template | undefined {
+  return p.templates.find((c) => c.id === id);
 }
 
 /** Inserts nodes into the side root (or next to the first selected node's group). */
-export function addNodes(c: Component, side: Side, nodes: Node[], after?: string): void {
+export function addNodes(c: Template, side: Side, nodes: Node[], after?: string): void {
   const root = ensureSide(c, side);
   const at = after ? findParent(root, after) : undefined;
   if (at) at.parent.children.splice(at.index + 1, 0, ...nodes);
   else root.children.push(...nodes);
 }
 
-export function ensureSide(c: Component, side: Side): GroupNode {
+export function ensureSide(c: Template, side: Side): GroupNode {
   if (side === "back" && !c.back) c.back = createGroup([], "Back");
   return sideRoot(c, side)!;
 }
 
-export function deleteNodes(c: Component, side: Side, ids: string[]): void {
+export function deleteNodes(c: Template, side: Side, ids: string[]): void {
   const root = sideRoot(c, side);
   if (!root) return;
   for (const id of ids) {
@@ -60,7 +60,7 @@ export function deleteNodes(c: Component, side: Side, ids: string[]): void {
 
 /** Smart duplicate: copies shifted by the given offset, names numbered "Slot 2", "Slot 3"… */
 export function duplicateNodes(
-  c: Component,
+  c: Template,
   side: Side,
   ids: string[],
   offset = { x: 2, y: 2 },
@@ -87,7 +87,7 @@ export function duplicateNodes(
   return created;
 }
 
-export function moveNodes(c: Component, side: Side, ids: string[], dx: number, dy: number): void {
+export function moveNodes(c: Template, side: Side, ids: string[], dx: number, dy: number): void {
   const root = sideRoot(c, side);
   if (!root) return;
   for (const id of topLevelOnly(root, ids)) {
@@ -98,13 +98,13 @@ export function moveNodes(c: Component, side: Side, ids: string[], dx: number, d
   }
 }
 
-export function reorder(c: Component, side: Side, id: string, delta: number): void {
+export function reorder(c: Template, side: Side, id: string, delta: number): void {
   const root = sideRoot(c, side);
   if (root) reorderNode(root, id, delta);
 }
 
 /** Wraps the selection into a new group placed where the first node was. */
-export function groupNodes(c: Component, side: Side, ids: string[]): string | undefined {
+export function groupNodes(c: Template, side: Side, ids: string[]): string | undefined {
   const root = sideRoot(c, side);
   if (!root || ids.length === 0) return undefined;
   const first = findParent(root, ids[0]!);
@@ -131,7 +131,7 @@ export function topLevelOnly(root: GroupNode, ids: string[]): string[] {
   });
 }
 
-/** Sum of ancestor translations: maps node-local mm to component mm (rotation of groups ignored). */
+/** Sum of ancestor translations: maps node-local mm to template mm (rotation of groups ignored). */
 export function ancestorOffset(root: GroupNode, id: string): { x: number; y: number } {
   let x = 0;
   let y = 0;
@@ -144,7 +144,7 @@ export function ancestorOffset(root: GroupNode, id: string): { x: number; y: num
   return { x, y };
 }
 
-/** Bounds of a node in component coordinates. */
+/** Bounds of a node in template coordinates. */
 export function globalBounds(root: GroupNode, id: string) {
   const n = findNode(root, id);
   if (!n) return undefined;
@@ -177,7 +177,7 @@ export function getPath(target: object, path: string): unknown {
 
 /** Bulk edit: sets the same property on every selected node that has it. */
 export function setNodeProp(
-  c: Component,
+  c: Template,
   side: Side,
   ids: string[],
   path: string,
@@ -193,7 +193,7 @@ export function setNodeProp(
 
 /** Binds a property of every selected node to data, or unbinds it (undefined). */
 export function setNodeBinding(
-  c: Component,
+  c: Template,
   side: Side,
   ids: string[],
   prop: string,

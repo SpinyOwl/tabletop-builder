@@ -2,15 +2,15 @@ import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { useStore } from "zustand";
 import { Plus, Trash2 } from "lucide-react";
-import { templateTraits, type Component, type Project } from "@ttb/core";
+import { templateTraits, type Template, type Project } from "@ttb/core";
 import type { I18n } from "../i18n/context";
 import { useI18n } from "../i18n/useI18n";
 import { usePlatform } from "../platform/context";
 import { useProjectStore } from "../state/context";
 import { formatSizeMm } from "../editor/units";
-import { ComponentPreview } from "../ui/ComponentPreview";
+import { TemplatePreview } from "../ui/TemplatePreview";
 import { Icon } from "../ui/Icon";
-import { NewComponentDialog } from "./NewComponentDialog";
+import { NewTemplateDialog } from "./NewTemplateDialog";
 import { useAddResources } from "./useAddResources";
 
 interface SectionProps {
@@ -46,21 +46,21 @@ function OverviewSection({ title, addLabel, onAdd, empty, children, after }: Sec
 
 interface CardProps {
   project: Project;
-  component: Component | undefined;
+  template: Template | undefined;
   href: string;
   name: string;
   meta: string;
   action?: ReactNode;
 }
 
-/** Preview of a component's face with its name and a short description. */
-function OverviewCard({ project, component, href, name, meta, action }: CardProps) {
+/** Preview of a template's face with its name and a short description. */
+function OverviewCard({ project, template, href, name, meta, action }: CardProps) {
   return (
     <li className="ov-card">
       <Link to={href} className="ov-link">
         <span className="thumb ov-thumb" aria-hidden>
-          {component && (
-            <ComponentPreview project={project} component={component} idPrefix={`ov${href}`} />
+          {template && (
+            <TemplatePreview project={project} template={template} idPrefix={`ov${href}`} />
           )}
         </span>
         <span className="ov-info">
@@ -74,7 +74,7 @@ function OverviewCard({ project, component, href, name, meta, action }: CardProp
 }
 
 /** "63 × 88 мм · диск, ползунок": a template's size and what its content does. */
-function templateMeta(template: Component, t: I18n["t"]): string {
+function templateMeta(template: Template, t: I18n["t"]): string {
   const size = formatSizeMm(template.width, template.height, t);
   const features = templateTraits(template).features.map((f) => t(`trait.${f}`));
   return features.length > 0 ? `${size} · ${features.join(", ")}` : size;
@@ -83,7 +83,7 @@ function templateMeta(template: Component, t: I18n["t"]): string {
 export function DecksPanel({ project }: { project: Project }) {
   const { t } = useI18n();
   const { addDeck } = useAddResources(project.id);
-  const byId = new Map(project.components.map((c) => [c.id, c]));
+  const byId = new Map(project.templates.map((c) => [c.id, c]));
   return (
     <OverviewSection
       title={t("project.decks")}
@@ -98,7 +98,7 @@ export function DecksPanel({ project }: { project: Project }) {
           <OverviewCard
             key={deck.id}
             project={project}
-            component={template}
+            template={template}
             href={`/p/${project.id}/d/${deck.id}`}
             name={deck.name}
             meta={t("project.cards", { rows, template: template?.name ?? "—" })}
@@ -109,47 +109,45 @@ export function DecksPanel({ project }: { project: Project }) {
   );
 }
 
-export function ComponentsPanel({ project }: { project: Project }) {
+export function TemplatesPanel({ project }: { project: Project }) {
   const platform = usePlatform();
   const update = useStore(useProjectStore(), (s) => s.update);
   const { t } = useI18n();
-  const { addComponent } = useAddResources(project.id);
+  const { addTemplate } = useAddResources(project.id);
   const [adding, setAdding] = useState(false);
 
-  const remove = async (c: Component) => {
-    const ok = await platform.dialogs.confirm(
-      t("project.confirmDeleteComponent", { name: c.name }),
-    );
+  const remove = async (c: Template) => {
+    const ok = await platform.dialogs.confirm(t("project.confirmDeleteTemplate", { name: c.name }));
     if (!ok) return;
     update((d) => {
-      d.components = d.components.filter((x) => x.id !== c.id);
+      d.templates = d.templates.filter((x) => x.id !== c.id);
       d.decks = d.decks.filter((x) => x.template !== c.id);
     });
   };
 
   return (
     <OverviewSection
-      title={t("project.components")}
-      addLabel={t("project.addComponent")}
+      title={t("project.templates")}
+      addLabel={t("project.addTemplate")}
       onAdd={() => setAdding(true)}
-      empty={t("project.noComponents")}
+      empty={t("project.noTemplates")}
       after={
         adding && (
-          <NewComponentDialog
+          <NewTemplateDialog
             onPick={(choice) => {
               setAdding(false);
-              addComponent(choice);
+              addTemplate(choice);
             }}
             onClose={() => setAdding(false)}
           />
         )
       }
     >
-      {project.components.map((c) => (
+      {project.templates.map((c) => (
         <OverviewCard
           key={c.id}
           project={project}
-          component={c}
+          template={c}
           href={`/p/${project.id}/c/${c.id}`}
           name={c.name}
           meta={templateMeta(c, t)}
@@ -157,8 +155,8 @@ export function ComponentsPanel({ project }: { project: Project }) {
             <button
               type="button"
               className="icon-btn ov-action"
-              aria-label={t("project.deleteComponent", { name: c.name })}
-              title={t("project.deleteComponent", { name: c.name })}
+              aria-label={t("project.deleteTemplate", { name: c.name })}
+              title={t("project.deleteTemplate", { name: c.name })}
               onClick={() => void remove(c)}
             >
               <Icon of={Trash2} size={14} />

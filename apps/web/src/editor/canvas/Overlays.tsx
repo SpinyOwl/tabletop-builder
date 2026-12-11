@@ -1,4 +1,4 @@
-import { outlinePath, type Component } from "@ttb/core";
+import { outlinePath, type Template } from "@ttb/core";
 import { useI18n } from "../../i18n/useI18n";
 import { formatSizeMm } from "../units";
 import { HANDLES, handlePoint, type Box } from "./geometry";
@@ -24,13 +24,13 @@ function cropMarks(W: number, H: number, b: number, px: number): string {
 }
 
 /** Hatched bleed, crop marks and the safe area; `px` is one screen pixel in mm. */
-export function Guides({ component, px }: { component: Component; px: number }) {
-  const { bleed: b, width: W, height: H, safe } = component;
+export function Guides({ template, px }: { template: Template; px: number }) {
+  const { bleed: b, width: W, height: H, safe } = template;
   return (
     <g className="guides" pointerEvents="none" strokeWidth={px}>
       <path
         className="bleed"
-        d={`${outlinePath(component, b)} ${outlinePath(component)}`}
+        d={`${outlinePath(template, b)} ${outlinePath(template)}`}
         fill={`url(#${HATCH_FILL})`}
         fillRule="evenodd"
       />

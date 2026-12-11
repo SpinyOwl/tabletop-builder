@@ -29,7 +29,7 @@ describe("command palette", () => {
     fireEvent.change(input, { target: { value: "templ" } });
     expect(screen.getByRole("option", { selected: true }).textContent).toContain("Deck template");
     fireEvent.keyDown(input, { key: "Enter" });
-    expect(router.state.location.pathname).toBe(`/p/${project.id}/c/${project.components[0]!.id}`);
+    expect(router.state.location.pathname).toBe(`/p/${project.id}/c/${project.templates[0]!.id}`);
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 

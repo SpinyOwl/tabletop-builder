@@ -76,7 +76,7 @@ export function addDemoBoards(project: Project, text: DemoText): void {
 
   const arena = BOARD_SIZES.find((s) => s.id === "sq254")!;
   const track = { width: 420, height: 297 };
-  project.components.push(
+  project.templates.push(
     map,
     buildBoard({ kind: "squareMap", name: text.boards.arena, ...arena }),
     buildBoard({ kind: "scoreTrack", name: text.boards.track, ...track }),

@@ -1,22 +1,22 @@
 import { useMemo, useState } from "react";
 import { useStore } from "zustand";
 import {
-  COMPONENT_PRESETS,
+  TEMPLATE_PRESETS,
   type BoardSpec,
-  type Component,
-  type ComponentKind,
+  type Template,
+  type TemplateKind,
   type Project,
 } from "@ttb/core";
 import { formatSizeMm } from "../editor/units";
 import { useI18n } from "../i18n/useI18n";
 import { useProjectStore } from "../state/context";
-import { ComponentPreview } from "../ui/ComponentPreview";
+import { TemplatePreview } from "../ui/TemplatePreview";
 import { Dialog } from "../ui/Dialog";
 import { NewBoardForm } from "./NewBoardForm";
 
-const BLANK_KINDS: readonly ComponentKind[] = ["card", "character", "board"];
+const BLANK_KINDS: readonly TemplateKind[] = ["card", "character", "board"];
 
-type BlankInit = Partial<Pick<Component, "shape" | "width" | "height" | "radius">>;
+type BlankInit = Partial<Pick<Template, "shape" | "width" | "height" | "radius">>;
 
 /** Blank tokens come in the three common shapes; a hex is regular, 25 mm across its points. */
 const BLANK_TOKENS: readonly { label: "ellipse" | "hexPointy" | "rect"; init: BlankInit }[] = [
@@ -28,14 +28,14 @@ const BLANK_TOKENS: readonly { label: "ellipse" | "hexPointy" | "rect"; init: Bl
 /** Preset groups in the order the dialog lists them. */
 const GROUPS: readonly ("card" | "token" | "character")[] = ["card", "token", "character"];
 
-export type ComponentChoice =
-  { preset: string } | { blank: ComponentKind; init?: BlankInit } | { board: BoardSpec };
+export type TemplateChoice =
+  { preset: string } | { blank: TemplateKind; init?: BlankInit } | { board: BoardSpec };
 
-export function NewComponentDialog({
+export function NewTemplateDialog({
   onPick,
   onClose,
 }: {
-  onPick(c: ComponentChoice): void;
+  onPick(c: TemplateChoice): void;
   onClose(): void;
 }) {
   const { t } = useI18n();
@@ -49,7 +49,7 @@ export function NewComponentDialog({
     );
   }
   return (
-    <Dialog title={t("project.newComponent")} onClose={onClose} wide>
+    <Dialog title={t("project.newTemplate")} onClose={onClose} wide>
       <PresetGroups project={project} onPick={(id) => onPick({ preset: id })} />
       <h3 className="label">{t("project.blank")}</h3>
       <div className="toolbar">
@@ -81,7 +81,7 @@ export function NewComponentDialog({
 /** Presets grouped by kind, each with a drawn preview and its size. */
 function PresetGroups({ project, onPick }: { project: Project; onPick(id: string): void }) {
   const { t, locale } = useI18n();
-  const built = useMemo(() => COMPONENT_PRESETS.map((p) => ({ ...p, sample: p.build() })), []);
+  const built = useMemo(() => TEMPLATE_PRESETS.map((p) => ({ ...p, sample: p.build() })), []);
   return GROUPS.map((kind) => (
     <section key={kind} className="preset-group">
       <h3 className="label">{t(`project.group.${kind}`)}</h3>
@@ -91,7 +91,7 @@ function PresetGroups({ project, onPick }: { project: Project; onPick(id: string
           .map((p) => (
             <button key={p.id} type="button" className="preset" onClick={() => onPick(p.id)}>
               <span className="preset-thumb" aria-hidden>
-                <ComponentPreview project={project} component={p.sample} idPrefix={`np${p.id}_`} />
+                <TemplatePreview project={project} template={p.sample} idPrefix={`np${p.id}_`} />
               </span>
               <strong>{p.name[locale]}</strong>
               <span className="muted">{formatSizeMm(p.sample.width, p.sample.height, t)}</span>

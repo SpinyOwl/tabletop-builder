@@ -104,7 +104,7 @@ test("a layer picked in the panel drags even when covered by another layer", asy
   await expect(layers.getByRole("treeitem", { selected: true })).not.toContainText("Прямоугольник");
 });
 
-test("a component opens in the editor and the back side can be added @webkit", async ({ page }) => {
+test("a template opens in the editor and the back side can be added @webkit", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(String(e)));
   await page.goto("/");
@@ -122,7 +122,7 @@ test("a component opens in the editor and the back side can be added @webkit", a
   expect(errors).toEqual([]);
 });
 
-test("a template's shared back is picked among fitting components and opens in the editor", async ({
+test("a template's shared back is picked among fitting templates and opens in the editor", async ({
   page,
 }) => {
   await page.goto("/");

@@ -15,7 +15,7 @@ afterEach(() => {
 
 function nodeNamed(project: Project, name: string): Node {
   let found: Node | undefined;
-  walk(project.components[0]!.face, (n) => {
+  walk(project.templates[0]!.face, (n) => {
     if (n.name === name) found = n;
   });
   return found!;
@@ -25,7 +25,7 @@ async function selectLayer(name: string) {
   const platform = createMemoryPlatform();
   const project = createProject("Spells", "deck");
   await platform.projects.save(project);
-  renderApp(`/p/${project.id}/c/${project.components[0]!.id}`, platform);
+  renderApp(`/p/${project.id}/c/${project.templates[0]!.id}`, platform);
   await screen.findByRole("heading", { name: "Компонент" });
   act(() => useEditor.getState().select([nodeNamed(project, name).id]));
   const saved = async () => nodeNamed((await platform.projects.load(project.id)) as Project, name);

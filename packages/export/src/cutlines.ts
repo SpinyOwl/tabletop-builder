@@ -3,7 +3,7 @@ import {
   fastenerHole,
   nodeSize,
   outlinePath,
-  type Component,
+  type Template,
   type Node,
   type Part,
 } from "@ttb/core";
@@ -29,8 +29,8 @@ interface Placed {
   part?: string | undefined;
 }
 
-function placedNodes(component: Component): Placed[] {
-  const partOf = new Map(component.parts.flatMap((p) => p.nodes.map((id) => [id, p.id] as const)));
+function placedNodes(template: Template): Placed[] {
+  const partOf = new Map(template.parts.flatMap((p) => p.nodes.map((id) => [id, p.id] as const)));
   const out: Placed[] = [];
   const visit = (node: Node, parent: Matrix, inherited: string | undefined) => {
     for (const child of childrenOf(node)) {
@@ -44,13 +44,13 @@ function placedNodes(component: Component): Placed[] {
       visit(child, placed.matrix, placed.part);
     }
   };
-  visit(component.face, nodeMatrix(component.face), undefined);
+  visit(template.face, nodeMatrix(template.face), undefined);
   return out;
 }
 
 /** Which parts' nodes this print item draws (`undefined` = the card itself). */
-function drawsPart(component: Component, mode: MechanicsMode | undefined) {
-  const separate = new Set(component.parts.filter((p) => p.separate).map((p) => p.id));
+function drawsPart(template: Template, mode: MechanicsMode | undefined) {
+  const separate = new Set(template.parts.filter((p) => p.separate).map((p) => p.id));
   if (mode?.kind === "part") return (part: string | undefined) => part === mode.part;
   if (mode?.kind === "base") return (part: string | undefined) => !part || !separate.has(part);
   return () => true;
@@ -87,21 +87,21 @@ function partOutlineNode(part: Part, placed: readonly Placed[]): Placed | undefi
 }
 
 function trimOutline(card: ExportCard, placed: readonly Placed[]): CutLine {
-  const { component, mechanics } = card;
+  const { template, mechanics } = card;
   const part =
-    mechanics?.kind === "part" ? component.parts.find((p) => p.id === mechanics.part) : undefined;
+    mechanics?.kind === "part" ? template.parts.find((p) => p.id === mechanics.part) : undefined;
   const node = part && partOutlineNode(part, placed);
   const d = node && shapeOutline(node.node);
   if (node && d) return { kind: "cut", d, matrix: node.matrix };
-  return { kind: "cut", d: outlinePath(component), matrix: IDENTITY };
+  return { kind: "cut", d: outlinePath(template), matrix: IDENTITY };
 }
 
 /** Pivot holes of turning separate parts, on the base and on the part itself. */
 function holeCuts(card: ExportCard): CutLine[] {
-  const { component, mechanics } = card;
-  const separate = new Set(component.parts.filter((p) => p.separate).map((p) => p.id));
-  const face = nodeMatrix(component.face);
-  return component.joints.flatMap((joint): CutLine[] => {
+  const { template, mechanics } = card;
+  const separate = new Set(template.parts.filter((p) => p.separate).map((p) => p.id));
+  const face = nodeMatrix(template.face);
+  return template.joints.flatMap((joint): CutLine[] => {
     if (joint.type !== "rotate" || !separate.has(joint.part)) return [];
     const here =
       mechanics?.kind === "base" || (mechanics?.kind === "part" && mechanics.part === joint.part);
@@ -115,7 +115,7 @@ function holeCuts(card: ExportCard): CutLine[] {
 
 /** Windows (subtract masks) and dieline layers of what this item draws. */
 function innerCuts(card: ExportCard, placed: readonly Placed[]): CutLine[] {
-  const draws = drawsPart(card.component, card.mechanics);
+  const draws = drawsPart(card.template, card.mechanics);
   const byId = new Map(placed.map((p) => [p.node.id, p]));
   const windows = new Set<string>();
   return placed.flatMap(({ node, matrix, part }): CutLine[] => {
@@ -136,7 +136,7 @@ function innerCuts(card: ExportCard, placed: readonly Placed[]): CutLine[] {
  * dieline layers. Ancestors' moves, turns and scales are all in the matrix.
  */
 export function cardCuts(card: ExportCard): CutLine[] {
-  const placed = placedNodes(card.component);
+  const placed = placedNodes(card.template);
   return [trimOutline(card, placed), ...holeCuts(card), ...innerCuts(card, placed)];
 }
 

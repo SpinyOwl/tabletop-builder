@@ -1,6 +1,6 @@
 import type { SvgEl } from "./el";
 
-/** Something wrong in a drawn component, found on the node it belongs to. */
+/** Something wrong in a drawn template, found on the node it belongs to. */
 export interface RenderIssue {
   kind: "overflow" | "missingImage";
   node: string;

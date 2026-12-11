@@ -1,4 +1,4 @@
-import type { Component } from "../model/component";
+import type { Template } from "../model/template";
 import type { Node, NodePatch } from "../model/node";
 import { findNode } from "../model/tree";
 import { applyStructure, diffStructure, isStructuralKey } from "./structure";
@@ -30,15 +30,15 @@ function patchNode(node: Node, patch: NodePatch): void {
 
 /**
  * Applies node patches (node id → property path → value, plus the structural
- * `$node`/`$at`/`$deleted` keys) to a copy of the component's sides.
+ * `$node`/`$at`/`$deleted` keys) to a copy of the template's sides.
  * Property patches for nodes that no longer exist are skipped.
  */
 export function withPatches(
-  component: Component,
+  template: Template,
   patches: Readonly<Record<string, NodePatch>>,
-): Component {
-  if (Object.keys(patches).length === 0) return component;
-  const out = cloneJson(component);
+): Template {
+  if (Object.keys(patches).length === 0) return template;
+  const out = cloneJson(template);
   applyStructure(out, patches);
   for (const [id, patch] of Object.entries(patches)) {
     const node = findNode(out.face, id) ?? (out.back && findNode(out.back, id));
@@ -76,7 +76,7 @@ export function nodePatch(template: Node, edited: Node): NodePatch {
  * properties of nodes both have, plus added, moved and deleted layers;
  * the inverse of withPatches.
  */
-export function diffPatches(template: Component, edited: Component): Record<string, NodePatch> {
+export function diffPatches(template: Template, edited: Template): Record<string, NodePatch> {
   const out: Record<string, NodePatch> = {};
   const visit = (node: Node) => {
     const original =

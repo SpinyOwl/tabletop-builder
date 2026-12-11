@@ -37,7 +37,7 @@ export interface EditorState {
   activeCell: ActiveCell | null;
   /** The track space edited in the inspector, picked by clicking a selected track. */
   activeSpace: ActiveSpace | null;
-  /** Test positions of the component's joints, by joint id (not saved). */
+  /** Test positions of the template's joints, by joint id (not saved). */
   jointValues: Record<string, number>;
   /** Dragging a selected part on the canvas moves it by its joint instead of moving its layers. */
   motionTest: boolean;

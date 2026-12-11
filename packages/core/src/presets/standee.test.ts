@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { nodeBounds } from "../geometry";
 import type { Node } from "../model/node";
-import { findComponentPreset } from "./components";
+import { findTemplatePreset } from "./templates";
 
-const standee = () => findComponentPreset("standee")!.build();
+const standee = () => findTemplatePreset("standee")!.build();
 const named = (name: string) => standee().face.children.find((n) => n.name === name)!;
 
 describe("standee preset", () => {

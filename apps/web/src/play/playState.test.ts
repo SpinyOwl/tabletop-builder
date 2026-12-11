@@ -37,7 +37,7 @@ function memory() {
 }
 
 describe("play state", () => {
-  it("keys state by project, component and row", () => {
+  it("keys state by project, template and row", () => {
     expect(playKey("p", "c", "r")).toBe("ttb.play.p.c.r");
     expect(playKey("p", "c")).toBe("ttb.play.p.c.template");
   });

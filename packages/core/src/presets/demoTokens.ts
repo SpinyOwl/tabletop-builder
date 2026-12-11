@@ -1,9 +1,9 @@
-import type { Component } from "../model/component";
+import type { Template } from "../model/template";
 import type { Project } from "../model/project";
-import { findComponentPreset } from "./components";
+import { findTemplatePreset } from "./templates";
 import type { DemoText } from "./demoText";
 import { localTable } from "./htmlSamples";
-import { type ContentLang, localizeComponent, rewriteTexts } from "./presetText";
+import { type ContentLang, localizeTemplate, rewriteTexts } from "./presetText";
 import { addTokenSet } from "./tokenSet";
 
 /** A shield outline 22 × 25 mm, and the ring drawn 2 mm inside it. */
@@ -15,15 +15,15 @@ const SHIELD = {
 };
 
 /** A token preset under its own name, its {{Name}} label replaced by that name. */
-function namedToken(presetId: string, name: string, lang: ContentLang): Component {
-  const token = localizeComponent(findComponentPreset(presetId)!.build(), lang);
+function namedToken(presetId: string, name: string, lang: ContentLang): Template {
+  const token = localizeTemplate(findTemplatePreset(presetId)!.build(), lang);
   rewriteTexts(token, (markup) => (markup === "{{Name}}" ? name : markup));
   token.name = name;
   return token;
 }
 
 /** A round token cut along a custom outline: a shield. */
-function shieldToken(name: string, lang: ContentLang): Component {
+function shieldToken(name: string, lang: ContentLang): Template {
   const token = namedToken("token", name, lang);
   const [dw, dh] = [SHIELD.width - token.width, SHIELD.height - token.height];
   token.width = SHIELD.width;
@@ -43,7 +43,7 @@ function shieldToken(name: string, lang: ContentLang): Component {
  */
 export function addDemoTokens(project: Project, text: DemoText, lang: ContentLang): void {
   const { tokens, resources } = text;
-  project.components.push(
+  project.templates.push(
     namedToken("token-hex-30", tokens.camp, lang),
     shieldToken(tokens.shield, lang),
     namedToken("token-double", tokens.warden, lang),

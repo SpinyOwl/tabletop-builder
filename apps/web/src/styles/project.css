@@ -12,7 +12,7 @@
   border-color: var(--line);
 }
 
-/* Project overview: decks and components as preview cards, like the library. */
+/* Project overview: decks and templates as preview cards, like the library. */
 .ov-section {
   display: flex;
   flex-direction: column;

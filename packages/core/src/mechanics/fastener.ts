@@ -1,4 +1,4 @@
-import type { Fastener } from "../model/component";
+import type { Fastener } from "../model/template";
 
 /** Usual hole diameter (mm) per fastener kind; "none" leaves a centre mark only. */
 export const FASTENER_HOLES: Record<Fastener["kind"], number> = {

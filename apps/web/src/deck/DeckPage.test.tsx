@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { createComponent, createProject, type Project } from "@ttb/core";
+import { createTemplate, createProject, type Project } from "@ttb/core";
 import { createMemoryPlatform } from "@ttb/platform";
 import { renderApp } from "../test/renderApp";
 
@@ -171,8 +171,8 @@ describe("deck view settings", () => {
 
   it("draws the face and the template's shared back side by side", async () => {
     await openDeck((project) => {
-      project.components.push(createComponent("card", { id: "back", name: "Back" }));
-      const template = project.components.find((c) => c.id === project.decks[0]!.template)!;
+      project.templates.push(createTemplate("card", { id: "back", name: "Back" }));
+      const template = project.templates.find((c) => c.id === project.decks[0]!.template)!;
       template.sharedBack = "back";
     });
     await screen.findByText("6 карт из 3 строк");

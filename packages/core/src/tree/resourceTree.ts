@@ -3,7 +3,7 @@ import { resourceEntry } from "./resourceActions";
 
 export type ResourceKind =
   | "deck"
-  | "component"
+  | "template"
   | "markup"
   | "stylesheet"
   | "table"
@@ -38,27 +38,27 @@ const leaf = (kind: ResourceKind, id: string, label: string, key = `${kind}:${id
   children: [],
 });
 
-/** A deck with links to the component and table it is built from. */
+/** A deck with links to the template and table it is built from. */
 function deckNode(project: Project, deck: Project["decks"][number]): TreeNode {
-  const template = project.components.find((c) => c.id === deck.template);
+  const template = project.templates.find((c) => c.id === deck.template);
   const table = project.tables.find((t) => t.id === deck.table);
   const links = [
-    template && leaf("component", template.id, template.name, `deck:${deck.id}/template`),
+    template && leaf("template", template.id, template.name, `deck:${deck.id}/template`),
     table && leaf("table", table.id, table.name, `deck:${deck.id}/table`),
   ].filter((n): n is TreeNode => n !== undefined);
   return { ...leaf("deck", deck.id, deck.name), children: links };
 }
 
-/** Components with their variants nested under the base they extend. */
-function componentNodes(project: Project): TreeNode[] {
-  const ids = new Set(project.components.map((c) => c.id));
-  const node = (c: Project["components"][number], seen: Set<string>): TreeNode => ({
-    ...leaf("component", c.id, c.name),
-    children: project.components
+/** Templates with their variants nested under the base they extend. */
+function templateNodes(project: Project): TreeNode[] {
+  const ids = new Set(project.templates.map((c) => c.id));
+  const node = (c: Project["templates"][number], seen: Set<string>): TreeNode => ({
+    ...leaf("template", c.id, c.name),
+    children: project.templates
       .filter((v) => v.extends === c.id && !seen.has(v.id))
       .map((v) => node(v, new Set([...seen, v.id]))),
   });
-  return project.components
+  return project.templates
     .filter((c) => c.extends === undefined || !ids.has(c.extends) || c.extends === c.id)
     .map((c) => node(c, new Set([c.id])));
 }
@@ -67,8 +67,8 @@ function categoryItems(project: Project, category: ResourceCategory): TreeNode[]
   switch (category) {
     case "decks":
       return project.decks.map((d) => deckNode(project, d));
-    case "components":
-      return componentNodes(project);
+    case "templates":
+      return templateNodes(project);
     case "markups":
       return project.markups.map((m) => leaf("markup", m.id, m.name));
     case "stylesheets":

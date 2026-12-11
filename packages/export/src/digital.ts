@@ -3,7 +3,7 @@ import {
   cardContext,
   h,
   num,
-  renderComponentSvg,
+  renderTemplateSvg,
   type RenderContext,
   type SvgEl,
 } from "@ttb/render-svg";
@@ -34,15 +34,13 @@ function sideArt(
   prefix: string,
 ): SvgEl | undefined {
   const ctx = cardContext({ ...base, idPrefix: prefix }, card.scope);
-  if (side === "face") return renderComponentSvg(card.component, "face", ctx, { bleed: false });
-  return (
-    card.back && renderComponentSvg(card.back.component, card.back.side, ctx, { bleed: false })
-  );
+  if (side === "face") return renderTemplateSvg(card.template, "face", ctx, { bleed: false });
+  return card.back && renderTemplateSvg(card.back.template, card.back.side, ctx, { bleed: false });
 }
 
 const trimOf = (card: ExportCard): Size => ({
-  width: card.component.width,
-  height: card.component.height,
+  width: card.template.width,
+  height: card.template.height,
 });
 
 /** Card arts in a `columns` × `rows` grid of `cell`-sized slots, in mm. */

@@ -1,7 +1,7 @@
 import {
   cardBack,
-  findComponent,
-  resolveComponent,
+  findTemplate,
+  resolveTemplate,
   type Deck,
   type Project,
   type Table,
@@ -24,13 +24,9 @@ function columnOptions(table: Table | undefined, none: string) {
 /** The deck's back comes from its template's "Back" section; shown here read-only. */
 function TemplateBack({ project, templateId }: { project: Project; templateId: string }) {
   const { t } = useI18n();
-  const template = findComponent(project, templateId);
-  const back = template && cardBack(project, resolveComponent(project, template));
-  const name = !back
-    ? t("deck.noBack")
-    : back.side === "back"
-      ? t("back.own")
-      : back.component.name;
+  const template = findTemplate(project, templateId);
+  const back = template && cardBack(project, resolveTemplate(project, template));
+  const name = !back ? t("deck.noBack") : back.side === "back" ? t("back.own") : back.template.name;
   return <p className="i-hint">{t("deck.backFrom", { name })}</p>;
 }
 

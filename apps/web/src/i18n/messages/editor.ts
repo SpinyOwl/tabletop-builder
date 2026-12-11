@@ -2,7 +2,7 @@ import { defineMessages } from "../locale";
 
 export const editorMessages = defineMessages(
   {
-    "editor.componentNotFound": "Компонент не найден.",
+    "editor.templateNotFound": "Компонент не найден.",
     "editor.fit": "Вписать",
     "editor.guides": "Направляющие",
     "editor.off": "выкл",
@@ -74,7 +74,7 @@ export const editorMessages = defineMessages(
     "node.rect": "Прямоугольник",
     "node.text": "Текст",
     "editor.bleed": "Вылет",
-    "editor.component": "Компонент",
+    "editor.template": "Компонент",
     "editor.custom": "Свой размер",
     "editor.hintSelect":
       "Выделите слой на холсте или в списке слоёв, чтобы править его. Двойной клик выбирает вложенный слой, Ctrl+клик — слой под ним.",
@@ -136,7 +136,7 @@ export const editorMessages = defineMessages(
     "unit.mm": "мм",
   },
   {
-    "editor.componentNotFound": "Component not found.",
+    "editor.templateNotFound": "Template not found.",
     "editor.fit": "Fit",
     "editor.guides": "Guides",
     "editor.off": "off",
@@ -195,7 +195,7 @@ export const editorMessages = defineMessages(
     "editor.hide": "Hide",
     "editor.layers": "Layers",
     "editor.lock": "Lock",
-    "editor.noBack": "This component has no back.",
+    "editor.noBack": "This template has no back.",
     "editor.noLayers": "No layers. Draw a shape with a tool in the bar above.",
     "editor.show": "Show",
     "editor.unlock": "Unlock",
@@ -208,7 +208,7 @@ export const editorMessages = defineMessages(
     "node.rect": "Rectangle",
     "node.text": "Text",
     "editor.bleed": "Bleed",
-    "editor.component": "Component",
+    "editor.template": "Template",
     "editor.custom": "Custom",
     "editor.hintSelect":
       "Select a layer on the canvas or in the layer list to edit it. Double-click picks a nested layer, Ctrl+click the layer below.",

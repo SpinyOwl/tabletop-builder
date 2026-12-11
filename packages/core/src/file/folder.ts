@@ -31,10 +31,13 @@ const TABLE_DIR = "tables";
 
 /** Resources stored one JSON file each, named after the resource. */
 const RESOURCE_DIRS = {
-  components: "components",
+  templates: "templates",
   decks: "decks",
   printProfiles: "print-profiles",
 } as const;
+
+/** Where schema ≤ 8 kept templates; still read, and cleared on the next save. */
+const LEGACY_TEMPLATE_DIR = "components";
 
 /** Resources stored as one plain text file each, named after the resource. */
 const TEXT_DIRS = {
@@ -104,7 +107,7 @@ export function writeProjectFolder(
   const files: ProjectFiles = new Map();
   const {
     schemaVersion,
-    components,
+    templates,
     decks,
     printProfiles,
     tables: _tables,
@@ -118,7 +121,7 @@ export function writeProjectFolder(
     ...manifest
   } = project;
   files.set(MANIFEST_FILE, encodeJson({ schemaVersion, generator, ...manifest }));
-  writeResources(files, RESOURCE_DIRS.components, components);
+  writeResources(files, RESOURCE_DIRS.templates, templates);
   writeResources(files, RESOURCE_DIRS.decks, decks);
   writeResources(files, RESOURCE_DIRS.printProfiles, printProfiles);
   writeTables(files, project);
@@ -158,7 +161,9 @@ export function projectPaths(files: ProjectFiles): string[] {
     MANIFEST_FILE,
     ASSET_LIST_FILE,
     ...Object.values(LIST_FILES),
-    ...Object.values(RESOURCE_DIRS).flatMap((dir) => listDir(files, dir, ".json")),
+    ...[...Object.values(RESOURCE_DIRS), LEGACY_TEMPLATE_DIR].flatMap((dir) =>
+      listDir(files, dir, ".json"),
+    ),
     ...listDir(files, TABLE_DIR, ".json"),
     ...listDir(files, TABLE_DIR, ".csv"),
     ...Object.values(TEXT_DIRS).flatMap(({ dir, kind }) => listDir(files, dir, `.${kind}`)),
@@ -225,7 +230,7 @@ export function readProjectFolder(
   const assets = readAssets(files);
   const doc: Record<string, unknown> = {
     ...head,
-    components: readResources(files, RESOURCE_DIRS.components),
+    templates: readResources(files, RESOURCE_DIRS.templates),
     decks: readResources(files, RESOURCE_DIRS.decks),
     printProfiles: readResources(files, RESOURCE_DIRS.printProfiles),
     tables: readTables(files, locales, makeId),
@@ -233,6 +238,8 @@ export function readProjectFolder(
     stylesheets: readTextResources(files, "stylesheets", () => newId("css")),
     assets: assets.list,
   };
+  const legacy = readResources(files, LEGACY_TEMPLATE_DIR);
+  if (legacy.length > 0) doc.components = legacy;
   for (const [key, path] of Object.entries(LIST_FILES)) {
     const value = readJson(files, path);
     if (value !== undefined) doc[key] = value;

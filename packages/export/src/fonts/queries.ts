@@ -1,4 +1,4 @@
-import { walk, type Component, type Node } from "@ttb/core";
+import { walk, type Template, type Node } from "@ttb/core";
 import type { FontQuery } from "./library";
 
 const BOLD = 700;
@@ -16,13 +16,13 @@ function nodeQueries(node: Node): FontQuery[] {
 const queryKey = (q: FontQuery) => `${q.family.toLowerCase()}|${q.weight}|${q.italic}`;
 
 /**
- * Faces the components' text may need: each text node's family and weight,
+ * Faces the templates' text may need: each text node's family and weight,
  * plus bold and italic, since runs and bound values may switch to them.
  */
-export function fontQueries(components: readonly Component[]): FontQuery[] {
+export function fontQueries(templates: readonly Template[]): FontQuery[] {
   const found = new Map<string, FontQuery>();
-  for (const component of components) {
-    for (const side of [component.face, component.back]) {
+  for (const template of templates) {
+    for (const side of [template.face, template.back]) {
       if (!side) continue;
       walk(side, (node) => {
         for (const q of nodeQueries(node)) found.set(queryKey(q), q);

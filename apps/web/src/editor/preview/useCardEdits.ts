@@ -1,5 +1,5 @@
 import { useStore } from "zustand";
-import { cloneJson, diffPatches, resolveComponent, type Component } from "@ttb/core";
+import { cloneJson, diffPatches, resolveTemplate, type Template } from "@ttb/core";
 import { useProjectStore } from "../../state/context";
 import type { EditTarget, Recipe } from "./editTarget";
 import { usePreviewRows } from "./previewRowStore";
@@ -10,7 +10,7 @@ import type { PreviewCard } from "./usePreviewCard";
  * a recipe runs on a copy of the previewed card, and the difference from the
  * template is stored as that card's overrides in its deck.
  */
-export function useCardEdits(componentId: string, preview: PreviewCard): EditTarget {
+export function useCardEdits(templateId: string, preview: PreviewCard): EditTarget {
   const store = useProjectStore();
   const update = useStore(store, (s) => s.update);
   const cardOnly = usePreviewRows((s) => s.cardOnly);
@@ -19,12 +19,12 @@ export function useCardEdits(componentId: string, preview: PreviewCard): EditTar
 
   const cardUpdate = (recipe: Recipe) =>
     update((d) => {
-      const template = d.components.find((c) => c.id === componentId);
+      const template = d.templates.find((c) => c.id === templateId);
       const target = d.decks.find((x) => x.id === deck!.id);
       if (!template || !target) return;
-      const plain = cloneJson(resolveComponent(d, template));
-      const edited: Component = cloneJson(card!.component);
-      recipe({ ...d, components: d.components.map((c) => (c.id === componentId ? edited : c)) });
+      const plain = cloneJson(resolveTemplate(d, template));
+      const edited: Template = cloneJson(card!.template);
+      recipe({ ...d, templates: d.templates.map((c) => (c.id === templateId ? edited : c)) });
       const patches = diffPatches(plain, edited);
       if (Object.keys(patches).length) target.overrides[card!.row.id] = patches;
       else Reflect.deleteProperty(target.overrides, card!.row.id);

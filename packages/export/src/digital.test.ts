@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { createComponent, createGroup, createNode, createProject } from "@ttb/core";
+import { createTemplate, createGroup, createNode, createProject } from "@ttb/core";
 import { createContext, toSvgString } from "@ttb/render-svg";
 import { atlasFiles, cardImageFiles, gridSvg, ttsFiles, type TextFile } from "./digital";
 import type { ExportCard, ExportSet } from "./plan";
 
 const rect = (fill: string) => createNode({ type: "rect", w: 10, h: 10, style: { fill } });
-const face = createComponent("card", { face: createGroup([rect("#f00")]) });
-const back = createComponent("card", { face: createGroup([rect("#00f")]) });
+const face = createTemplate("card", { face: createGroup([rect("#f00")]) });
+const back = createTemplate("card", { face: createGroup([rect("#00f")]) });
 const scope = {
   project: createProject("p"),
   index: 1,
@@ -16,9 +16,9 @@ const scope = {
   req: { locale: "en", fallback: "en" },
 };
 const card = (name: string): ExportCard => ({
-  component: face,
+  template: face,
   scope,
-  back: { component: back, side: "face" },
+  back: { template: back, side: "face" },
   name,
 });
 const set = (n: number): ExportSet => ({

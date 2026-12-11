@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createProject, type Component } from "@ttb/core";
+import { createProject, type Template } from "@ttb/core";
 import { createContext, toSvgString } from "@ttb/render-svg";
 import { partsAssemblyPages } from "./partsAssembly";
 import { partsAssemblyText } from "./partsAssemblyText";
@@ -10,9 +10,9 @@ const paper = { width: 210, height: 297 };
 /** Text stays text (no outliner), each character 2 mm wide. */
 const ctx = createContext({ measure: (text: string) => text.length * 2 });
 
-function heroCards(edit?: (hero: Component) => void, preset: "dial" | "deck" = "dial") {
+function heroCards(edit?: (hero: Template) => void, preset: "dial" | "deck" = "dial") {
   const project = createProject("Heroes", preset);
-  if (edit) edit(project.components[0]!);
+  if (edit) edit(project.templates[0]!);
   const set = planExport(
     project,
     { kind: "project" },
@@ -67,7 +67,7 @@ describe("assembly sheet", () => {
     const cards = heroCards();
     const second = cards.map((c) =>
       c.mechanics?.kind === "base"
-        ? { ...c, component: { ...c.component, id: `${c.component.id}2` } }
+        ? { ...c, template: { ...c.template, id: `${c.template.id}2` } }
         : c,
     );
     const pages = partsAssemblyPages({

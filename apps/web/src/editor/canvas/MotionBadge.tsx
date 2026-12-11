@@ -1,4 +1,4 @@
-import { jointPose, partBounds, type Component, type Joint, type Part } from "@ttb/core";
+import { jointPose, partBounds, type Template, type Joint, type Part } from "@ttb/core";
 import { useEditor } from "../editorStore";
 import { shownValue, useSelectedJoint, useTestValue } from "../parts/useJointEdit";
 import type { Pt } from "./geometry";
@@ -9,21 +9,21 @@ const BADGE_PX = 11;
 const GAP_PX = 8;
 
 interface Props {
-  component: Component;
+  template: Template;
   /** One screen pixel in mm. */
   px: number;
 }
 
 /** The selected moving part's test value, shown while the canvas test is on. */
-export function MotionBadge({ component, px }: Props) {
+export function MotionBadge({ template, px }: Props) {
   const testing = useEditor((s) => s.motionTest);
-  const selected = useSelectedJoint(component);
-  return testing && selected ? <Badge {...selected} component={component} px={px} /> : null;
+  const selected = useSelectedJoint(template);
+  return testing && selected ? <Badge {...selected} template={template} px={px} /> : null;
 }
 
 /** Above a dial's ticks, or above the middle of a slid part where it now is. */
-function badgeAt(component: Component, part: Part, joint: Joint, value: number): Pt | undefined {
-  const b = partBounds(component.face, part);
+function badgeAt(template: Template, part: Part, joint: Joint, value: number): Pt | undefined {
+  const b = partBounds(template.face, part);
   if (!b) return undefined;
   if (joint.type === "rotate") return { x: joint.pivot.x, y: joint.pivot.y - tickRadius(joint, b) };
   const pose = jointPose(joint, value);
@@ -31,9 +31,9 @@ function badgeAt(component: Component, part: Part, joint: Joint, value: number):
   return { x: b.x + b.w / 2 + shift.dx, y: b.y + shift.dy };
 }
 
-function Badge({ component, part, joint, px }: Props & { part: Part; joint: Joint }) {
+function Badge({ template, part, joint, px }: Props & { part: Part; joint: Joint }) {
   const value = useTestValue(joint);
-  const at = badgeAt(component, part, joint, value);
+  const at = badgeAt(template, part, joint, value);
   if (!at) return null;
   return (
     <text

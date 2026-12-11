@@ -34,7 +34,7 @@ export function ProjectCard({ project: p, folder, onOpenFolder, ...actions }: Pr
         <span className="pcard-info">
           <strong>{p.name}</strong>
           <span className="muted">
-            {t("library.counts", { components: p.components, decks: p.decks })} ·{" "}
+            {t("library.counts", { templates: p.templates, decks: p.decks })} ·{" "}
             {t("library.updated", { date: formatDate(p.updatedAt, locale) })}
           </span>
           {folder && (

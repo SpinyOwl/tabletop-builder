@@ -5,8 +5,8 @@ import { walk } from "../model/tree";
 /** True when a map grid reads its cells from the table: its texts are codes, not prose. */
 export function isMapCellsTable(project: Project, tableId: string): boolean {
   let found = false;
-  for (const component of project.components) {
-    for (const side of [component.face, component.back]) {
+  for (const template of project.templates) {
+    for (const side of [template.face, template.back]) {
       if (!side || found) continue;
       walk(side, (node) => {
         if (node.type === "grid" && node.cellsTable === tableId) found = true;

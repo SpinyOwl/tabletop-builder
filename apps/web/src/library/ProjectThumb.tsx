@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import type { Project } from "@ttb/core";
 import { usePlatform } from "../platform/context";
-import { ComponentPreview } from "../ui/ComponentPreview";
+import { TemplatePreview } from "../ui/TemplatePreview";
 
-/** Face of the project's first component, drawn on the cutting mat. */
+/** Face of the project's first template, drawn on the cutting mat. */
 export function ProjectThumb({ id }: { id: string }) {
   const platform = usePlatform();
   const [project, setProject] = useState<Project | null>(null);
@@ -16,10 +16,10 @@ export function ProjectThumb({ id }: { id: string }) {
   }, [platform, id]);
   return (
     <div className="thumb" aria-hidden>
-      {project?.components[0] && (
-        <ComponentPreview
+      {project?.templates[0] && (
+        <TemplatePreview
           project={project}
-          component={project.components[0]}
+          template={project.templates[0]}
           idPrefix={`t${project.id}_`}
         />
       )}

@@ -4,7 +4,7 @@ import { cloneJson, diffPatches, withPatches } from "./patches";
 
 describe("diffPatches", () => {
   it("records only the changed leaves and round-trips through withPatches", () => {
-    const template = createProject("Spells", "deck").components[0]!;
+    const template = createProject("Spells", "deck").templates[0]!;
     const edited = cloneJson(template);
     const [first, second] = edited.face.children;
     first!.transform.x += 2;

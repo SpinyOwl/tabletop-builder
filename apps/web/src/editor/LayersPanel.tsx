@@ -1,4 +1,4 @@
-import { walk, type Component, type Node } from "@ttb/core";
+import { walk, type Template, type Node } from "@ttb/core";
 import { useStore } from "zustand";
 import {
   ArrowDown,
@@ -13,7 +13,7 @@ import {
 import { useI18n } from "../i18n/useI18n";
 import { useProjectStore } from "../state/context";
 import { bindingLabel } from "./bindingLabel";
-import { getComponent, reorder, sideRoot } from "./commands";
+import { getTemplate, reorder, sideRoot } from "./commands";
 import { useEditor } from "./editorStore";
 import { InsertMenu, type Rig } from "./InsertMenu";
 import { NODE_ICONS } from "./nodeIcons";
@@ -43,33 +43,33 @@ function layerRows(root: Node): Row[] {
 }
 
 interface Props {
-  componentId: string;
+  templateId: string;
   onInsert(nodes: Node[], rig?: Rig): void;
-  /** What to list instead of the stored component (a variant over its base, one card). */
-  shown?: Component | undefined;
+  /** What to list instead of the stored template (a variant over its base, one card). */
+  shown?: Template | undefined;
   /** Where edits go (a variant's or card's differences while active); the project store by default. */
   edits?: EditTarget | undefined;
 }
 
-export function LayersPanel({ componentId, onInsert, shown, edits }: Props) {
+export function LayersPanel({ templateId, onInsert, shown, edits }: Props) {
   const store = useProjectStore();
   const [open, setOpen] = useStoredFlag("layers.open", true);
   const project = useStore(store, (s) => s.project)!;
   const { selection, side } = useEditor();
   const { t } = useI18n();
-  const root = sideRoot(shown ?? getComponent(project, componentId)!, side);
+  const root = sideRoot(shown ?? getTemplate(project, templateId)!, side);
   const apply = edits?.update ?? store.getState().update;
 
   const update = (id: string, fn: (n: Node) => void) =>
     apply((d) => {
-      walk(sideRoot(getComponent(d, componentId)!, side)!, (n) => {
+      walk(sideRoot(getTemplate(d, templateId)!, side)!, (n) => {
         if (n.id === id) fn(n);
       });
     });
 
   const move = (delta: number) =>
     apply((d) => {
-      for (const id of selection) reorder(getComponent(d, componentId)!, side, id, delta);
+      for (const id of selection) reorder(getTemplate(d, templateId)!, side, id, delta);
     });
 
   const rows = root ? layerRows(root) : [];

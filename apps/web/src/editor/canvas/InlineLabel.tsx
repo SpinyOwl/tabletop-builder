@@ -7,13 +7,13 @@ interface View {
   pan: Pt;
 }
 
-/** Component mm → CSS position over the canvas, where the edited side sits `frameX` mm right. */
+/** Template mm → CSS position over the canvas, where the edited side sits `frameX` mm right. */
 function screenPosition(p: Pt, frameX: number, { zoom, pan }: View) {
   return { left: (p.x + frameX - pan.x) * zoom, top: (p.y - pan.y) * zoom };
 }
 
 interface InputProps {
-  /** Top centre of the box, in component millimetres. */
+  /** Top centre of the box, in template millimetres. */
   at: Pt;
   /** How far right of the canvas origin the edited side is drawn, in mm. */
   frameX: number;

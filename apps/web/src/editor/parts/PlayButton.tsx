@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router";
 import { Play } from "lucide-react";
-import type { Component } from "@ttb/core";
+import type { Template } from "@ttb/core";
 import { useI18n } from "../../i18n/useI18n";
 import { useHotkeyHint } from "../../keymap/useHotkeyLabel";
 import { useHotkeys } from "../../keymap/useHotkeys";
@@ -9,17 +9,17 @@ import { Icon } from "../../ui/Icon";
 
 interface Props {
   projectId: string;
-  component: Component;
+  template: Template;
   /** Row of the card the editor previews, so Play opens that card. */
   rowId?: string | undefined;
 }
 
-/** «Играть» for a component with moving parts; F5 (or the chosen key) does the same. */
-export function PlayButton({ projectId, component, rowId }: Props) {
+/** «Играть» for a template with moving parts; F5 (or the chosen key) does the same. */
+export function PlayButton({ projectId, template, rowId }: Props) {
   const { t } = useI18n();
   const navigate = useNavigate();
-  const playable = component.joints.length > 0;
-  const path = playPath(projectId, component.id, rowId);
+  const playable = template.joints.length > 0;
+  const path = playPath(projectId, template.id, rowId);
   const hint = useHotkeyHint(t("play.openHint"), "editor.play");
   useHotkeys({ "editor.play": () => void navigate(path) }, { enabled: playable });
   if (!playable) return null;

@@ -15,11 +15,11 @@ describe("buildResourceTree", () => {
 
   it("shows a deck with links to its template and table", () => {
     const project = createProject("Spells", "deck");
-    const [decks, components, , , tables] = buildResourceTree(project);
+    const [decks, templates, , , tables] = buildResourceTree(project);
     const deck = decks!.children[0]!;
     expect(deck.ref).toEqual({ kind: "deck", id: project.decks[0]!.id });
-    expect(deck.children.map((c) => c.ref?.kind)).toEqual(["component", "table"]);
-    expect(deck.children[0]!.key).not.toBe(components!.children[0]!.key);
+    expect(deck.children.map((c) => c.ref?.kind)).toEqual(["template", "table"]);
+    expect(deck.children[0]!.key).not.toBe(templates!.children[0]!.key);
     expect(tables!.children[0]!.label).toBe(project.tables[0]!.name);
   });
 
@@ -33,14 +33,14 @@ describe("buildResourceTree", () => {
     expect(byCategory("stylesheets").map((n) => n.label)).toEqual(["base"]);
   });
 
-  it("nests variants under the component they extend", () => {
+  it("nests variants under the template they extend", () => {
     const project = createProject("Spells", "deck");
-    const base = project.components[0]!;
+    const base = project.templates[0]!;
     const rare = addVariant(project, base.id, "Rare")!;
     addVariant(project, rare.id, "Rare foil");
-    const components = buildResourceTree(project)[1]!;
-    expect(components.children.map((n) => n.label)).toEqual([base.name]);
-    const variant = components.children[0]!.children[0]!;
+    const templates = buildResourceTree(project)[1]!;
+    expect(templates.children.map((n) => n.label)).toEqual([base.name]);
+    const variant = templates.children[0]!.children[0]!;
     expect(variant.label).toBe("Rare");
     expect(variant.children.map((n) => n.label)).toEqual(["Rare foil"]);
   });

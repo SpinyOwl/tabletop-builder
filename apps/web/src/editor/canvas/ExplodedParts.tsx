@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import type { Component } from "@ttb/core";
+import type { Template } from "@ttb/core";
 import { renderSide, type RenderContext } from "@ttb/render-svg";
 import { useEditor } from "../editorStore";
 import { toReact } from "../toReact";
@@ -8,26 +8,26 @@ import { explodedSlots } from "./exploded";
 const LABEL_PX = { font: 11, gap: 4 };
 
 interface Props {
-  component: Component;
+  template: Template;
   renderCtx: RenderContext;
   /** One screen pixel in mm. */
   px: number;
 }
 
 /** In the exploded view, each separate part drawn alone under the card, with its name. */
-export function ExplodedParts({ component, renderCtx, px }: Props) {
+export function ExplodedParts({ template, renderCtx, px }: Props) {
   const on = useEditor((s) => s.exploded && s.side === "face");
   const slots = useMemo(
     () =>
-      (on ? explodedSlots(component) : []).map((slot) => {
+      (on ? explodedSlots(template) : []).map((slot) => {
         const ctx = {
           ...renderCtx,
           idPrefix: `${renderCtx.idPrefix}x${slot.part.id}_`,
           mechanics: { kind: "part", part: slot.part.id } as const,
         };
-        return { ...slot, rendered: renderSide(component, "face", ctx) };
+        return { ...slot, rendered: renderSide(template, "face", ctx) };
       }),
-    [on, component, renderCtx],
+    [on, template, renderCtx],
   );
   if (!slots.length) return null;
   return (

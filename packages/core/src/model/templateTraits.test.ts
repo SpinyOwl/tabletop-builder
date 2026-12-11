@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { createComponent, createGroup, createNode } from "./factory";
-import type { Component } from "./component";
+import { createTemplate, createGroup, createNode } from "./factory";
+import type { Template } from "./template";
 import type { Node } from "./node";
 import { templateTraits } from "./templateTraits";
 
-const withFace = (nodes: Node[], init: Partial<Component> = {}) =>
-  createComponent("card", { ...init, face: createGroup([createGroup(nodes)]) });
+const withFace = (nodes: Node[], init: Partial<Template> = {}) =>
+  createTemplate("card", { ...init, face: createGroup([createGroup(nodes)]) });
 
 const fold = () => createNode({ type: "dieline", d: "M0 0H10", kind: "fold" });
 const cut = () => createNode({ type: "dieline", d: "M0 0H10", kind: "cut" });
@@ -15,7 +15,7 @@ const grid = () => createNode({ type: "grid", kind: "square", cols: 2, rows: 2, 
 
 describe("templateTraits", () => {
   it("names the outline from shape and proportions", () => {
-    const shape = (init: Partial<Component>) => templateTraits(withFace([], init)).shape;
+    const shape = (init: Partial<Template>) => templateTraits(withFace([], init)).shape;
     expect(shape({ width: 63, height: 88 })).toBe("portrait");
     expect(shape({ width: 88, height: 63 })).toBe("landscape");
     expect(shape({ shape: { kind: "ellipse" } })).toBe("round");

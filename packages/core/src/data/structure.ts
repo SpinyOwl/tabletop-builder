@@ -1,4 +1,4 @@
-import type { Component } from "../model/component";
+import type { Template } from "../model/template";
 import { NodeSchema, type GroupNode, type Node, type NodePatch } from "../model/node";
 import { findNode, findParent, removeNode, walk } from "../model/tree";
 
@@ -18,9 +18,9 @@ export interface Placement {
 
 export const isStructuralKey = (key: string) => key.startsWith("$");
 
-const sides = (c: Component): GroupNode[] => (c.back ? [c.face, c.back] : [c.face]);
+const sides = (c: Template): GroupNode[] => (c.back ? [c.face, c.back] : [c.face]);
 
-function findIn(c: Component, id: string): Node | undefined {
+function findIn(c: Template, id: string): Node | undefined {
   for (const side of sides(c)) {
     const node = findNode(side, id);
     if (node) return node;
@@ -29,7 +29,7 @@ function findIn(c: Component, id: string): Node | undefined {
 }
 
 function placementIn(
-  c: Component,
+  c: Template,
   id: string,
   keep?: (id: string) => boolean,
 ): Placement | undefined {
@@ -42,7 +42,7 @@ function placementIn(
   return undefined;
 }
 
-function detach(c: Component, id: string): Node | undefined {
+function detach(c: Template, id: string): Node | undefined {
   for (const side of sides(c)) {
     const node = removeNode(side, id);
     if (node) return node;
@@ -51,7 +51,7 @@ function detach(c: Component, id: string): Node | undefined {
 }
 
 /** Inserts the node at its placement; false while its group or sibling is not there yet. */
-function place(c: Component, node: Node, at: Placement, force: boolean): boolean {
+function place(c: Template, node: Node, at: Placement, force: boolean): boolean {
   const parent = findIn(c, at.parent);
   const group = parent?.type === "group" ? parent : undefined;
   const index =
@@ -71,11 +71,11 @@ function addedNode(patch: NodePatch): Node | undefined {
 }
 
 /**
- * Applies deletions, additions and moves to a component in place. Placements
+ * Applies deletions, additions and moves to a template in place. Placements
  * may point at each other, so they run until nothing more fits; the rest go
  * to the end of their group (or of the face when the group is gone).
  */
-export function applyStructure(c: Component, patches: Readonly<Record<string, NodePatch>>): void {
+export function applyStructure(c: Template, patches: Readonly<Record<string, NodePatch>>): void {
   const pending: { node: Node; at: Placement }[] = [];
   for (const [id, patch] of Object.entries(patches)) {
     if (patch[DELETED]) detach(c, id);
@@ -93,7 +93,7 @@ export function applyStructure(c: Component, patches: Readonly<Record<string, No
   for (const { node, at } of left) place(c, node, at, true);
 }
 
-function idsOf(c: Component): Set<string> {
+function idsOf(c: Template): Set<string> {
   const ids = new Set<string>();
   for (const side of sides(c)) walk(side, (n) => void ids.add(n.id));
   return ids;
@@ -106,8 +106,8 @@ function idsOf(c: Component): Set<string> {
  * so inserting one layer does not mark its neighbours as moved.
  */
 export function diffStructure(
-  template: Component,
-  edited: Component,
+  template: Template,
+  edited: Template,
   out: Record<string, NodePatch>,
 ): void {
   const before = idsOf(template);

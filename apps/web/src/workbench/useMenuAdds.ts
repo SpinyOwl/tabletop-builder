@@ -16,8 +16,8 @@ export function useMenuAdds(project: Project, actions: Actions) {
     void navigate(`/p/${project.id}/${path}`);
   };
   const addVariant = (baseId: string, baseName: string) => {
-    const id = actions.addComponentVariant(baseId, baseName);
-    openAdded(id === undefined ? undefined : { kind: "component", id });
+    const id = actions.addTemplateVariant(baseId, baseName);
+    openAdded(id === undefined ? undefined : { kind: "template", id });
   };
   const addTokenSet = (tableId: string, tableName: string) => {
     const id = actions.addTokenSetFor(tableId, tableName);

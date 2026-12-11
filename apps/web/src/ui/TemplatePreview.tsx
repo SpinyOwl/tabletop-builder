@@ -1,22 +1,22 @@
 import { useMemo } from "react";
-import { resolveComponent, type Component, type Project } from "@ttb/core";
-import { renderComponentSvg } from "@ttb/render-svg";
+import { resolveTemplate, type Template, type Project } from "@ttb/core";
+import { renderTemplateSvg } from "@ttb/render-svg";
 import { toReact } from "../editor/toReact";
 import { useRenderContext } from "../editor/useRenderContext";
 
 interface Props {
   project: Project;
-  component: Component;
+  template: Template;
   /** Unique per preview on a page, so SVG ids do not clash. */
   idPrefix: string;
 }
 
-/** Face of a component (a variant over its base) without bleed, for thumbnails. */
-export function ComponentPreview({ project, component, idPrefix }: Props) {
+/** Face of a template (a variant over its base) without bleed, for thumbnails. */
+export function TemplatePreview({ project, template, idPrefix }: Props) {
   const ctx = useRenderContext(project, idPrefix);
   const svg = useMemo(
-    () => renderComponentSvg(resolveComponent(project, component), "face", ctx, { bleed: false }),
-    [project, component, ctx],
+    () => renderTemplateSvg(resolveTemplate(project, template), "face", ctx, { bleed: false }),
+    [project, template, ctx],
   );
   return toReact(svg);
 }

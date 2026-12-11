@@ -5,54 +5,54 @@ import { buildResourceTree } from "./resourceTree";
 
 function deckProject() {
   const project = createProject("Spells", "deck");
-  return { project, component: { kind: "component" as const, id: project.components[0]!.id } };
+  return { project, template: { kind: "template" as const, id: project.templates[0]!.id } };
 }
 
-const componentsOf = (project: ReturnType<typeof createProject>) =>
-  buildResourceTree(project).find((n) => n.category === "components")!;
+const templatesOf = (project: ReturnType<typeof createProject>) =>
+  buildResourceTree(project).find((n) => n.category === "templates")!;
 
 describe("folders", () => {
   it("shows folders before loose resources, nested, with their contents", () => {
-    const { project, component } = deckProject();
-    const cards = createFolder(project, "components", "Cards");
-    const rare = createFolder(project, "components", "Rare", cards.id);
-    moveToFolder(project, component, rare.id);
-    const root = componentsOf(project).children;
+    const { project, template } = deckProject();
+    const cards = createFolder(project, "templates", "Cards");
+    const rare = createFolder(project, "templates", "Rare", cards.id);
+    moveToFolder(project, template, rare.id);
+    const root = templatesOf(project).children;
     expect(root.map((n) => n.label)).toEqual(["Cards"]);
     const inner = root[0]!.children[0]!;
     expect(inner).toMatchObject({ key: `folder:${rare.id}`, folder: rare.id, label: "Rare" });
-    expect(inner.children[0]?.ref).toEqual(component);
+    expect(inner.children[0]?.ref).toEqual(template);
   });
 
   it("keeps a resource in a missing folder at the category root", () => {
-    const { project, component } = deckProject();
-    moveToFolder(project, component, "f_gone");
-    expect(componentsOf(project).children[0]?.ref).toEqual(component);
+    const { project, template } = deckProject();
+    moveToFolder(project, template, "f_gone");
+    expect(templatesOf(project).children[0]?.ref).toEqual(template);
   });
 
   it("renames, moves and refuses to move a folder into itself", () => {
     const { project } = deckProject();
-    const a = createFolder(project, "components", "A");
-    const b = createFolder(project, "components", "B", a.id);
+    const a = createFolder(project, "templates", "A");
+    const b = createFolder(project, "templates", "B", a.id);
     renameFolder(project, a.id, "Alpha");
     expect(moveFolder(project, a.id, b.id)).toBe(false);
     expect(moveFolder(project, b.id, undefined)).toBe(true);
     expect(project.folders).toEqual([
-      { id: a.id, category: "components", name: "Alpha" },
-      { id: b.id, category: "components", name: "B" },
+      { id: a.id, category: "templates", name: "Alpha" },
+      { id: b.id, category: "templates", name: "B" },
     ]);
   });
 
   it("moves a deleted folder's contents up to its parent", () => {
-    const { project, component } = deckProject();
-    const outer = createFolder(project, "components", "Outer");
-    const inner = createFolder(project, "components", "Inner", outer.id);
-    const deepest = createFolder(project, "components", "Deepest", inner.id);
-    moveToFolder(project, component, inner.id);
+    const { project, template } = deckProject();
+    const outer = createFolder(project, "templates", "Outer");
+    const inner = createFolder(project, "templates", "Inner", outer.id);
+    const deepest = createFolder(project, "templates", "Deepest", inner.id);
+    moveToFolder(project, template, inner.id);
     deleteFolder(project, inner.id);
-    expect(project.components[0]?.folder).toBe(outer.id);
+    expect(project.templates[0]?.folder).toBe(outer.id);
     expect(project.folders.find((f) => f.id === deepest.id)?.parent).toBe(outer.id);
     deleteFolder(project, outer.id);
-    expect(project.components[0]?.folder).toBeUndefined();
+    expect(project.templates[0]?.folder).toBeUndefined();
   });
 });

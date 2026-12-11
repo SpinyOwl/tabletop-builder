@@ -1,5 +1,5 @@
-import { walk, type Component, type GroupNode, type Node, type Size } from "@ttb/core";
-import { h, renderComponentSvg, type RenderContext, type SvgEl } from "@ttb/render-svg";
+import { walk, type Template, type GroupNode, type Node, type Size } from "@ttb/core";
+import { h, renderTemplateSvg, type RenderContext, type SvgEl } from "@ttb/render-svg";
 
 /** Image (data: URL) of an SVG drawn at `size` mm; supplied by the platform. */
 export type Rasterizer = (svg: SvgEl, size: Size) => Promise<string>;
@@ -35,31 +35,31 @@ export function layerRuns(root: GroupNode, allRaster: boolean): LayerRun[] {
 }
 
 /**
- * The component with only `ids` drawn on `side`. Other layers stay in the
+ * The template with only `ids` drawn on `side`. Other layers stay in the
  * tree, hidden, so masks and text paths that point at them still resolve.
  */
-function onlyLayers(component: Component, side: "face" | "back", ids: string[]): Component {
-  const root = component[side]!;
+function onlyLayers(template: Template, side: "face" | "back", ids: string[]): Template {
+  const root = template[side]!;
   const keep = new Set(ids);
   const children = root.children.map((c) => (keep.has(c.id) ? c : { ...c, visible: false }));
-  return { ...component, [side]: { ...root, children } };
+  return { ...template, [side]: { ...root, children } };
 }
 
-function bleedBox(component: Component) {
-  const b = component.bleed;
-  return { x: -b, y: -b, width: component.width + 2 * b, height: component.height + 2 * b };
+function bleedBox(template: Template) {
+  const b = template.bleed;
+  return { x: -b, y: -b, width: template.width + 2 * b, height: template.height + 2 * b };
 }
 
 async function runArt(
-  component: Component,
+  template: Template,
   side: "face" | "back",
   ctx: RenderContext,
   run: LayerRun,
   rasterize: Rasterizer,
 ): Promise<SvgEl[]> {
-  const svg = renderComponentSvg(onlyLayers(component, side, run.ids), side, ctx);
+  const svg = renderTemplateSvg(onlyLayers(template, side, run.ids), side, ctx);
   if (!run.raster) return svg.children.filter((c): c is SvgEl => typeof c !== "string");
-  const box = bleedBox(component);
+  const box = bleedBox(template);
   const href = await rasterize(svg, box);
   return [h("image", { ...box, href, preserveAspectRatio: "none" })];
 }
@@ -70,17 +70,17 @@ async function runArt(
  * become images; everything else stays vector.
  */
 export async function flatCardArt(
-  component: Component,
+  template: Template,
   side: "face" | "back",
   ctx: RenderContext,
   rasterize: Rasterizer,
 ): Promise<SvgEl> {
-  const root = component[side];
+  const root = template[side];
   const runs = root ? layerRuns(root, ctx.variant === "bw") : [];
-  if (!runs.some((r) => r.raster)) return renderComponentSvg(component, side, ctx);
+  if (!runs.some((r) => r.raster)) return renderTemplateSvg(template, side, ctx);
   const parts = await Promise.all(
     runs.map((run, k) =>
-      runArt(component, side, { ...ctx, idPrefix: `${ctx.idPrefix}r${k}_` }, run, rasterize),
+      runArt(template, side, { ...ctx, idPrefix: `${ctx.idPrefix}r${k}_` }, run, rasterize),
     ),
   );
   return h("svg", {}, ...parts.flat());

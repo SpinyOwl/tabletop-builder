@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { findComponentPreset } from "./components";
+import { findTemplatePreset } from "./templates";
 import { TOKEN_PRESETS } from "./tokens";
 
-const built = (id: string) => findComponentPreset(id)!.build();
+const built = (id: string) => findTemplatePreset(id)!.build();
 
 describe("token presets", () => {
   it("offers round, hex and square tokens", () => {

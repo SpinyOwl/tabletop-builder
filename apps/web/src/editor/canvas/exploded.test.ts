@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { createComponent, dialPreset, makePart, sliderPreset } from "@ttb/core";
+import { createTemplate, dialPreset, makePart, sliderPreset } from "@ttb/core";
 import { EXPLODED_GAP_MM, explodedSlots } from "./exploded";
 
 describe("exploded slots", () => {
   it("lays separate parts in a row under the card, skipping printed-on ones", () => {
-    const c = createComponent("card", { width: 63, height: 88 });
+    const c = createTemplate("card", { width: 63, height: 88 });
     const dial = dialPreset({ x: 5, y: 5 });
     const slider = sliderPreset({ x: 5, y: 60 });
     c.face.children.push(...dial.nodes, ...slider.nodes);

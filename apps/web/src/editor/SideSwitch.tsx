@@ -1,16 +1,16 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router";
 import { useStore } from "zustand";
-import { findComponent, resolveComponent, type Component } from "@ttb/core";
+import { findTemplate, resolveTemplate, type Template } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
 import { useProjectStore } from "../state/context";
-import { ensureSide, getComponent } from "./commands";
+import { ensureSide, getTemplate } from "./commands";
 import { useEditor, type SideView } from "./editorStore";
 
 const VIEWS: SideView[] = ["face", "back", "both"];
 
-/** Opens the shared back drawn behind the component, which is edited on its own. */
-function SharedBackLink({ back }: { back: Component }) {
+/** Opens the shared back drawn behind the template, which is edited on its own. */
+function SharedBackLink({ back }: { back: Template }) {
   const { t } = useI18n();
   const navigate = useNavigate();
   const projectId = useStore(useProjectStore(), (s) => s.project!.id);
@@ -39,18 +39,18 @@ function SharedBackLink({ back }: { back: Component }) {
  * Shows the face, the back or both side by side; the back is added when first
  * shown. With a shared back there is no own back side: a button opens it.
  */
-export function SideSwitch({ component }: { component: Component }) {
+export function SideSwitch({ template }: { template: Template }) {
   const store = useProjectStore();
   const { t } = useI18n();
   const project = useStore(store, (s) => s.project!);
   const sideView = useEditor((s) => s.sideView);
   const setSideView = useEditor((s) => s.setSideView);
-  const shared = resolveComponent(project, component).sharedBack;
-  const back = shared && findComponent(project, shared);
+  const shared = resolveTemplate(project, template).sharedBack;
+  const back = shared && findTemplate(project, shared);
   if (back) return <SharedBackLink back={back} />;
   const choose = (view: SideView) => {
-    if (view !== "face" && !component.back) {
-      store.getState().update((d) => void ensureSide(getComponent(d, component.id)!, "back"));
+    if (view !== "face" && !template.back) {
+      store.getState().update((d) => void ensureSide(getTemplate(d, template.id)!, "back"));
     }
     setSideView(view);
   };

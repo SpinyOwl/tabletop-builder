@@ -10,12 +10,12 @@ function useRowLook(project: Project): RowLook {
   const templates = useMemo(
     () =>
       new Map(
-        project.components.map((c): [string, TemplateLook] => [
+        project.templates.map((c): [string, TemplateLook] => [
           c.id,
           { traits: templateTraits(c), width: tenth(c.width), height: tenth(c.height) },
         ]),
       ),
-    [project.components],
+    [project.templates],
   );
   const deckTemplates = useMemo(
     () => new Map(project.decks.map((d) => [d.id, d.template])),

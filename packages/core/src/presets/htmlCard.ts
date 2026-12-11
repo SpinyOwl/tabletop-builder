@@ -1,5 +1,5 @@
-import type { Component, ComponentKind } from "../model/component";
-import { createComponent, createGroup, createNode, newId } from "../model/factory";
+import type { Template, TemplateKind } from "../model/template";
+import { createTemplate, createGroup, createNode, newId } from "../model/factory";
 import type { Markup } from "../model/markup";
 import type { Project } from "../model/project";
 import { nextNumberedName } from "../model/tree";
@@ -38,44 +38,44 @@ export function starterMarkup(lang: ContentLang = "en"): string {
 export const STARTER_MARKUP = starterMarkup();
 
 /** CSS variables every html node of an HTML card sets: card bleed and safe zone. */
-function cardVars(component: Component): Record<string, string> {
-  return { "--bleed": `${component.bleed}mm`, "--safe": `${component.safe}mm` };
+function cardVars(template: Template): Record<string, string> {
+  return { "--bleed": `${template.bleed}mm`, "--safe": `${template.safe}mm` };
 }
 
 export interface HtmlCardOptions {
-  kind?: ComponentKind;
+  kind?: TemplateKind;
   /** Markup source; the starter card in `lang` when absent. */
   html?: string;
   lang?: ContentLang;
 }
 
 /**
- * Adds a markup and a component drawn by it: one html node over the whole
+ * Adds a markup and a template drawn by it: one html node over the whole
  * side including bleed. Returns both. Mutates the project.
  */
 export function addHtmlCard(
   project: Project,
   name: string,
   { kind = "card", lang = "en", html = starterMarkup(lang) }: HtmlCardOptions = {},
-): { component: Component; markup: Markup } {
-  const names = new Set([...project.components, ...project.markups].map((x) => x.name));
+): { template: Template; markup: Markup } {
+  const names = new Set([...project.templates, ...project.markups].map((x) => x.name));
   const unique = names.has(name) ? nextNumberedName(name, names) : name;
   const markup: Markup = { id: newId("mk"), name: unique, html, folder: undefined };
-  const component = createComponent(kind, { name: unique });
-  const b = component.bleed;
+  const template = createTemplate(kind, { name: unique });
+  const b = template.bleed;
   const block = createNode({
     type: "html",
     name: "HTML",
-    w: component.width + 2 * b,
-    h: component.height + 2 * b,
+    w: template.width + 2 * b,
+    h: template.height + 2 * b,
     markup: markup.id,
-    vars: cardVars(component),
+    vars: cardVars(template),
     transform: { x: -b, y: -b, rotate: 0, scaleX: 1, scaleY: 1 },
   });
-  component.face = createGroup([block], "Face");
+  template.face = createGroup([block], "Face");
   project.markups.push(markup);
-  project.components.push(component);
-  return { component, markup };
+  project.templates.push(template);
+  return { template, markup };
 }
 
 /** A new empty markup or stylesheet under the next free name. Mutates the project. */

@@ -23,7 +23,7 @@ export const codeMessages = defineMessages(
     "code.preview": "Preview",
     "code.previewJump": "Click an element to show its tag in the code",
     "code.problems": "Markup problems",
-    "code.unused": "No component draws this markup yet.",
+    "code.unused": "No template draws this markup yet.",
     "code.issue.droppedTag": "Tag removed:",
     "code.issue.droppedAttribute": "Attribute removed:",
     "code.issue.externalResource": "External links don't load:",

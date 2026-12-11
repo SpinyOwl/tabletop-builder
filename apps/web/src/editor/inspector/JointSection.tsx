@@ -5,7 +5,7 @@ import {
   maxValue,
   setJointType,
   windowNodes,
-  type Component,
+  type Template,
   type Fastener,
   type Joint,
   type Part,
@@ -31,10 +31,10 @@ import { Hint } from "../../ui/Hint";
 type Motion = Joint["type"] | "none";
 
 /** Motion of the selected part: type, its geometry, start value and a test slider. */
-export function JointSection({ component, part }: { component: Component; part: Part }) {
+export function JointSection({ template, part }: { template: Template; part: Part }) {
   const { t } = useI18n();
-  const joint = jointOf(component, part.id);
-  const { edit, patch } = useJointEdit(component, part.id);
+  const joint = jointOf(template, part.id);
+  const { edit, patch } = useJointEdit(template, part.id);
   const setMotion = (m: Motion) =>
     edit((c) => (m === "none" ? clearJoint(c, part.id) : setJointType(c, part.id, m)));
   const motions = (["rotate", "slide", "none"] as const).map((value) => ({
@@ -54,7 +54,7 @@ export function JointSection({ component, part }: { component: Component; part: 
       {joint?.type === "slide" && <SlideFields joint={joint} patch={patch} />}
       {joint && <StartField joint={joint} patch={patch} />}
       {joint && <MotionTest joint={joint} />}
-      <WindowList component={component} />
+      <WindowList template={template} />
     </Section>
   );
 }
@@ -234,9 +234,9 @@ function MotionTest({ joint }: { joint: Joint }) {
   );
 }
 
-function WindowList({ component }: { component: Component }) {
+function WindowList({ template }: { template: Template }) {
   const { t } = useI18n();
-  const windows = windowNodes(component.face).map((id) => findNode(component.face, id)?.name || id);
+  const windows = windowNodes(template.face).map((id) => findNode(template.face, id)?.name || id);
   return (
     <Hint
       text={windows.length ? `${t("joint.windows")}: ${windows.join(", ")}` : t("joint.noWindows")}

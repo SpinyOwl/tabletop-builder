@@ -14,7 +14,7 @@ describe("createProject", () => {
   it("builds a deck preset: template × table", () => {
     const p = createProject("Spells", "deck");
     const deck = p.decks[0]!;
-    expect(p.components.find((c) => c.id === deck.template)?.width).toBe(63);
+    expect(p.templates.find((c) => c.id === deck.template)?.width).toBe(63);
     expect(p.tables.find((t) => t.id === deck.table)?.rows).toHaveLength(3);
     expect(parseProject(JSON.parse(JSON.stringify(p)))).toEqual(p);
   });
@@ -80,7 +80,7 @@ describe("migrate", () => {
 
   it("opens version 3 grids: numbering becomes coordinate labels", () => {
     const { schemaVersion: _, terrains: __, ...v3 } = createProject("Old", "board");
-    const board = v3.components[0]!;
+    const board = v3.templates[0]!;
     const grid = {
       id: "g",
       type: "grid",
@@ -93,13 +93,14 @@ describe("migrate", () => {
     const plain = { ...grid, id: "p", numbering: false };
     board.face.children = [grid, plain] as never;
     board.patches = { g: { numbering: false } };
-    const project = parseProject({ ...v3, schemaVersion: 3 });
-    const [g, p] = project.components[0]!.face.children as GridNode[];
+    const { templates: components, ...rest } = v3;
+    const project = parseProject({ ...rest, components, schemaVersion: 3 });
+    const [g, p] = project.templates[0]!.face.children as GridNode[];
     expect(project.terrains).toEqual([]);
     expect(g).toMatchObject({ labels: "colrow", orientation: "pointy", cells: {} });
     expect(g).not.toHaveProperty("numbering");
     expect(p!.labels).toBe("none");
-    expect(project.components[0]!.patches).toEqual({ g: { labels: "none" } });
+    expect(project.templates[0]!.patches).toEqual({ g: { labels: "none" } });
   });
 
   it("reads v4 tables unchanged, before columns had lists of values", () => {
@@ -116,14 +117,26 @@ describe("migrate", () => {
   });
 
   it("drops the kind of v7 components", () => {
-    const { schemaVersion: _, ...v7 } = createProject("Old", "deck");
-    const doc = JSON.parse(JSON.stringify(v7)) as { components: Record<string, unknown>[] };
-    doc.components[0]!.kind = "card";
-    const project = parseProject({ ...doc, schemaVersion: 7 });
-    expect(project.components[0]).not.toHaveProperty("kind");
+    const { schemaVersion: _, templates, ...v7 } = createProject("Old", "deck");
+    const components = JSON.parse(JSON.stringify(templates)) as Record<string, unknown>[];
+    components[0]!.kind = "card";
+    const project = parseProject({ ...v7, components, schemaVersion: 7 });
+    expect(project.templates[0]).not.toHaveProperty("kind");
     expect(MIGRATIONS[7]!({ components: [{ id: "c", kind: "token" }] })).toEqual({
       components: [{ id: "c" }],
     });
+  });
+
+  it("calls v8 components and their folders templates", () => {
+    const { schemaVersion: _, templates: components, ...v8 } = createProject("Old", "deck");
+    const folders = [
+      { id: "f1", category: "components", name: "Cards" },
+      { id: "f2", category: "tables", name: "Data" },
+    ];
+    const project = parseProject({ ...v8, components, folders, schemaVersion: 8 });
+    expect(project.templates).toEqual(components);
+    expect(project).not.toHaveProperty("components");
+    expect(project.folders.map((f) => f.category)).toEqual(["templates", "tables"]);
   });
 
   it("has a migration for every version below current", () => {

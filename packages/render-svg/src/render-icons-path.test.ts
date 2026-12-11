@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { createComponent, createGroup, createNode, parseRichText } from "@ttb/core";
+import { createTemplate, createGroup, createNode, parseRichText } from "@ttb/core";
 import { createContext } from "./context";
 import { toSvgString } from "./el";
-import { renderComponentSvg } from "./render";
+import { renderTemplateSvg } from "./render";
 
 function card(children: Parameters<typeof createGroup>[0]) {
-  return createComponent("card", { width: 63, height: 88, bleed: 3, face: createGroup(children) });
+  return createTemplate("card", { width: 63, height: 88, bleed: 3, face: createGroup(children) });
 }
 
 const svg = (c: ReturnType<typeof card>, ctx = createContext()) =>
-  toSvgString(renderComponentSvg(c, "face", ctx));
+  toSvgString(renderTemplateSvg(c, "face", ctx));
 
 describe("icons and text on path", () => {
   it("draws built-in icons as vector paths in the text colour", () => {

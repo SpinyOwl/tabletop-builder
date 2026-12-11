@@ -24,15 +24,15 @@ interface EditProps {
   /** The edited side as the canvas draws it (linked tables applied). */
   root: GroupNode;
   frameX: number;
-  componentId: string;
+  templateId: string;
   update(recipe: (draft: Project) => void): void;
   onClose(): void;
 }
 
 /** Edits one node the way the inspector does. */
-function useNodeSetter({ update, componentId }: EditProps, id: string) {
+function useNodeSetter({ update, templateId }: EditProps, id: string) {
   const side = useEditor((s) => s.side);
-  return nodeSetter(update, componentId, side, [id]);
+  return nodeSetter(update, templateId, side, [id]);
 }
 
 /** The text of a track space, edited just below the space. */

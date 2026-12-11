@@ -27,7 +27,7 @@ import {
 /** One icon per kind of resource; a category shows the icon of what it holds. */
 export const RESOURCE_ICONS: Record<ResourceKind, LucideIcon> = {
   deck: Layers,
-  component: RectangleVertical,
+  template: RectangleVertical,
   markup: CodeXml,
   stylesheet: FileCode,
   table: Table2,
@@ -40,7 +40,7 @@ export const RESOURCE_ICONS: Record<ResourceKind, LucideIcon> = {
 
 export const CATEGORY_ICONS: Record<ResourceCategory, LucideIcon> = {
   decks: RESOURCE_ICONS.deck,
-  components: RESOURCE_ICONS.component,
+  templates: RESOURCE_ICONS.template,
   markups: RESOURCE_ICONS.markup,
   stylesheets: RESOURCE_ICONS.stylesheet,
   tables: RESOURCE_ICONS.table,

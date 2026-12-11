@@ -1,17 +1,17 @@
 import { z } from "zod";
-import { ComponentSchema, type Component } from "./component";
+import { TemplateSchema, type Template } from "./template";
 import { IdSchema, LocaleSchema, FolderIdSchema } from "./common";
 import { MarkupSchema, StylesheetSchema } from "./markup";
 import { DeckSchema, IconSchema, KeywordSchema, TableSchema, VariableSchema } from "./data";
 import { PrintProfileSchema } from "./print";
 import { TerrainSchema } from "./terrain";
 
-export const CURRENT_SCHEMA_VERSION = 8;
+export const CURRENT_SCHEMA_VERSION = 9;
 
 /** Fixed top-level groups of the project tree, in display order. */
 export const RESOURCE_CATEGORIES = [
   "decks",
-  "components",
+  "templates",
   "markups",
   "stylesheets",
   "tables",
@@ -69,7 +69,7 @@ export const ProjectSchema = z.object({
   defaultLocale: LocaleSchema.default("en"),
   /** Font family per language, used when a text's font lacks that script. */
   fallbackFonts: z.record(LocaleSchema, z.string()).default({}),
-  components: z.array(ComponentSchema).default([]),
+  templates: z.array(TemplateSchema).default([]),
   decks: z.array(DeckSchema).default([]),
   tables: z.array(TableSchema).default([]),
   /** Project variables, used as {{name}} or {{project.name}}. */
@@ -87,6 +87,6 @@ export const ProjectSchema = z.object({
   stylesheets: z.array(StylesheetSchema).default([]),
   folders: z.array(FolderSchema).default([]),
 });
-export type Project = Omit<z.infer<typeof ProjectSchema>, "components"> & {
-  components: Component[];
+export type Project = Omit<z.infer<typeof ProjectSchema>, "templates"> & {
+  templates: Template[];
 };

@@ -8,7 +8,7 @@ describe("hero with a dial sample", () => {
   it("is a valid project: a rigged hero card in a deck of three heroes", () => {
     const project = createProject("Heroes", "dial");
     expect(() => ProjectSchema.parse(project)).not.toThrow();
-    const [card] = project.components;
+    const [card] = project.templates;
     expect(card!.parts).toHaveLength(1);
     expect(card!.joints[0]).toMatchObject({ type: "rotate", start: "{{Health}}", steps: 12 });
     expect(mechanicsIssues(card!)).toEqual([]);
@@ -18,7 +18,7 @@ describe("hero with a dial sample", () => {
 
   it("starts each hero's dial at their health", () => {
     const project = createProject("Heroes", "dial");
-    const joint = project.components[0]!.joints[0]!;
+    const joint = project.templates[0]!.joints[0]!;
     const table = project.tables[0]!;
     const req = { locale: "en", fallback: "en" };
     const healths = table.rows.map((row, i) =>

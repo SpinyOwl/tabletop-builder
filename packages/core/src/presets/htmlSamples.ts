@@ -112,7 +112,7 @@ export function localTable(
   };
 }
 
-/** A deck of the component over the table; copies from the `countName` column. */
+/** A deck of the template over the table; copies from the `countName` column. */
 export function addDeck(
   project: Project,
   name: string,
@@ -157,7 +157,7 @@ const spellTable = () =>
 export function addHtmlSamples(project: Project): void {
   project.stylesheets.push({ id: newId("css"), name: "base", css: BASE_CSS, folder: undefined });
   const spell = addHtmlCard(project, "Spell card", { html: SPELL_MARKUP });
-  addDeck(project, "Spells", spell.component.id, spellTable());
+  addDeck(project, "Spells", spell.template.id, spellTable());
 
   project.variables = {
     ...project.variables,
@@ -170,12 +170,12 @@ export function addHtmlSamples(project: Project): void {
   addHtmlCard(project, "Hero", { kind: "character", html: HERO_MARKUP });
   const token = addHtmlCard(project, "Token", { kind: "token", html: TOKEN_MARKUP });
   // Round, so its print sheet packs in offset rows and cuts along the circle.
-  token.component.shape = { kind: "ellipse" };
+  token.template.shape = { kind: "ellipse" };
   const values = [1, 2, 3, 5].map((v) => [v, 2]);
   addDeck(
     project,
     "Tokens",
-    token.component.id,
+    token.template.id,
     localTable(
       "Tokens",
       [

@@ -205,9 +205,9 @@ export function CardViewer(props: Props) {
     [at, cards.length, show, onAt],
   );
   useViewerKeys(go, turn.flip, zoom, onClose);
-  const pad = bleed ? 2 * card.component.bleed : 0;
+  const pad = bleed ? 2 * card.template.bleed : 0;
   const style = {
-    "--ratio": (card.component.width + pad) / (card.component.height + pad),
+    "--ratio": (card.template.width + pad) / (card.template.height + pad),
     "--zoom": zoom.zoom,
     "--turn": `${turn.angle}deg`,
   } as CSSProperties;

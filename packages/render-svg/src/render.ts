@@ -2,7 +2,7 @@ import {
   isRectShape,
   nodeSize,
   outlinePath,
-  type Component,
+  type Template,
   type GroupNode,
   type Node,
 } from "@ttb/core";
@@ -146,15 +146,15 @@ function grayscale(content: SvgEl, s: RenderState): SvgEl {
   return h("g", { filter: `url(#${id})` }, content);
 }
 
-/** Renders a component side into content + defs, in mm with origin at the trim corner. */
+/** Renders a template side into content + defs, in mm with origin at the trim corner. */
 export function renderSide(
-  component: Component,
+  template: Template,
   side: "face" | "back",
   ctx: RenderContext,
 ): RenderedSide {
-  const root = side === "face" ? component.face : component.back;
-  const mode = side === "face" ? (ctx.mechanics ?? cardMechanics(component, ctx)) : undefined;
-  const mech = mode ? mechanicsView(component, mode) : undefined;
+  const root = side === "face" ? template.face : template.back;
+  const mode = side === "face" ? (ctx.mechanics ?? cardMechanics(template, ctx)) : undefined;
+  const mech = mode ? mechanicsView(template, mode) : undefined;
   const s: RenderState = { ctx, defs: new Defs(), paint: "normal", renderNode, mech };
   const drawn = root ? (renderNode(root, s) ?? h("g")) : h("g");
   const content = mech?.marks ? h("g", {}, drawn, mech.marks) : drawn;
@@ -166,22 +166,22 @@ export function renderSide(
  * The bleed box for rectangles, with the card's rounded corners once trimmed;
  * any other shape is cut to its outline grown by the bleed.
  */
-function bleedClip(component: Component, bleed: number, box: Record<string, number>): SvgEl {
-  if (!isRectShape(component.shape)) return h("path", { d: outlinePath(component, bleed) });
-  const r = bleed === 0 ? component.radius : 0;
+function bleedClip(template: Template, bleed: number, box: Record<string, number>): SvgEl {
+  if (!isRectShape(template.shape)) return h("path", { d: outlinePath(template, bleed) });
+  const r = bleed === 0 ? template.radius : 0;
   return h("rect", r > 0 ? { ...box, rx: r, ry: r } : box);
 }
 
 /** Standalone SVG of a side including bleed, clipped to the bleed box or the shape's outline. */
-export function renderComponentSvg(
-  component: Component,
+export function renderTemplateSvg(
+  template: Template,
   side: "face" | "back",
   ctx: RenderContext,
   options: { bleed?: boolean } = {},
 ): SvgEl {
-  const b = options.bleed === false ? 0 : component.bleed;
-  const box = { x: -b, y: -b, width: component.width + 2 * b, height: component.height + 2 * b };
-  const { defs, content } = renderSide(component, side, ctx);
+  const b = options.bleed === false ? 0 : template.bleed;
+  const box = { x: -b, y: -b, width: template.width + 2 * b, height: template.height + 2 * b };
+  const { defs, content } = renderSide(template, side, ctx);
   const clipId = `${ctx.idPrefix}clip`;
   return h(
     "svg",
@@ -191,7 +191,7 @@ export function renderComponentSvg(
       height: `${num(box.height)}mm`,
       viewBox: `${num(box.x)} ${num(box.y)} ${num(box.width)} ${num(box.height)}`,
     },
-    h("defs", {}, h("clipPath", { id: clipId }, bleedClip(component, b, box)), ...defs),
+    h("defs", {}, h("clipPath", { id: clipId }, bleedClip(template, b, box)), ...defs),
     h("g", { "clip-path": `url(#${clipId})` }, content),
   );
 }

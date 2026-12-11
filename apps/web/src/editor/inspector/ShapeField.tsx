@@ -16,7 +16,7 @@ function choiceOf(shape: Shape): ShapeChoice {
   return shape.kind;
 }
 
-/** Picks the outline a component is cut along; a custom path is shown only while it is set. */
+/** Picks the outline a template is cut along; a custom path is shown only while it is set. */
 export function ShapeField({ shape, onChange }: { shape: Shape; onChange(shape: Shape): void }) {
   const { t } = useI18n();
   const current = choiceOf(shape);

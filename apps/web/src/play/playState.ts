@@ -5,15 +5,15 @@ export type PlayValues = Record<string, number>;
 
 const PREFIX = "ttb.play.";
 
-/** Address of Play for a component, on a given row's card if any. */
-export function playPath(projectId: string, componentId: string, rowId?: string): string {
+/** Address of Play for a template, on a given row's card if any. */
+export function playPath(projectId: string, templateId: string, rowId?: string): string {
   const row = rowId ? `?row=${encodeURIComponent(rowId)}` : "";
-  return `/p/${projectId}/play/${componentId}${row}`;
+  return `/p/${projectId}/play/${templateId}${row}`;
 }
 
-/** Storage key of a card's Play state: per project, component and row (or the bare template). */
-export function playKey(projectId: string, componentId: string, rowId?: string): string {
-  return `${PREFIX}${projectId}.${componentId}.${rowId ?? "template"}`;
+/** Storage key of a card's Play state: per project, template and row (or the bare template). */
+export function playKey(projectId: string, templateId: string, rowId?: string): string {
+  return `${PREFIX}${projectId}.${templateId}.${rowId ?? "template"}`;
 }
 
 /** Each joint at its start on the card ({{Health}} filled from the row). */

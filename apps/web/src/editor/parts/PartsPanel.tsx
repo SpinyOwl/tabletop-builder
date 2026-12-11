@@ -10,23 +10,23 @@ import {
   Square,
   Ungroup,
 } from "lucide-react";
-import type { Component } from "@ttb/core";
+import type { Template } from "@ttb/core";
 import { useI18n } from "../../i18n/useI18n";
 import { useHotkeyHint } from "../../keymap/useHotkeyLabel";
 import { useProjectStore } from "../../state/context";
 import { Icon } from "../../ui/Icon";
 import { useStoredFlag } from "../../workbench/useStoredFlag";
-import { getComponent } from "../commands";
+import { getTemplate } from "../commands";
 import { useEditor } from "../editorStore";
 import { jointKind, makePartFromSelection } from "./partActions";
 
 const KIND_ICONS = { rotate: RotateCw, slide: MoveHorizontal, none: Square } as const;
 
-/** Base + parts of the component under the layers; a click selects a part's layers. */
-export function PartsPanel({ componentId }: { componentId: string }) {
+/** Base + parts of the template under the layers; a click selects a part's layers. */
+export function PartsPanel({ templateId }: { templateId: string }) {
   const store = useProjectStore();
   const project = useStore(store, (s) => s.project)!;
-  const component = getComponent(project, componentId)!;
+  const template = getTemplate(project, templateId)!;
   const [open, setOpen] = useStoredFlag("parts.open", true);
   const { t } = useI18n();
   const { selection, side } = useEditor();
@@ -35,13 +35,13 @@ export function PartsPanel({ componentId }: { componentId: string }) {
   const showHidden = useEditor((s) => s.showHiddenParts);
   const exploded = useEditor((s) => s.exploded);
   // Without parts the panel folds to its header and leaves the room to the layers.
-  const empty = !component.parts.length;
+  const empty = !template.parts.length;
   const expanded = open && !empty;
 
   const make = () => {
     let ids = selection;
     store.getState().update((d) => {
-      ids = makePartFromSelection(d, componentId, selection, t("parts.newName"));
+      ids = makePartFromSelection(d, templateId, selection, t("parts.newName"));
     });
     useEditor.getState().select(ids);
   };
@@ -92,12 +92,12 @@ export function PartsPanel({ componentId }: { componentId: string }) {
           <Icon of={Puzzle} size={14} />
         </button>
       </div>
-      {expanded && <PartRows component={component} />}
+      {expanded && <PartRows template={template} />}
     </div>
   );
 }
 
-function PartRows({ component }: { component: Component }) {
+function PartRows({ template }: { template: Template }) {
   const { t } = useI18n();
   const { selection, select, setSide } = useEditor();
   const pick = (ids: string[]) => {
@@ -112,8 +112,8 @@ function PartRows({ component }: { component: Component }) {
         </span>
         <span className="layer-name">{t("parts.base")}</span>
       </li>
-      {component.parts.map((part) => {
-        const kind = jointKind(component, part.id);
+      {template.parts.map((part) => {
+        const kind = jointKind(template, part.id);
         const selected = part.nodes.length > 0 && part.nodes.every((id) => selection.includes(id));
         return (
           <li

@@ -68,7 +68,7 @@ export function CardInspector(props: Props) {
             {t("deck.cardPlace", { index: card.index, total })}
             {copies > 1 && ` · ${t("deck.copyOf", { copy: card.copy, copies })}`}
           </span>
-          <span className="muted">{t("deck.cardTemplate", { name: card.component.name })}</span>
+          <span className="muted">{t("deck.cardTemplate", { name: card.template.name })}</span>
         </div>
         {rowCopies.editable && (
           <label className="deck-copies-field">

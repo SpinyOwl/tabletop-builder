@@ -6,7 +6,7 @@ import type { ResourceKind, ResourceRef } from "./resourceTree";
 
 /** Kinds kept as lists of `{ id, name }` entries, with their list and id prefix. */
 const NAMED = {
-  component: { list: "components", prefix: "c" },
+  template: { list: "templates", prefix: "c" },
   markup: { list: "markups", prefix: "mk" },
   stylesheet: { list: "stylesheets", prefix: "css" },
   deck: { list: "decks", prefix: "d" },
@@ -94,12 +94,12 @@ export function findUsages(project: Project, ref: ResourceRef): ResourceRef[] {
   const decks = (uses: (deck: Project["decks"][number]) => boolean): ResourceRef[] =>
     project.decks.filter(uses).map((d) => ({ kind: "deck", id: d.id }));
   switch (ref.kind) {
-    case "component":
+    case "template":
       return [
         ...decks((d) => d.template === ref.id),
-        ...project.components
+        ...project.templates
           .filter((c) => c.extends === ref.id)
-          .map((c): ResourceRef => ({ kind: "component", id: c.id })),
+          .map((c): ResourceRef => ({ kind: "template", id: c.id })),
       ];
     case "table":
       return decks((d) => d.table === ref.id);

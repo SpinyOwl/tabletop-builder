@@ -69,10 +69,10 @@ export const DeckSchema = z.object({
   folder: FolderIdSchema,
   id: IdSchema,
   name: z.string(),
-  /** Default template component. */
+  /** The template every card is drawn with, unless a row picks a variant. */
   template: IdSchema,
   table: IdSchema,
-  /** Column that picks a template variant per row (component name or id). */
+  /** Column that picks a template variant per row (template name or id). */
   templateColumn: IdSchema.optional(),
   /** Column with the number of copies; 1 if absent. */
   countColumn: IdSchema.optional(),

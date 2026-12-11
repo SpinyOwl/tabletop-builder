@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { createProject } from "@ttb/core";
-import { createContext, renderComponentSvg, toSvgString } from "@ttb/render-svg";
+import { createContext, renderTemplateSvg, toSvgString } from "@ttb/render-svg";
 import { planExport } from "./plan";
-import { partComponent, withParts } from "./parts";
+import { partTemplate, withParts } from "./parts";
 
 const profile = { locales: [], fileNamePattern: "{{Name}}" };
 
@@ -28,7 +28,7 @@ describe("print with moving parts", () => {
     const part = printed.cards[3]!;
     expect(part).toMatchObject({ mechanics: { kind: "part" } });
     expect(part.back).toBeUndefined();
-    expect([part.component.width, part.component.height]).toEqual([44, 44]);
+    expect([part.template.width, part.template.height]).toEqual([44, 44]);
   });
 
   it("leaves cards without separate parts as they are", () => {
@@ -36,19 +36,19 @@ describe("print with moving parts", () => {
     const set = planExport(project, { kind: "project" }, profile, "2026-12-10").sets[0]!;
     expect(withParts(set)).toBe(set);
     const hero = heroSet();
-    hero.project.components[0]!.parts[0]!.separate = false;
+    hero.project.templates[0]!.parts[0]!.separate = false;
     const again = planExport(hero.project, { kind: "project" }, profile, "2026-12-10").sets[0]!;
     expect(withParts(again).cards).toHaveLength(3);
   });
 
   it("moves the part and its pivot to the corner of its own box", () => {
     const { project } = heroSet();
-    const card = project.components[0]!;
+    const card = project.templates[0]!;
     const part = card.parts[0]!;
-    const moved = partComponent(card, part, { x: 9.5, y: 37, w: 44, h: 44 });
+    const moved = partTemplate(card, part, { x: 9.5, y: 37, w: 44, h: 44 });
     expect(moved.joints[0]).toMatchObject({ pivot: { x: 22, y: 22 } });
     const svg = toSvgString(
-      renderComponentSvg(
+      renderTemplateSvg(
         moved,
         "face",
         createContext({ mechanics: { kind: "part", part: part.id } }),

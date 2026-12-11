@@ -1,6 +1,6 @@
 import type { Mm, Size, Tiling } from "@ttb/core";
 
-/** A rectangle in a component's coordinates: origin at the trim corner, bleed negative. */
+/** A rectangle in a template's coordinates: origin at the trim corner, bleed negative. */
 export interface Region {
   x: Mm;
   y: Mm;
@@ -8,7 +8,7 @@ export interface Region {
   height: Mm;
 }
 
-/** One piece of a component too large for the sheet. */
+/** One piece of a template too large for the sheet. */
 export interface Tile {
   /** Row letter + column number, as on the assembly map: A1, A2, B1… */
   id: string;
@@ -16,7 +16,7 @@ export interface Tile {
   row: number;
   columns: number;
   rows: number;
-  /** Part of the component printed on this tile, bleed included at the outer edges. */
+  /** Part of the template printed on this tile, bleed included at the outer edges. */
   region: Region;
   /** Width of the glue strip at the right and bottom edges (0: none), mm. */
   glue: { right: Mm; bottom: Mm };
@@ -58,10 +58,10 @@ export function tileId(row: number, column: number): string {
 const overlapOf = (tiling: Tiling) => (tiling.join === "overlap" ? tiling.overlap : 0);
 
 /**
- * Tiles covering a component of `trim` size plus `bleed`, each fitting `available`
+ * Tiles covering a template of `trim` size plus `bleed`, each fitting `available`
  * (the paper's printable area). Undefined when the overlap leaves no room.
  */
-export function tileComponent(
+export function tileTemplate(
   trim: Size,
   bleed: Mm,
   available: Size,

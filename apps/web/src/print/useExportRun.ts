@@ -12,9 +12,9 @@ export type RunState =
   | { kind: "done"; file: string; missingFonts: string[]; htmlProblems: number }
   | { kind: "failed"; message: string };
 
-/** File name of an export: the deck's, component's or project's name. */
+/** File name of an export: the deck's, template's or project's name. */
 export function exportStem(project: Project, target: ExportTarget): string {
-  const list = target.kind === "deck" ? project.decks : project.components;
+  const list = target.kind === "deck" ? project.decks : project.templates;
   const name =
     target.kind === "project" ? project.name : list.find((x) => x.id === target.id)?.name;
   return safeFileName(name ?? project.name, "export");

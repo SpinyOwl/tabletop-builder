@@ -1,4 +1,4 @@
-import type { Component } from "../model/component";
+import type { Template } from "../model/template";
 import type { Project } from "../model/project";
 import { walk } from "../model/tree";
 import type { ResourceRef } from "./resourceTree";
@@ -16,10 +16,10 @@ const broken = (from: ResourceRef, to: ResourceRef): BrokenReference => ({
   to,
 });
 
-/** Markup ids that html nodes of a component point at but the project lacks. */
-function missingMarkups(project: Project, component: Component): Set<string> {
+/** Markup ids that html nodes of a template point at but the project lacks. */
+function missingMarkups(project: Project, template: Template): Set<string> {
   const ids = new Set<string>();
-  for (const side of [component.face, component.back]) {
+  for (const side of [template.face, template.back]) {
     if (!side) continue;
     walk(side, (n) => {
       if (n.type === "html" && n.markup && !project.markups.some((m) => m.id === n.markup)) {
@@ -36,20 +36,20 @@ export function brokenReferences(project: Project): BrokenReference[] {
   const out: BrokenReference[] = [];
   for (const deck of project.decks) {
     const from: ResourceRef = { kind: "deck", id: deck.id };
-    if (!has(project.components, deck.template)) {
-      out.push(broken(from, { kind: "component", id: deck.template }));
+    if (!has(project.templates, deck.template)) {
+      out.push(broken(from, { kind: "template", id: deck.template }));
     }
     if (!has(project.tables, deck.table)) out.push(broken(from, { kind: "table", id: deck.table }));
   }
-  for (const c of project.components) {
-    if (c.extends && !has(project.components, c.extends)) {
-      out.push(broken({ kind: "component", id: c.id }, { kind: "component", id: c.extends }));
+  for (const c of project.templates) {
+    if (c.extends && !has(project.templates, c.extends)) {
+      out.push(broken({ kind: "template", id: c.id }, { kind: "template", id: c.extends }));
     }
-    if (c.sharedBack && !has(project.components, c.sharedBack)) {
-      out.push(broken({ kind: "component", id: c.id }, { kind: "component", id: c.sharedBack }));
+    if (c.sharedBack && !has(project.templates, c.sharedBack)) {
+      out.push(broken({ kind: "template", id: c.id }, { kind: "template", id: c.sharedBack }));
     }
     for (const markup of missingMarkups(project, c)) {
-      out.push(broken({ kind: "component", id: c.id }, { kind: "markup", id: markup }));
+      out.push(broken({ kind: "template", id: c.id }, { kind: "markup", id: markup }));
     }
   }
   for (const icon of project.icons) {

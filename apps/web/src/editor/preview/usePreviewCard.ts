@@ -3,7 +3,7 @@ import {
   expandDeck,
   rowName,
   shownLocale,
-  type Component,
+  type Template,
   type Deck,
   type DeckCard,
   type Project,
@@ -15,20 +15,20 @@ import { usePreviewRows, type PreviewPick } from "./previewRowStore";
 
 export interface DeckCards {
   deck: Deck;
-  /** Cards of the deck drawn with this component. */
+  /** Cards of the deck drawn with this template. */
   cards: DeckCard[];
 }
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-/** Decks with cards drawn by the component (as template or as a row's variant). */
-function decksUsing(project: Project, component: Component, locale: string): DeckCards[] {
+/** Decks with cards drawn by the template (as template or as a row's variant). */
+function decksUsing(project: Project, template: Template, locale: string): DeckCards[] {
   const req = { locale, fallback: project.defaultLocale };
   return project.decks
-    .filter((deck) => deck.template === component.id || deck.templateColumn !== undefined)
+    .filter((deck) => deck.template === template.id || deck.templateColumn !== undefined)
     .map((deck) => ({
       deck,
-      cards: expandDeck(project, deck, req).cards.filter((c) => c.component.id === component.id),
+      cards: expandDeck(project, deck, req).cards.filter((c) => c.template.id === template.id),
     }))
     .filter((entry) => entry.cards.length > 0);
 }
@@ -43,15 +43,15 @@ function pickedEntry(decks: DeckCards[], pick: PreviewPick | undefined) {
 }
 
 /**
- * The deck card the editor previews the component with, and a render context
+ * The deck card the editor previews the template with, and a render context
  * that fills {{fields}} from it in the preview language.
  */
-export function usePreviewCard(project: Project, component: Component, base: RenderContext) {
+export function usePreviewCard(project: Project, template: Template, base: RenderContext) {
   const { chosen, choose } = usePreviewLocale();
   const locale = shownLocale(project, chosen);
-  const pick = usePreviewRows((s) => s.picks[component.id]);
+  const pick = usePreviewRows((s) => s.picks[template.id]);
   const setPick = usePreviewRows((s) => s.pick);
-  const decks = useMemo(() => decksUsing(project, component, locale), [project, component, locale]);
+  const decks = useMemo(() => decksUsing(project, template, locale), [project, template, locale]);
   const picked = pickedEntry(decks, pick);
   const card = picked?.entry.cards[picked.at];
   const deck = picked?.entry.deck;
@@ -76,10 +76,10 @@ export function usePreviewCard(project: Project, component: Component, base: Ren
   }, [card, deck, locale, project]);
 
   const pickDeck = (id: string | null) =>
-    setPick(component.id, id === null ? null : { deck: id, index: 1 });
-  /** Shows the card at a 1-based position among the deck's cards of this component. */
+    setPick(template.id, id === null ? null : { deck: id, index: 1 });
+  /** Shows the card at a 1-based position among the deck's cards of this template. */
   const pickCard = (position: number) => {
-    if (picked) setPick(component.id, { deck: picked.entry.deck.id, index: position });
+    if (picked) setPick(template.id, { deck: picked.entry.deck.id, index: position });
   };
   const step = (by: 1 | -1) => {
     if (!picked) return;

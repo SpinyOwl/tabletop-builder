@@ -2,7 +2,7 @@ import { createNode } from "../model/factory";
 import type { Node, TextStyle } from "../model/node";
 import { parseRichText } from "../model/richtext";
 
-/** Building blocks shared by component presets. */
+/** Building blocks shared by template presets. */
 export const T = (x: number, y: number, rotate = 0) => ({ x, y, rotate, scaleX: 1, scaleY: 1 });
 
 export const INK = "#1b1b1f";

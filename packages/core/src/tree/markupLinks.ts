@@ -1,4 +1,4 @@
-import type { Component } from "../model/component";
+import type { Template } from "../model/template";
 import type { Project } from "../model/project";
 import { walk } from "../model/tree";
 import type { ResourceRef } from "./resourceTree";
@@ -7,20 +7,20 @@ function linksTo(html: string, name: string): boolean {
   return [name, encodeURI(name)].some((n) => html.includes(`styles/${n}.css`));
 }
 
-/** Whether any of the components has an html node, so needs the HTML engine. */
-export function hasHtml(components: readonly Component[]): boolean {
+/** Whether any of the templates has an html node, so needs the HTML engine. */
+export function hasHtml(templates: readonly Template[]): boolean {
   let found = false;
-  for (const component of components) {
-    for (const side of [component.face, component.back]) {
+  for (const template of templates) {
+    for (const side of [template.face, template.back]) {
       if (side) walk(side, (n) => !(found ||= n.type === "html"));
     }
   }
   return found;
 }
 
-/** Components with an html node that draws this markup. */
+/** Templates with an html node that draws this markup. */
 export function markupUsers(project: Project, markupId: string): ResourceRef[] {
-  return project.components
+  return project.templates
     .filter((c) => {
       let uses = false;
       for (const side of [c.face, c.back]) {
@@ -28,7 +28,7 @@ export function markupUsers(project: Project, markupId: string): ResourceRef[] {
       }
       return uses;
     })
-    .map((c) => ({ kind: "component", id: c.id }));
+    .map((c) => ({ kind: "template", id: c.id }));
 }
 
 /** Markups that link this stylesheet by its file name. */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createComponent, createGroup, createNode, createProject } from "../model/factory";
-import type { Component } from "../model/component";
+import { createTemplate, createGroup, createNode, createProject } from "../model/factory";
+import type { Template } from "../model/template";
 import type { Project } from "../model/project";
 import {
   backCandidates,
@@ -9,16 +9,16 @@ import {
   isFoldingLayout,
   sharedBackMismatch,
 } from "./backs";
-import { addVariant, resolveComponent } from "./variants";
+import { addVariant, resolveTemplate } from "./variants";
 import { addMatchingBack } from "./matchingBack";
 import { backDiagnostics } from "../locale/diagnostics";
 
 function setup() {
   const project = createProject("p");
-  const add = (c: Component) => (project.components.push(c), c);
-  const face = add(createComponent("card", { id: "face", name: "Face" }));
-  const back = add(createComponent("card", { id: "back", name: "Back" }));
-  const other = add(createComponent("card", { id: "other", name: "Other deck face" }));
+  const add = (c: Template) => (project.templates.push(c), c);
+  const face = add(createTemplate("card", { id: "face", name: "Face" }));
+  const back = add(createTemplate("card", { id: "back", name: "Back" }));
+  const other = add(createTemplate("card", { id: "other", name: "Other deck face" }));
   project.decks.push(
     { id: "d1", name: "D1", template: "face", table: "t", overrides: {} },
     { id: "d2", name: "D2", template: "other", table: "t", overrides: {} },
@@ -26,31 +26,31 @@ function setup() {
   return { project, add, face, back, other };
 }
 
-const ids = (project: Project, c: Component) =>
-  backCandidates(project, c).map((x) => [x.component.id, x.group, x.mismatch]);
+const ids = (project: Project, c: Template) =>
+  backCandidates(project, c).map((x) => [x.template.id, x.group, x.mismatch]);
 
 describe("cardBack", () => {
   it("draws the shared back's face", () => {
     const { project, face, back } = setup();
     face.sharedBack = "back";
-    expect(cardBack(project, face)).toEqual({ component: back, side: "face" });
+    expect(cardBack(project, face)).toEqual({ template: back, side: "face" });
   });
 
-  it("falls back to the component's own back side, then to none", () => {
+  it("falls back to the template's own back side, then to none", () => {
     const { project, face } = setup();
     face.sharedBack = "missing";
     expect(cardBack(project, face)).toBeUndefined();
     face.back = createGroup([], "Back");
-    expect(cardBack(project, face)).toEqual({ component: face, side: "back" });
+    expect(cardBack(project, face)).toEqual({ template: face, side: "back" });
   });
 
   it("lets a variant inherit its base's shared back or pick its own", () => {
     const { project, face, back, other } = setup();
     face.sharedBack = "back";
     const variant = addVariant(project, face.id, "Gold")!;
-    expect(cardBack(project, resolveComponent(project, variant))?.component.id).toBe(back.id);
+    expect(cardBack(project, resolveTemplate(project, variant))?.template.id).toBe(back.id);
     variant.sharedBack = other.id;
-    expect(cardBack(project, resolveComponent(project, variant))?.component.id).toBe(other.id);
+    expect(cardBack(project, resolveTemplate(project, variant))?.template.id).toBe(other.id);
   });
 });
 
@@ -66,32 +66,32 @@ describe("backMismatch", () => {
     expect(backMismatch(project, face, face)).toBe("self");
     expect(backMismatch(project, face, variant)).toBe("self");
     expect(backMismatch(project, variant, face)).toBe("self");
-    expect(backMismatch(project, face, add(createComponent("token")))).toBe("unrelated");
+    expect(backMismatch(project, face, add(createTemplate("token")))).toBe("unrelated");
     expect(
-      backMismatch(project, face, add(createComponent("character", { width: 63, height: 88 }))),
+      backMismatch(project, face, add(createTemplate("character", { width: 63, height: 88 }))),
     ).toBe(undefined);
-    expect(backMismatch(project, face, add(createComponent("card", { width: 70 })))).toBe("size");
-    expect(backMismatch(project, face, add(createComponent("card", { width: 63.04 })))).toBe(
+    expect(backMismatch(project, face, add(createTemplate("card", { width: 70 })))).toBe("size");
+    expect(backMismatch(project, face, add(createTemplate("card", { width: 63.04 })))).toBe(
       undefined,
     );
-    const round = add(createComponent("card", { shape: { kind: "ellipse" } }));
+    const round = add(createTemplate("card", { shape: { kind: "ellipse" } }));
     expect(backMismatch(project, face, round)).toBe("shape");
     const dial = add(
-      createComponent("card", {
+      createTemplate("card", {
         parts: [{ id: "p", name: "Dial", nodes: [], outline: "auto", separate: true }],
       }),
     );
     expect(backMismatch(project, face, dial)).toBe("parts");
-    const linked = add(createComponent("card", { sharedBack: "back" }));
+    const linked = add(createTemplate("card", { sharedBack: "back" }));
     expect(backMismatch(project, face, linked)).toBeUndefined();
   });
 
   it("compares hex orientation and custom outlines", () => {
     const { project, add } = setup();
     const hex = (orientation: "pointy" | "flat") =>
-      add(createComponent("token", { shape: { kind: "hex", orientation } }));
+      add(createTemplate("token", { shape: { kind: "hex", orientation } }));
     expect(backMismatch(project, hex("pointy"), hex("flat"))).toBe("shape");
-    const path = (d: string) => add(createComponent("token", { shape: { kind: "path", d } }));
+    const path = (d: string) => add(createTemplate("token", { shape: { kind: "path", d } }));
     expect(backMismatch(project, path("M0 0H1"), path("M0 0H1"))).toBeUndefined();
     expect(backMismatch(project, path("M0 0H1"), path("M0 0H2"))).toBe("shape");
   });
@@ -100,8 +100,8 @@ describe("backMismatch", () => {
 describe("backCandidates", () => {
   it("lists backs, then faces of other decks, then unfit ones; hides itself and unrelated pieces", () => {
     const { project, add, face } = setup();
-    add(createComponent("token", { id: "tok" }));
-    add(createComponent("card", { id: "big", width: 90 }));
+    add(createTemplate("token", { id: "tok" }));
+    add(createTemplate("card", { id: "big", width: 90 }));
     addVariant(project, face.id, "Gold");
     expect(ids(project, face)).toEqual([
       ["back", "backs", undefined],
@@ -112,13 +112,13 @@ describe("backCandidates", () => {
 });
 
 describe("shared back problems", () => {
-  it("reports a component whose shared back does not fit", () => {
+  it("reports a template whose shared back does not fit", () => {
     const { project, add, face } = setup();
-    add(createComponent("card", { id: "wide", width: 88, height: 63 }));
+    add(createTemplate("card", { id: "wide", width: 88, height: 63 }));
     face.sharedBack = "wide";
     expect(sharedBackMismatch(project, face)).toBe("size");
     expect(backDiagnostics(project)).toEqual([
-      { kind: "badBack", component: "face", back: "wide", reason: "size" },
+      { kind: "badBack", template: "face", back: "wide", reason: "size" },
     ]);
     face.sharedBack = "back";
     expect(backDiagnostics(project)).toEqual([]);
@@ -128,18 +128,18 @@ describe("shared back problems", () => {
 describe("isFoldingLayout", () => {
   it("is true for a face with a fold line", () => {
     const fold = createNode({ type: "dieline", name: "Fold", d: "M0 0H1", kind: "fold" });
-    expect(isFoldingLayout(createComponent("token", { face: createGroup([fold], "Face") }))).toBe(
+    expect(isFoldingLayout(createTemplate("token", { face: createGroup([fold], "Face") }))).toBe(
       true,
     );
-    expect(isFoldingLayout(createComponent("token"))).toBe(false);
+    expect(isFoldingLayout(createTemplate("token"))).toBe(false);
   });
 });
 
 describe("addMatchingBack", () => {
-  it("adds a fitting back right after the component and links it", () => {
+  it("adds a fitting back right after the template and links it", () => {
     const { project, add } = setup();
     const hex = add(
-      createComponent("token", {
+      createTemplate("token", {
         id: "hex",
         width: 26,
         height: 30,
@@ -149,7 +149,7 @@ describe("addMatchingBack", () => {
     );
     hex.back = createGroup([], "Back");
     const back = addMatchingBack(project, "hex", "Hex back")!;
-    expect(project.components.indexOf(back)).toBe(project.components.indexOf(hex) + 1);
+    expect(project.templates.indexOf(back)).toBe(project.templates.indexOf(hex) + 1);
     expect(back).toMatchObject({
       width: 26,
       height: 30,

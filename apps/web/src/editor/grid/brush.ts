@@ -5,7 +5,7 @@ import {
   cellNeighbours,
   walk,
   type Cell,
-  type Component,
+  type Template,
   type GridNode,
   type GroupNode,
 } from "@ttb/core";
@@ -18,8 +18,8 @@ export interface ActiveCell extends Cell {
   gridId: string;
 }
 
-/** True when either side of the component holds a grid. */
-export function hasGrid(c: Component): boolean {
+/** True when either side of the template holds a grid. */
+export function hasGrid(c: Template): boolean {
   let found = false;
   for (const root of [c.face, c.back]) {
     if (root) walk(root, (n) => void (found ||= n.type === "grid"));
@@ -42,7 +42,7 @@ function editableGrids(root: GroupNode): GridNode[] {
   return grids.reverse();
 }
 
-/** The topmost grid cell under a component point, leaving out the `skip` nodes. */
+/** The topmost grid cell under a template point, leaving out the `skip` nodes. */
 export function gridAt(root: GroupNode, p: Pt, skip: readonly string[] = []): GridHit | undefined {
   for (const grid of editableGrids(root)) {
     if (skip.includes(grid.id)) continue;
@@ -83,7 +83,7 @@ export function fillArea(grid: GridNode, start: Cell): Cell[] {
   return queue;
 }
 
-/** Centre of a grid cell in component coordinates. */
+/** Centre of a grid cell in template coordinates. */
 export function cellCentreIn(root: GroupNode, hit: GridHit): Pt {
   return fromNodeSpace(root, hit.grid, cellCenter(hit.grid, hit.cell));
 }

@@ -23,7 +23,21 @@ export const MIGRATIONS: Record<number, Migration> = {
   6: captionsToVariables,
   /** v8: components lose `kind`; shape, size and content say what they are. */
   7: dropComponentKind,
+  /** v9: components are called templates, in the document and in folder categories. */
+  8: componentsToTemplates,
 };
+
+function componentsToTemplates(doc: Record<string, unknown>): Record<string, unknown> {
+  const { components, ...rest } = doc;
+  const folders = Array.isArray(doc.folders) ? doc.folders : [];
+  return {
+    ...rest,
+    templates: [list(components), list(rest.templates)].flat(),
+    folders: folders.map((f: unknown) =>
+      isObject(f) && f.category === "components" ? { ...f, category: "templates" } : f,
+    ),
+  };
+}
 
 function dropComponentKind(doc: Record<string, unknown>): Record<string, unknown> {
   const components = Array.isArray(doc.components) ? doc.components : [];
@@ -40,6 +54,8 @@ function dropComponentKind(doc: Record<string, unknown>): Record<string, unknown
 type Json = Record<string, unknown>;
 
 const isObject = (v: unknown): v is Json => typeof v === "object" && v !== null;
+
+const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 
 /** Grid `numbering: boolean` (≤ v3) → `labels: "colrow" | "none"`, in a node or a node patch. */
 function numberingToLabels(props: Json): Json {

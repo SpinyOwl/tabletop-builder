@@ -18,7 +18,7 @@ export type DeckDiagnostic = Extract<
 export type Diagnostic =
   | { kind: "untranslated"; table: string; row: string; column: string; locale: string }
   | { kind: "nameClash"; name: string; table: string }
-  | { kind: "badBack"; component: string; back: string; reason: BackMismatch }
+  | { kind: "badBack"; template: string; back: string; reason: BackMismatch }
   | DeckDiagnostic
   | BrokenReference;
 
@@ -62,12 +62,12 @@ export function deckDiagnostics(project: Project): Diagnostic[] {
   );
 }
 
-/** Components whose shared back does not fit them (size, outline, kind…). */
+/** Templates whose shared back does not fit them (size, outline, kind…). */
 export function backDiagnostics(project: Project): Diagnostic[] {
-  return project.components.flatMap((c): Diagnostic[] => {
+  return project.templates.flatMap((c): Diagnostic[] => {
     const reason = sharedBackMismatch(project, c);
     return reason && c.sharedBack
-      ? [{ kind: "badBack", component: c.id, back: c.sharedBack, reason }]
+      ? [{ kind: "badBack", template: c.id, back: c.sharedBack, reason }]
       : [];
   });
 }

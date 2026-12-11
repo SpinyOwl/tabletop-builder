@@ -20,8 +20,8 @@ afterEach(() => {
 
 function renderCanvas(withBack = false) {
   const project = createProject("Spells", "deck");
-  const component = project.components[0]!;
-  if (withBack) ensureSide(component, "back");
+  const template = project.templates[0]!;
+  if (withBack) ensureSide(template, "back");
   const store = createProjectStore(createMemoryPlatform());
   store.getState().open(project);
   const onCursor = vi.fn();
@@ -29,7 +29,7 @@ function renderCanvas(withBack = false) {
     <I18nProvider>
       <ProjectStoreContext value={store}>
         <Canvas
-          componentId={component.id}
+          templateId={template.id}
           renderCtx={createContext()}
           onPlaceImage={vi.fn()}
           onCursor={onCursor}
@@ -39,8 +39,8 @@ function renderCanvas(withBack = false) {
   );
   useEditor.getState().setView(4, { x: 0, y: 0 });
   const root = (side: "face" | "back" = "face") =>
-    sideRoot(store.getState().project!.components[0]!, side)!;
-  return { root, onCursor, component };
+    sideRoot(store.getState().project!.templates[0]!, side)!;
+  return { root, onCursor, template };
 }
 
 describe("canvas", () => {
@@ -67,10 +67,10 @@ describe("canvas", () => {
   });
 
   it("shows the back right of the face and edits it after a click on it", async () => {
-    const { root, component } = renderCanvas(true);
+    const { root, template } = renderCanvas(true);
     const canvas = await screen.findByTestId("canvas");
     expect(canvas.querySelector('[data-side="back"]')).toBeTruthy();
-    const backX = (component.width + 2 * component.bleed + 12) * 4;
+    const backX = (template.width + 2 * template.bleed + 12) * 4;
     fireEvent.pointerDown(canvas, { clientX: backX + 40, clientY: 40, button: 0 });
     expect(useEditor.getState().side).toBe("back");
     expect(canvas.querySelector('[data-side="face"]')).toBeTruthy();

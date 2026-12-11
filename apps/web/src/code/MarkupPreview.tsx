@@ -1,14 +1,14 @@
 import { useEffect, useMemo, type MouseEvent } from "react";
 import {
   markupUsers,
-  resolveComponent,
+  resolveTemplate,
   walk,
-  type Component,
+  type Template,
   type Markup,
   type Project,
 } from "@ttb/core";
 import type { HtmlBlockIssue } from "@ttb/render-html";
-import { h, renderComponentSvg, type SvgEl } from "@ttb/render-svg";
+import { h, renderTemplateSvg, type SvgEl } from "@ttb/render-svg";
 import { PreviewRowChip } from "../editor/preview/PreviewRowChip";
 import { usePreviewCard } from "../editor/preview/usePreviewCard";
 import { toReact } from "../editor/toReact";
@@ -18,7 +18,7 @@ import { useHtmlBlocks } from "../html/useHtmlBlocks";
 import { useI18n } from "../i18n/useI18n";
 
 /** Trim and safe-area lines over a rendered side (viewBox in mm, origin at the trim). */
-function withGuides(svg: SvgEl, c: Component): SvgEl {
+function withGuides(svg: SvgEl, c: Template): SvgEl {
   const line = (cls: string, inset: number) =>
     h("rect", {
       class: cls,
@@ -38,9 +38,9 @@ function withGuides(svg: SvgEl, c: Component): SvgEl {
   return { ...svg, children: [...svg.children, guides] };
 }
 
-function htmlNodeIds(component: Component, markupId: string): string[] {
+function htmlNodeIds(template: Template, markupId: string): string[] {
   const ids: string[] = [];
-  walk(component.face, (n) => {
+  walk(template.face, (n) => {
     if (n.type === "html" && n.markup === markupId) ids.push(n.id);
   });
   return ids;
@@ -64,14 +64,14 @@ function useReportIssues(issues: HtmlBlockIssue[], onIssues: PreviewProps["onIss
   useEffect(() => () => onIssues([]), [onIssues]);
 }
 
-function CardPreview(props: PreviewProps & { component: Component }) {
-  const { project, component, markup, onLocate, onIssues } = props;
+function CardPreview(props: PreviewProps & { template: Template }) {
+  const { project, template, markup, onLocate, onIssues } = props;
   const { t } = useI18n();
-  const preview = usePreviewCard(project, component, useRenderContext(project, "mp"));
+  const preview = usePreviewCard(project, template, useRenderContext(project, "mp"));
   const { live } = useHtmlBlocks(project);
-  const resolved = useMemo(() => resolveComponent(project, component), [project, component]);
+  const resolved = useMemo(() => resolveTemplate(project, template), [project, template]);
   const svg = useMemo(
-    () => withGuides(renderComponentSvg(resolved, "face", preview.renderCtx), resolved),
+    () => withGuides(renderTemplateSvg(resolved, "face", preview.renderCtx), resolved),
     [resolved, preview.renderCtx],
   );
   const nodeIds = htmlNodeIds(resolved, markup.id);
@@ -86,7 +86,7 @@ function CardPreview(props: PreviewProps & { component: Component }) {
   return (
     <section className="markup-preview" aria-label={t("code.preview")}>
       <header className="markup-preview-bar">
-        <span className="muted">{component.name}</span>
+        <span className="muted">{template.name}</span>
         <PreviewRowChip project={project} preview={preview} />
       </header>
       <div className="markup-preview-card" title={t("code.previewJump")} onClick={locate}>
@@ -114,13 +114,13 @@ export function MarkupPreview(props: PreviewProps) {
   const { project, markup } = props;
   const { t } = useI18n();
   const user = markupUsers(project, markup.id)[0];
-  const component = project.components.find((c) => c.id === user?.id);
-  if (!component) {
+  const template = project.templates.find((c) => c.id === user?.id);
+  if (!template) {
     return (
       <section className="markup-preview" aria-label={t("code.preview")}>
         <p className="muted">{t("code.unused")}</p>
       </section>
     );
   }
-  return <CardPreview {...props} component={component} />;
+  return <CardPreview {...props} template={template} />;
 }

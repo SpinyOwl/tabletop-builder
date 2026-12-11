@@ -1,4 +1,4 @@
-import type { Shape } from "./model/component";
+import type { Shape } from "./model/template";
 
 /** What an outline needs: the trim size, corner radius and shape (rectangle if absent). */
 export interface OutlineSpec {

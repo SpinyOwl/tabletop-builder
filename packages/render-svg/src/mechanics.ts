@@ -3,7 +3,7 @@ import {
   fastenerHole,
   jointPose,
   snapValue,
-  type Component,
+  type Template,
   type GroupNode,
   type Node,
   type Pose,
@@ -26,7 +26,7 @@ export type MechanicsMode =
   | { kind: "base" }
   | { kind: "part"; part: string };
 
-/** Per-node instructions for one render, built once from the component. */
+/** Per-node instructions for one render, built once from the template. */
 export interface MechanicsView {
   /** Nodes not drawn in this mode. */
   hidden: ReadonlySet<string>;
@@ -88,11 +88,11 @@ function poseIn(pose: Pose, offset: { x: number; y: number }): string {
 const isRest = (pose: Pose) =>
   pose.type === "rotate" ? pose.angle % 360 === 0 : pose.dx === 0 && pose.dy === 0;
 
-function assembledPoses(component: Component, values: Readonly<Record<string, number>>) {
-  const offsets = parentOffsets(component.face);
+function assembledPoses(template: Template, values: Readonly<Record<string, number>>) {
+  const offsets = parentOffsets(template.face);
   const poses = new Map<string, string>();
-  for (const joint of component.joints) {
-    const part = component.parts.find((p) => p.id === joint.part);
+  for (const joint of template.joints) {
+    const part = template.parts.find((p) => p.id === joint.part);
     const pose = jointPose(joint, values[joint.id] ?? 0);
     if (isRest(pose)) continue;
     for (const id of part?.nodes ?? [])
@@ -102,8 +102,8 @@ function assembledPoses(component: Component, values: Readonly<Record<string, nu
 }
 
 /** Hole (or a cross for "none") at the pivot of every rotate joint of the given parts. */
-function pivotMarks(component: Component, parts: ReadonlySet<string>): SvgEl | null {
-  const marks = component.joints.flatMap((joint) => {
+function pivotMarks(template: Template, parts: ReadonlySet<string>): SvgEl | null {
+  const marks = template.joints.flatMap((joint) => {
     if (joint.type !== "rotate" || !parts.has(joint.part)) return [];
     const { x, y } = joint.pivot;
     const d = fastenerHole(joint.fastener);
@@ -131,7 +131,7 @@ function pivotMarks(component: Component, parts: ReadonlySet<string>): SvgEl | n
   return marks.length ? h("g", { "data-pivot-marks": "true" }, ...marks) : null;
 }
 
-const separateParts = (component: Component) => component.parts.filter((p) => p.separate);
+const separateParts = (template: Template) => template.parts.filter((p) => p.separate);
 
 /** Nodes of the given parts and everything inside them (not the groups around them). */
 function partSubtrees(face: GroupNode, parts: readonly { nodes: string[] }[]): Set<string> {
@@ -146,38 +146,35 @@ function partSubtrees(face: GroupNode, parts: readonly { nodes: string[] }[]): S
 }
 
 /** Top-level face layers that are no part and hold none. */
-function baseLayers(component: Component): Set<string> {
-  const inParts = keptIds(component.face, new Set(component.parts.flatMap((p) => p.nodes)));
-  return new Set(component.face.children.map((c) => c.id).filter((id) => !inParts.has(id)));
+function baseLayers(template: Template): Set<string> {
+  const inParts = keptIds(template.face, new Set(template.parts.flatMap((p) => p.nodes)));
+  return new Set(template.face.children.map((c) => c.id).filter((id) => !inParts.has(id)));
 }
 
 /** Builds the per-node instructions of a mode; undefined when the card has no parts. */
-export function mechanicsView(
-  component: Component,
-  mode: MechanicsMode,
-): MechanicsView | undefined {
-  if (!component.parts.length) return undefined;
+export function mechanicsView(template: Template, mode: MechanicsMode): MechanicsView | undefined {
+  if (!template.parts.length) return undefined;
   if (mode.kind === "assembled") {
-    const poses = assembledPoses(component, mode.values);
+    const poses = assembledPoses(template, mode.values);
     const faded =
       mode.fadeBase === undefined
         ? undefined
-        : { ids: baseLayers(component), opacity: mode.fadeBase };
+        : { ids: baseLayers(template), opacity: mode.fadeBase };
     return { hidden: new Set(), poses, marks: null, faded };
   }
   if (mode.kind === "base") {
-    const parts = separateParts(component);
-    const marks = pivotMarks(component, new Set(parts.map((p) => p.id)));
-    return { hidden: partSubtrees(component.face, parts), poses: new Map(), marks };
+    const parts = separateParts(template);
+    const marks = pivotMarks(template, new Set(parts.map((p) => p.id)));
+    return { hidden: partSubtrees(template.face, parts), poses: new Map(), marks };
   }
-  const part = component.parts.find((p) => p.id === mode.part);
-  const kept = keptIds(component.face, new Set(part?.nodes ?? []));
-  const hidden = new Set([...allIds(component.face)].filter((id) => !kept.has(id)));
-  return { hidden, poses: new Map(), marks: pivotMarks(component, new Set(part ? [part.id] : [])) };
+  const part = template.parts.find((p) => p.id === mode.part);
+  const kept = keptIds(template.face, new Set(part?.nodes ?? []));
+  const hidden = new Set([...allIds(template.face)].filter((id) => !kept.has(id)));
+  return { hidden, poses: new Map(), marks: pivotMarks(template, new Set(part ? [part.id] : [])) };
 }
 
 /** A joint's start step on this card: its number, or its template filled from the card's fields. */
-function startOnCard(joint: Component["joints"][number], ctx: RenderContext): number {
+function startOnCard(joint: Template["joints"][number], ctx: RenderContext): number {
   const { start } = joint;
   if (start === undefined) return 0;
   const value = typeof start === "number" ? start : Number(resolveTemplate(start, ctx).trim());
@@ -188,8 +185,8 @@ function startOnCard(joint: Component["joints"][number], ctx: RenderContext): nu
  * The mode a card is drawn in when the caller names none: assembled with
  * each joint at its start value, e.g. a dial showing the hero's {{Health}}.
  */
-export function cardMechanics(component: Component, ctx: RenderContext): MechanicsMode | undefined {
-  if (!component.joints.length) return undefined;
-  const values = Object.fromEntries(component.joints.map((j) => [j.id, startOnCard(j, ctx)]));
+export function cardMechanics(template: Template, ctx: RenderContext): MechanicsMode | undefined {
+  if (!template.joints.length) return undefined;
+  const values = Object.fromEntries(template.joints.map((j) => [j.id, startOnCard(j, ctx)]));
   return { kind: "assembled", values };
 }

@@ -1,4 +1,4 @@
-import type { Component } from "./component";
+import type { Template } from "./template";
 import type { Node } from "./node";
 import { walk } from "./tree";
 
@@ -24,7 +24,7 @@ export interface TemplateTraits {
   features: TemplateFeature[];
 }
 
-function templateShape(template: Component): TemplateShape {
+function templateShape(template: Template): TemplateShape {
   switch (template.shape.kind) {
     case "ellipse":
       return "round";
@@ -38,7 +38,7 @@ function templateShape(template: Component): TemplateShape {
 }
 
 /** Every node on both sides of the template. */
-function nodesOf(template: Component): Node[] {
+function nodesOf(template: Template): Node[] {
   const nodes: Node[] = [];
   walk(template.face, (n) => void nodes.push(n));
   if (template.back) walk(template.back, (n) => void nodes.push(n));
@@ -52,14 +52,14 @@ const NODE_FEATURES: Record<Exclude<TemplateFeature, "dial" | "slider">, (n: Nod
   fold: (n) => n.type === "dieline" && n.kind === "fold",
 };
 
-function hasFeature(template: Component, nodes: readonly Node[], feature: TemplateFeature) {
+function hasFeature(template: Template, nodes: readonly Node[], feature: TemplateFeature) {
   if (feature === "dial") return template.joints.some((j) => j.type === "rotate");
   if (feature === "slider") return template.joints.some((j) => j.type === "slide");
   return nodes.some(NODE_FEATURES[feature]);
 }
 
 /** A template's outline and features, read from its shape, size and content. */
-export function templateTraits(template: Component): TemplateTraits {
+export function templateTraits(template: Template): TemplateTraits {
   const nodes = nodesOf(template);
   return {
     shape: templateShape(template),

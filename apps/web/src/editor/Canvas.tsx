@@ -1,10 +1,10 @@
 import { useMemo, useRef, useState, type PointerEvent as RPointerEvent } from "react";
-import { findNode, withGridTables, type Component, type GroupNode, type Project } from "@ttb/core";
+import { findNode, withGridTables, type Template, type GroupNode, type Project } from "@ttb/core";
 import { renderSide, type RenderContext } from "@ttb/render-svg";
 import { useStore } from "zustand";
 import { useI18n } from "../i18n/useI18n";
 import { useProjectStore } from "../state/context";
-import { getComponent, globalBounds, sideRoot } from "./commands";
+import { getTemplate, globalBounds, sideRoot } from "./commands";
 import { useMechanicsContext } from "./parts/useMechanicsContext";
 import { useEditor, type Side } from "./editorStore";
 import { toReact } from "./toReact";
@@ -36,10 +36,10 @@ import {
 } from "./canvas/pointer";
 
 interface Props {
-  componentId: string;
+  templateId: string;
   renderCtx: RenderContext;
-  /** What to draw and edit instead of the stored component (one card's own copy). */
-  shown?: Component | undefined;
+  /** What to draw and edit instead of the stored template (one card's own copy). */
+  shown?: Template | undefined;
   /** Where edits go; the project store by default. */
   update?: ((recipe: (draft: Project) => void) => void) | undefined;
   onPlaceImage(at: Pt): void;
@@ -57,16 +57,16 @@ function selectionBoxes(root: GroupNode, selection: string[]) {
 }
 
 /** The edited side with map cells as drawn (linked tables included), for hit tests and the brush. */
-function shownRoot(component: Component, side: Side, project: Project): GroupNode | undefined {
-  const root = sideRoot(component, side);
+function shownRoot(template: Template, side: Side, project: Project): GroupNode | undefined {
+  const root = sideRoot(template, side);
   return root && withGridTables(root, project);
 }
 
 export function Canvas(props: Props) {
-  const { componentId, renderCtx, onPlaceImage, onCursor, shown } = props;
+  const { templateId, renderCtx, onPlaceImage, onCursor, shown } = props;
   const store = useProjectStore();
   const project = useStore(store, (s) => s.project)!;
-  const component = shown ?? getComponent(project, componentId)!;
+  const template = shown ?? getTemplate(project, templateId)!;
   const editor = useEditor();
   const { locale } = useI18n();
   const { side, zoom, pan, selection, showGuides, setSide } = editor;
@@ -79,20 +79,20 @@ export function Canvas(props: Props) {
   const [labelled, setLabelled] = useState<LabelTarget | null>(null);
   useWheelNavigation(svg, zoom > 0);
 
-  const { frames, active, others } = useSideLayout(component, size);
+  const { frames, active, others } = useSideLayout(template, size);
 
-  const faceCtx = useMechanicsContext(component, renderCtx);
+  const faceCtx = useMechanicsContext(template, renderCtx);
   const rendered = useMemo(
-    () => renderSide(component, side, side === "face" ? faceCtx : renderCtx),
-    [component, side, renderCtx, faceCtx],
+    () => renderSide(template, side, side === "face" ? faceCtx : renderCtx),
+    [template, side, renderCtx, faceCtx],
   );
-  const root = shownRoot(component, side, project);
+  const root = shownRoot(template, side, project);
   if (!root) return <div ref={wrap} className="canvas-wrap" />;
 
   const { begin, commit } = store.getState();
   const update = props.update ?? store.getState().update;
   const ctx: PointerContext = {
-    ...{ root, component, componentId, editor, spaceHeld, drag, setDrag, onPlaceImage },
+    ...{ root, template, templateId, editor, spaceHeld, drag, setDrag, onPlaceImage },
     ...{ begin, commit, update, lang: locale },
   };
   /** Pointer in canvas mm, before moving into the edited side's coordinates. */
@@ -107,7 +107,7 @@ export function Canvas(props: Props) {
   /** A click on a side that is shown but not edited switches editing to it. */
   const switchedSide = (e: RPointerEvent<SVGSVGElement>) => {
     const hit = e.button === 0 && editor.tool === "select" && !spaceHeld;
-    const other = hit ? frameAt(component, others, canvasPoint(e)) : undefined;
+    const other = hit ? frameAt(template, others, canvasPoint(e)) : undefined;
     if (other) setSide(other.side);
     return !!other;
   };
@@ -157,31 +157,31 @@ export function Canvas(props: Props) {
             {rendered.defs.map((d, i) => toReact(d, i))}
           </defs>
           {others.map((f) => (
-            <OtherSide key={f.side} component={component} frame={f} renderCtx={renderCtx} />
+            <OtherSide key={f.side} template={template} frame={f} renderCtx={renderCtx} />
           ))}
           <AtFrame frame={active}>
-            <Paper component={component} />
+            <Paper template={template} />
             {toReact(rendered.content)}
           </AtFrame>
-          <Pasteboard component={component} view={view} frames={frames} />
-          <OtherSidesOverlay {...{ component, frames, active, px, showGuides }} />
+          <Pasteboard template={template} view={view} frames={frames} />
+          <OtherSidesOverlay {...{ template, frames, active, px, showGuides }} />
           <AtFrame frame={active}>
-            <ExplodedParts component={component} renderCtx={renderCtx} px={px} />
-            {showGuides && <Guides component={component} px={px} />}
+            <ExplodedParts template={template} renderCtx={renderCtx} px={px} />
+            {showGuides && <Guides template={template} px={px} />}
             <SelectionLayer boxes={boxes} handles={handles} marquee={marquee} px={px} />
             <BrushPreview root={root} at={hover} terrains={project.terrains} px={px} />
             <CellTip root={root} at={hover} px={px} />
             <TrackHandles root={root} selection={selection} px={px} />
-            <SelectedJointHandles {...{ component, side, selection, px }} hidden={!!drag} />
-            <MotionBadge component={component} px={px} />
+            <SelectedJointHandles {...{ template, side, selection, px }} hidden={!!drag} />
+            <MotionBadge template={template} px={px} />
             {(drag?.kind === "move" || drag?.kind === "resize") && (
-              <SnapLines guides={drag.guides} component={component} px={px} />
+              <SnapLines guides={drag.guides} template={template} px={px} />
             )}
           </AtFrame>
         </svg>
       )}
       <LabelEdit
-        {...{ root, componentId, update }}
+        {...{ root, templateId, update }}
         target={labelled}
         frameX={active.x}
         onClose={() => setLabelled(null)}

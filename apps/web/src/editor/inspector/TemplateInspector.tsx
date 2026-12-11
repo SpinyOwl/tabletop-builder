@@ -1,27 +1,27 @@
-import { CARD_SIZES, type Component } from "@ttb/core";
+import { CARD_SIZES, type Template } from "@ttb/core";
 import { useI18n } from "../../i18n/useI18n";
 import { useProjectStore } from "../../state/context";
-import { getComponent } from "../commands";
+import { getTemplate } from "../commands";
 import { NumberField, Section, SelectField, TextField } from "../fields";
 import { BackSection } from "./BackSection";
 import { ShapeField } from "./ShapeField";
 import { Hint } from "../../ui/Hint";
 
-export function ComponentInspector({ component }: { component: Component }) {
+export function TemplateInspector({ template }: { template: Template }) {
   const store = useProjectStore();
   const { t } = useI18n();
-  const set = (fn: (c: Component) => void) =>
-    store.getState().update((d) => fn(getComponent(d, component.id)!));
+  const set = (fn: (c: Template) => void) =>
+    store.getState().update((d) => fn(getTemplate(d, template.id)!));
   const preset =
-    CARD_SIZES.find((p) => p.width === component.width && p.height === component.height)?.id ??
+    CARD_SIZES.find((p) => p.width === template.width && p.height === template.height)?.id ??
     "custom";
 
   return (
     <div className="inspector">
-      <Section title={t("editor.component")}>
+      <Section title={t("editor.template")}>
         <TextField
           label={t("common.name")}
-          value={component.name}
+          value={template.name}
           onChange={(v) => set((c) => void (c.name = v))}
         />
         <SelectField
@@ -40,27 +40,27 @@ export function ComponentInspector({ component }: { component: Component }) {
           <NumberField
             label={t("size.width")}
             unit="mm"
-            value={component.width}
+            value={template.width}
             min={1}
             onChange={(v) => v > 0 && set((c) => void (c.width = v))}
           />
           <NumberField
             label={t("size.height")}
             unit="mm"
-            value={component.height}
+            value={template.height}
             min={1}
             onChange={(v) => v > 0 && set((c) => void (c.height = v))}
           />
         </div>
         <ShapeField
-          shape={component.shape}
+          shape={template.shape}
           onChange={(shape) => set((c) => void (c.shape = shape))}
         />
-        {component.shape.kind === "rect" && (
+        {template.shape.kind === "rect" && (
           <NumberField
             label={t("editor.radius")}
             unit="mm"
-            value={component.radius}
+            value={template.radius}
             min={0}
             onChange={(v) => set((c) => void (c.radius = Math.max(0, v)))}
           />
@@ -69,20 +69,20 @@ export function ComponentInspector({ component }: { component: Component }) {
           <NumberField
             label={t("editor.bleed")}
             unit="mm"
-            value={component.bleed}
+            value={template.bleed}
             min={0}
             onChange={(v) => set((c) => void (c.bleed = Math.max(0, v)))}
           />
           <NumberField
             label={t("editor.safe")}
             unit="mm"
-            value={component.safe}
+            value={template.safe}
             min={0}
             onChange={(v) => set((c) => void (c.safe = Math.max(0, v)))}
           />
         </div>
       </Section>
-      <BackSection component={component} />
+      <BackSection template={template} />
       <Hint className="pad" text={t("editor.hintSelect")} />
     </div>
   );
