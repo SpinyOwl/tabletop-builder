@@ -132,7 +132,7 @@ function Editor({ componentId }: { componentId: string }) {
         />
       </Slot>
       <Slot name="status">
-        <StatusBar component={component} cursor={cursor} terrains={project.terrains} />
+        <StatusBar component={component} cursor={cursor} maps={project} />
       </Slot>
     </div>
   );
