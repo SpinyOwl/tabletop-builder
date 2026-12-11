@@ -88,4 +88,15 @@ describe("hotkeys page", () => {
       "Экспорт",
     ]);
   });
+
+  it("opens from anywhere with Ctrl+/ and from the Help menu", async () => {
+    const { router } = renderApp("/");
+    await screen.findByRole("heading", { name: /Проекты|Projects/ });
+    press({ key: "/", code: "Slash", ctrlKey: true });
+    expect(router.state.location.pathname).toBe("/keys");
+    await router.navigate("/");
+    fireEvent.click(screen.getByRole("button", { name: "Меню" }));
+    const item = screen.getByRole("menuitem", { name: /Горячие клавиши/ });
+    expect(item.textContent).toContain("Ctrl+/");
+  });
 });

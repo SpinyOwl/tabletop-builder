@@ -1,6 +1,9 @@
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { create } from "zustand";
 import type { LucideIcon } from "lucide-react";
+import type { HotkeyId } from "../keymap/catalog";
+import { chordLabel, isMacPlatform } from "../keymap/chord";
+import { keysOf, useKeymap, type KeymapOverrides } from "../keymap/keymapStore";
 
 /** The app menus, in menu bar order. */
 export const MENUS = ["file", "edit", "view", "help"] as const;
@@ -21,6 +24,8 @@ export interface AppCommand {
    * every platform.
    */
   shortcut?: string;
+  /** The keymap action whose current key is shown as `shortcut`. */
+  hotkey?: HotkeyId;
   /** Accelerator only the native menu has: a browser keeps such keys for itself. */
   nativeShortcut?: string;
   /** Items with the same submenu label sit together in a submenu (e.g. recent folders). */
@@ -50,11 +55,24 @@ export const useCommands = create<CommandsState>()((set) => ({
     }),
 }));
 
+/** A command tied to a keymap action shows that action's current first key. */
+function withCurrentKey(c: AppCommand, overrides: KeymapOverrides): AppCommand {
+  if (!c.hotkey) return c;
+  const { shortcut: _default, ...rest } = c;
+  const key = keysOf(overrides, c.hotkey)[0];
+  return key ? { ...rest, shortcut: key } : rest;
+}
+
 /** Adds `commands` to the menu while the calling component is mounted. */
 export function useRegisterCommands(source: string, commands: readonly AppCommand[]) {
+  const overrides = useKeymap((s) => s.overrides);
+  const withKeys = useMemo(
+    () => commands.map((c) => withCurrentKey(c, overrides)),
+    [commands, overrides],
+  );
   useEffect(() => {
-    useCommands.getState().set(source, commands);
-  }, [source, commands]);
+    useCommands.getState().set(source, withKeys);
+  }, [source, withKeys]);
   useEffect(() => () => useCommands.getState().remove(source), [source]);
 }
 
@@ -64,9 +82,7 @@ export function menuCommands(sources: CommandsState["sources"]): AppCommand[] {
   return MENUS.flatMap((menu) => all.filter((c) => c.menu === menu));
 }
 
-const isMac = () => typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
-
 /** An accelerator as people read it: "Ctrl+Shift+Z", or "⌘+Shift+Z" on a Mac. */
 export function shortcutLabel(accelerator: string): string {
-  return accelerator.replace("CmdOrCtrl", isMac() ? "⌘" : "Ctrl");
+  return chordLabel(accelerator, isMacPlatform());
 }
