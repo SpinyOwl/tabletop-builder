@@ -5,7 +5,7 @@ import type { RenderContext } from "@ttb/render-svg";
 import { useI18n } from "../i18n/useI18n";
 import { Icon } from "../ui/Icon";
 import type { MenuEntry } from "../ui/MenuButton";
-import { useWindowKeys } from "../ui/useWindowKeys";
+import { useHotkeys } from "../keymap/useHotkeys";
 import { CardFace, type DeckScope, type DrawnSide } from "./CardFace";
 import { CardViewer } from "./CardViewer";
 import { useDealtHand, type DealtHand } from "./useDealtHand";
@@ -95,8 +95,7 @@ export function HandViewer({ cards, drawing, actionsOf, onClose }: Props) {
     () => ({ ...drawing.base, idPrefix: `${drawing.base.idPrefix}h` }),
     [drawing.base],
   );
-  const keys = useMemo(() => (at === undefined ? { Escape: onClose } : {}), [at, onClose]);
-  useWindowKeys(keys);
+  useHotkeys({ "viewer.close": onClose }, { enabled: at === undefined });
 
   return (
     <div className="viewer hand-viewer" role="dialog" aria-modal="true" aria-label={t("deck.hand")}>

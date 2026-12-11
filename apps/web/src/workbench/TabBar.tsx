@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router";
 import type { Project } from "@ttb/core";
 import { Languages, LayoutDashboard, Play, X, type LucideIcon } from "lucide-react";
 import { useI18n } from "../i18n/useI18n";
+import { useHotkeys } from "../keymap/useHotkeys";
 import { resourceTabAt } from "../resources/resourceTabs";
 import { Icon } from "../ui/Icon";
 import { activePath, cycleTab, isPlayTab, resourceAt, tabTitle, TRANSLATIONS_TAB } from "./tabs";
@@ -37,20 +38,14 @@ export function TabBar({ project }: { project: Project }) {
     if (next !== undefined) go(next);
   };
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (!(e.ctrlKey || e.metaKey || e.altKey)) return;
-      if (e.key.toLowerCase() === "w") {
-        e.preventDefault();
-        closeAndFollow(active);
-      } else if (e.key === "Tab" && e.ctrlKey) {
-        e.preventDefault();
-        const next = cycleTab(tabs, active, e.shiftKey ? -1 : 1);
-        if (next !== undefined) go(next);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+  const cycle = (step: 1 | -1) => {
+    const next = cycleTab(tabs, active, step);
+    if (next !== undefined) go(next);
+  };
+  useHotkeys({
+    "tabs.close": () => closeAndFollow(active),
+    "tabs.next": () => cycle(1),
+    "tabs.previous": () => cycle(-1),
   });
 
   const onAuxClick = (e: MouseEvent, path: string) => {

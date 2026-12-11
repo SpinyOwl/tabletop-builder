@@ -3,6 +3,8 @@ import { addRow, type Deck, type DeckCard, type Project, type Table } from "@ttb
 import { usePreviewRows } from "../editor/preview/previewRowStore";
 import { playPath } from "../play/playState";
 import { useI18n } from "../i18n/useI18n";
+import type { HotkeyId } from "../keymap/catalog";
+import { useHotkeyLabels } from "../keymap/useHotkeyLabel";
 import { usePlatform } from "../platform/context";
 import { useTableUpdate } from "../table/useTableUpdate";
 import type { MenuEntry } from "../ui/MenuButton";
@@ -69,6 +71,11 @@ export function useDeckCardActions(context: CardContext): (card: DeckCard) => Ca
   const navigate = useNavigate();
   const platform = usePlatform();
   const pick = usePreviewRows((s) => s.pick);
+  const keyOf = useHotkeyLabels();
+  const hint = (id: HotkeyId) => {
+    const key = keyOf(id);
+    return key ? { hint: key } : {};
+  };
   const setCardOnly = usePreviewRows((s) => s.setCardOnly);
   const { project, deck, cards, table } = context;
   const updateTable = useTableUpdate(table?.id ?? "");
@@ -83,11 +90,27 @@ export function useDeckCardActions(context: CardContext): (card: DeckCard) => Ca
     const n = context.copies.of(card.row);
     const set = (to: number) => () => context.copies.set(card.row, to);
     return [
-      { id: "copyMore", label: t("deck.copyMore"), hint: "+", separated: true, run: set(n + 1) },
+      {
+        id: "copyMore",
+        label: t("deck.copyMore"),
+        ...hint("deck.copyMore"),
+        separated: true,
+        run: set(n + 1),
+      },
       ...(n > 0
         ? [
-            { id: "copyLess" as const, label: t("deck.copyLess"), hint: "−", run: set(n - 1) },
-            { id: "remove" as const, label: t("deck.removeFromDeck"), hint: "Del", run: set(0) },
+            {
+              id: "copyLess" as const,
+              label: t("deck.copyLess"),
+              ...hint("deck.copyLess"),
+              run: set(n - 1),
+            },
+            {
+              id: "remove" as const,
+              label: t("deck.removeFromDeck"),
+              ...hint("deck.remove"),
+              run: set(0),
+            },
           ]
         : []),
     ];
@@ -97,7 +120,7 @@ export function useDeckCardActions(context: CardContext): (card: DeckCard) => Ca
     {
       id: "open",
       label: t("deck.openLarge"),
-      hint: "Enter",
+      ...hint("deck.open"),
       run: () => context.openLarge(card.index),
     },
     ...(card.component.joints.length
@@ -109,7 +132,12 @@ export function useDeckCardActions(context: CardContext): (card: DeckCard) => Ca
           },
         ]
       : []),
-    { id: "edit", label: t("deck.editTemplate"), hint: "F2", run: () => edit(card, false) },
+    {
+      id: "edit",
+      label: t("deck.editTemplate"),
+      ...hint("deck.edit"),
+      run: () => edit(card, false),
+    },
     { id: "editCard", label: t("deck.editCardOnly"), run: () => edit(card, true) },
     ...(table
       ? [

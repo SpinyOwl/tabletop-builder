@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { buildResourceTree, type Project } from "@ttb/core";
 import { ChevronRight, Languages, LayoutDashboard, type LucideIcon } from "lucide-react";
 import { menuCommands, shortcutLabel, useCommands, type AppCommand } from "../app/commands";
 import { useI18n } from "../i18n/useI18n";
+import { useHotkeys } from "../keymap/useHotkeys";
 import { RESOURCE_TABS } from "../resources/resourceTabs";
 import { resourceRows, type PaletteItem } from "./paletteItems";
 import { editorPath, TRANSLATIONS_TAB } from "./tabs";
@@ -28,7 +29,7 @@ function paletteCommand(c: AppCommand): PaletteItem {
 }
 
 /**
- * Ctrl+K (Cmd+K) opens the palette; its items are the project's resources,
+ * Ctrl+K (Cmd+K, or the key the user chose) opens the palette; its items are the project's resources,
  * places to go and the app's menu commands.
  */
 export function usePalette(project: Project) {
@@ -37,15 +38,7 @@ export function usePalette(project: Project) {
   const sources = useCommands((s) => s.sources);
   const [open, setOpen] = useState(false);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "k") return;
-      e.preventDefault();
-      setOpen((was) => !was);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  useHotkeys({ "app.palette": () => setOpen((was) => !was) });
 
   const items = useMemo((): PaletteItem[] => {
     const go = (path: string) => () => {

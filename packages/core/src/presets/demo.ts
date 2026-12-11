@@ -13,6 +13,7 @@ import { addVariant } from "../data/variants";
 import { findComponentPreset } from "./components";
 import { addDemoBoards } from "./demoBoards";
 import { addDemoTokens } from "./demoTokens";
+import { addDemoTranslations, phrase } from "./demoTranslations";
 import { DEMO_TEXT, type DemoText } from "./demoText";
 import { addHeroDial } from "./heroDial";
 import { addHtmlCard } from "./htmlCard";
@@ -21,6 +22,7 @@ import { sliderPreset } from "./mechanics";
 import { ACCENT, T, background, text as textNode } from "./presetNodes";
 import {
   type ContentLang,
+  HERO_TEXT,
   localizeComponent,
   localizeProject,
   localName,
@@ -46,7 +48,7 @@ function addCardBack(project: Project, text: DemoText): Component {
           h: 80,
           style: { stroke: GOLD, strokeWidth: 0.8, radius: 2 },
         }),
-        textNode("Name", text.back.title, [6, 36, 51, 16], {
+        textNode("Name", phrase("title"), [6, 36, 51, 16], {
           font: "Noto Serif",
           size: 6,
           weight: 700,
@@ -64,7 +66,7 @@ function addCardBack(project: Project, text: DemoText): Component {
 
 /** Spells: the starter deck with a back, plus a gold "legendary" variant picked per row. */
 function addSpells(project: Project, text: DemoText, lang: ContentLang, back: Component): void {
-  const deck = addStarterDeck(project, localName("Spells", lang), lang);
+  const deck = addStarterDeck(project, text.spells, lang);
   const template = project.components.find((c) => c.id === deck.template)!;
   template.sharedBack = back.id;
   const variant = addVariant(project, template.id, text.legendary.name)!;
@@ -109,11 +111,11 @@ function questMarkup({ quests }: DemoText): string {
   .coin { width: 3.2mm; height: 3.2mm; border-radius: 50%; background: ${GOLD}; }
 </style>
 <div class="card">
-  <span class="kind">${quests.kind}</span>
+  <span class="kind">{{t:quest}}</span>
   <h1 class="title">{{${name}}}</h1>
   <div class="art"></div>
   <p class="text">{{${text}}}</p>
-  <div class="reward">${quests.reward} <span class="coin" data-repeat="'${reward}'"></span></div>
+  <div class="reward">{{t:reward}} <span class="coin" data-repeat="'${reward}'"></span></div>
 </div>
 `;
 }
@@ -145,7 +147,7 @@ function addXpSlider(sheet: Component, caption: string): void {
   }
   const slider = sliderPreset({ x: 40, y: 182 });
   sheet.face.children.push(
-    textNode("XP", caption, [10, 185, 28, 10], {
+    textNode("XP", phrase("xp"), [10, 185, 28, 10], {
       size: 4,
       weight: 700,
       fill: ACCENT,
@@ -163,9 +165,16 @@ function addCharacterSheets(project: Project, text: DemoText, lang: ContentLang)
   addXpSlider(sheet, sheets.xp);
   localizeComponent(sheet, lang);
   rewriteTexts(sheet, renameFields(sheets.fields));
+  // Stat captions read from the {{t:key}} table, so they follow the shown language.
+  const f = sheets.fields;
+  const captions = {
+    [f.Health]: phrase("health"),
+    [f.Mana]: phrase("mana"),
+    [f.Speed]: phrase("speed"),
+  };
+  rewriteTexts(sheet, (markup) => captions[markup] ?? markup);
   sheet.name = sheets.template;
   project.components.push(sheet);
-  const f = sheets.fields;
   const table = localTable(
     sheets.name,
     [
@@ -185,6 +194,8 @@ function addCharacterSheets(project: Project, text: DemoText, lang: ContentLang)
 function addHeroes(project: Project, text: DemoText, lang: ContentLang): void {
   addHeroDial(project, lang);
   const heroes = project.decks.at(-1)!;
+  const hero = project.components.find((c) => c.id === heroes.template)!;
+  rewriteTexts(hero, (markup) => (markup === HERO_TEXT[lang].hint ? phrase("hint") : markup));
   const table = project.tables.find((t) => t.id === heroes.table)!;
   const standee = findComponentPreset("standee")!.build();
   localizeComponent(standee, lang);
@@ -211,6 +222,7 @@ export function addDemo(project: Project, lang: ContentLang = "en"): void {
   addCharacterSheets(project, text, lang);
   addDemoTokens(project, text, lang);
   addDemoBoards(project, text);
+  addDemoTranslations(project, lang);
   localizeProject(project, lang);
 }
 
