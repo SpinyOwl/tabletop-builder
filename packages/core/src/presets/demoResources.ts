@@ -1,0 +1,152 @@
+import type { Component } from "../model/component";
+import type { Keyword, Variable } from "../model/data";
+import { createNode, newId } from "../model/factory";
+import { TextStyleSchema } from "../model/node";
+import { parseRichText } from "../model/richtext";
+import type { Asset, Project } from "../model/project";
+import { DEMO_FILES } from "./demoArt";
+import { DEMO_TEXT, type DemoText } from "./demoText";
+import { T } from "./presetNodes";
+import { type ContentLang, localName } from "./presetText";
+
+/** The uploaded display font the demo's titles use. */
+export const DEMO_FONT = "Philosopher";
+
+const LANGS: readonly ContentLang[] = ["ru", "en"];
+const both = (pick: (t: DemoText) => string) =>
+  Object.fromEntries(LANGS.map((l) => [l, pick(DEMO_TEXT[l])]));
+
+/** Assets by file name (see DEMO_FILES), stored beforehand by the caller. */
+export type DemoAssets = ReadonlyMap<string, Asset>;
+
+const assetId = (assets: DemoAssets, name: string) => assets.get(name)?.id ?? "";
+
+function addVariables(project: Project): void {
+  const variables: Record<string, Variable> = {
+    edition: { type: "text", value: both((t) => t.extras.edition), folder: undefined },
+    accent: { type: "color", value: "#c9a227", folder: undefined },
+    players: { type: "number", value: 4, folder: undefined },
+  };
+  project.variables = { ...project.variables, ...variables };
+}
+
+/** Each keyword under its name in every language, its reminder in that language. */
+function addKeywords(project: Project): void {
+  const keywords: Keyword[] = LANGS.flatMap((l) =>
+    DEMO_TEXT[l].extras.keywords.map(([name, reminder]) => ({
+      name,
+      style: { bold: true, color: "#2f5d3a" },
+      reminder: { [l]: reminder },
+      folder: undefined,
+    })),
+  );
+  project.keywords.push(...keywords);
+}
+
+/** Moves the quest card's <style> into a stylesheet it links, and gives it the display font and accent colour. */
+function addQuestStylesheet(project: Project, text: DemoText): void {
+  const markup = project.markups.find((m) => m.name === text.quests.kind);
+  const style = markup?.html.match(/<style>([\s\S]*?)<\/style>\n?/);
+  if (!markup || !style) return;
+  const css = style[1]!
+    .replace(/font-family: "Noto Serif"/, `font-family: "${DEMO_FONT}"`)
+    .replace(/(\.coin \{[^}]*background: )[^;]+;/, "$1var(--accent);");
+  project.stylesheets.push({ id: newId("css"), name: "quest", css, folder: undefined });
+  markup.html = markup.html.replace(style[0], `<link rel="stylesheet" href="styles/quest.css">\n`);
+  for (const c of project.components)
+    if (c.face.children.some((n) => n.type === "html" && n.markup === markup.id))
+      for (const n of c.face.children) if (n.type === "html") n.vars["--accent"] = "{{accent}}";
+}
+
+/** Card back: the logo picture, title in the display font, edition and players from variables. */
+function dressCardBack(back: Component | undefined, lang: ContentLang, logo: string): void {
+  if (!back) return;
+  for (const n of back.face.children)
+    if (n.type === "text" && n.name === localName("Name", lang)) n.textStyle.font = DEMO_FONT;
+  back.face.children.push(
+    createNode({
+      type: "image",
+      name: "Logo",
+      transform: T(19.5, 12),
+      w: 24,
+      h: 24,
+      fit: "contain",
+      asset: logo,
+    }),
+    createNode({
+      type: "text",
+      name: "Edition",
+      transform: T(6, 70),
+      box: { w: 51, h: 6, fit: "shrink" },
+      content: parseRichText("{{edition}} · 1–{{players}}"),
+      textStyle: TextStyleSchema.parse({
+        size: 2.6,
+        fill: "#c9a227",
+        align: "center",
+        valign: "middle",
+      }),
+    }),
+  );
+}
+
+/** Character sheet: portrait from the table's image column, name in the display font. */
+function addPortraits(project: Project, lang: ContentLang, assets: DemoAssets): void {
+  const text = DEMO_TEXT[lang];
+  const table = project.tables.find((t) => t.name === text.sheets.name);
+  const sheet = project.components.find((c) => c.kind === "character");
+  if (!table || !sheet) return;
+  const column = {
+    id: newId("col"),
+    name: text.extras.portrait,
+    type: "image" as const,
+    translatable: false,
+  };
+  table.columns.push(column);
+  const pictures = [DEMO_FILES.ranger, DEMO_FILES.druid];
+  table.rows.forEach((row, i) => (row.cells[column.id] = assetId(assets, pictures[i % 2]!)));
+  sheet.face.children = sheet.face.children.map((n) => {
+    if (n.type === "text" && n.name === localName("Name", lang)) n.textStyle.font = DEMO_FONT;
+    if (n.type !== "rect" || n.name !== localName("Art", lang)) return n;
+    return createNode({
+      type: "image",
+      name: n.name,
+      transform: n.transform,
+      w: n.w,
+      h: n.h,
+      fit: "cover",
+      bind: { asset: { kind: "template", template: `{{${column.name}}}` } },
+    });
+  });
+}
+
+/**
+ * Adds what the demo needs files for, once the caller stored them: images,
+ * the uploaded display font, custom icons; plus a stylesheet, variables and
+ * keywords. Mutates the project.
+ */
+export function addDemoResources(project: Project, lang: ContentLang, assets: DemoAssets): void {
+  const text = DEMO_TEXT[lang];
+  project.assets.push(...assets.values());
+  const font = assets.get(DEMO_FILES.font);
+  if (font)
+    project.fonts.push({
+      family: DEMO_FONT,
+      asset: font.id,
+      source: "upload",
+      weight: 700,
+      style: "normal",
+    });
+  project.icons.push(
+    { code: "acorn", asset: assetId(assets, DEMO_FILES.acorn), folder: undefined },
+    { code: "paw", asset: assetId(assets, DEMO_FILES.paw), folder: undefined },
+  );
+  addVariables(project);
+  addKeywords(project);
+  addQuestStylesheet(project, text);
+  dressCardBack(
+    project.components.find((c) => c.name === text.back.name),
+    lang,
+    assetId(assets, DEMO_FILES.logo),
+  );
+  addPortraits(project, lang, assets);
+}

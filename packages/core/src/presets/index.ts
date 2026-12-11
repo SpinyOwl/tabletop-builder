@@ -10,3 +10,5 @@ export * from "./mechanics";
 export * from "./heroDial";
 export * from "./presetText";
 export * from "./demo";
+export * from "./demoArt";
+export * from "./demoResources";
