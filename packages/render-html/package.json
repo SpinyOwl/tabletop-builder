@@ -2,6 +2,7 @@
   "name": "@ttb/render-html",
   "version": "0.0.0",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "description": "HTML/CSS markup of html nodes: sanitising, bindings and drawing to SVG.",
   "exports": {

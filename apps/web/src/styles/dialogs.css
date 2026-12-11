@@ -295,3 +295,28 @@
   align-items: center;
   gap: var(--sp-2);
 }
+
+.license-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 50vh;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+}
+
+.license-entry > summary {
+  padding: var(--sp-1) var(--sp-2);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.license-entry > pre {
+  margin: 0;
+  padding: var(--sp-2) var(--sp-3);
+  font: var(--text-sm);
+  font-family: var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--bg-sunken);
+}
