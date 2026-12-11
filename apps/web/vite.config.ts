@@ -28,7 +28,7 @@ const pwa = VitePWA({
     navigateFallback: "/index.html",
     runtimeCaching: [
       {
-        urlPattern: ({ url }) => url.pathname.endsWith(".woff2"),
+        urlPattern: ({ url }) => /\.(woff2|ttf)$/.test(url.pathname),
         handler: "CacheFirst",
         options: { cacheName: "ui-fonts", expiration: { maxEntries: 200 } },
       },

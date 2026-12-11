@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { FileArchive, FolderOpen, Plus } from "lucide-react";
-import { createDemoProject, createProject, type Project, type ProjectPreset } from "@ttb/core";
+import { createProject, type Project, type ProjectPreset } from "@ttb/core";
 import type { ProjectSummary } from "@ttb/platform";
 import { usePlatform } from "../platform/context";
 import { useProjectStore } from "../state/context";
@@ -12,6 +12,7 @@ import { Icon } from "../ui/Icon";
 import { Toast } from "../ui/Toast";
 import { NewProjectDialog } from "./NewProjectDialog";
 import { LibraryFooter } from "./LibraryFooter";
+import { buildDemoProject } from "./demoProject";
 import { PresetList } from "./PresetList";
 import { useFolderActions } from "./useFolderActions";
 import { ProjectCard } from "./ProjectCard";
@@ -51,7 +52,8 @@ export function LibraryPage() {
     navigate(`/p/${project.id}`);
   };
   const create = (name: string, preset: ProjectPreset) => open(createProject(name, preset, locale));
-  const openDemo = () => open(createDemoProject(t("library.demoName"), locale));
+  const openDemo = async () =>
+    open(await buildDemoProject(platform, t("library.demoName"), locale));
 
   const importFiles = async () => {
     try {
