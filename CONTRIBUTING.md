@@ -1,5 +1,16 @@
 # Contributing
 
+## Contributor terms
+
+Tabletop Builder is licensed under the [Fair Core License 1.0 with MIT future license](LICENSE) (FCL-1.0-MIT) and is owned by SpinyOwl. By opening a pull request and ticking «I agree to the contributor terms» in its description, you agree that:
+
+1. **Ownership.** You assign to SpinyOwl all copyright and other rights in your contribution (code, text, images, any other material). Where the law does not allow such an assignment, you grant SpinyOwl an exclusive, perpetual, irrevocable, worldwide, royalty-free license to use, change, sublicense, relicense, sell and otherwise exploit the contribution in any way, and you waive or agree not to assert any moral rights to the extent the law allows.
+2. **Your right to give it.** The contribution is your own work, or you have the right to submit it under these terms, and it does not knowingly include material under a license that conflicts with them.
+3. **No obligations.** SpinyOwl may use the contribution or not, and owes you no payment or credit. The contribution comes without warranty.
+4. **License for you.** You may use your contribution under the same license as the rest of the project.
+
+The `Contributor terms` CI check fails until the checkbox is ticked; the repository owner and members are exempt.
+
 ## Code rules
 
 Code follows Clean Code principles. ESLint enforces the measurable part (limits below); review covers the rest.
@@ -24,6 +35,10 @@ A pull request changes at most 8 large or 16 small implementation files (small =
 ## Checks
 
 `pnpm check` runs the same gates as CI: Prettier, ESLint (typescript-eslint strict + stylistic), type check and unit tests. CI adds build, e2e, bundle budget, the PR size check, a dependency audit, CodeQL (results checked in the job: any error or warning fails it) and deploy; the desktop job runs only when `apps/desktop` changes. See [docs/development.md](docs/development.md#what-ci-checks) for when each job runs.
+
+## Dependency licenses
+
+`pnpm build` writes `third-party-licenses.json`, `THIRD-PARTY-NOTICES.txt` and `LICENSE.txt` into `apps/web/dist`; the desktop build adds the Rust crates (`pnpm -w licenses:desktop`). The build fails when a dependency's license is not in the allowlist in `scripts/licenses/policy.mjs` (permissive licenses, MPL-2.0 and OFL-1.1). Adding a license to the allowlist needs the owner's approval.
 
 ## Git
 

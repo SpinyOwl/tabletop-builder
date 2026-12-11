@@ -2,6 +2,7 @@
   "name": "@ttb/export",
   "version": "0.0.0",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "description": "Print imposition and export (PDF, PNG, TTS).",
   "sideEffects": false,
