@@ -36,7 +36,7 @@
   display: flex;
 }
 
-/* Tool bar docked above the canvas: tool groups, Insert, then the side switch. */
+/* Tool bar docked above the canvas: tool groups, ready-made elements, then Play and the side switch. */
 .etool {
   flex: none;
   height: 40px;

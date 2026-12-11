@@ -143,5 +143,6 @@ test("the editor bar shows ready-made elements as icons and moves them into «Е
   expect(await clippedTools(page)).toBe(0);
   await bar.getByRole("button", { name: "Ещё", exact: true }).click();
   await page.getByRole("group", { name: "Ещё" }).getByRole("button", { name: "Сетка" }).click();
+  await expect(page.getByRole("group", { name: "Ещё" })).toHaveCount(0);
   await expect(page.getByRole("tree", { name: "Элементы" }).getByText("Сетка")).toBeVisible();
 });

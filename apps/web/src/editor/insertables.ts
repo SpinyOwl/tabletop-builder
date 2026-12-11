@@ -68,29 +68,33 @@ function textOnArc(): Node[] {
   return [arc, label];
 }
 
-function staticItem(
-  label: MessageKey,
-  icon: LucideIcon,
-  hotkey: HotkeyId,
-  nodes: () => Node[],
-): Insertable {
-  return { label, icon, hotkey, make: () => ({ nodes: nodes() }) };
+/** How a ready-made element shows on the bar: its name, icon and shortcut. */
+type InsertableLook = Pick<Insertable, "label" | "icon" | "hotkey">;
+
+function staticItem(look: InsertableLook, nodes: () => Node[]): Insertable {
+  return { ...look, make: () => ({ nodes: nodes() }) };
 }
 
 /** Static ready-made elements: they print as drawn. */
 export const STATIC_INSERTS: Insertable[] = [
-  staticItem("node.textOnArc", Spline, "editor.insert.textOnArc", textOnArc),
-  staticItem("node.repeat", NODE_ICONS.repeat, "editor.insert.repeat", () => [
-    createNode({
-      type: "repeat",
-      name: "Pips",
-      count: 3,
-      spacing: 1,
-      child: createNode({ type: "ellipse", name: "Pip", w: 4, h: 4, style: { fill: "#c0392b" } }),
-      transform: AT,
-    }),
-  ]),
-  staticItem("node.grid", NODE_ICONS.grid, "editor.insert.grid", () => [
+  staticItem(
+    { label: "node.textOnArc", icon: Spline, hotkey: "editor.insert.textOnArc" },
+    textOnArc,
+  ),
+  staticItem(
+    { label: "node.repeat", icon: NODE_ICONS.repeat, hotkey: "editor.insert.repeat" },
+    () => [
+      createNode({
+        type: "repeat",
+        name: "Pips",
+        count: 3,
+        spacing: 1,
+        child: createNode({ type: "ellipse", name: "Pip", w: 4, h: 4, style: { fill: "#c0392b" } }),
+        transform: AT,
+      }),
+    ],
+  ),
+  staticItem({ label: "node.grid", icon: NODE_ICONS.grid, hotkey: "editor.insert.grid" }, () => [
     createNode({
       type: "grid",
       name: "Grid",
@@ -102,10 +106,10 @@ export const STATIC_INSERTS: Insertable[] = [
       transform: AT,
     }),
   ]),
-  staticItem("node.track", NODE_ICONS.track, "editor.insert.track", () => [
+  staticItem({ label: "node.track", icon: NODE_ICONS.track, hotkey: "editor.insert.track" }, () => [
     createNode({ type: "track", name: "Track", w: 60, h: 60, size: 10, transform: AT }),
   ]),
-  staticItem("node.gear", NODE_ICONS.gear, "editor.insert.gear", () => [
+  staticItem({ label: "node.gear", icon: NODE_ICONS.gear, hotkey: "editor.insert.gear" }, () => [
     createNode({
       type: "gear",
       name: "Gear",
@@ -117,21 +121,14 @@ export const STATIC_INSERTS: Insertable[] = [
     }),
   ]),
   // The inspector picks the markup that fills it.
-  staticItem("node.html", NODE_ICONS.html, "editor.insert.html", () => [
+  staticItem({ label: "node.html", icon: NODE_ICONS.html, hotkey: "editor.insert.html" }, () => [
     createNode({ type: "html", name: "HTML", w: 40, h: 25, transform: AT }),
   ]),
 ];
 
-function interaction(
-  label: MessageKey,
-  icon: LucideIcon,
-  hotkey: HotkeyId,
-  preset: (at: typeof AT) => MechanicsPreset,
-): Insertable {
+function interaction(look: InsertableLook, preset: (at: typeof AT) => MechanicsPreset): Insertable {
   return {
-    label,
-    icon,
-    hotkey,
+    ...look,
     make: (name) => {
       const made = preset(AT);
       return { nodes: made.nodes, rig: (c, o) => made.rig(c, { ...o, name }) };
@@ -141,9 +138,15 @@ function interaction(
 
 /** Interactions: moving parts that turn or slide; face side only, since parts are rigged there. */
 export const INTERACTION_INSERTS: Insertable[] = [
-  interaction("insert.dial", CircleDot, "editor.insert.dial", dialPreset),
-  interaction("insert.slider", SlidersHorizontal, "editor.insert.slider", sliderPreset),
-  interaction("insert.window", RectangleHorizontal, "editor.insert.window", windowPreset),
+  interaction({ label: "insert.dial", icon: CircleDot, hotkey: "editor.insert.dial" }, dialPreset),
+  interaction(
+    { label: "insert.slider", icon: SlidersHorizontal, hotkey: "editor.insert.slider" },
+    sliderPreset,
+  ),
+  interaction(
+    { label: "insert.window", icon: RectangleHorizontal, hotkey: "editor.insert.window" },
+    windowPreset,
+  ),
 ];
 
 /** Adds layers to the open template, rigging them when `rig` is given. */

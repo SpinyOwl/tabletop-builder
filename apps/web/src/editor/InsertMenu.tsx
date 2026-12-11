@@ -37,7 +37,7 @@ export function InsertMenu({ onInsert }: { onInsert: InsertNodes }) {
     </button>
   );
   return (
-    <div ref={root} className="insert">
+    <div ref={root} className="insert compact">
       <button
         type="button"
         className="icon-btn"

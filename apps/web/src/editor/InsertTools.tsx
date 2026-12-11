@@ -39,6 +39,7 @@ function InsertGroup({ label, items, blocked, onPick }: GroupProps) {
             aria-label={name}
             aria-disabled={blocked ? true : undefined}
             onClick={() => !blocked && onPick(item)}
+            data-closes-menu={blocked ? undefined : true}
           >
             <Icon of={item.icon} />
             <span className="tb-name">{name}</span>
@@ -50,11 +51,11 @@ function InsertGroup({ label, items, blocked, onPick }: GroupProps) {
 }
 
 /** Each ready-made element's shortcut; interactions let the key go on the back. */
-function useInsertHotkeys(insert: (item: Insertable) => void, onFace: boolean) {
+function useInsertHotkeys(insert: (item: Insertable) => void, isOnFace: boolean) {
   const handlers: HotkeyHandlers = {};
   for (const item of STATIC_INSERTS) handlers[item.hotkey] = () => insert(item);
   for (const item of INTERACTION_INSERTS) {
-    handlers[item.hotkey] = () => (onFace ? insert(item) : false);
+    handlers[item.hotkey] = () => (isOnFace ? insert(item) : false);
   }
   useHotkeys(handlers, { inTextFields: "none" });
 }
@@ -66,15 +67,15 @@ function useInsertHotkeys(insert: (item: Insertable) => void, onFace: boolean) {
 export function InsertTools({ onInsert }: { onInsert: InsertNodes }) {
   const { t } = useI18n();
   const insert = useInsertable(onInsert);
-  const onFace = useEditor((s) => s.side === "face");
-  useInsertHotkeys(insert, onFace);
+  const isOnFace = useEditor((s) => s.side === "face");
+  useInsertHotkeys(insert, isOnFace);
   return (
     <ToolbarOverflow>
       <InsertGroup label="insert.static" items={STATIC_INSERTS} onPick={insert} />
       <InsertGroup
         label="parts.title"
         items={INTERACTION_INSERTS}
-        {...(!onFace && { blocked: t("insert.faceOnly") })}
+        {...(!isOnFace && { blocked: t("insert.faceOnly") })}
         onPick={insert}
       />
     </ToolbarOverflow>

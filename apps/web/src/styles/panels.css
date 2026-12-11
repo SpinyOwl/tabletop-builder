@@ -2,11 +2,23 @@
   position: relative;
 }
 
+/* A quiet button: no frame until hovered. */
+.insert > .btn {
+  gap: var(--sp-1);
+  border-color: transparent;
+  background-color: transparent;
+}
+
+.insert.compact .insert-list {
+  left: auto;
+  right: 0;
+}
+
 .insert-list {
   position: absolute;
   z-index: var(--z-popover);
   top: calc(100% + 4px);
-  right: 0;
+  left: 0;
   width: max-content;
   display: flex;
   flex-direction: column;
