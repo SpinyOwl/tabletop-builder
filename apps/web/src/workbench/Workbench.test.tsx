@@ -102,11 +102,8 @@ describe("workbench", () => {
   it("puts the open editor's layers under the tree and its properties on the right", async () => {
     const { sidebar } = await openWorkbench();
     const properties = screen.getByRole("complementary", { name: "Свойства" });
-    expect(properties.querySelector(".wb-slot")?.childElementCount).toBe(0);
-    // Before any editor opens, both frame panels are there and say they're empty.
-    expect(properties.querySelector(".wb-slot")?.getAttribute("data-empty")).toBe(
-      "У этой вкладки нет свойств",
-    );
+    // On the overview both frame panels are there: the project's properties, no structure.
+    expect(within(properties).getByRole("button", { name: "Проект" })).toBeTruthy();
     const structure = within(sidebar).getByRole("region", { name: "Структура" });
     expect(within(structure).getByText("У этой вкладки нет структуры")).toBeTruthy();
     fireEvent.click(within(sidebar).getAllByRole("treeitem", { name: "Deck template" }).at(-1)!);
