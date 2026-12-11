@@ -8,12 +8,14 @@ describe("screenTourFor", () => {
     expect(screenTourFor("/p/p1/t/t1")?.id).toBe("screen.table");
     expect(screenTourFor("/p/p1/p/pp1")?.id).toBe("screen.print");
     expect(screenTourFor("/p/p1/play/c1")?.id).toBe("screen.play");
+    expect(screenTourFor("/p/p1/m/mk1")?.id).toBe("screen.markup");
+    expect(screenTourFor("/p/p1/s/css1")?.id).toBe("screen.stylesheet");
+    expect(screenTourFor("/p/p1")?.id).toBe("screen.overview");
+    expect(screenTourFor("/p/p1/resources/icons")?.id).toBe("screen.resources");
   });
 
-  it("has none for the library, the overview and pages without one", () => {
+  it("has none for the library and pages without one", () => {
     expect(screenTourFor("/")).toBeUndefined();
-    expect(screenTourFor("/p/p1")).toBeUndefined();
     expect(screenTourFor("/p/p1/translations")).toBeUndefined();
-    expect(screenTourFor("/p/p1/resources/icons")).toBeUndefined();
   });
 });
