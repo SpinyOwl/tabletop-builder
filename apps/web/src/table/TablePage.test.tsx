@@ -91,6 +91,20 @@ describe("table page", () => {
     await waitFor(async () => expect((await saved()).columns.at(-1)!.translatable).toBe(true));
   });
 
+  it("finds rows by their text and links the decks that use the table", async () => {
+    await openTable();
+    const grid = await screen.findByRole("grid");
+    fireEvent.change(screen.getByRole("searchbox", { name: "Найти в таблице" }), {
+      target: { value: "fire" },
+    });
+    expect(
+      within(grid)
+        .getAllByRole("rowheader")
+        .map((h) => h.textContent),
+    ).toEqual(["1"]);
+    expect(screen.getByTitle("Колоды из этой таблицы").textContent).toBe("Deck");
+  });
+
   it("picks the row named in ?row=", async () => {
     const platform = createMemoryPlatform();
     const project = createProject("Spells", "deck");

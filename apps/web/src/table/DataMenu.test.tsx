@@ -46,13 +46,13 @@ describe("CSV in the table tab", () => {
     let exported = "";
     platform.files.saveAs = async (_n, data) => void (exported = new TextDecoder().decode(data));
     renderApp(`/p/${project.id}/t/${table.id}`, platform);
-    fireEvent.click(await screen.findByRole("button", { name: "CSV" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Данные" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Выгрузить CSV" }));
     await waitFor(() => expect(exported).toContain("#id,Name,Cost,Text,Count"));
 
     const first = table.rows[0]!.id;
     platform.files.pick = async () => file("more.csv", `#id,Cost,Tier\n${first},9,1\n,1,2`);
-    fireEvent.click(screen.getByRole("button", { name: "CSV" }));
+    fireEvent.click(screen.getByRole("button", { name: "Данные" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Загрузить CSV или XLSX…" }));
     expect(
       await screen.findByText(/Добавится строк: 1, изменится: 1, в корзину: 0, новых колонок: 1/),
@@ -83,7 +83,7 @@ describe("CSV in the table tab", () => {
       { name: "bestiary.xlsx", type: "", data: new Uint8Array([1]) },
     ];
     renderApp(`/p/${project.id}/t/${table.id}`, platform);
-    fireEvent.click(await screen.findByRole("button", { name: "CSV" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Данные" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Загрузить CSV или XLSX…" }));
     fireEvent.change(await screen.findByLabelText("Лист"), { target: { value: "1" } });
     fireEvent.click(screen.getByRole("radio", { name: /Заменить/ }));

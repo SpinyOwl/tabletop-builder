@@ -6,10 +6,9 @@ import { useOpenProject } from "../state/useOpenProject";
 import { Slot } from "../workbench/slots";
 import { ColumnMenu } from "./ColumnMenu";
 import { LanguageHint } from "./LanguageHint";
-import { CsvMenu } from "./CsvMenu";
+import { DataMenu } from "./DataMenu";
 import { TableGrid } from "./TableGrid";
 import { TableToolbar } from "./TableToolbar";
-import { TranslationMenu } from "./TranslationMenu";
 import { TrashMenu } from "./TrashMenu";
 import { useRowSelection } from "./useRowSelection";
 import { SheetDialog } from "./SheetDialog";
@@ -17,16 +16,19 @@ import { TableStatus } from "./TableStatus";
 import { useLanguageView } from "./useLanguageView";
 import { readOnly, useTableActions } from "./useTableActions";
 import { useSheetSource } from "./useSheetSource";
+import { UsedIn } from "./UsedIn";
+import { useRowSearch } from "./useRowSearch";
 
 function TableView({ project, table }: { project: Project; table: Table }) {
   const [menu, setMenu] = useState<{ column: Column; anchor: DOMRect } | null>(null);
   const [linking, setLinking] = useState(false);
-  const { req, rows: shown, tools, same } = useLanguageView(project, table);
+  const { req, rows: languageRows, tools, same } = useLanguageView(project, table);
+  const search = useRowSearch(languageRows, table.columns, req);
+  const shown = search.rows;
   const sheet = useSheetSource(project, table);
   const editable = useTableActions(project, table, req.locale);
-  const { t } = useI18n();
   const actions = sheet.linked ? readOnly(editable) : editable;
-  const rows = useRowSelection(table.rows);
+  const rows = useRowSelection(shown);
   // {{t:key}} reads the key column and the first translatable column: keep that shape.
   const fixedColumns = table.id === project.translationTable;
   const [params] = useSearchParams();
@@ -43,22 +45,19 @@ function TableView({ project, table }: { project: Project; table: Table }) {
         onAddRow={actions.addRow}
         onAddColumn={fixedColumns ? undefined : actions.addColumn}
         onDeleteRows={deleteSelected}
+        query={search.query}
+        onQuery={search.setQuery}
         languages={tools}
         end={
           <>
-            <TranslationMenu project={project} table={table} target={req.locale} />
-            {sheet.linked ? (
-              <button
-                type="button"
-                className="btn small"
-                disabled={sheet.busy}
-                onClick={() => void sheet.refresh()}
-              >
-                {t("sheet.refresh")}
-              </button>
-            ) : (
-              <CsvMenu project={project} table={table} onLinkSheet={() => setLinking(true)} />
-            )}
+            <UsedIn project={project} table={table} />
+            <DataMenu
+              project={project}
+              table={table}
+              target={req.locale}
+              sheet={sheet.linked ? sheet : null}
+              onLinkSheet={() => setLinking(true)}
+            />
             <TrashMenu
               table={table}
               req={req}

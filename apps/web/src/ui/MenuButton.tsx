@@ -27,10 +27,13 @@ interface Props {
   disabled?: boolean;
   /** Extra content shown next to the menu, e.g. a toast after an action. */
   after?: ReactNode;
+  /** A count drawn on an icon-only button, e.g. rows in the trash. */
+  badge?: number;
 }
 
 /** A button that opens a short menu below it; picking an entry closes the menu. */
-export function MenuButton({ icon, label, items, iconOnly, disabled, after }: Props) {
+export function MenuButton(props: Props) {
+  const { icon, label, items, iconOnly, disabled, after, badge } = props;
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   useDismiss(root, open, () => setOpen(false));
@@ -48,6 +51,7 @@ export function MenuButton({ icon, label, items, iconOnly, disabled, after }: Pr
       >
         <Icon of={icon} size={iconOnly ? 16 : 14} />
         {!iconOnly && label}
+        {badge !== undefined && <span className="badge">{badge}</span>}
       </button>
       {open && (
         <div className="menu" role="menu" aria-label={label}>

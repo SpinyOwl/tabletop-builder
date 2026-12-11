@@ -29,6 +29,8 @@ export function TrashMenu({ table, req, onRestore, onEmpty }: Props) {
     <MenuButton
       icon={Trash2}
       label={t("table.trash", { count })}
+      iconOnly
+      badge={count}
       disabled={count === 0}
       items={[
         ...table.trash.map((row, i) => ({
