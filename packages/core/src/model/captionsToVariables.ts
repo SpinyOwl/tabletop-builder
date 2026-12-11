@@ -9,7 +9,7 @@ type Json = Record<string, unknown>;
 const isObject = (v: unknown): v is Json => typeof v === "object" && v !== null;
 const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 
-const PLACEHOLDER = /\{\{\s*t:\s*([^{}]+?)\s*\}\}/g;
+const PLACEHOLDER = /\{\{\s*t:([^{}]*)\}\}/g;
 
 /** A variable name that is not taken yet: the key, else the key with a number. */
 function freeName(key: string, taken: Json): string {
