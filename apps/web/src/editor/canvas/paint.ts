@@ -1,7 +1,7 @@
 import { cellAt, cellKey, findNode, type Cell, type GridNode, type Project } from "@ttb/core";
 import { brushValueOf, fillArea, gridAt, paintCell, type GridHit } from "../grid/brush";
 import { toNodeSpace } from "./nodeSpace";
-import { OFF } from "../grid/terrains";
+import { OFF, effectiveBrush } from "../grid/terrains";
 import { linkedTable, paintLinkedCell } from "../grid/linkedCells";
 import type { Tool } from "../editorStore";
 import { withRoot, type Drag, type PointerContext, type PointerInput } from "./pointer";
@@ -20,7 +20,7 @@ function pickCell(ctx: PointerContext, { grid, cell }: GridHit): void {
 /** The terrain to paint with: OFF for the eraser, else the picked one or the first. */
 function brushOf(ctx: PointerContext, d: Project): string | undefined {
   if (ctx.editor.tool === "cellEraser") return OFF;
-  return ctx.editor.brush || d.terrains[0]?.id;
+  return effectiveBrush(ctx.editor.brush, d.terrains);
 }
 
 function paintCells(ctx: PointerContext, gridId: string, cells: Cell[]): void {
