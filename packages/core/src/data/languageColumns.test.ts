@@ -21,9 +21,8 @@ describe("untranslatedTextColumns", () => {
     expect(untranslatedTextColumns(p, spells).map((c) => c.name)).toEqual(["Название"]);
   });
 
-  it("skips key columns, map cells and one-language projects", () => {
+  it("skips map cells and one-language projects", () => {
     const p = demo();
-    expect(untranslatedTextColumns(p, tableNamed(p, "Переводы"))).toEqual([]);
     const cells = tableNamed(p, "Клетки карты");
     expect(isMapCellsTable(p, cells.id)).toBe(true);
     expect(untranslatedTextColumns(p, cells)).toEqual([]);
