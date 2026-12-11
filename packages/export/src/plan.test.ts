@@ -11,7 +11,7 @@ import { planExport } from "./plan";
 
 function project(): Project {
   const p = { ...createProject("p"), locales: ["ru", "en"], defaultLocale: "ru" };
-  const template = createComponent("card", { id: "tpl", name: "Spell" });
+  const template = createComponent("card", { id: "tpl", name: "Spell", sharedBack: "back" });
   const variant = createComponent("card", { id: "var", name: "Rare", extends: "tpl" });
   const back = createComponent("card", { id: "back", name: "Back" });
   const token = createComponent("token", { id: "tok", name: "Token", back: createGroup([]) });
@@ -37,7 +37,6 @@ function project(): Project {
       template: "tpl",
       table: "t",
       countColumn: "c",
-      back: "back",
     }),
   ];
   return p;

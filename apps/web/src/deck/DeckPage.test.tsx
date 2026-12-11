@@ -168,10 +168,11 @@ describe("deck view settings", () => {
     expect(document.querySelectorAll(".deck-face > svg")).toHaveLength(0);
   });
 
-  it("draws the face and the deck's back side by side", async () => {
+  it("draws the face and the template's shared back side by side", async () => {
     await openDeck((project) => {
       project.components.push(createComponent("card", { id: "back", name: "Back" }));
-      project.decks[0]!.back = "back";
+      const template = project.components.find((c) => c.id === project.decks[0]!.template)!;
+      template.sharedBack = "back";
     });
     await screen.findByText("6 карт из 3 строк");
     fireEvent.click(screen.getByRole("button", { name: "Обе" }));

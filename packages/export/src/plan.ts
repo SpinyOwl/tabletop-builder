@@ -50,7 +50,7 @@ function deckCards(project: Project, deck: Deck, req: Req, date: string) {
   const items = cards.map((card) => ({
     component: card.component,
     scope: { project, table, row: card.row, index: card.index, copy: card.copy, total, date, req },
-    back: cardBack(project, deck, card.component),
+    back: cardBack(project, card.component),
   }));
   return { items, problems };
 }
@@ -58,12 +58,15 @@ function deckCards(project: Project, deck: Deck, req: Req, date: string) {
 function componentCard(project: Project, component: Component, req: Req, date: string) {
   const resolved = resolveComponent(project, component);
   const scope = { project, index: 1, copy: 1, total: 1, date, req };
-  return { component: resolved, scope, back: cardBack(project, undefined, resolved) };
+  return { component: resolved, scope, back: cardBack(project, resolved) };
 }
 
-/** Components a deck draws (templates, backs) and every variant of them. */
-function deckComponents(project: Project): Set<string> {
-  const used = new Set(project.decks.flatMap((d) => [d.template, ...(d.back ? [d.back] : [])]));
+/** Components drawn as part of others (deck templates, shared backs) and every variant of them. */
+function drawnWithOthers(project: Project): Set<string> {
+  const used = new Set([
+    ...project.decks.map((d) => d.template),
+    ...project.components.flatMap((c) => (c.sharedBack ? [c.sharedBack] : [])),
+  ]);
   let grew = true;
   while (grew) {
     grew = false;
@@ -89,7 +92,7 @@ function targetCards(project: Project, target: ExportTarget, req: Req, date: str
     target.kind === "component"
       ? project.components.filter((c) => c.id === target.id)
       : target.kind === "project"
-        ? project.components.filter((c) => !deckComponents(project).has(c.id))
+        ? project.components.filter((c) => !drawnWithOthers(project).has(c.id))
         : [];
   return {
     items: [

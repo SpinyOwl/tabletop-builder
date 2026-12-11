@@ -6,7 +6,7 @@ import { ConditionBuilder } from "../ui/ConditionBuilder";
 
 const NONE = "";
 
-type OptionalKey = "templateColumn" | "countColumn" | "back";
+type OptionalKey = "templateColumn" | "countColumn";
 
 function columnOptions(table: Table | undefined, none: string) {
   const columns = table?.columns ?? [];
@@ -23,7 +23,7 @@ interface Props {
   collapsed?: boolean;
 }
 
-/** Deck sidebar: template, table, copies and variant columns, back. */
+/** Deck sidebar: template, table, copies and variant columns. */
 export function DeckSettings({ project, deck, collapsed = false }: Props) {
   const { t } = useI18n();
   const edit = useItemUpdate("decks", deck.id);
@@ -68,12 +68,6 @@ export function DeckSettings({ project, deck, collapsed = false }: Props) {
           value={deck.templateColumn ?? NONE}
           options={columnOptions(table, t("deck.sameTemplate"))}
           onChange={setOptional("templateColumn")}
-        />
-        <SelectField
-          label={t("deck.back")}
-          value={deck.back ?? NONE}
-          options={[{ value: NONE, label: t("deck.noBack") }, ...cardOptions]}
-          onChange={setOptional("back")}
         />
       </Section>
       <Section title={t("deck.filter")} defaultOpen={!collapsed}>
