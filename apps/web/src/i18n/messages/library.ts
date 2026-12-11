@@ -51,6 +51,9 @@ export const libraryMessages = defineMessages(
     "kind.token": "Жетон",
     "kind.sheet": "Лист",
     "kind.box": "Коробка",
+    "kind.htmlCard": "HTML-карта",
+    "kind.standee": "Фигурка",
+    "kind.track": "Дорожка",
   },
   {
     "library.title": "Projects",
@@ -102,5 +105,8 @@ export const libraryMessages = defineMessages(
     "kind.token": "Token",
     "kind.sheet": "Sheet",
     "kind.box": "Box",
+    "kind.htmlCard": "HTML card",
+    "kind.standee": "Standee",
+    "kind.track": "Track",
   },
 );
