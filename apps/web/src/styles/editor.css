@@ -271,3 +271,9 @@
 .locale-label {
   font: var(--text-sm);
 }
+
+/* An on/off switch in a tab's tool bar. */
+.tb-toggle[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
