@@ -1,6 +1,7 @@
-import { useCallback, useEffect } from "react";
+import { useCallback } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { createPrintProfile, type Project } from "@ttb/core";
+import { useHotkeys } from "../keymap/useHotkeys";
 import { useProjectStore } from "../state/context";
 import { activePath, resourceAt } from "./tabs";
 import { useTabs } from "./tabsStore";
@@ -34,15 +35,7 @@ export function useExportCommand(project: Project): () => void {
     void navigate(`/p/${project.id}/${path}${of ? `?of=${of}` : ""}`);
   }, [project, store, pathname, navigate]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.key.toLowerCase() !== "p") return;
-      e.preventDefault();
-      openExport();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [openExport]);
+  useHotkeys({ "app.export": openExport });
 
   return openExport;
 }
