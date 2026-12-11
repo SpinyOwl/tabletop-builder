@@ -55,7 +55,7 @@ describe("cardBack", () => {
 });
 
 describe("backMismatch", () => {
-  it("accepts a back of the same kind, size and outline", () => {
+  it("accepts a back of the same size and outline, whatever preset made it", () => {
     const { project, face, back } = setup();
     expect(backMismatch(project, face, back)).toBeUndefined();
   });
@@ -66,7 +66,10 @@ describe("backMismatch", () => {
     expect(backMismatch(project, face, face)).toBe("self");
     expect(backMismatch(project, face, variant)).toBe("self");
     expect(backMismatch(project, variant, face)).toBe("self");
-    expect(backMismatch(project, face, add(createComponent("token")))).toBe("kind");
+    expect(backMismatch(project, face, add(createComponent("token")))).toBe("unrelated");
+    expect(
+      backMismatch(project, face, add(createComponent("character", { width: 63, height: 88 }))),
+    ).toBe(undefined);
     expect(backMismatch(project, face, add(createComponent("card", { width: 70 })))).toBe("size");
     expect(backMismatch(project, face, add(createComponent("card", { width: 63.04 })))).toBe(
       undefined,
@@ -95,7 +98,7 @@ describe("backMismatch", () => {
 });
 
 describe("backCandidates", () => {
-  it("lists backs, then faces of other decks, then unfit ones; hides itself and other kinds", () => {
+  it("lists backs, then faces of other decks, then unfit ones; hides itself and unrelated pieces", () => {
     const { project, add, face } = setup();
     add(createComponent("token", { id: "tok" }));
     add(createComponent("card", { id: "big", width: 90 }));

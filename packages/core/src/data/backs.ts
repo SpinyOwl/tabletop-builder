@@ -21,16 +21,25 @@ export function cardBack(project: Project, card: Component): BackFace | undefine
 
 /**
  * Why a component cannot be another's shared back: it is that component or
- * one of its variants, another kind of component, of another size or
- * outline, or has moving parts (a back is one printed sheet). Only the
- * back's face is drawn, so its own back does not matter.
+ * one of its variants, a different piece altogether (far off in size), of
+ * another size or outline, or has moving parts (a back is one printed
+ * sheet). Only the back's face is drawn, so its own back does not matter.
  */
-export type BackMismatch = "self" | "kind" | "size" | "shape" | "parts";
+export type BackMismatch = "self" | "unrelated" | "size" | "shape" | "parts";
 
 /** Sizes closer than this (mm) count as equal: rounding in unit conversions. */
 const SIZE_TOLERANCE = 0.05;
 
 const near = (a: number, b: number) => Math.abs(a - b) <= SIZE_TOLERANCE;
+
+/** Pieces whose areas differ more than twice are different things, not a near miss. */
+const UNRELATED_AREA_RATIO = 2;
+
+function farInSize(a: Component, b: Component): boolean {
+  const areaA = a.width * a.height;
+  const areaB = b.width * b.height;
+  return Math.max(areaA, areaB) / Math.min(areaA, areaB) > UNRELATED_AREA_RATIO;
+}
 
 function sameShape(a: Shape, b: Shape): boolean {
   if (a.kind === "hex" && b.kind === "hex") return a.orientation === b.orientation;
@@ -58,7 +67,7 @@ export function backMismatch(
   if ([...lineage(project, back)].some((id) => own.has(id))) return "self";
   const face = resolveComponent(project, component);
   const drawn = resolveComponent(project, back);
-  if (drawn.kind !== face.kind) return "kind";
+  if (farInSize(drawn, face)) return "unrelated";
   if (!near(drawn.width, face.width) || !near(drawn.height, face.height)) return "size";
   if (!sameShape(drawn.shape, face.shape)) return "shape";
   if (drawn.parts.length > 0 || drawn.joints.length > 0) return "parts";
@@ -84,7 +93,7 @@ export interface BackCandidate {
 }
 
 /** Mismatches the picker leaves out: such a component is never a back. */
-const HIDDEN: ReadonlySet<BackMismatch> = new Set(["self", "kind"]);
+const HIDDEN: ReadonlySet<BackMismatch> = new Set(["self", "unrelated"]);
 
 /** Deck templates and every variant of them: the faces of the project's cards. */
 function deckFaces(project: Project): Set<string> {
@@ -100,8 +109,8 @@ const GROUP_ORDER: readonly BackGroup[] = ["backs", "faces", "unfit"];
 
 /**
  * Components the back picker offers for `component`, grouped: ones that fit
- * and are not a deck's face, faces of other decks that fit, then same-kind
- * ones that do not fit, with the reason.
+ * and are not a deck's face, faces of other decks that fit, then near
+ * misses that do not fit, with the reason.
  */
 export function backCandidates(project: Project, component: Component): BackCandidate[] {
   const faces = deckFaces(project);
