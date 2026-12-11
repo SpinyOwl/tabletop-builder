@@ -1,6 +1,6 @@
 import { findParent, type GroupNode, type Node } from "@ttb/core";
 import { useI18n } from "../../i18n/useI18n";
-import { getPath } from "../commands";
+import { getPath, swapRepeatChild } from "../commands";
 import {
   CheckField,
   ColorField,
@@ -199,9 +199,11 @@ interface Props {
   set: Setter;
   sources: DataSources;
   bind: BindingSetter;
+  /** Structural edit of the side's root, as one undo step. */
+  editSide(recipe: (root: GroupNode) => void): void;
 }
 
-export function NodeInspector({ root, nodes, set, sources, bind }: Props) {
+export function NodeInspector({ root, nodes, set, sources, bind, editSide }: Props) {
   const n = nodes[0]!;
   const single = nodes.length === 1;
   const common = commonOf(nodes);
@@ -211,7 +213,17 @@ export function NodeInspector({ root, nodes, set, sources, bind }: Props) {
     <div className="inspector">
       <TransformSection nodes={nodes} common={common} set={set} />
       {nodes.every((x) => "style" in x) && <StyleSection nodes={nodes} common={common} set={set} />}
-      {single && <TypeSections node={n} set={set} />}
+      {single && (
+        <TypeSections
+          node={n}
+          set={set}
+          context={{
+            siblings,
+            swapRepeatChild: (repeatId, layerId) =>
+              editSide((r) => swapRepeatChild(r, repeatId, layerId)),
+          }}
+        />
+      )}
       {single && <DataSection node={n} sources={sources} bind={bind} />}
       {single && n.type === "text" && paths.length > 0 && (
         <TextPathSection node={n} paths={paths} set={set} />

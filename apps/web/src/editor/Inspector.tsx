@@ -53,7 +53,19 @@ export function Inspector({ templateId, edits, cardOnly, shown }: Props) {
       {side === "face" && !cardOnly && !shown && nodes.length === 1 && (
         <FigureShapeButton template={template} node={nodes[0]!} />
       )}
-      <NodeInspector root={root} nodes={nodes} set={set} sources={sources} bind={bind} />
+      <NodeInspector
+        root={root}
+        nodes={nodes}
+        set={set}
+        sources={sources}
+        bind={bind}
+        editSide={(recipe) =>
+          edits.update((d) => {
+            const draftRoot = sideRoot(getTemplate(d, templateId)!, side);
+            if (draftRoot) recipe(draftRoot);
+          })
+        }
+      />
     </>
   );
 }

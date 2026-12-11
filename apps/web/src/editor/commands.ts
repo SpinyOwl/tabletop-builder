@@ -208,3 +208,25 @@ export function setNodeBinding(
     else Reflect.deleteProperty(n.bind, prop);
   }
 }
+
+/**
+ * Makes a sibling layer the content a repeat copies; the old content takes the
+ * layer's place in the group. Both keep where they are drawn on the template.
+ */
+export function swapRepeatChild(root: GroupNode, repeatId: string, nodeId: string): void {
+  const repeat = findNode(root, repeatId);
+  const at = findParent(root, nodeId);
+  if (repeat?.type !== "repeat" || !at) return;
+  const { x, y } = repeat.transform;
+  const layer = at.parent.children[at.index]!;
+  const old = repeat.child;
+  at.parent.children[at.index] = shifted(old, x, y);
+  repeat.child = shifted(layer, -x, -y);
+}
+
+function shifted<T extends Node>(node: T, dx: number, dy: number): T {
+  return {
+    ...node,
+    transform: { ...node.transform, x: node.transform.x + dx, y: node.transform.y + dy },
+  };
+}
