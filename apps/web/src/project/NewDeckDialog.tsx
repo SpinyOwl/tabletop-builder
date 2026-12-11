@@ -1,6 +1,7 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import type { DeckSources, Project } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
+import { Row, SelectField } from "../editor/fields";
 import { Dialog } from "../ui/Dialog";
 
 /** What the dialog creates: a deck name and where its template and table come from. */
@@ -12,27 +13,10 @@ export interface DeckChoice {
 /** Select value for "make a new sample one". */
 const NEW = "";
 
-function SourceSelect(props: {
-  label: string;
-  newLabel: string;
-  options: readonly { id: string; name: string }[];
-  value: string;
-  onChange(id: string): void;
-}): ReactNode {
-  return (
-    <label className="f-row">
-      <span>{props.label}</span>
-      <select value={props.value} onChange={(e) => props.onChange(e.target.value)}>
-        <option value={NEW}>{props.newLabel}</option>
-        {props.options.map((o) => (
-          <option key={o.id} value={o.id}>
-            {o.name}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}
+const sourceOptions = (newLabel: string, list: readonly { id: string; name: string }[]) => [
+  { value: NEW, label: newLabel },
+  ...list.map((o) => ({ value: o.id, label: o.name })),
+];
 
 /** Names a new deck and picks an existing template and table for it, or new sample ones. */
 export function NewDeckDialog({
@@ -60,22 +44,19 @@ export function NewDeckDialog({
           });
         }}
       >
-        <label className="f-row">
-          <span>{t("deck.name")}</span>
+        <Row label={t("deck.name")}>
           <input value={name} onChange={(e) => setName(e.target.value)} />
-        </label>
-        <SourceSelect
+        </Row>
+        <SelectField
           label={t("deck.template")}
-          newLabel={t("deck.newTemplate")}
-          options={project.templates}
           value={template}
+          options={sourceOptions(t("deck.newTemplate"), project.templates)}
           onChange={setTemplate}
         />
-        <SourceSelect
+        <SelectField
           label={t("deck.table")}
-          newLabel={t("deck.newTable")}
-          options={project.tables}
           value={table}
+          options={sourceOptions(t("deck.newTable"), project.tables)}
           onChange={setTable}
         />
         <div className="actions">

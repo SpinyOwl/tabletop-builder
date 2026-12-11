@@ -3,7 +3,7 @@ import type { Project, TreeSection } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
 import { NewTemplateDialog } from "../project/NewTemplateDialog";
 import { useAddResources } from "../project/useAddResources";
-import { useNewDeck } from "../project/useNewDeck";
+import { NewDeckDialog } from "../project/NewDeckDialog";
 import { useUploads } from "../resources/useUploads";
 import type { MenuEntry } from "../ui/MenuButton";
 
@@ -14,9 +14,8 @@ import type { MenuEntry } from "../ui/MenuButton";
  */
 export function useSectionAdds(project: Project, onUploaded: (added: readonly unknown[]) => void) {
   const { t } = useI18n();
-  const { addTemplate, addTable, addCsvTable, addHtml, addCode, addPrintProfile } =
+  const { addDeck, addTemplate, addTable, addCsvTable, addHtml, addCode, addPrintProfile } =
     useAddResources(project.id);
-  const { openDeckDialog, dialog: deckDialog } = useNewDeck(project);
   const { uploadImages, uploadFonts } = useUploads();
   const [dialog, setDialog] = useState<ReactNode>(null);
   const pickTemplate = () =>
@@ -25,6 +24,17 @@ export function useSectionAdds(project: Project, onUploaded: (added: readonly un
         onPick={(choice) => {
           setDialog(null);
           addTemplate(choice);
+        }}
+        onClose={() => setDialog(null)}
+      />,
+    );
+  const pickDeck = () =>
+    setDialog(
+      <NewDeckDialog
+        project={project}
+        onCreate={(choice) => {
+          setDialog(null);
+          addDeck(choice);
         }}
         onClose={() => setDialog(null)}
       />,
@@ -42,12 +52,12 @@ export function useSectionAdds(project: Project, onUploaded: (added: readonly un
       { label: t("tree.uploadImages"), run: () => void uploadImages().then(onUploaded) },
       { label: t("tree.uploadFonts"), run: () => void uploadFonts().then(onUploaded) },
     ],
-    build: [{ label: t("tree.addDeck"), run: openDeckDialog }],
+    build: [{ label: t("tree.addDeck"), run: pickDeck }],
     print: [{ label: t("tree.addPrintProfile"), run: addPrintProfile }],
   };
   /** Every section's entries, a separator between sections. */
   const all = Object.values(items).flatMap((entries, i) =>
     entries.map((entry, j) => (i > 0 && j === 0 ? { ...entry, separated: true } : entry)),
   );
-  return { items, all, dialog: dialog ?? deckDialog };
+  return { items, all, dialog };
 }

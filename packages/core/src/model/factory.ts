@@ -220,13 +220,11 @@ export function addDeckFrom(
   sources: DeckSources = {},
   lang: ContentLang = "en",
 ): Deck {
-  const existing = <T extends { id: string }>(list: T[], id: string | undefined) =>
-    id === undefined ? undefined : list.find((x) => x.id === id);
   const template =
-    existing(project.templates, sources.template) ??
+    project.templates.find((x) => x.id === sources.template) ??
     pushed(project.templates, starterTemplate(STARTER_TEXT[lang].template(name), lang));
   const table =
-    existing(project.tables, sources.table) ?? pushed(project.tables, starterTable(name, lang));
+    project.tables.find((x) => x.id === sources.table) ?? pushed(project.tables, starterTable(name, lang));
   const deck: Deck = {
     id: newId("d"),
     name,
@@ -247,11 +245,12 @@ export function addStarterDeck(project: Project, name = "Deck", lang: ContentLan
 /** A table with one text column for names and no rows, under a free name. Mutates the project. */
 export function addEmptyTable(project: Project, name: string, lang: ContentLang = "en"): Table {
   const taken = new Set(project.tables.map((t) => t.name));
-  const column = { id: newId("col"), name: STARTER_TEXT[lang].columns.name, type: "text" as const };
   return pushed(project.tables, {
     id: newId("t"),
     name: taken.has(name) ? nextNumberedName(name, taken) : name,
-    columns: [{ ...column, translatable: false }],
+    columns: [
+      { id: newId("col"), name: STARTER_TEXT[lang].columns.name, type: "text", translatable: false },
+    ],
     rows: [],
     source: { kind: "local" },
     trash: [],

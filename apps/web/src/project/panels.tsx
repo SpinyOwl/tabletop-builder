@@ -12,7 +12,7 @@ import { TemplatePreview } from "../ui/TemplatePreview";
 import { Icon } from "../ui/Icon";
 import { NewTemplateDialog } from "./NewTemplateDialog";
 import { useAddResources } from "./useAddResources";
-import { useNewDeck } from "./useNewDeck";
+import { NewDeckDialog } from "./NewDeckDialog";
 
 interface SectionProps {
   title: string;
@@ -87,15 +87,27 @@ function templateMeta(template: Template, t: I18n["t"]): string {
 
 export function DecksPanel({ project }: { project: Project }) {
   const { t } = useI18n();
-  const { openDeckDialog, dialog } = useNewDeck(project);
+  const { addDeck } = useAddResources(project.id);
+  const [isAdding, setAdding] = useState(false);
   const byId = new Map(project.templates.map((c) => [c.id, c]));
   return (
     <OverviewSection
       title={t("tree.section.build")}
       addLabel={t("project.addDeck")}
-      onAdd={openDeckDialog}
+      onAdd={() => setAdding(true)}
       empty={t("project.noDecks")}
-      after={dialog}
+      after={
+        isAdding && (
+          <NewDeckDialog
+            project={project}
+            onCreate={(choice) => {
+              setAdding(false);
+              addDeck(choice);
+            }}
+            onClose={() => setAdding(false)}
+          />
+        )
+      }
     >
       {project.decks.map((deck) => {
         const template = byId.get(deck.template);
@@ -120,7 +132,7 @@ export function TemplatesPanel({ project }: { project: Project }) {
   const update = useStore(useProjectStore(), (s) => s.update);
   const { t } = useI18n();
   const { addTemplate } = useAddResources(project.id);
-  const [adding, setAdding] = useState(false);
+  const [isAdding, setAdding] = useState(false);
 
   const remove = async (c: Template) => {
     const ok = await platform.dialogs.confirm(t("project.confirmDeleteTemplate", { name: c.name }));
@@ -138,7 +150,7 @@ export function TemplatesPanel({ project }: { project: Project }) {
       onAdd={() => setAdding(true)}
       empty={t("project.noTemplates")}
       after={
-        adding && (
+        isAdding && (
           <NewTemplateDialog
             onPick={(choice) => {
               setAdding(false);
