@@ -8,6 +8,7 @@
 }
 
 .code-input {
+  white-space: pre-wrap;
   flex: 1;
   min-width: 0;
   resize: none;
@@ -18,7 +19,6 @@
   font-size: 13px;
   line-height: 1.6;
   tab-size: 2;
-  white-space: pre;
 }
 
 .code-input:focus-visible {
@@ -41,15 +41,28 @@
   padding: var(--sp-4);
   border-left: 1px solid var(--border);
   background: var(--mat);
-  overflow: auto;
+  overflow: hidden auto;
 }
 
 .markup-preview-bar {
+  min-width: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-2);
+}
+
+/* The deck, card and language controls wrap onto more lines rather than run past the pane. */
+.markup-preview-bar .preview-row {
+  flex-wrap: wrap;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.markup-preview-bar .preview-pos {
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 .markup-preview-card svg {

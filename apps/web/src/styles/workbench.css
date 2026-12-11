@@ -148,6 +148,8 @@
 }
 
 .wb-section-head {
+  /* Keeps its height whatever shares the sidebar, so the tree never shifts between tabs. */
+  flex: none;
   display: flex;
   align-items: center;
   gap: 2px;
