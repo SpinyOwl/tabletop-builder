@@ -10,7 +10,7 @@ One word per idea, in code and in the UI (RU in brackets):
 - **Resource** (ресурс): any item of the project tree, templates included. Each category opens as its own tab; there is no separate "Resources" page or panel.
 - **Preset** (заготовка): a starter to create a project or a template from (`TEMPLATE_PRESETS`, project presets in the library). The card/token/board choice lives only here.
 - **Table** (таблица): rows that feed decks; the main category of the Data section.
-- **Sections** (разделы): the tree's four top rows (`TREE_SECTIONS` in `core/tree/resourceTree.ts`): Шаблоны (templates; HTML markup and CSS styles as rows), Данные (tables; variables, icons, keywords, images and fonts as rows), Сборка (decks), Печать (print profiles). A section shows its main category's folders and resources inline and has its own «+» menu; the overview and the Ctrl+K hints use the same split.
+- **Sections** (разделы): the tree's four top rows (`TREE_SECTIONS` in `core/tree/resourceTree.ts`): Шаблоны (templates; HTML markup and CSS styles as rows), Данные (tables; variables, icons, keywords, images and fonts as rows), Сборка (decks), Печать (print profiles). A section shows its main category's folders and resources inline and has its own «+» menu; Данные «+» adds an empty table (one name column, no rows; core `addEmptyTable`), Сборка «+» opens a dialog that names the deck and picks an existing template and table or new sample ones (core `addDeckFrom`), and the new resource opens in its tab; the overview and the Ctrl+K hints use the same split.
 - **Layout** (компоновка): the print page that shows how a large board's tiles go together (was «Схема сборки»).
 
 ## Packages
