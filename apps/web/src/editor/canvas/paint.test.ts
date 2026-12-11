@@ -1,20 +1,28 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createNode, createProject, type GridNode, type Project } from "@ttb/core";
+import {
+  TableSchema,
+  createNode,
+  createProject,
+  withGridTables,
+  type GridNode,
+  type Project,
+} from "@ttb/core";
 import { produce } from "immer";
 import { sideRoot } from "../commands";
 import { useEditor } from "../editorStore";
 import { pointerDown, pointerMove, pointerUp, type Drag, type PointerContext } from "./pointer";
 
-function setup() {
+function setup(cellsTable?: string) {
   let project: Project = createProject("Map", "deck");
   project.terrains = [{ id: "forest", name: "Forest", fill: "#86b06f" }];
-  const grid = createNode({ type: "grid", kind: "square", cols: 3, rows: 3, cell: 10 });
+  project.tables.push(TableSchema.parse({ id: "map", name: "Map", columns: [], rows: [] }));
+  const grid = createNode({ type: "grid", kind: "square", cols: 3, rows: 3, cell: 10, cellsTable });
   sideRoot(project.components[0]!, "face")!.children = [grid];
   const component = project.components[0]!;
   let drag: Drag | null = null;
   const commit = vi.fn();
   const ctx = (): PointerContext => ({
-    root: sideRoot(project.components[0]!, "face")!,
+    root: withGridTables(sideRoot(project.components[0]!, "face")!, project),
     component,
     componentId: component.id,
     editor: useEditor.getState(),
@@ -27,7 +35,8 @@ function setup() {
     onPlaceImage: vi.fn(),
   });
   const cells = () => (sideRoot(project.components[0]!, "face")!.children[0] as GridNode).cells;
-  return { ctx, cells, commit };
+  const table = () => project.tables.find((t) => t.id === "map")!;
+  return { ctx, cells, commit, table };
 }
 
 const at = (x: number, y: number, keys: { shiftKey?: boolean; altKey?: boolean } = {}) => ({
@@ -81,5 +90,25 @@ describe("map brush gestures", () => {
     expect(selection).toHaveLength(1);
     expect(activeCell).toMatchObject({ gridId: selection[0], col: 1, row: 2 });
     expect(cells()).toEqual({});
+  });
+
+  it("paints a grid linked to a table into the table and cuts cells out of the grid", () => {
+    const { ctx, cells, table } = setup("map");
+    useEditor.getState().setTool("brush");
+    pointerDown(ctx(), at(5, 5));
+    pointerMove(ctx(), at(15, 5));
+    pointerUp(ctx());
+    expect(table().rows.map((r) => Object.values(r.cells))).toEqual([
+      ["0101", "Forest"],
+      ["0201", "Forest"],
+    ]);
+    expect(cells()).toEqual({});
+    pointerDown(ctx(), at(15, 5, { altKey: true }));
+    expect(useEditor.getState().brush).toBe("forest");
+    useEditor.getState().setTool("cellEraser");
+    pointerDown(ctx(), at(5, 5));
+    pointerUp(ctx());
+    expect(cells()["0,0"]).toEqual({ off: true });
+    expect(table().rows).toHaveLength(2);
   });
 });

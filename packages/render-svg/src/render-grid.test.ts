@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createNode, type Terrain } from "@ttb/core";
+import { createNode, TableSchema, type Terrain } from "@ttb/core";
 import { createContext } from "./context";
 import { toSvgString } from "./el";
 import { renderGrid } from "./render-grid";
@@ -9,8 +9,19 @@ const terrains = new Map<string, Terrain>([
   ["forest", { id: "forest", name: "Forest", fill: "#86b06f", icon: "tree" }],
   ["water", { id: "water", name: "Water", fill: "#8dbbd8" }],
 ]);
+const mapTable = TableSchema.parse({
+  id: "map",
+  name: "Map",
+  columns: [
+    { id: "c", name: "Cell" },
+    { id: "t", name: "Terrain" },
+    { id: "l", name: "Label" },
+  ],
+  rows: [{ id: "r", cells: { c: "B2", t: "Water", l: "Lake" } }],
+});
 const ctx = createContext({
   terrains,
+  tables: new Map([["map", mapTable]]),
   icons: new Map([["tree", "asset-tree"]]),
   assetHref: (id) => `data:${id}`,
 });
@@ -55,5 +66,12 @@ describe("grid rendering", () => {
 
   it("prints a cell's own name", () => {
     expect(draw({ cells: { "2,1": { label: "Castle" } } })).toContain(">Castle</text>");
+  });
+
+  it("takes terrains and names from the linked table", () => {
+    const svg = draw({ cellsTable: "map", cells: { "0,0": { terrain: "forest" } } });
+    expect(svg).toContain('fill="#8dbbd8"');
+    expect(svg).not.toContain('fill="#86b06f"');
+    expect(svg).toContain(">Lake</text>");
   });
 });
