@@ -103,6 +103,7 @@
   flex: 1;
   min-width: 0;
   overflow: auto;
+  container: side / inline-size;
 }
 
 .wb-resize {
@@ -230,10 +231,22 @@
 }
 
 .tree-count,
-.tree-role {
+.tree-role,
+.tree-type {
   color: var(--fg-faint);
   font: var(--text-xs);
   font-variant-numeric: tabular-nums;
+}
+
+/* The type note goes first when the tree is narrow; the icon and tooltip still tell it. */
+.tree-type {
+  flex: none;
+}
+
+@container side (max-width: 220px) {
+  .tree-type {
+    display: none;
+  }
 }
 
 .tree-row[draggable="true"] {
