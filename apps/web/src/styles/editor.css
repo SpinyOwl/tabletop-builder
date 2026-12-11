@@ -258,3 +258,17 @@
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
+
+/* The brush with an empty palette: a warning chip with the fix next to the map tools. */
+.brush-hint {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 2px 2px 2px var(--sp-2);
+  border-radius: var(--r-sm);
+  background: var(--warn-soft);
+  color: var(--fg);
+  font: var(--text-sm);
+  white-space: nowrap;
+}

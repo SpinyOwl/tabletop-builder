@@ -99,7 +99,7 @@ export function TerrainSection({ node }: { node: GridNode }) {
         <Swatch value={OFF} label={t("terrain.off")} count={counts.get(OFF) ?? 0} />
       </div>
       {active && <TerrainFields terrain={active} edit={edit} />}
-      <div className="f-pair">
+      <div className="terrain-actions">
         <button type="button" className="btn small" onClick={add}>
           <Icon of={Plus} size={12} /> {t("terrain.add")}
         </button>

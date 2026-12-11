@@ -378,3 +378,15 @@
   color: var(--fg-faint);
   font: var(--text-xs);
 }
+
+/* A colour next to a number: the hex code needs the wider half. */
+.f-pair.wide-first {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+}
+
+.terrain-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
