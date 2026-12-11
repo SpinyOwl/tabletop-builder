@@ -24,7 +24,9 @@ async function openEditor() {
 describe("parts panel", () => {
   it("makes two selected layers one part with a dial, then dissolves it", async () => {
     const tree = await openEditor();
-    expect(screen.getByText(/Нет частей/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Части/ }).getAttribute("aria-expanded")).toBe(
+      "false",
+    );
     const [first, second] = within(tree).getAllByRole("treeitem");
     fireEvent.click(first!);
     fireEvent.click(second!, { shiftKey: true });
@@ -37,7 +39,9 @@ describe("parts panel", () => {
     expect(screen.getByLabelText("Печатать отдельно")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Разобрать часть" }));
-    expect(screen.getByText(/Нет частей/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Части/ }).getAttribute("aria-expanded")).toBe(
+      "false",
+    );
   });
 
   it("makes a part with Ctrl+Shift+P and selects it from the list", async () => {

@@ -2,6 +2,7 @@ import type { PrintProfile } from "@ttb/core";
 import { CheckField, Section } from "../editor/fields";
 import { useI18n } from "../i18n/useI18n";
 import type { ItemRecipe } from "../state/useItemUpdate";
+import { Hint } from "../ui/Hint";
 
 interface Props {
   profile: PrintProfile;
@@ -24,7 +25,7 @@ export function PrintCutSettings({ profile, edit }: Props) {
         checked={cut.pdfPage}
         onChange={(v) => edit((d) => void (d.cut.pdfPage = v))}
       />
-      <p className="muted">{t("print.cutHint")}</p>
+      <Hint text={t("print.cutHint")} />
     </Section>
   );
 }

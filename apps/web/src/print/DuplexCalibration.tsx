@@ -4,6 +4,7 @@ import { NumberField } from "../editor/fields";
 import { useI18n } from "../i18n/useI18n";
 import { usePlatform } from "../platform/context";
 import type { ItemRecipe } from "../state/useItemUpdate";
+import { Hint } from "../ui/Hint";
 
 interface Props {
   profile: PrintProfile;
@@ -37,7 +38,7 @@ export function DuplexCalibration({ profile, edit }: Props) {
 
   return (
     <div className="calibration">
-      <p className="muted">{t("print.calibrationHint")}</p>
+      <Hint text={t("print.calibrationHint")} />
       <button type="button" className="btn" onClick={() => void download()}>
         {t("print.calibrationDownload")}
       </button>

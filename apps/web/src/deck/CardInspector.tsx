@@ -8,6 +8,7 @@ import { CopiesStepper } from "./CopiesStepper";
 import { COPY_ACTIONS, type CardAction, type CardActionId } from "./deckCardActions";
 import type { RowCopies } from "./useRowCopies";
 import { RowFields } from "./RowFields";
+import { Hint } from "../ui/Hint";
 
 interface Props {
   project: Project;
@@ -92,9 +93,10 @@ export function CardInspector(props: Props) {
           actions={tableActions}
           readOnly={linked}
         />
-        <p className="muted deck-hint">
-          {linked ? t("deck.rowLinked") : t("deck.rowHint", { table: table.name })}
-        </p>
+        <Hint
+          className="deck-hint"
+          text={linked ? t("deck.rowLinked") : t("deck.rowHint", { table: table.name })}
+        />
       </Section>
     </div>
   );
