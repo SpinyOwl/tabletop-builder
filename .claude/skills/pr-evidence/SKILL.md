@@ -24,7 +24,7 @@ Every PR body has an «Evidence» section: what changed, shown, plus which tests
    git push origin HEAD:docs/pr-evidence   # on rejection: fetch, rebase onto FETCH_HEAD, push again
    ```
    The commit follows the same author rule as any other (owner only, no tool trailers).
-7. **Write the section** into the PR body (`gh api -X PATCH repos/SpinyOwl/tabletop-builder/pulls/<n> -F body=@body.md`):
+7. **Write the section** into the PR body (`gh api -X PATCH repos/SpinyOwl/tabletop-builder/pulls/<n> -F body=@body.md`; keep the rest of the body):
 
    ```md
    ## Evidence
@@ -46,4 +46,4 @@ No screenshots. Give sample output instead: a test run excerpt, a CLI or script 
 
 ## Clean up
 
-`git worktree remove /tmp/before /tmp/evidence` and stop both servers.
+`git worktree remove /tmp/before && git worktree remove /tmp/evidence` (one path per call), and stop both servers.

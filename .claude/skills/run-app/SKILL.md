@@ -23,29 +23,33 @@ Ports are strict: stop an old server first. Run the server in the background and
 
 ## Screenshot
 
-Playwright and Chromium are preinstalled in cloud sessions (`require("playwright")` works anywhere); locally use the repo's `@playwright/test`.
+Playwright and Chromium are preinstalled in cloud sessions (`require("playwright")` works from any directory); locally, `require("@playwright/test")` from `apps/web` gives the same `chromium`.
 
 ```js
+// shoot.cjs — run with `node shoot.cjs`
 const { chromium } = require("playwright");
-const browser = await chromium.launch();
-const context = await browser.newContext({
-  viewport: { width: 1440, height: 900 },
-  locale: "ru-RU",
-});
-await context.addInitScript(() =>
-  localStorage.setItem("ttb:tour", JSON.stringify({ main: { state: "skipped" } })),
-);
-const page = await context.newPage();
-await page.goto("http://localhost:4173/");
-await page.getByRole("button", { name: /Открыть демо/ }).click();
-await page
-  .getByRole("tree", { name: "Проект" })
-  .getByText("Заклинания", { exact: true })
-  .first()
-  .click();
-await page.screenshot({ path: "/tmp/shots/deck.jpg", type: "jpeg", quality: 85 });
-await browser.close();
+
+(async () => {
+  const browser = await chromium.launch();
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    locale: "ru-RU",
+  });
+  await context.addInitScript(() =>
+    localStorage.setItem("ttb:tour", JSON.stringify({ main: { state: "skipped" } })),
+  );
+  const page = await context.newPage();
+  await page.goto("http://localhost:4173/");
+  await page.getByRole("button", { name: /Открыть демо/ }).click();
+  const tree = page.getByRole("tree", { name: "Проект" });
+  await tree.getByText("Заклинания", { exact: true }).first().click();
+  await page.locator(".deck-face > svg").first().waitFor();
+  await page.screenshot({ path: "/tmp/shots/deck.jpg", type: "jpeg", quality: 85 });
+  await browser.close();
+})();
 ```
+
+The repository is an ES module package, so keep the script outside it (e.g. `/tmp/shots/`) or name it `.cjs`.
 
 - Wait for what the screen shows (`expect(locator).toBeVisible()` or `locator.waitFor()`), not for time.
 - Usual widths: 1440 (default), 1280 and 1024 for layout work, 2560 for wide screens.
