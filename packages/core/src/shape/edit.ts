@@ -28,8 +28,17 @@ export function snapPoint(p: Point, step: number): Point {
   return { x: Math.round(p.x / step) * step, y: Math.round(p.y / step) * step };
 }
 
+const isIndex = (n: number) => Number.isInteger(n) && n >= 0;
+
+/** The point a reference names; indices that are not array positions name none. */
 function pointAt(shape: CustomShape, ref: PointRef): ShapePoint | undefined {
-  return shape.contours[ref.contour]?.points[ref.index];
+  if (!isIndex(ref.contour) || !isIndex(ref.index)) return undefined;
+  return shape.contours.at(ref.contour)?.points.at(ref.index);
+}
+
+function setHandle(p: ShapePoint, side: HandleSide, to: Point): void {
+  if (side === "in") p.in = to;
+  else p.out = to;
 }
 
 /** Axes a point is pinned to: a chain end on a mirror axis has to stay on it. */
@@ -54,7 +63,8 @@ export function movePoints(
     if (!p) continue;
     const pinned = pinnedAxes(shape, ref, box);
     const d = { x: pinned.x ? 0 : delta.x, y: pinned.y ? 0 : delta.y };
-    Object.assign(p, add(p, d));
+    p.x += d.x;
+    p.y += d.y;
     if (p.in) p.in = add(p.in, d);
     if (p.out) p.out = add(p.out, d);
   }
@@ -70,14 +80,14 @@ export function placePoint(shape: CustomShape, ref: PointRef, to: Point, box: Bo
 export function moveHandle(shape: CustomShape, ref: PointRef, side: HandleSide, to: Point): void {
   const p = pointAt(shape, ref);
   if (!p) return;
-  p[side] = to;
+  setHandle(p, side, to);
   const other: HandleSide = side === "in" ? "out" : "in";
   const v = sub(to, p);
   const length = Math.hypot(v.x, v.y);
   if (p.type === "corner" || length === 0) return;
-  const opposite = p[other];
+  const opposite = other === "in" ? p.in : p.out;
   const keep = p.type === "symmetric" || !opposite ? length : Math.hypot(...xy(sub(opposite, p)));
-  p[other] = { x: p.x - (v.x / length) * keep, y: p.y - (v.y / length) * keep };
+  setHandle(p, other, { x: p.x - (v.x / length) * keep, y: p.y - (v.y / length) * keep });
 }
 
 const xy = (v: Point): [number, number] => [v.x, v.y];
