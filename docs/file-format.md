@@ -49,7 +49,7 @@ Rules:
 - Assets keep their original file names; `assets.json` maps each to its SHA-256 `id`. An asset listed there but absent is reported as `missing`.
 - The assembled document goes through `parseProject`, so migrations and validation work the same as for a single JSON document.
 - Folders written before schema 9 keep templates in `components/`; they are still read (with the old `components` key) and the next save moves them to `templates/`.
-- The Files view in the app (`projectFileIndex` in `packages/core/src/file/folderIndex.ts`) lists these files with the same names, each mapped to the resource it holds.
+- The Files view in the app (`projectFileIndex` in `packages/core/src/file/folderIndex.ts`) lists these files with the same names, each mapped to the resource it holds; «Открыть как текст» (or Ctrl+U on an editor tab) shows a file's text as it is saved.
 - Later: open a project folder straight from a git repository.
 
 ### Table CSV
