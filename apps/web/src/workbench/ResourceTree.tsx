@@ -56,7 +56,7 @@ export function ResourceTree({ project }: { project: Project }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [expanded, setExpanded, collapseAll] = useStoredSet(`tree.${project.id}`, OPEN_BY_DEFAULT);
-  const { nodes, look, groupByType } = useTreeView(project, setExpanded);
+  const { nodes, look } = useTreeView(project);
   const [menu, setMenu] = useState<Menu | null>(null);
   const [renaming, setRenaming] = useState<string | undefined>();
   const actions = useResourceActions(project);
@@ -86,14 +86,9 @@ export function ResourceTree({ project }: { project: Project }) {
   };
 
   const commandsFor = (node: TreeNode): MenuCommands => {
-    if (node.componentType) return { groupByType };
     if (node.ref) return resourceCommands(node, node.ref);
     const folder = node.folder;
-    if (folder === undefined)
-      return {
-        newFolder: () => newFolder(node),
-        groupByType: node.category === "components" ? groupByType : undefined,
-      };
+    if (folder === undefined) return { newFolder: () => newFolder(node) };
     return {
       newFolder: () => newFolder(node),
       rename: () => setRenaming(node.key),
@@ -139,7 +134,7 @@ export function ResourceTree({ project }: { project: Project }) {
 
   return (
     <>
-      <TreeHeader project={project} onCollapseAll={collapseAll} groupByType={groupByType} />
+      <TreeHeader project={project} onCollapseAll={collapseAll} />
       <Tree
         label={t("workbench.explorer")}
         nodes={nodes}

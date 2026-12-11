@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { ResourceRef, TreeNode } from "@ttb/core";
-import { Check } from "lucide-react";
 import { useI18n } from "../i18n/useI18n";
-import { Icon } from "../ui/Icon";
 import { useHotkeyLabel } from "../keymap/useHotkeyLabel";
 
 type Command = (() => void) | undefined;
@@ -19,8 +17,6 @@ export interface MenuCommands {
   usages?: (() => ResourceRef[]) | undefined;
   copyReference?: Command;
   remove?: Command;
-  /** Components: whether they sit under a row per type; toggles on pick. */
-  groupByType?: { on: boolean; toggle(): void } | undefined;
   /** Opens a resource found by "find usages". */
   show?: (ref: ResourceRef) => void;
   labelOf?: (ref: ResourceRef) => string;
@@ -95,24 +91,6 @@ export function TreeMenu({ node, at, commands, onClose }: Props) {
           </li>
         ),
         item(t("tree.copyReference"), commands.copyReference),
-        commands.groupByType && (
-          <li role="none" key="groupByType">
-            <button
-              type="button"
-              role="menuitemcheckbox"
-              aria-checked={commands.groupByType.on}
-              className="menu-item"
-              onClick={run(commands.groupByType.toggle)}
-            >
-              {t("tree.groupByType")}
-              {commands.groupByType.on && (
-                <span className="menu-check">
-                  <Icon of={Check} size={14} />
-                </span>
-              )}
-            </button>
-          </li>
-        ),
         commands.remove && <li role="separator" key="sep" className="menu-sep" />,
         item(t("common.delete"), commands.remove, removeKey, true),
       ];

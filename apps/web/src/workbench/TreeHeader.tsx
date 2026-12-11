@@ -28,16 +28,13 @@ function IconButton({
   );
 }
 
-/** Project name with Add, Collapse all and the project menu (overview, download, grouping). */
+/** Project name with Add, Collapse all and the project menu (overview, languages, download). */
 export function TreeHeader({
   project,
   onCollapseAll,
-  groupByType,
 }: {
   project: Project;
   onCollapseAll(): void;
-  /** Whether components sit under a row per type, and how to switch it. */
-  groupByType: { on: boolean; toggle(): void };
 }) {
   const { t } = useI18n();
   const platform = usePlatform();
@@ -88,12 +85,6 @@ export function TreeHeader({
             run: () => navigate(`/p/${project.id}/${TRANSLATIONS_TAB}`),
           },
           { label: t("library.export"), run: () => exportProjectFile(platform, project) },
-          {
-            label: t("tree.groupByType"),
-            run: groupByType.toggle,
-            checked: groupByType.on,
-            separated: true,
-          },
         ]}
       />
       {dialog}

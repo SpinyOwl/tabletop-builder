@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { createComponent, createProject } from "../model/factory";
+import { createProject } from "../model/factory";
 import { RESOURCE_CATEGORIES } from "../model/project";
 import { addVariant } from "../data/variants";
 import { htmlCardFixture } from "../test/htmlCard";
-import { createFolder, moveToFolder } from "./folders";
 import { buildResourceTree } from "./resourceTree";
 
 describe("buildResourceTree", () => {
@@ -57,45 +56,5 @@ describe("buildResourceTree", () => {
     expect(labels("variables")).toEqual(["game"]);
     expect(labels("icons")).toEqual([":fire:"]);
     expect(labels("keywords")).toEqual(["Haste"]);
-  });
-});
-
-describe("components grouped by type", () => {
-  const grouped = (project: ReturnType<typeof createProject>) =>
-    buildResourceTree(project, { groupComponentsByType: true })[1]!.children;
-
-  it("puts components under a row per type in use, in a fixed order", () => {
-    const project = createProject("Mixed", "deck");
-    project.components.push(
-      createComponent("board", { name: "Map" }),
-      createComponent("token", { name: "Coin" }),
-    );
-    const groups = grouped(project);
-    expect(groups.map((g) => g.componentType)).toEqual(["card", "token", "board"]);
-    expect(groups.map((g) => g.key)).toEqual(["type:card", "type:token", "type:board"]);
-    expect(groups[2]!.children.map((c) => c.label)).toEqual(["Map"]);
-  });
-
-  it("keeps variants under their base and folders that hold the type", () => {
-    const project = createProject("Folders", "deck");
-    const card = project.components[0]!;
-    addVariant(project, card.id, "Legend");
-    const coin = createComponent("token", { name: "Coin" });
-    project.components.push(coin);
-    const folder = createFolder(project, "components", "Bits");
-    moveToFolder(project, { kind: "component", id: coin.id }, folder.id);
-    const [cards, tokens] = grouped(project);
-    expect(cards!.children.map((c) => c.label)).toEqual([card.name]);
-    expect(cards!.children[0]!.children).toHaveLength(1);
-    expect(tokens!.children[0]!).toMatchObject({ folder: folder.id, label: "Bits" });
-    expect(tokens!.children[0]!.children.map((c) => c.label)).toEqual(["Coin"]);
-  });
-
-  it("leaves other categories and the ungrouped tree as they were", () => {
-    const project = createProject("Same", "deck");
-    const plain = buildResourceTree(project);
-    const tree = buildResourceTree(project, { groupComponentsByType: true });
-    expect(tree[0]).toEqual(plain[0]);
-    expect(plain[1]!.children[0]!.ref?.kind).toBe("component");
   });
 });

@@ -1,4 +1,3 @@
-import { componentType, type ComponentType } from "../model/componentType";
 import { RESOURCE_CATEGORIES, type Project, type ResourceCategory } from "../model/project";
 import { resourceEntry } from "./resourceActions";
 
@@ -29,8 +28,6 @@ export interface TreeNode {
   ref?: ResourceRef;
   /** Id of the user folder this row is. */
   folder?: string;
-  /** Components grouped by type: the type this row gathers. */
-  componentType?: ComponentType;
   children: TreeNode[];
 }
 
@@ -110,54 +107,12 @@ function nestInFolders(
   return level(undefined);
 }
 
-/** Order of type groups: cards first, then the bigger and the odder things. */
-export const COMPONENT_TYPE_ORDER: readonly ComponentType[] = [
-  "card",
-  "htmlCard",
-  "character",
-  "sheet",
-  "token",
-  "standee",
-  "board",
-  "track",
-  "box",
-];
-
-/** Folders left with no resources in them (after grouping) are dropped. */
-function withoutEmptyFolders(nodes: TreeNode[]): TreeNode[] {
-  return nodes.flatMap((node) => {
-    if (node.folder === undefined) return [node];
-    const children = withoutEmptyFolders(node.children);
-    return children.length > 0 ? [{ ...node, children }] : [];
-  });
-}
-
-/** One row per component type in use, each with that type's folders and components. */
-function typeGroups(project: Project, items: TreeNode[]): TreeNode[] {
-  const types = new Map(project.components.map((c) => [c.id, componentType(c)]));
-  return COMPONENT_TYPE_ORDER.flatMap((type) => {
-    const ofType = items.filter((n) => n.ref && types.get(n.ref.id) === type);
-    if (ofType.length === 0) return [];
-    const children = withoutEmptyFolders(nestInFolders(project, "components", ofType));
-    return [{ key: `type:${type}`, label: type, componentType: type, children }];
-  });
-}
-
-export interface TreeOptions {
-  /** Components sit under a row per type instead of straight in their category. */
-  groupComponentsByType?: boolean;
-}
-
 /** The project as a tree: every category, each with its folders and resources. */
-export function buildResourceTree(project: Project, options: TreeOptions = {}): TreeNode[] {
-  return RESOURCE_CATEGORIES.map((category) => {
-    const items = categoryItems(project, category);
-    const grouped = category === "components" && options.groupComponentsByType;
-    return {
-      key: `category:${category}`,
-      label: category,
-      category,
-      children: grouped ? typeGroups(project, items) : nestInFolders(project, category, items),
-    };
-  });
+export function buildResourceTree(project: Project): TreeNode[] {
+  return RESOURCE_CATEGORIES.map((category) => ({
+    key: `category:${category}`,
+    label: category,
+    category,
+    children: nestInFolders(project, category, categoryItems(project, category)),
+  }));
 }
