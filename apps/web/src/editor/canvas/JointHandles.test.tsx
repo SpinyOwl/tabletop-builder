@@ -18,9 +18,9 @@ async function openPart() {
   const project = createProject("Heroes", "deck");
   await platform.projects.save(project);
   renderApp(`/p/${project.id}/c/${project.templates[0]!.id}`, platform);
-  const tree = await screen.findByRole("tree", { name: "Слои" });
+  const tree = await screen.findByRole("tree", { name: "Элементы" });
   fireEvent.click(within(tree).getAllByRole("treeitem")[0]!);
-  fireEvent.click(screen.getByRole("button", { name: "Сделать частью" }));
+  fireEvent.click(screen.getByRole("button", { name: "Добавить взаимодействие" }));
   act(() => useEditor.getState().setView(4, { x: 0, y: 0 }));
 }
 

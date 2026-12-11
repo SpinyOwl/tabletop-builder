@@ -34,6 +34,7 @@ export default function MonacoEditor({
   onChange,
   reveal,
   markers = NO_MARKERS,
+  wrap = true,
 }: CodeEditorProps) {
   const host = useRef<HTMLDivElement>(null);
   const instance = useRef<editor.IStandaloneCodeEditor>(null);
@@ -55,7 +56,7 @@ export default function MonacoEditor({
       tabSize: 2,
       scrollBeyondLastLine: false,
       // Long lines wrap at the pane's edge, so the source never scrolls sideways.
-      wordWrap: "on",
+      wordWrap: wrap ? "on" : "off",
       wrappingIndent: "indent",
       fixedOverflowWidgets: true,
     });
@@ -78,6 +79,8 @@ export default function MonacoEditor({
   }, [value]);
 
   useEffect(() => setCatalog(catalog), [catalog]);
+
+  useEffect(() => instance.current?.updateOptions({ wordWrap: wrap ? "on" : "off" }), [wrap]);
 
   // Set again only when they change, as setting them closes an open hover.
   const markersKey = JSON.stringify(markers);

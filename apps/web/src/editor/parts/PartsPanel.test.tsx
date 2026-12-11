@@ -18,37 +18,37 @@ async function openEditor() {
   const project = createProject("Heroes", "deck");
   await platform.projects.save(project);
   renderApp(`/p/${project.id}/c/${project.templates[0]!.id}`, platform);
-  return screen.findByRole("tree", { name: "Слои" });
+  return screen.findByRole("tree", { name: "Элементы" });
 }
 
 describe("parts panel", () => {
   it("makes two selected layers one part with a dial, then dissolves it", async () => {
     const tree = await openEditor();
-    expect(screen.getByRole("button", { name: /Части/ }).getAttribute("aria-expanded")).toBe(
-      "false",
-    );
+    expect(
+      screen.getByRole("button", { name: /Взаимодействия/ }).getAttribute("aria-expanded"),
+    ).toBe("false");
     const [first, second] = within(tree).getAllByRole("treeitem");
     fireEvent.click(first!);
     fireEvent.click(second!, { shiftKey: true });
-    fireEvent.click(screen.getByRole("button", { name: "Сделать частью" }));
+    fireEvent.click(screen.getByRole("button", { name: "Добавить взаимодействие" }));
 
-    const parts = screen.getByRole("list", { name: "Части" });
+    const parts = screen.getByRole("list", { name: "Взаимодействия" });
     expect(within(parts).getByText("Часть")).toBeTruthy();
     expect(within(parts).getByText("поворот")).toBeTruthy();
     expect(useEditor.getState().selection).toHaveLength(1);
     expect(screen.getByLabelText("Печатать отдельно")).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "Разобрать часть" }));
-    expect(screen.getByRole("button", { name: /Части/ }).getAttribute("aria-expanded")).toBe(
-      "false",
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Убрать взаимодействие" }));
+    expect(
+      screen.getByRole("button", { name: /Взаимодействия/ }).getAttribute("aria-expanded"),
+    ).toBe("false");
   });
 
   it("makes a part with Ctrl+Shift+P and selects it from the list", async () => {
     const tree = await openEditor();
     fireEvent.click(within(tree).getAllByRole("treeitem")[0]!);
     fireEvent.keyDown(window, { key: "P", ctrlKey: true, shiftKey: true });
-    const parts = screen.getByRole("list", { name: "Части" });
+    const parts = screen.getByRole("list", { name: "Взаимодействия" });
     useEditor.getState().select([]);
     fireEvent.click(within(parts).getByText("Часть"));
     expect(useEditor.getState().selection).toHaveLength(1);

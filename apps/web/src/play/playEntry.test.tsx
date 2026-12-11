@@ -42,7 +42,7 @@ describe("play entry points", () => {
 
   it("offers no Play for a card without moving parts", async () => {
     await open("deck", (p) => `/p/${p.id}/c/${p.templates[0]!.id}`);
-    await screen.findByRole("tree", { name: "Слои" });
+    await screen.findByRole("tree", { name: "Элементы" });
     expect(screen.queryByRole("button", { name: /Играть/ })).toBeNull();
   });
 
