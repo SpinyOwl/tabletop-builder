@@ -195,3 +195,4 @@ export function detectRuntime(scope: object = globalThis): RuntimeKind {
 }
 
 export { createMemoryPlatform } from "./memory";
+export { mimeOf } from "./mime";

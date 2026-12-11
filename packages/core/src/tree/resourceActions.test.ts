@@ -52,6 +52,22 @@ describe("resource actions", () => {
     expect(project.icons).toEqual([]);
   });
 
+  it("drops the font faces of a deleted font file", () => {
+    const { project } = deckProject();
+    const asset = { id: "f1", name: "A.ttf", mime: "font/ttf", size: 1, kind: "font" as const };
+    project.assets.push(asset);
+    project.fonts.push({
+      family: "A",
+      asset: "f1",
+      source: "upload",
+      weight: 400,
+      style: "normal",
+    });
+    project.fonts.push({ family: "Noto Sans", source: "builtin", weight: 400, style: "normal" });
+    deleteResource(project, { kind: "asset", id: "f1" });
+    expect(project.fonts.map((f) => f.family)).toEqual(["Noto Sans"]);
+  });
+
   it("finds decks, variants and icons that point at a resource", () => {
     const { project, deck, template, table } = deckProject();
     const variant = createTemplate("card", { name: "Rare", extends: template });

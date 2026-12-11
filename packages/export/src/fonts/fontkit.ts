@@ -21,6 +21,10 @@ export interface GlyphRun {
 }
 export interface Font {
   familyName: string;
+  subfamilyName: string;
+  /** A name-table string, e.g. "preferredFamily"; null when the font has none. */
+  getName(key: string): string | null;
+  "OS/2"?: { usWeightClass: number; fsSelection: { italic: boolean } };
   unitsPerEm: number;
   hasGlyphForCodePoint(codePoint: number): boolean;
   layout(text: string): GlyphRun;
