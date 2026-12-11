@@ -381,3 +381,15 @@
   opacity: 0.25;
   filter: grayscale(1);
 }
+
+.shape-canvas .shape-segments {
+  fill: none;
+  stroke: transparent;
+  cursor: copy;
+}
+
+.shape-canvas .shape-preview {
+  fill: none;
+  stroke: var(--accent);
+  stroke-dasharray: 2 1;
+}

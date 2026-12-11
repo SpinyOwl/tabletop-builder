@@ -2,6 +2,7 @@ import {
   fitTemplateToShape,
   moveHandle,
   movePoints,
+  pullHandles,
   snapPoint,
   type CustomShape,
   type HandleSide,
@@ -20,7 +21,12 @@ interface Pt {
 export type ShapeDrag =
   | { kind: "points"; lead: PointRef; refs: PointRef[]; offset: Pt }
   | { kind: "handle"; at: PointRef; side: HandleSide }
+  | { kind: "pen"; at: PointRef }
+  | { kind: "primitive"; from: Pt; to: Pt; square: boolean }
   | { kind: "pan"; from: Pt };
+
+/** Drags that edit the document as the pointer moves. */
+export type EditDrag = Extract<ShapeDrag, { kind: "points" | "handle" | "pen" }>;
 
 /** Edits go through the project store as one undo step per drag. */
 export interface ShapeDocument {
@@ -55,16 +61,15 @@ export function startPointsDrag(
 export function dragShape(
   doc: ShapeDocument,
   templateId: string,
-  drag: Extract<ShapeDrag, { kind: "points" | "handle" }>,
+  drag: EditDrag,
   input: { p: Pt; step: number },
 ): void {
   doc.update((d) => {
     const shape = draftShape(d, templateId);
     const box = getTemplate(d, templateId)!;
-    if (drag.kind === "handle") {
-      moveHandle(shape, drag.at, drag.side, snapPoint(input.p, input.step));
-      return;
-    }
+    const to = snapPoint(input.p, input.step);
+    if (drag.kind === "handle") return moveHandle(shape, drag.at, drag.side, to);
+    if (drag.kind === "pen") return pullHandles(shape, drag.at, to);
     const lead = shape.contours[drag.lead.contour]!.points[drag.lead.index]!;
     const target = snapPoint(
       { x: input.p.x + drag.offset.x, y: input.p.y + drag.offset.y },

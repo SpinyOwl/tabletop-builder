@@ -90,6 +90,8 @@ export const HOTKEYS = [
   { id: "editor.tool.brush", scope: "editor", label: "tool.brush", keys: ["B"] },
   { id: "editor.tool.cellEraser", scope: "editor", label: "tool.cellEraser", keys: ["X"] },
   { id: "editor.tool.cellLabel", scope: "editor", label: "tool.cellLabel", keys: ["L"] },
+  { id: "shape.tool.pen", scope: "editor", label: "shape.tool.pen", keys: ["P"] },
+  { id: "shape.tool.polygon", scope: "editor", label: "shape.tool.polygon", keys: ["Y"] },
   { id: "editor.duplicate", scope: "editor", label: "keys.duplicate", keys: ["CmdOrCtrl+D"] },
   { id: "editor.group", scope: "editor", label: "keys.group", keys: ["CmdOrCtrl+G"] },
   { id: "editor.makePart", scope: "editor", label: "parts.make", keys: ["CmdOrCtrl+Shift+P"] },
