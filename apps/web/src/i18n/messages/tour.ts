@@ -14,12 +14,12 @@ export const tourMessages = defineMessages(
     "tour.editor.canvas.title": "Холст",
     "tour.editor.canvas.text":
       "Колесо прокручивает, Ctrl + колесо масштабирует, {fit} вписывает карту. Метки по углам — линии реза, штриховка — вылет.",
-    "tour.editor.outline.title": "Слои",
+    "tour.editor.outline.title": "Элементы",
     "tour.editor.outline.text":
-      "Стрелки ↑ ↓ меняют порядок наложения, глаз скрывает слой. «Части» — движущиеся детали для Play.",
+      "Стрелки ↑ ↓ меняют порядок наложения, глаз скрывает элемент. «Взаимодействия» — движущиеся детали для Play.",
     "tour.editor.properties.title": "Свойства и данные",
     "tour.editor.properties.text":
-      "Размер, цвет и шрифт выделенного слоя. В разделе «Данные» слой привязывается к колонке таблицы или условию.",
+      "Размер, цвет и шрифт выделенного элемента. В разделе «Данные» элемент привязывается к колонке таблицы или условию.",
     "tour.deck.tools.title": "Панель колоды",
     "tour.deck.tools.text":
       "Поиск по картам, меню «Вид» с группами, порядком, копиями и размером, язык текстов, лицо или рубашка, раздача руки и ссылка на таблицу.",
@@ -74,7 +74,7 @@ export const tourMessages = defineMessages(
     "tour.tabs.title": "Вкладки",
     "tour.tabs.text":
       "Каждый открытый ресурс — вкладка. Одиночный клик открывает предпросмотр, двойной закрепляет вкладку.",
-    "tour.outline.title": "Слои",
+    "tour.outline.title": "Элементы",
     "tour.outline.text":
       "Структура карты: фигуры, текст, группы. Порядок здесь — порядок наложения на карте.",
     "tour.inspector.title": "Свойства",
@@ -115,12 +115,12 @@ export const tourMessages = defineMessages(
     "tour.editor.canvas.title": "Canvas",
     "tour.editor.canvas.text":
       "The wheel scrolls, Ctrl + wheel zooms, {fit} fits the card. Corner marks are cut lines, the hatching is the bleed.",
-    "tour.editor.outline.title": "Layers",
+    "tour.editor.outline.title": "Elements",
     "tour.editor.outline.text":
-      "The ↑ ↓ arrows change the stacking order, the eye hides a layer. “Parts” are the moving pieces for Play.",
+      "The ↑ ↓ arrows change the stacking order, the eye hides an element. “Interactions” are the moving pieces for Play.",
     "tour.editor.properties.title": "Properties and data",
     "tour.editor.properties.text":
-      "Size, colour and font of the selected layer. The “Data” section binds a layer to a table column or a condition.",
+      "Size, colour and font of the selected element. The “Data” section binds an element to a table column or a condition.",
     "tour.deck.tools.title": "Deck tool bar",
     "tour.deck.tools.text":
       "Search the cards, the View menu with groups, order, copies and size, text language, face or back, deal a hand and a link to the table.",
@@ -174,7 +174,7 @@ export const tourMessages = defineMessages(
     "tour.tabs.title": "Tabs",
     "tour.tabs.text":
       "Every open resource is a tab. A single click opens a preview, a double click keeps the tab.",
-    "tour.outline.title": "Layers",
+    "tour.outline.title": "Elements",
     "tour.outline.text":
       "The card's structure: shapes, text, groups. The order here is the stacking order on the card.",
     "tour.inspector.title": "Properties",
