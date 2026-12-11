@@ -1,5 +1,5 @@
 import type { Localized, Scalar } from "../model/common";
-import type { Column, Row, Table } from "../model/data";
+import type { Column, Row } from "../model/data";
 import type { PrintProfile } from "../model/print";
 import type { Project } from "../model/project";
 
@@ -32,21 +32,6 @@ export function resolveLocalized(value: Localized | undefined, req: LocaleReques
 /** Value of a cell in the requested language. */
 export function cellValue(row: Row, column: Column, req: LocaleRequest): Resolved {
   return resolveLocalized(row.cells[column.id], req);
-}
-
-/** The single translatable text column of the translation table. */
-function translationColumn(table: Table): Column | undefined {
-  return table.columns.find((c) => c.translatable && c.id !== table.key);
-}
-
-/** {{t:key}}: looks a key up in the project's translation table. */
-export function translate(project: Project, key: string, req: LocaleRequest): Resolved {
-  const table = project.tables.find((t) => t.id === project.translationTable);
-  const column = table && translationColumn(table);
-  const keyId = table?.key;
-  const row = keyId === undefined ? undefined : table?.rows.find((r) => r.cells[keyId] === key);
-  if (!column || !row) return { value: key, missing: true };
-  return cellValue(row, column, req);
 }
 
 /** Languages an export run produces files for. */

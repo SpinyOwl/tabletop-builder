@@ -84,9 +84,6 @@ export function atomize(runs: RichText, ctx: RenderContext, depth = 0): Atom[] {
       case "field":
         pushValue(ctx.resolveField(run.name), `{{${run.name}}}`);
         break;
-      case "translation":
-        pushValue(ctx.translate(run.key), `{{t:${run.key}}}`);
-        break;
     }
   }
   return atoms;

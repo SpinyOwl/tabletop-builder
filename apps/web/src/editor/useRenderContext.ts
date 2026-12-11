@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { projectVariable, translate, type Project, type Resolved } from "@ttb/core";
+import { projectVariable, type Project, type Resolved } from "@ttb/core";
 import { createContext, projectMaps } from "@ttb/render-svg";
 import { useHtmlBlocks } from "../html/useHtmlBlocks";
 import { canvasMeasure } from "./measure";
@@ -19,12 +19,11 @@ function textOf(resolved: Resolved | undefined): string | undefined {
   return resolved && resolved.value !== null ? String(resolved.value) : undefined;
 }
 
-/** Field and {{t:key}} lookups in the default language until the preview language switch arrives. */
+/** Project variable lookups in the default language; cards get their own context per language. */
 function lookups(project: Project) {
   const req = { locale: project.defaultLocale, fallback: project.defaultLocale };
   return {
     resolveField: (name: string) => textOf(projectVariable(project, name, req)),
-    translate: (key: string) => textOf(translate(project, key, req)),
   };
 }
 

@@ -92,14 +92,9 @@ describe("layoutText", () => {
     expect(l.lines[0]![0]).toMatchObject({ text: "Спешка", keyword: true });
   });
 
-  it("inserts translated phrases and keeps unknown keys visible", () => {
-    const c = createContext({
-      measure: mono,
-      translate: (key) => (key === "ui.attack" ? "Атака" : undefined),
-    });
-    const l = layoutText(textNode("{{t:ui.attack}} {{t:ui.none}}", 100, 5), c);
+  it("keeps an old {{t:key}} visible as an unknown field", () => {
+    const l = layoutText(textNode("{{t:ui.none}}", 100, 5), createContext({ measure: mono }));
     expect(l.lines[0]!.map((i) => (i.kind === "text" ? i.text : i.code))).toEqual([
-      "Атака",
       "{{t:ui.none}}",
     ]);
   });

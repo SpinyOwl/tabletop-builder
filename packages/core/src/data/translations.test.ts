@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { createProject } from "../model/factory";
 import type { Table } from "../model/data";
-import { translate } from "../locale/localize";
 import { parseCsv } from "../file/csv";
-import { applyTranslationCsv, ensureTranslationTable, translationCsv } from "./translations";
+import { applyTranslationCsv, translationCsv } from "./translations";
 
 function spells(): Table {
   return {
@@ -22,20 +20,6 @@ function spells(): Table {
     trash: [],
   };
 }
-
-describe("ensureTranslationTable", () => {
-  it("creates the {{t:key}} table once", () => {
-    const p = createProject("Spells");
-    const table = ensureTranslationTable(p, "Переводы");
-    expect(ensureTranslationTable(p, "Other")).toBe(table);
-    expect(p.translationTable).toBe(table.id);
-    table.rows.push({
-      id: "r",
-      cells: { [table.key!]: "ui.go", [table.columns[1]!.id]: { en: "Go" } },
-    });
-    expect(translate(p, "ui.go", { locale: "en", fallback: "en" }).value).toBe("Go");
-  });
-});
 
 describe("translation CSV", () => {
   it("lists source and target text of translatable columns", () => {

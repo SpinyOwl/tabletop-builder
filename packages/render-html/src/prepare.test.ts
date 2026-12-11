@@ -25,7 +25,6 @@ const asset = (id: string, name: string): Asset => ({
 function context(overrides: Partial<MarkupContext> = {}): MarkupContext {
   return {
     resolveField: (name) => fields[name],
-    translate: (key) => (key === "type.spell" ? "Spell" : undefined),
     evaluate: (b: Binding) => (b.kind === "expr" ? (fields[b.expr] ?? b.expr) : undefined),
     icons: new Map([["fire", "a-fire"]]),
     keywords: new Map([["Haste", KeywordSchema.parse({ name: "Haste", style: { italic: true } })]]),
@@ -56,10 +55,9 @@ describe("prepareMarkup", () => {
     expect(out.issues).toEqual([]);
   });
 
-  it("fills fields escaped, translations and keeps unknown placeholders", () => {
-    const out = prepare("<h1>{{Name}}</h1><i>{{t:type.spell}}</i><b>{{Missing}}</b>");
+  it("fills fields escaped and keeps unknown placeholders", () => {
+    const out = prepare("<h1>{{Name}}</h1><b>{{Missing}}</b>");
     expect(out.html).toContain("<h1>Fire &lt;ball&gt;</h1>");
-    expect(out.html).toContain("<i>Spell</i>");
     expect(out.html).toContain("<b>{{Missing}}</b>");
   });
 

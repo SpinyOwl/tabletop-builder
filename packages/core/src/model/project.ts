@@ -67,8 +67,6 @@ export const ProjectSchema = z.object({
   locales: z.array(LocaleSchema).min(1).default(["en"]),
   /** Language used when a translation is missing. */
   defaultLocale: LocaleSchema.default("en"),
-  /** Translation table: key column + one translatable text column, used as {{t:key}}. */
-  translationTable: IdSchema.optional(),
   /** Font family per language, used when a text's font lacks that script. */
   fallbackFonts: z.record(LocaleSchema, z.string()).default({}),
   components: z.array(ComponentSchema).default([]),

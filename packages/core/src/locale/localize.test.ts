@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createProject } from "../model/factory";
 import { PrintProfileSchema } from "../model/print";
 import { TableSchema, type Table } from "../model/data";
-import { cellValue, exportLocales, resolveLocalized, translate } from "./localize";
+import { cellValue, exportLocales, resolveLocalized } from "./localize";
 import { projectDiagnostics } from "./diagnostics";
 
 const ru = { locale: "ru", fallback: "en" };
@@ -39,7 +39,6 @@ function project() {
   const p = createProject("L10n");
   p.locales = ["en", "ru"];
   p.tables = [cards, strings];
-  p.translationTable = "tr";
   return p;
 }
 
@@ -66,16 +65,6 @@ describe("cellValue", () => {
   });
   it("reads plain columns in every language", () => {
     expect(cellValue(cards.rows[0]!, cost, ru)).toEqual({ value: 3, missing: false });
-  });
-});
-
-describe("translate", () => {
-  it("looks keys up in the translation table", () => {
-    expect(translate(project(), "ui.attack", ru).value).toBe("Атака");
-    expect(translate(project(), "ui.defend", ru)).toEqual({ value: "Defend", missing: true });
-  });
-  it("returns the key itself when unknown", () => {
-    expect(translate(project(), "ui.none", ru)).toEqual({ value: "ui.none", missing: true });
   });
 });
 

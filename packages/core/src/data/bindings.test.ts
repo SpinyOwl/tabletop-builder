@@ -6,6 +6,7 @@ import { evaluateBinding, fillTemplate } from "./bindings";
 function scope(): CardScope {
   const project = createProject("Spells", "deck");
   const table = project.tables[0]!;
+  project.variables.costLabel = { type: "text", value: { en: "Cost" } };
   const key = { id: "k", name: "Key", type: "text" as const, translatable: false };
   const phrase = { id: "p", name: "Phrase", type: "text" as const, translatable: true };
   project.tables.push({
@@ -17,7 +18,6 @@ function scope(): CardScope {
     source: { kind: "local" },
     trash: [],
   });
-  project.translationTable = "t_tr";
   return {
     project,
     table,
@@ -31,9 +31,9 @@ function scope(): CardScope {
 }
 
 describe("fillTemplate", () => {
-  it("fills fields and translations, keeps unknown placeholders", () => {
-    expect(fillTemplate("{{t:ui.cost}}: {{Cost}} ({{ nope }})", scope())).toBe(
-      "Cost: 3 ({{ nope }})",
+  it("fills fields and variables, keeps unknown placeholders", () => {
+    expect(fillTemplate("{{costLabel}}: {{Cost}} ({{ nope }}) {{t:old}}", scope())).toBe(
+      "Cost: 3 ({{ nope }}) {{t:old}}",
     );
   });
 });

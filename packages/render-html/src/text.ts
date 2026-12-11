@@ -9,7 +9,6 @@ import type { MarkupContext } from "./context";
 
 const PLACEHOLDER = /\{\{([^{}]+)\}\}/g;
 const TOKEN = /(\{\{[^{}]+\}\}|:[a-z0-9_+-]+:)/gi;
-const TRANSLATION = "t:";
 const KEYWORD = "keyword:";
 
 export function escapeHtml(text: string): string {
@@ -25,9 +24,8 @@ export function cssSafe(value: string): string {
   return value.replace(/[;{}<>\\\n\r]/g, "");
 }
 
-/** Plain value of {{name}} or {{t:key}}; undefined keeps the placeholder. */
+/** Plain value of {{name}}; undefined keeps the placeholder. */
 function placeholderValue(name: string, ctx: MarkupContext): string | undefined {
-  if (name.startsWith(TRANSLATION)) return ctx.translate(name.slice(TRANSLATION.length).trim());
   if (name.startsWith(KEYWORD)) return name.slice(KEYWORD.length).trim();
   return ctx.resolveField(name);
 }
@@ -96,8 +94,6 @@ export function runsToHtml(runs: RichText, ctx: MarkupContext, depth = 0): strin
           return iconHtml(run.code, ctx) ?? escapeHtml(`:${run.code}:`);
         case "keyword":
           return keywordHtml(run.name, ctx);
-        case "translation":
-          return nested(ctx.translate(run.key), `{{t:${run.key}}}`);
         case "field":
           return nested(ctx.resolveField(run.name), `{{${run.name}}}`);
       }

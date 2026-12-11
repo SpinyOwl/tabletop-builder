@@ -47,8 +47,6 @@ export interface RenderContext {
    * current card. Absent: only text templates are filled, through resolveField.
    */
   evaluate?: ((binding: Binding) => string | undefined) | undefined;
-  /** Phrase for {{t:key}} in the render language; undefined keeps the placeholder. */
-  translate(key: string): string | undefined;
   /** URL (data:, blob:, http:) of an asset by id. */
   assetHref(id: string): string | undefined;
   /** Icon code → asset id. */
@@ -80,7 +78,6 @@ export function createContext(partial: Partial<RenderContext> = {}): RenderConte
     target: "editor",
     variant: "full",
     resolveField: () => undefined,
-    translate: () => undefined,
     assetHref: () => undefined,
     icons: new Map(),
     keywords: new Map(),

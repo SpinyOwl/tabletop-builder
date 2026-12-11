@@ -16,7 +16,6 @@ const PLACEHOLDER = /\{\{([^{}]+)\}\}/g;
 const ROW = "row.";
 const PROJECT = "project.";
 const KEYWORD = "keyword:";
-const TRANSLATION = "t:";
 /** {{$i}} counts the copies of data-repeat. */
 const REPEAT_INDEX = "$i";
 
@@ -46,7 +45,7 @@ export function issueRange(html: string, issue: HtmlBlockIssue["issue"]): Source
 function isKnown(name: string, catalog: readonly FieldEntry[]): boolean {
   const has = (kinds: readonly FieldEntry["kind"][], n: string) =>
     catalog.some((e) => kinds.includes(e.kind) && e.name === n);
-  if (name.startsWith(TRANSLATION) || name === REPEAT_INDEX) return true;
+  if (name === REPEAT_INDEX) return true;
   if (name.startsWith(KEYWORD)) return has(["keyword"], name.slice(KEYWORD.length).trim());
   if (name.startsWith(ROW)) return has(["column"], name.slice(ROW.length));
   if (name.startsWith(PROJECT)) return has(["variable"], name.slice(PROJECT.length));
