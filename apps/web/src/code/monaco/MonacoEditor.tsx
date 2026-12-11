@@ -54,6 +54,9 @@ export default function MonacoEditor({
       fontSize: 13,
       tabSize: 2,
       scrollBeyondLastLine: false,
+      // Long lines wrap at the pane's edge, so the source never scrolls sideways.
+      wordWrap: "on",
+      wrappingIndent: "indent",
       fixedOverflowWidgets: true,
     });
     instance.current = ed;
