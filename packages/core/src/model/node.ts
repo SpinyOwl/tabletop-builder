@@ -157,6 +157,8 @@ export interface GridNode extends NodeBase {
   shape: "rect" | "hexagon";
   labels: CellLabelFormat;
   cells: Record<string, GridCell>;
+  /** Table whose "Cell", "Terrain" and "Label" columns hold the map; it wins over `cells`. */
+  cellsTable?: Id | undefined;
   style: Style;
 }
 /** A run of numbered spaces (score track, race track) laid along a path. */
@@ -286,6 +288,7 @@ export const NodeSchema: z.ZodType<Node> = z.lazy(() =>
       shape: z.enum(["rect", "hexagon"]).default("rect"),
       labels: z.enum(["none", "colrow", "a1", "axial"]).default("none"),
       cells: z.record(z.string().regex(/^\d+,\d+$/), GridCellSchema).default({}),
+      cellsTable: IdSchema.optional(),
       style,
     }),
     z.object({

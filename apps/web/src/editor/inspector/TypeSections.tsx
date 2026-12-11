@@ -2,12 +2,8 @@ import type { Node } from "@ttb/core";
 import { useI18n } from "../../i18n/useI18n";
 import { NumberField, Section, SelectField, TextField } from "../fields";
 import { isBoxNode } from "../canvas/geometry";
-import { isMapTool } from "../canvas/paint";
-import { useEditor } from "../editorStore";
 import { EffectsSection } from "./EffectsSection";
-import { CellSection } from "./CellSection";
-import { GridSection } from "./GridSection";
-import { TerrainSection } from "./TerrainSection";
+import { MapSections } from "./MapSections";
 import { SpaceSection } from "./SpaceSection";
 import { TrackSection } from "./TrackSection";
 import { HtmlSection } from "./HtmlSection";
@@ -145,8 +141,6 @@ function GearSection({ node: n, set }: { node: NodeOf<"gear">; set: Setter }) {
 
 /** Sections that only apply to one node type. */
 export function TypeSections({ node, set }: { node: Node; set: Setter }) {
-  // While painting a map the palette leads, so the brush colours are at hand.
-  const painting = useEditor((s) => isMapTool(s.tool));
   switch (node.type) {
     case "text":
       return <TextSection node={node} set={set} />;
@@ -157,14 +151,7 @@ export function TypeSections({ node, set }: { node: Node; set: Setter }) {
     case "gear":
       return <GearSection node={node} set={set} />;
     case "grid":
-      return (
-        <>
-          {painting && <TerrainSection node={node} />}
-          <GridSection node={node} set={set} />
-          <CellSection node={node} set={set} />
-          {!painting && <TerrainSection node={node} />}
-        </>
-      );
+      return <MapSections node={node} set={set} />;
     case "track":
       return (
         <>
