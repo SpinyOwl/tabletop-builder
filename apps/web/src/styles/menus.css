@@ -71,6 +71,13 @@
   color: var(--accent);
 }
 
+/* Tick of an on/off entry, at the right edge. */
+.menu-check {
+  display: grid;
+  margin-left: auto;
+  padding-left: var(--sp-4);
+}
+
 .menu-item.danger {
   color: var(--bad);
 }
