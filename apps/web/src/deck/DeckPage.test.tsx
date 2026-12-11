@@ -34,7 +34,8 @@ describe("deck page", () => {
   it("draws every copy apart and captions it with its copy number", async () => {
     await openDeck();
     await screen.findByText("6 карт из 3 строк");
-    fireEvent.click(screen.getByRole("button", { name: "Каждая копия отдельно" }));
+    fireEvent.click(screen.getByRole("button", { name: "Вид" }));
+    fireEvent.click(screen.getByRole("button", { name: "Отдельно" }));
     expect(within(screen.getByRole("listbox")).getAllByRole("option")).toHaveLength(6);
     const captions = [...document.querySelectorAll(".deck-caption")].map((el) => el.textContent);
     expect(captions).toEqual([
@@ -200,6 +201,7 @@ describe("deck view settings", () => {
       within(screen.getByRole("listbox"))
         .getAllByRole("option")
         .map((tile) => tile.getAttribute("aria-label"));
+    fireEvent.click(screen.getByRole("button", { name: "Вид" }));
     fireEvent.change(screen.getByLabelText("Порядок"), {
       target: { value: (await saved()).countColumn },
     });

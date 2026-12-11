@@ -5,7 +5,9 @@ import {
   useState,
   type CSSProperties,
   type KeyboardEvent,
+  type ReactNode,
 } from "react";
+import { ZoomIn } from "lucide-react";
 import { Link, useParams } from "react-router";
 import {
   cardBack,
@@ -22,6 +24,7 @@ import type { HotkeyId } from "../keymap/catalog";
 import { useKeymap } from "../keymap/keymapStore";
 import { pressedAction } from "../keymap/useHotkeys";
 import { useOpenProject } from "../state/useOpenProject";
+import { Icon } from "../ui/Icon";
 import { Slot } from "../workbench/slots";
 import type { DeckTile } from "./arrangeDeck";
 import { hasOwnEdits, useRowProblems } from "./cardProblems";
@@ -43,6 +46,7 @@ import { clampSize, CARD_SIZE, useDeckViewPrefs } from "./deckViewPrefs";
 import { DeckGrid } from "./DeckGrid";
 import { DeckSettings } from "./DeckSettings";
 import { DeckToolbar } from "./DeckToolbar";
+import { CardSizeSlider } from "./CardSizeSlider";
 import { useCtrlWheel } from "./useCtrlWheel";
 import { useDeckSelection } from "./useDeckSelection";
 import { useDeckView } from "./useDeckView";
@@ -165,6 +169,7 @@ function DeckView({ project, deck }: { project: Project; deck: Deck }) {
           caption={chosen && captionOf(chosen)}
           index={chosen?.index}
           total={cards.length}
+          size={<CardSizeSlider size={prefs.size} onSize={(size) => setPrefs({ size })} />}
         />
       </Slot>
     </div>
@@ -223,10 +228,12 @@ interface StatusProps {
   caption: string | undefined;
   index: number | undefined;
   total: number;
+  /** Card size slider, at the right end like the editor's zoom. */
+  size: ReactNode;
 }
 
 /** Status bar of the deck tab: the selected card and its place, else the deck's name; the card count. */
-function DeckStatus({ deck, count, caption, index, total }: StatusProps) {
+function DeckStatus({ deck, count, caption, index, total, size }: StatusProps) {
   const { t } = useI18n();
   return (
     <div className="statusbar">
@@ -236,6 +243,11 @@ function DeckStatus({ deck, count, caption, index, total }: StatusProps) {
           : t("deck.selected", { name: caption, index, total })}
       </span>
       <span className="deck-count">{count}</span>
+      <span className="grow" />
+      <span className="deck-status-size">
+        <Icon of={ZoomIn} size={13} />
+        {size}
+      </span>
     </div>
   );
 }
