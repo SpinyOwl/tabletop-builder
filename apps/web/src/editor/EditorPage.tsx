@@ -121,7 +121,7 @@ function Editor({ componentId }: { componentId: string }) {
             onCursor={setCursor}
           />
           <MatLegend />
-          <CanvasToolBar component={component} cursor={cursor} />
+          <CanvasToolBar component={shown ?? component} cursor={cursor} update={edits.update} />
         </div>
         <CardStrip preview={preview} />
       </section>

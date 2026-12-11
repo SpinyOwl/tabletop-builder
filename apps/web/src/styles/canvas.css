@@ -249,3 +249,28 @@
   font: var(--text-xs);
   font-family: var(--mono);
 }
+
+.canvas-bar .stepper {
+  display: inline-flex;
+  align-items: center;
+}
+
+.canvas-bar .stepper output {
+  min-width: 2ch;
+  font: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.inline-label {
+  position: absolute;
+  z-index: 3;
+  width: 120px;
+  transform: translate(-50%, 4px);
+  padding: 2px var(--sp-1);
+  border: 2px solid var(--accent);
+  border-radius: var(--r-sm);
+  background: var(--bg-content);
+  color: var(--fg);
+  font: var(--text-sm);
+}

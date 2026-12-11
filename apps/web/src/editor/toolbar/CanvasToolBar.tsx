@@ -1,25 +1,33 @@
 import type { ReactNode } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
-import type { Component } from "@ttb/core";
+import type { Component, Project } from "@ttb/core";
 import { useI18n } from "../../i18n/useI18n";
 import { Icon } from "../../ui/Icon";
 import { useStoredFlag } from "../../workbench/useStoredFlag";
 import type { Pt } from "../canvas/geometry";
 import { isMapTool } from "../canvas/paint";
+import { sideRoot } from "../commands";
 import { useEditor } from "../editorStore";
 import { hasGrid } from "../grid/brush";
+import { selectedTrack } from "../track/trackPath";
 import { MapBar } from "./MapBar";
+import { TrackBar } from "./TrackBar";
 
 interface Props {
   component: Component;
   cursor: Pt | null;
+  /** Where edits of the selected layer go, as in the inspector. */
+  update(recipe: (draft: Project) => void): void;
 }
 
 /** What the bar holds for the current tool and selection, or nothing. */
-function useBarContent({ component, cursor }: Props): ReactNode {
-  const tool = useEditor((s) => s.tool);
+function useBarContent({ component, cursor, update }: Props): ReactNode {
+  const { tool, side, selection } = useEditor();
+  const track = selectedTrack(sideRoot(component, side), selection);
   if (isMapTool(tool) && hasGrid(component))
     return <MapBar component={component} cursor={cursor} />;
+  if (tool === "select" && track)
+    return <TrackBar node={track} component={component} update={update} />;
   return null;
 }
 
