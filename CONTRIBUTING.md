@@ -1,5 +1,16 @@
 # Contributing
 
+## Contributor terms
+
+Tabletop Builder is licensed under the [Fair Core License 1.0 with MIT future license](LICENSE) (FCL-1.0-MIT) and is owned by SpinyOwl. By opening a pull request and ticking «I agree to the contributor terms» in its description, you agree that:
+
+1. **Ownership.** You assign to SpinyOwl all copyright and other rights in your contribution (code, text, images, any other material). Where the law does not allow such an assignment, you grant SpinyOwl an exclusive, perpetual, irrevocable, worldwide, royalty-free license to use, change, sublicense, relicense, sell and otherwise exploit the contribution in any way, and you waive or agree not to assert any moral rights to the extent the law allows.
+2. **Your right to give it.** The contribution is your own work, or you have the right to submit it under these terms, and it does not knowingly include material under a license that conflicts with them.
+3. **No obligations.** SpinyOwl may use the contribution or not, and owes you no payment or credit. The contribution comes without warranty.
+4. **License for you.** You may use your contribution under the same license as the rest of the project.
+
+The `Contributor terms` CI check fails until the checkbox is ticked; the repository owner and members are exempt.
+
 ## Code rules
 
 Code follows Clean Code principles. ESLint enforces the measurable part (limits below); review covers the rest.
