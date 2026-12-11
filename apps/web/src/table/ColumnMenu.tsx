@@ -17,6 +17,8 @@ interface Props {
   column: Column;
   anchor: DOMRect;
   actions: ColumnActions;
+  /** Only renaming: the column's type, languages and presence are fixed (translations table). */
+  fixed?: boolean;
   onClose(): void;
 }
 
@@ -38,8 +40,8 @@ function RenameField({ column, onDone }: { column: Column; onDone(name?: string)
   );
 }
 
-/** Menu of a column header: rename, type, per-language values, delete. */
-export function ColumnMenu({ column, anchor, actions, onClose }: Props) {
+/** Menu of a column header: rename, type, per-language values, delete (only rename when fixed). */
+export function ColumnMenu({ column, anchor, actions, fixed = false, onClose }: Props) {
   const { t } = useI18n();
   const root = useRef<HTMLDivElement>(null);
   const [renaming, setRenaming] = useState(false);
@@ -89,17 +91,21 @@ export function ColumnMenu({ column, anchor, actions, onClose }: Props) {
           {t("tree.rename")}
         </button>
       )}
-      <div className="menu-sep" role="separator" />
-      {COLUMN_TYPES.map((type) =>
-        item(t(`table.type.${type}`), () => actions.setType(type), column.type === type),
+      {!fixed && (
+        <>
+          <div className="menu-sep" role="separator" />
+          {COLUMN_TYPES.map((type) =>
+            item(t(`table.type.${type}`), () => actions.setType(type), column.type === type),
+          )}
+          <div className="menu-sep" role="separator" />
+          {item(
+            t("table.translatable"),
+            () => actions.setTranslatable(!column.translatable),
+            column.translatable,
+          )}
+          {item(t("table.deleteColumn"), actions.remove, undefined, true)}
+        </>
       )}
-      <div className="menu-sep" role="separator" />
-      {item(
-        t("table.translatable"),
-        () => actions.setTranslatable(!column.translatable),
-        column.translatable,
-      )}
-      {item(t("table.deleteColumn"), actions.remove, undefined, true)}
     </div>
   );
 }
