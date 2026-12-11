@@ -11,12 +11,6 @@ const FORBIDDEN = [
   { label: "Claude session link", pattern: /claude\.ai\/code\/session_/i },
 ];
 
-const GIT_COMMIT = /\bgit\b[^|;&]*\bcommit\b/;
-const GIT_PUSH = /\bgit\b[^|;&]*\bpush\b/;
-const GH_API_WRITE = /\bgh\s+api\b[^|;&]*(\s-(f|F|X)\s|--field|--raw-field|--input|--method)/;
-const FILE_ARGUMENT =
-  /=@([^\s'"]+)|--input\s+([^\s'"]+)|(?:^|\s)(?:-F|--file)\s+([^\s'"=-][^\s'"=]*)(?=\s|$)/g;
-
 /** Labels of every attribution found in the text. */
 export function findAttribution(text) {
   return FORBIDDEN.filter(({ pattern }) => pattern.test(text)).map(({ label }) => label);
@@ -25,20 +19,6 @@ export function findAttribution(text) {
 /** True when the git identity is the project owner. */
 export function isOwner(identity) {
   return identity.name === OWNER.name && identity.email === OWNER.email;
-}
-
-/** Which guarded actions a shell command performs. */
-export function classify(command) {
-  return {
-    isCommit: GIT_COMMIT.test(command),
-    isPush: GIT_PUSH.test(command),
-    isGitHubWrite: GH_API_WRITE.test(command),
-  };
-}
-
-/** Files a command reads its message or body from (`-F msg.txt`, `body=@pr.md`, `--input x.json`). */
-export function referencedFiles(command) {
-  return [...command.matchAll(FILE_ARGUMENT)].map((match) => match[1] ?? match[2] ?? match[3]);
 }
 
 /**

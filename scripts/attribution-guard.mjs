@@ -2,78 +2,101 @@
 // or push by anyone but the owner, and any commit, push or GitHub write that
 // names the generating tool. Exit code 2 blocks the command; stderr says why.
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
-import {
-  OWNER,
-  classify,
-  commitProblems,
-  findAttribution,
-  isOwner,
-  referencedFiles,
-} from "./attribution.mjs";
+import { readFileSync, statSync } from "node:fs";
+import { resolve } from "node:path";
+import { OWNER, commitProblems, findAttribution, isOwner } from "./attribution.mjs";
+import { guardedActions } from "./shell-command.mjs";
 
-const git = (...args) => {
+const BLOCK = 2;
+
+const git = (dir, ...args) => {
   try {
-    return execFileSync("git", args, {
+    return execFileSync("git", ["-C", dir, ...args], {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"],
     }).trim();
   } catch {
-    return ""; // not a repository or no such ref: nothing to check
+    return ""; // not a repository or no such ref: nothing to check there
   }
 };
 
-const readCommand = () => {
+const isFile = (path) => {
   try {
-    return JSON.parse(readFileSync(0, "utf8")).tool_input?.command ?? "";
+    return statSync(path).isFile();
   } catch {
-    return ""; // unreadable input: let the command through rather than block all shell use
+    return false; // a missing file makes the command itself fail
   }
 };
 
-const textWithFiles = (command) =>
-  [
-    command,
-    ...referencedFiles(command)
-      .filter(existsSync)
-      .map((f) => readFileSync(f, "utf8")),
-  ].join("\n");
+const textWithFiles = (command, action) => {
+  const paths = action.files.map((file) => resolve(action.dir, file)).filter(isFile);
+  return [command, ...paths.map((path) => readFileSync(path, "utf8"))].join("\n");
+};
 
-const identityProblems = () => {
-  const identity = { name: git("config", "user.name"), email: git("config", "user.email") };
+const identityProblems = (dir) => {
+  const identity = {
+    name: git(dir, "config", "user.name"),
+    email: git(dir, "config", "user.email"),
+  };
   if (isOwner(identity)) return [];
   return [
-    `git identity is "${identity.name} <${identity.email}>"; run: git config user.name "${OWNER.name}" && git config user.email "${OWNER.email}"`,
+    `git identity in ${dir} is "${identity.name} <${identity.email}>"; run: git config user.name "${OWNER.name}" && git config user.email "${OWNER.email}"`,
   ];
 };
 
-const SEPARATOR = "\u001e";
-const unpushedCommits = () => {
-  const log = git(
+const RECORD = "\u001e";
+const FIELD = "\u001f";
+/** Commits the push would send: reachable from the pushed refs, on no remote branch yet. */
+const unpushedCommits = (dir, refs) =>
+  git(
+    dir,
     "log",
-    "origin/main..HEAD",
-    `--format=%H%x1f%an <%ae>%x1f%cn <%ce>%x1f%B${SEPARATOR}`,
-  );
-  return log
-    .split(SEPARATOR)
+    ...refs,
+    "--not",
+    "--remotes",
+    `--format=%H${FIELD}%an <%ae>${FIELD}%cn <%ce>${FIELD}%B${RECORD}`,
+  )
+    .split(RECORD)
     .map((entry) => entry.trim())
     .filter(Boolean)
     .map((entry) => {
-      const [hash, author, committer, message] = entry.split("\u001f");
+      const [hash, author, committer, message] = entry.split(FIELD);
       return { hash, author, committer, message };
     });
+
+const problemsOf = (command, action) => {
+  switch (action.kind) {
+    case "commit":
+      return [...identityProblems(action.dir), ...findAttribution(textWithFiles(command, action))];
+    case "push":
+      return [
+        ...identityProblems(action.dir),
+        ...commitProblems(unpushedCommits(action.dir, action.refs)),
+      ];
+    default:
+      return findAttribution(textWithFiles(command, action));
+  }
 };
 
-const command = readCommand();
-const { isCommit, isPush, isGitHubWrite } = classify(command);
-const problems = [];
-if (isCommit || isPush) problems.push(...identityProblems());
-if (isCommit || isGitHubWrite) problems.push(...findAttribution(textWithFiles(command)));
-if (isPush) problems.push(...commitProblems(unpushedCommits()));
-
-if (problems.length > 0) {
+const block = (lines) => {
   console.error(
-    `Blocked by the attribution rule (CLAUDE.md, “Git and GitHub”):\n- ${problems.join("\n- ")}`,
+    `Blocked by the attribution rule (CLAUDE.md, “Git and GitHub”):\n- ${lines.join("\n- ")}`,
   );
-  process.exit(2);
+  process.exit(BLOCK);
+};
+
+let input;
+try {
+  input = JSON.parse(readFileSync(0, "utf8"));
+} catch {
+  process.exit(0); // not a tool call we understand: let it through rather than block all shell use
+}
+const command = input.tool_input?.command ?? "";
+try {
+  const problems = guardedActions(command, input.cwd ?? process.cwd()).flatMap((action) =>
+    problemsOf(command, action),
+  );
+  if (problems.length > 0) block(problems);
+} catch (error) {
+  block([`the guard itself failed (${error.message}); check this command by hand`]);
 }

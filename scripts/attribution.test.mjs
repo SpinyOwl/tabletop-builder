@@ -1,12 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  OWNER,
-  classify,
-  commitProblems,
-  findAttribution,
-  isOwner,
-  referencedFiles,
-} from "./attribution.mjs";
+import { OWNER, commitProblems, findAttribution, isOwner } from "./attribution.mjs";
 
 const owner = `${OWNER.name} <${OWNER.email}>`;
 
@@ -34,35 +27,6 @@ describe("isOwner", () => {
     expect(isOwner(OWNER)).toBe(true);
     expect(isOwner({ name: "Claude", email: OWNER.email })).toBe(false);
     expect(isOwner({ name: OWNER.name, email: "noreply@anthropic.com" })).toBe(false);
-  });
-});
-
-describe("classify", () => {
-  it("recognises commits, pushes and GitHub writes", () => {
-    expect(classify('git commit -m "x"')).toMatchObject({ isCommit: true, isPush: false });
-    expect(classify("git -C repo push -u origin feat/x").isPush).toBe(true);
-    expect(classify("gh api repos/o/r/pulls -f title=x -F body=@pr.md").isGitHubWrite).toBe(true);
-    expect(classify("gh api -X PATCH repos/o/r/pulls/1 --input b.json").isGitHubWrite).toBe(true);
-  });
-  it("ignores reads and unrelated commands", () => {
-    expect(classify("gh api repos/o/r/pulls/1 --jq .body")).toEqual({
-      isCommit: false,
-      isPush: false,
-      isGitHubWrite: false,
-    });
-    expect(classify("git log --format=%B").isCommit).toBe(false);
-    expect(classify("grep -r commit docs").isCommit).toBe(false);
-  });
-});
-
-describe("referencedFiles", () => {
-  it("lists message and body files", () => {
-    expect(referencedFiles("git commit -F /tmp/msg.txt")).toEqual(["/tmp/msg.txt"]);
-    expect(referencedFiles("gh api x -F body=@pr.md --input data.json")).toEqual([
-      "pr.md",
-      "data.json",
-    ]);
-    expect(referencedFiles("gh api x -F draft=true")).toEqual([]);
   });
 });
 
