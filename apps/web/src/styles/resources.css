@@ -58,17 +58,29 @@
   border-bottom: 1px solid var(--border);
 }
 
+/* One language per line: side by side the inputs got too narrow to read. */
+/* Keyword rows have one more column: translated names before the reminders. */
+.res-row-keyword {
+  grid-template-columns: minmax(8em, 12em) auto minmax(6em, 10em) 1fr auto;
+}
+
 .res-values {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
 }
 
 .res-value {
   display: flex;
   align-items: center;
   gap: 6px;
-  flex: 1 1 10em;
+}
+
+/* Fixed-width language code keeps the inputs aligned. */
+.res-value > span {
+  flex: none;
+  width: 2.5em;
 }
 
 .res-value input:not([type="color"]) {

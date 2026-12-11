@@ -93,7 +93,7 @@ function KeywordRow({ project, keyword: k, index, edit }: RowProps) {
   const update = useStore(useProjectStore(), (s) => s.update);
   const remove = () => update((d) => void d.keywords.splice(index, 1));
   return (
-    <li className="res-row">
+    <li className="res-row res-row-keyword">
       <code>{`{{keyword:${k.name}}}`}</code>
       <div className="toolbar">
         <label className="f-check" title={t("res.bold")}>
