@@ -13,7 +13,7 @@ export const desktopMessages = defineMessages(
       "Проверено: проект «{name}», {count} файлов; {missing} картинок нет или они повреждены — проект откроется без них.",
     "unpack.checking": "Проверяю файл…",
     "unpack.failed": "Не удалось прочитать «{name}»: {error}",
-    "unpack.notEmpty": "В этой папке уже есть файлы. Выбери пустую или новую папку.",
+    "unpack.notEmpty": "В этой папке уже есть файлы. Выберите пустую или новую папку.",
     "unpack.submit": "Распаковать и открыть",
     "watch.reloaded": "Обновлено с диска: {files}",
     "watch.conflictTitle": "Файл изменён на диске",

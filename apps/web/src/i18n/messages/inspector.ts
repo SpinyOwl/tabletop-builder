@@ -2,6 +2,10 @@ import { defineMessages } from "../locale";
 
 export const inspectorMessages = defineMessages(
   {
+    "size.width": "Ширина",
+    "size.height": "Высота",
+    "size.w": "Ш",
+    "size.h": "В",
     "data.title": "Данные",
     "data.bound": "привязано: {count}",
     "data.kind": "Откуда значение",
@@ -68,6 +72,10 @@ export const inspectorMessages = defineMessages(
     "inspector.pathShape": "Контур",
   },
   {
+    "size.width": "Width",
+    "size.height": "Height",
+    "size.w": "W",
+    "size.h": "H",
     "data.title": "Data",
     "data.bound": "bound: {count}",
     "data.kind": "Value from",

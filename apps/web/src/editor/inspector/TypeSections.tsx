@@ -14,50 +14,31 @@ import type { Setter } from "./types";
 
 type NodeOf<T extends Node["type"]> = Extract<Node, { type: T }>;
 
+/** Width and height of a node in millimetres, labelled «Ш»/«В» (W/H in English). */
+function SizePair({ w, h, set }: { w: [string, number]; h: [string, number]; set: Setter }) {
+  const { t } = useI18n();
+  const field = (key: "w" | "h", [path, value]: [string, number]) => (
+    <NumberField
+      label={t(key === "w" ? "size.width" : "size.height")}
+      short={t(`size.${key}`)}
+      unit="mm"
+      value={value}
+      min={0.1}
+      onChange={(v) => v > 0 && set(path, v)}
+    />
+  );
+  return (
+    <div className="f-pair">
+      {field("w", w)}
+      {field("h", h)}
+    </div>
+  );
+}
+
 export function SizeFields({ node, set }: { node: Node; set: Setter }) {
-  if (isBoxNode(node)) {
-    return (
-      <div className="f-pair">
-        <NumberField
-          label="W"
-          short="W"
-          unit="mm"
-          value={node.w}
-          min={0.1}
-          onChange={(v) => v > 0 && set("w", v)}
-        />
-        <NumberField
-          label="H"
-          short="H"
-          unit="mm"
-          value={node.h}
-          min={0.1}
-          onChange={(v) => v > 0 && set("h", v)}
-        />
-      </div>
-    );
-  }
+  if (isBoxNode(node)) return <SizePair w={["w", node.w]} h={["h", node.h]} set={set} />;
   if (node.type === "text") {
-    return (
-      <div className="f-pair">
-        <NumberField
-          label="W"
-          short="W"
-          unit="mm"
-          value={node.box.w}
-          min={0.1}
-          onChange={(v) => v > 0 && set("box.w", v)}
-        />
-        <NumberField
-          label="H"
-          short="H"
-          unit="mm"
-          value={node.box.h}
-          min={0.1}
-          onChange={(v) => v > 0 && set("box.h", v)}
-        />
-      </div>
-    );
+    return <SizePair w={["box.w", node.box.w]} h={["box.h", node.box.h]} set={set} />;
   }
   return null;
 }

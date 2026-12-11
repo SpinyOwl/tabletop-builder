@@ -36,14 +36,14 @@ export function ComponentInspector({ component }: { component: Component }) {
         />
         <div className="f-pair">
           <NumberField
-            label="W"
+            label={t("size.width")}
             unit="mm"
             value={component.width}
             min={1}
             onChange={(v) => v > 0 && set((c) => void (c.width = v))}
           />
           <NumberField
-            label="H"
+            label={t("size.height")}
             unit="mm"
             value={component.height}
             min={1}
