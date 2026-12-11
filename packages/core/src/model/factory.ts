@@ -1,4 +1,6 @@
 import { webCrypto } from "../crypto";
+import { buildBoard } from "../presets/boards";
+import { findComponentPreset } from "../presets/components";
 import { addHeroDial } from "../presets/heroDial";
 import { addHtmlSamples } from "../presets/htmlSamples";
 import {
@@ -114,10 +116,12 @@ export function createProject(
     folders: [],
   };
   if (preset === "deck") addStarterDeck(project, localName("Deck", lang), lang);
-  if (preset === "character") {
-    project.components.push(createComponent("character", { name: "Character" }));
+  // Character and board projects start from a drawn sample, so the library thumbnail shows it.
+  if (preset === "character") project.components.push(findComponentPreset("character")!.build());
+  if (preset === "board") {
+    const size = KIND_DEFAULT_SIZE.board;
+    project.components.push(buildBoard({ kind: "hexMap", name: "Board", ...size }));
   }
-  if (preset === "board") project.components.push(createComponent("board", { name: "Board" }));
   if (preset === "html") addHtmlSamples(project);
   if (preset === "dial") addHeroDial(project, lang);
   return localizeProject(project, lang);

@@ -53,4 +53,13 @@ describe("preset text", () => {
     const token = localizeComponent(findComponentPreset("token")!.build(), "ru");
     expect(token.name).toBe("Жетон");
   });
+
+  it("starts board and character projects from a drawn sample in the language", () => {
+    const board = createProject("P", "board", "ru").components[0]!;
+    expect(board.name).toBe("Поле");
+    expect(board.face.children.some((n) => n.type === "grid")).toBe(true);
+    const character = createProject("P", "character", "ru").components[0]!;
+    expect(character.name).toBe("Персонаж");
+    expect(character.face.children.length).toBeGreaterThan(1);
+  });
 });
