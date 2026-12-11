@@ -14,7 +14,7 @@ const item = (label: string, group: PaletteItem["group"] = "resources"): Palette
 describe("palette items", () => {
   it("lists resources once, without categories or deck links", () => {
     const rows = resourceRows(buildResourceTree(createProject("Spells", "deck")));
-    expect(rows.map((r) => r.ref?.kind)).toEqual(["deck", "template", "table", "printProfile"]);
+    expect(rows.map((r) => r.ref?.kind)).toEqual(["template", "table", "deck", "printProfile"]);
   });
 
   it("matches every word in any order, prefix matches first", () => {

@@ -4,11 +4,9 @@ import { ChevronsDownUp, Ellipsis, Plus, type LucideIcon } from "lucide-react";
 import type { Project } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
 import { usePlatform } from "../platform/context";
-import { NewTemplateDialog } from "../project/NewTemplateDialog";
-import { useAddResources } from "../project/useAddResources";
 import { exportProjectFile } from "../state/files";
 import { Icon } from "../ui/Icon";
-import { MenuButton } from "../ui/MenuButton";
+import { MenuButton, type MenuEntry } from "../ui/MenuButton";
 import { LanguagesDialog } from "./LanguagesDialog";
 import { TRANSLATIONS_TAB } from "./tabs";
 
@@ -31,44 +29,24 @@ function IconButton({
 /** Project name with Add, Collapse all and the project menu (overview, languages, download). */
 export function TreeHeader({
   project,
+  adds,
   onCollapseAll,
 }: {
   project: Project;
+  /** Every section's "+" entries. */
+  adds: MenuEntry[];
   onCollapseAll(): void;
 }) {
   const { t } = useI18n();
   const platform = usePlatform();
   const navigate = useNavigate();
-  const { addDeck, addTemplate, addCsvTable, addHtml, addCode } = useAddResources(project.id);
   const [dialog, setDialog] = useState<ReactNode>(null);
-  const pickTemplate = () =>
-    setDialog(
-      <NewTemplateDialog
-        onPick={(choice) => {
-          setDialog(null);
-          addTemplate(choice);
-        }}
-        onClose={() => setDialog(null)}
-      />,
-    );
   return (
     <div className="wb-section-head">
       <h2 className="label tree-title" title={project.name}>
         {project.name}
       </h2>
-      <MenuButton
-        iconOnly
-        icon={Plus}
-        label={t("tree.add")}
-        items={[
-          { label: t("tree.addTemplate"), run: pickTemplate },
-          { label: t("tree.addHtmlCard"), run: addHtml },
-          { label: t("tree.addMarkup"), run: () => addCode("markup") },
-          { label: t("tree.addStylesheet"), run: () => addCode("stylesheet") },
-          { label: t("tree.addDeck"), run: addDeck },
-          { label: t("tree.addCsvTable"), run: addCsvTable },
-        ]}
-      />
+      <MenuButton iconOnly icon={Plus} label={t("tree.add")} items={adds} />
       <IconButton icon={ChevronsDownUp} label={t("tree.collapseAll")} onClick={onCollapseAll} />
       <MenuButton
         iconOnly

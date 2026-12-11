@@ -6,8 +6,10 @@ import {
   buildBoard,
   localizeTemplate,
   addTextResource,
+  createPrintProfile,
   createTemplate,
   findTemplatePreset,
+  nextNumberedName,
   tableFromCsv,
 } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
@@ -16,7 +18,7 @@ import { useProjectStore } from "../state/context";
 import { pickTableFile, tableName } from "../table/tableFile";
 import type { TemplateChoice } from "./NewTemplateDialog";
 
-/** Adds decks, templates, HTML cards, markups, styles and tables (from CSV or XLSX); a new one opens in its tab. */
+/** Adds decks, templates, HTML cards, markups, styles, tables (from CSV or XLSX) and print profiles; a new one opens in its tab. */
 export function useAddResources(projectId: string) {
   const update = useStore(useProjectStore(), (s) => s.update);
   const navigate = useNavigate();
@@ -66,5 +68,18 @@ export function useAddResources(projectId: string) {
     void navigate(`/p/${projectId}/${kind === "markup" ? "m" : "s"}/${id}`);
   };
 
-  return { addDeck, addTemplate, addCsvTable, addHtml, addCode };
+  /** Adds an A4 print profile, named apart from the others, and opens it. */
+  const addPrintProfile = () => {
+    let id = "";
+    update((d) => {
+      const taken = new Set(d.printProfiles.map((p) => p.name));
+      const profile = createPrintProfile();
+      if (taken.has(profile.name)) profile.name = nextNumberedName(profile.name, taken);
+      d.printProfiles.push(profile);
+      id = profile.id;
+    });
+    void navigate(`/p/${projectId}/p/${id}`);
+  };
+
+  return { addDeck, addTemplate, addCsvTable, addHtml, addCode, addPrintProfile };
 }

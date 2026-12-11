@@ -145,7 +145,7 @@ describe("resource tree actions", () => {
 
   it("does not drop a resource into another category", async () => {
     const { tree, templateRow } = await openTree();
-    const decks = within(tree).getByRole("treeitem", { name: /^Колоды/ });
+    const decks = within(tree).getByRole("treeitem", { name: /^Сборка/ });
     fireEvent.dragStart(templateRow("Deck template"), {
       dataTransfer: { setData: () => undefined },
     });
@@ -170,9 +170,7 @@ describe("token sets in the tree", () => {
   it("makes a token set from a table's menu and marks it with its tokens' outline", async () => {
     const { menuFor, saved, project, tree } = await openTree();
     const table = project.tables[0]!;
-    const tables = within(tree).getByRole("treeitem", { name: /^Таблицы/ });
-    if (tables.getAttribute("aria-expanded") === "false") fireEvent.click(tables.firstChild!);
-    const tableRow = within(tree).getAllByRole("treeitem", { name: table.name }).at(-1)!;
+    const tableRow = within(tree).getAllByRole("treeitem", { name: table.name })[0]!;
     fireEvent.click(
       within(menuFor(tableRow)).getByRole("menuitem", { name: "Набор жетонов из таблицы" }),
     );
@@ -223,10 +221,34 @@ describe("templates in the tree", () => {
   it("names a deck's template by its role, without badges or size", async () => {
     const { tree, project } = await openTree();
     fireEvent.click(
-      within(tree).getByRole("treeitem", { name: project.decks[0]!.name }).firstChild!,
+      within(tree).getAllByRole("treeitem", { name: project.decks[0]!.name }).at(-1)!.firstChild!,
     );
-    const link = within(tree).getAllByRole("treeitem", { name: /^Deck template/ })[0]!;
+    const link = within(tree)
+      .getAllByRole("treeitem", { name: /^Deck template/ })
+      .at(-1)!;
     expect(link.querySelector(".tree-role")?.textContent).toBe("шаблон");
     expect(link.querySelector(".tree-size")).toBeNull();
+  });
+});
+
+describe("tree sections", () => {
+  it("splits the tree into templates, data, build and print with counts", async () => {
+    const { tree } = await openTree();
+    const sections = within(tree)
+      .getAllByRole("treeitem")
+      .filter((row) => row.getAttribute("aria-level") === "1")
+      .map((row) => row.querySelector(".tree-label")?.textContent);
+    expect(sections).toEqual(["Шаблоны", "Данные", "Сборка", "Печать"]);
+    const data = within(tree).getByRole("treeitem", { name: /^Данные/ });
+    expect(data.querySelector(".tree-count")?.textContent).toBe("1");
+  });
+
+  it("adds a print profile from the Print section's own menu", async () => {
+    const { tree, saved } = await openTree();
+    const print = within(tree).getByRole("treeitem", { name: /^Печать/ });
+    fireEvent.click(within(print).getByRole("button", { name: "Добавить: Печать" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Профиль печати" }));
+    await waitFor(async () => expect((await saved()).printProfiles).toHaveLength(2));
+    expect(print.getAttribute("aria-expanded")).toBe("true");
   });
 });

@@ -6,8 +6,10 @@ export function categoriesByKey(nodes: readonly TreeNode[]): Map<string, Resourc
   const map = new Map<string, ResourceCategory>();
   const walk = (list: readonly TreeNode[], category: ResourceCategory) => {
     for (const node of list) {
-      map.set(node.key, category);
-      walk(node.children, category);
+      // A section row holds its main category's items and other category rows.
+      const own = node.ref || node.folder !== undefined ? category : (node.category ?? category);
+      map.set(node.key, own);
+      walk(node.children, own);
     }
   };
   for (const root of nodes) if (root.category) walk([root], root.category);

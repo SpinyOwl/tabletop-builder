@@ -1,7 +1,9 @@
-import type { ResourceRef, TemplateTraits, TreeNode } from "@ttb/core";
+import { Plus } from "lucide-react";
+import type { ResourceRef, TemplateTraits, TreeNode, TreeSection } from "@ttb/core";
 import { formatSizeMm } from "../editor/units";
 import { useI18n } from "../i18n/useI18n";
 import { Icon } from "../ui/Icon";
+import { MenuButton, type MenuEntry } from "../ui/MenuButton";
 import {
   CATEGORY_ICONS,
   FEATURE_ICONS,
@@ -24,10 +26,13 @@ export interface RowLook {
   deckTemplates: ReadonlyMap<string, string>;
 }
 
-/** Resources under a row: contents of folders, variants, not deck links. */
+/** What "+" on each section row adds. */
+export type SectionAdds = Readonly<Record<TreeSection, MenuEntry[]>>;
+
+/** Resources under a row: contents of folders and category rows, variants, not deck links. */
 function countResources(node: TreeNode): number {
   return node.children.reduce((n, c) => {
-    if (c.folder) return n + countResources(c);
+    if (!c.ref) return n + countResources(c);
     return n + 1 + (c.ref?.kind === "template" ? countResources(c) : 0);
   }, 0);
 }
@@ -55,8 +60,17 @@ function refIcon(ref: ResourceRef, look: RowLook) {
     : RESOURCE_ICONS[ref.kind];
 }
 
-export function ResourceRow({ node, look }: { node: TreeNode; look: RowLook }) {
+export function ResourceRow({
+  node,
+  look,
+  adds,
+}: {
+  node: TreeNode;
+  look: RowLook;
+  adds: SectionAdds;
+}) {
   const { t } = useI18n();
+  if (node.section) return <SectionRow node={node} section={node.section} adds={adds} />;
   if (node.folder) return <RowLabel icon={FOLDER_ICON} label={node.label} />;
   if (node.ref) return <RefRow node={node} resource={node.ref} look={look} />;
   if (!node.category) return <span className="tree-label">{node.label}</span>;
@@ -69,6 +83,41 @@ export function ResourceRow({ node, look }: { node: TreeNode; look: RowLook }) {
     >
       {count > 0 && <span className="tree-count">{count}</span>}
     </RowLabel>
+  );
+}
+
+/** A top-level section: caps title, resource count and its own "+" menu. */
+function SectionRow({
+  node,
+  section,
+  adds,
+}: {
+  node: TreeNode;
+  section: TreeSection;
+  adds: SectionAdds;
+}) {
+  const { t } = useI18n();
+  const label = t(`tree.section.${section}`);
+  const count = countResources(node);
+  return (
+    <>
+      <span className="tree-label tree-section">{label}</span>
+      {count > 0 && <span className="tree-count">{count}</span>}
+      {/* The menu is not part of the row: its clicks and keys must not toggle it. */}
+      <span
+        className="tree-section-add"
+        onClick={(e) => e.stopPropagation()}
+        onDoubleClick={(e) => e.stopPropagation()}
+        onKeyDown={(e) => e.stopPropagation()}
+      >
+        <MenuButton
+          iconOnly
+          icon={Plus}
+          label={t("tree.addTo", { section: label })}
+          items={adds[section]}
+        />
+      </span>
+    </>
   );
 }
 

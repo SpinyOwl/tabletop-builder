@@ -82,17 +82,17 @@ describe("workbench", () => {
     expect(screen.getByRole("tab", { name: /^Иконки/ })).toBeTruthy();
   });
 
-  it("expands categories with the keyboard and remembers them", async () => {
+  it("expands sections with the keyboard and remembers them", async () => {
     const { sidebar, platform, project } = await openWorkbench();
     const tree = within(sidebar).getByRole("tree");
     const variables = within(tree).getByRole("treeitem", { name: /^Переменные/ });
     expect(variables.getAttribute("aria-expanded")).toBeNull();
-    const decks = within(tree).getByRole("treeitem", { name: /^Колоды/ });
+    const decks = within(tree).getByRole("treeitem", { name: /^Сборка/ });
     fireEvent.keyDown(decks, { key: "ArrowLeft" });
     expect(decks.getAttribute("aria-expanded")).toBe("false");
     cleanup();
     renderApp(`/p/${project.id}`, platform);
-    const decksAgain = await screen.findByRole("treeitem", { name: /^Колоды/ });
+    const decksAgain = await screen.findByRole("treeitem", { name: /^Сборка/ });
     expect(decksAgain.getAttribute("aria-expanded")).toBe("false");
     fireEvent.keyDown(decksAgain, { key: "ArrowRight" });
     fireEvent.keyDown(decksAgain, { key: "ArrowRight" });

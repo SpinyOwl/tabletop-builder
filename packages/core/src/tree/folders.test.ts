@@ -8,8 +8,11 @@ function deckProject() {
   return { project, template: { kind: "template" as const, id: project.templates[0]!.id } };
 }
 
-const templatesOf = (project: ReturnType<typeof createProject>) =>
-  buildResourceTree(project).find((n) => n.category === "templates")!;
+/** The Templates section, without its markup and stylesheet category rows. */
+function templatesOf(project: ReturnType<typeof createProject>) {
+  const section = buildResourceTree(project).find((n) => n.section === "templates")!;
+  return { ...section, children: section.children.filter((n) => n.category === undefined) };
+}
 
 describe("folders", () => {
   it("shows folders before loose resources, nested, with their contents", () => {

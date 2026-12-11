@@ -1,4 +1,4 @@
-import { RESOURCE_CATEGORIES, type Project, type ResourceCategory } from "../model/project";
+import type { Project, ResourceCategory } from "../model/project";
 import { resourceEntry } from "./resourceActions";
 
 export type ResourceKind =
@@ -23,8 +23,13 @@ export interface TreeNode {
   /** Unique within the tree; stable across renders. */
   key: string;
   label: string;
-  /** A category row, or a row for one resource. */
+  /**
+   * A category row, or a row for one resource. A section row carries its
+   * main category: drops and new folders on it go there.
+   */
   category?: ResourceCategory;
+  /** Top-level section row. */
+  section?: TreeSection;
   ref?: ResourceRef;
   /** Id of the user folder this row is. */
   folder?: string;
@@ -107,12 +112,57 @@ function nestInFolders(
   return level(undefined);
 }
 
-/** The project as a tree: every category, each with its folders and resources. */
-export function buildResourceTree(project: Project): TreeNode[] {
-  return RESOURCE_CATEGORIES.map((category) => ({
+/** Top-level groups of the tree: what a game is drawn with, filled from, built into and printed by. */
+export type TreeSection = "templates" | "data" | "build" | "print";
+
+/**
+ * Each section's main category, whose folders and resources sit right in the
+ * section, then its other categories as rows of their own.
+ */
+export const TREE_SECTIONS: readonly {
+  section: TreeSection;
+  main: ResourceCategory;
+  more: readonly ResourceCategory[];
+}[] = [
+  { section: "templates", main: "templates", more: ["markups", "stylesheets"] },
+  { section: "data", main: "tables", more: ["variables", "icons", "keywords", "assets"] },
+  { section: "build", main: "decks", more: [] },
+  { section: "print", main: "printProfiles", more: [] },
+];
+
+const SECTION_OF = Object.fromEntries(
+  TREE_SECTIONS.flatMap(({ section, main, more }) => [main, ...more].map((c) => [c, section])),
+) as Record<ResourceCategory, TreeSection>;
+
+/** The section a category belongs to. */
+export function sectionOf(category: ResourceCategory): TreeSection {
+  return SECTION_OF[category];
+}
+
+/** A category's folders and resources. */
+function categoryChildren(project: Project, category: ResourceCategory): TreeNode[] {
+  return nestInFolders(project, category, categoryItems(project, category));
+}
+
+function categoryNode(project: Project, category: ResourceCategory): TreeNode {
+  return {
     key: `category:${category}`,
     label: category,
     category,
-    children: nestInFolders(project, category, categoryItems(project, category)),
+    children: categoryChildren(project, category),
+  };
+}
+
+/** The project as a tree: four sections, each with its categories, folders and resources. */
+export function buildResourceTree(project: Project): TreeNode[] {
+  return TREE_SECTIONS.map(({ section, main, more }) => ({
+    key: `section:${section}`,
+    label: section,
+    section,
+    category: main,
+    children: [
+      ...categoryChildren(project, main),
+      ...more.map((category) => categoryNode(project, category)),
+    ],
   }));
 }
