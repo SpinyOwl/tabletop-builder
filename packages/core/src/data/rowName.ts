@@ -14,6 +14,16 @@ export function nameColumn(table: Table): Column | undefined {
   );
 }
 
+/** Column names read as "how many copies", compared case-insensitively. */
+const COPIES_COLUMNS = new Set(["count", "copies", "qty", "копии", "кол-во", "количество"]);
+
+/** The number column that says how many copies a row makes, by its name ("Count", "Копии"). */
+export function copiesColumn(table: Table): Column | undefined {
+  return table.columns.find(
+    (c) => c.type === "number" && COPIES_COLUMNS.has(c.name.trim().toLowerCase()),
+  );
+}
+
 /** The row's name in the requested language; undefined when its name cell is empty. */
 export function rowName(table: Table, row: Row, req: LocaleRequest): string | undefined {
   const column = nameColumn(table);
