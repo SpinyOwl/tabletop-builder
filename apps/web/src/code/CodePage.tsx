@@ -7,6 +7,7 @@ import { useOpenProject } from "../state/useOpenProject";
 import type { HtmlBlockIssue } from "@ttb/render-html";
 import { CodeEditor } from "./CodeEditor";
 import { CodeProperties } from "./CodeProperties";
+import { CodeStructure } from "./CodeStructure";
 import { openingTag, type SourceRange } from "./codeMarkers";
 import { MarkupPreview } from "./MarkupPreview";
 import { useCodeMarkers } from "./useCodeMarkers";
@@ -60,6 +61,7 @@ function CodeView({ kind, item, project }: CodeViewProps) {
           onIssues={setIssues}
         />
       )}
+      <CodeStructure source={textOf(item)} markup={kind === "markup"} onReveal={setReveal} />
       <CodeProperties kind={kind} item={item} project={project} />
     </div>
   );
