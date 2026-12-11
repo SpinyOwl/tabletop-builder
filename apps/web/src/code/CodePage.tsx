@@ -6,6 +6,11 @@ import { useItemUpdate } from "../state/useItemUpdate";
 import { useOpenProject } from "../state/useOpenProject";
 import type { HtmlBlockIssue } from "@ttb/render-html";
 import { CodeEditor } from "./CodeEditor";
+import { CodeProperties } from "./CodeProperties";
+import { CodeStructure } from "./CodeStructure";
+import { CodeToolbar } from "./CodeToolbar";
+import { TabView } from "../workbench/TabView";
+import { useStoredFlag } from "../workbench/useStoredFlag";
 import { openingTag, type SourceRange } from "./codeMarkers";
 import { MarkupPreview } from "./MarkupPreview";
 import { useCodeMarkers } from "./useCodeMarkers";
@@ -22,7 +27,7 @@ function findSource(project: Project, kind: CodeKind, id: string) {
 
 const textOf = (item: Markup | Stylesheet) => ("html" in item ? item.html : item.css);
 
-interface CodeViewProps {
+export interface CodeViewProps {
   kind: CodeKind;
   item: Markup | Stylesheet;
   project: Project;
@@ -35,31 +40,44 @@ function CodeView({ kind, item, project }: CodeViewProps) {
   const [reveal, setReveal] = useState<SourceRange>();
   const [issues, setIssues] = useState<readonly HtmlBlockIssue[]>([]);
   const markers = useCodeMarkers("html" in item ? item.html : "", issues, catalog);
+  const [wrap, setWrap] = useStoredFlag("view.code.wrap", true);
+  const [preview, setPreview] = useStoredFlag("view.code.preview", true);
   const change = (text: string) =>
     update((x) => {
       if ("html" in x) x.html = text;
       else x.css = text;
     });
   return (
-    <div className="code-view">
-      <CodeEditor
-        language={LANGUAGE[kind]}
-        label={t("code.source", { name: item.name })}
-        value={textOf(item)}
-        catalog={catalog}
-        onChange={change}
-        reveal={reveal}
-        markers={markers}
-      />
-      {"html" in item && (
-        <MarkupPreview
-          project={project}
-          markup={item}
-          onLocate={(offset) => setReveal(openingTag(item.html, offset))}
-          onIssues={setIssues}
+    <TabView
+      label={t("code.tools")}
+      tour="code-tools"
+      tools={
+        <CodeToolbar flags={{ wrap, setWrap, preview, setPreview }} markup={kind === "markup"} />
+      }
+    >
+      <div className="code-view">
+        <CodeEditor
+          language={LANGUAGE[kind]}
+          label={t("code.source", { name: item.name })}
+          value={textOf(item)}
+          catalog={catalog}
+          onChange={change}
+          reveal={reveal}
+          markers={markers}
+          wrap={wrap}
         />
-      )}
-    </div>
+        {"html" in item && preview && (
+          <MarkupPreview
+            project={project}
+            markup={item}
+            onLocate={(offset) => setReveal(openingTag(item.html, offset))}
+            onIssues={setIssues}
+          />
+        )}
+      </div>
+      <CodeStructure source={textOf(item)} markup={kind === "markup"} onReveal={setReveal} />
+      <CodeProperties kind={kind} item={item} project={project} />
+    </TabView>
   );
 }
 

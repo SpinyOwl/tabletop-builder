@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { createProject, type Project } from "@ttb/core";
 import { createMemoryPlatform } from "@ttb/platform";
 import { renderApp } from "../test/renderApp";
@@ -23,6 +23,17 @@ async function openResources(
 }
 
 describe("resources page", () => {
+  it("puts how to add an entry in the tab's tool bar", async () => {
+    await openResources("variables");
+    const bar = screen.getByRole("toolbar", { name: "Переменные" });
+    expect(within(bar).getByRole("button", { name: /Переменная/ })).toBeTruthy();
+    cleanup();
+    await openResources("icons");
+    const icons = screen.getByRole("toolbar", { name: "Иконки" });
+    expect(within(icons).getByRole("button", { name: "Загрузить SVG/PNG" })).toBeTruthy();
+    expect(screen.getByText(/Своих значков пока нет/)).toBeTruthy();
+  });
+
   it("uploads icons with codes from file names, renames and deletes them", async () => {
     const platform = createMemoryPlatform();
     const svg = new TextEncoder().encode("<svg xmlns='http://www.w3.org/2000/svg'/>");

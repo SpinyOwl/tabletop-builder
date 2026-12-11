@@ -18,7 +18,7 @@ async function openEditor() {
   const project = createProject("Spells", "deck");
   await platform.projects.save(project);
   renderApp(`/p/${project.id}/c/${project.components[0]!.id}`, platform);
-  return screen.findByRole("tree", { name: "Слои" });
+  return screen.findByRole("tree", { name: "Элементы" });
 }
 
 const items = (tree: HTMLElement) => within(tree).getAllByRole("treeitem");
@@ -52,19 +52,19 @@ describe("layers panel", () => {
 
   it("collapses to its header and remembers it", async () => {
     await openEditor();
-    const toggle = screen.getByRole("button", { name: "Слои" });
+    const toggle = screen.getByRole("button", { name: "Элементы" });
     expect(toggle.getAttribute("aria-expanded")).toBe("true");
     fireEvent.click(toggle);
-    expect(screen.queryByRole("tree", { name: "Слои" })).toBeNull();
+    expect(screen.queryByRole("tree", { name: "Элементы" })).toBeNull();
     expect(localStorage.getItem("ttb:layers.open")).toBe("closed");
     fireEvent.click(toggle);
-    expect(screen.getByRole("tree", { name: "Слои" })).toBeTruthy();
+    expect(screen.getByRole("tree", { name: "Элементы" })).toBeTruthy();
   });
 
   it("inserts a ready-made layer from the header menu", async () => {
     const tree = await openEditor();
     const before = items(tree).length;
-    const header = screen.getByRole("button", { name: "Слои" }).closest(".layers-head")!;
+    const header = screen.getByRole("button", { name: "Элементы" }).closest(".layers-head")!;
     fireEvent.click(within(header as HTMLElement).getByTitle("Вставить"));
     fireEvent.click(screen.getByRole("menuitem", { name: /Шестерня/ }));
     expect(items(tree)).toHaveLength(before + 1);
