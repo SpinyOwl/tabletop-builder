@@ -3,6 +3,7 @@ import { defineMessages } from "../locale";
 export const projectMessages = defineMessages(
   {
     "project.notFound": "Проект не найден.",
+    "project.tools": "Проект",
     "project.toLibrary": "К проектам",
     "project.close": "Закрыть проект",
     "project.cards": "строк: {rows} · шаблон «{template}»",
@@ -46,6 +47,7 @@ export const projectMessages = defineMessages(
   },
   {
     "project.notFound": "Project not found.",
+    "project.tools": "Project",
     "project.toLibrary": "To projects",
     "project.close": "Close project",
     "project.cards": '{rows} rows · template "{template}"',

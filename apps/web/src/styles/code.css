@@ -44,7 +44,13 @@
   overflow: hidden auto;
 }
 
+/* Data sits under the preview, as under the canvas; it stays in view while the pane scrolls. */
 .markup-preview-bar {
+  position: sticky;
+  bottom: calc(-1 * var(--sp-4));
+  margin-top: auto;
+  padding-block: var(--sp-2);
+  background: var(--mat);
   min-width: 0;
   display: flex;
   flex-wrap: wrap;
@@ -97,4 +103,8 @@
 
 .markup-issues code {
   margin-left: var(--sp-1);
+}
+
+.code-input.nowrap {
+  white-space: pre;
 }

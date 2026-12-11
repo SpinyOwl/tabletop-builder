@@ -18,7 +18,7 @@ async function openEditor() {
   const project = createProject("Heroes", "deck");
   await platform.projects.save(project);
   renderApp(`/p/${project.id}/c/${project.templates[0]!.id}`, platform);
-  return screen.findByRole("tree", { name: "Слои" });
+  return screen.findByRole("tree", { name: "Элементы" });
 }
 
 function insert(name: string) {
@@ -31,7 +31,7 @@ describe("insert moving parts", () => {
     await openEditor();
     insert("Диск");
     insert("Ползунок");
-    const parts = within(screen.getByRole("list", { name: "Части" }));
+    const parts = within(screen.getByRole("list", { name: "Взаимодействия" }));
     expect(parts.getByText("Диск")).toBeTruthy();
     expect(parts.getByText("поворот")).toBeTruthy();
     expect(parts.getByText("Ползунок")).toBeTruthy();

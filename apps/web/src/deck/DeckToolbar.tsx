@@ -7,6 +7,7 @@ import { LocaleSwitch } from "../ui/LocaleSwitch";
 import { useTabs } from "../workbench/tabsStore";
 import type { DeckSide, DeckViewPrefs } from "./deckViewPrefs";
 import { DeckViewMenu } from "./DeckViewMenu";
+import { ToolbarOverflow } from "../ui/ToolbarOverflow";
 import type { DeckFilter } from "./useArrangedDeck";
 
 const SIDES: readonly DeckSide[] = ["face", "back", "both"];
@@ -87,34 +88,35 @@ export function DeckToolbar(props: Props) {
           onChange={(e) => filter.setQuery(e.target.value)}
         />
       </label>
-      <ProblemsToggle filter={filter} />
-      <DeckViewMenu table={table} prefs={prefs} onPrefs={onPrefs} />
-      <span className="deck-vsep" />
-      <LocaleSwitch locales={project.locales} value={req.locale} onChange={onLocale} labelled />
-      <div className="seg" role="group" aria-label={t("editor.side")}>
-        {SIDES.map((side) => (
-          <button
-            key={side}
-            type="button"
-            aria-pressed={prefs.side === side}
-            onClick={() => onPrefs({ side })}
-          >
-            {t(`side.${side}`)}
-          </button>
-        ))}
-      </div>
-      <button
-        type="button"
-        className="btn small"
-        disabled={!onDeal}
-        aria-label={t("deck.dealHand")}
-        title={t("deck.dealHand")}
-        onClick={onDeal}
-      >
-        <Icon of={Hand} size={14} />
-        <span className="tb-label">{t("deck.dealHand")}</span>
-      </button>
-      <span className="grow" />
+      <ToolbarOverflow>
+        <ProblemsToggle filter={filter} />
+        <DeckViewMenu table={table} prefs={prefs} onPrefs={onPrefs} />
+        <span className="deck-vsep" />
+        <LocaleSwitch locales={project.locales} value={req.locale} onChange={onLocale} labelled />
+        <div className="seg" role="group" aria-label={t("editor.side")}>
+          {SIDES.map((side) => (
+            <button
+              key={side}
+              type="button"
+              aria-pressed={prefs.side === side}
+              onClick={() => onPrefs({ side })}
+            >
+              {t(`side.${side}`)}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          className="btn small"
+          disabled={!onDeal}
+          aria-label={t("deck.dealHand")}
+          title={t("deck.dealHand")}
+          onClick={onDeal}
+        >
+          <Icon of={Hand} size={14} />
+          <span className="tb-label">{t("deck.dealHand")}</span>
+        </button>
+      </ToolbarOverflow>
       <TableLink project={project} table={table} />
     </div>
   );
