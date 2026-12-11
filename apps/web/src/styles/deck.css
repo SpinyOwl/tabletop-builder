@@ -140,19 +140,22 @@
 }
 
 /* Tool bar: search, column pickers, then the view switches. */
+/* One row: labels drop first (.tb-label), then the row scrolls rather than wrapping. */
 .deck-toolbar {
-  height: auto;
-  min-height: 40px;
   min-width: 0;
-  flex-wrap: wrap;
-  row-gap: var(--sp-1);
-  padding-block: var(--sp-1);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.deck-toolbar > :not(.grow, .deck-find) {
+  flex: none;
 }
 
 .deck-find {
   height: var(--ctl-md);
   width: 180px;
-  flex: none;
+  flex: 0 1 180px;
+  min-width: 120px;
   display: flex;
   align-items: center;
   gap: var(--sp-1);
@@ -248,7 +251,7 @@
 
 .deck-size {
   flex: none;
-  width: 96px;
+  width: 80px;
   accent-color: var(--accent);
 }
 

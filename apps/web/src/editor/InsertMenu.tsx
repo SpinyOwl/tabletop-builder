@@ -169,18 +169,18 @@ export function InsertMenu({ onInsert, compact = false }: InsertMenuProps) {
       <button
         type="button"
         className={compact ? "icon-btn" : "btn small"}
-        title={compact ? label : undefined}
-        aria-label={compact ? label : undefined}
+        title={label}
+        aria-label={label}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
         <Icon of={Plus} size={14} />
         {!compact && (
-          <>
+          <span className="tb-label">
             {label}
             <Icon of={ChevronDown} size={12} />
-          </>
+          </span>
         )}
       </button>
       {open && (

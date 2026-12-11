@@ -54,7 +54,7 @@ function PrintProfileView({ project, profile }: { project: Project; profile: Pri
         </select>
         <LocaleSwitch locales={project.locales} value={locale} onChange={setLocale} />
         <span className="grow" />
-        <span className="muted">{printCount(t, language, pages, cards.length)}</span>
+        <span className="muted tb-count">{printCount(t, language, pages, cards.length)}</span>
         <ExportBar project={project} profile={profile} target={target} problems={problems} />
       </div>
       <div className="deck-scroll">

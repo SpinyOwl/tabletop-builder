@@ -84,7 +84,6 @@ function DeckView({ project, deck }: { project: Project; deck: Deck }) {
         onLocale={choose}
         prefs={prefs}
         onPrefs={setPrefs}
-        count={countText(t, cards.length, table?.rows.length ?? 0, tiles)}
         onDeal={cards.length > 0 ? hand.show : undefined}
       />
       <div
@@ -160,6 +159,7 @@ function DeckView({ project, deck }: { project: Project; deck: Deck }) {
       <Slot name="status">
         <DeckStatus
           deck={deck}
+          count={countText(t, cards.length, table?.rows.length ?? 0, tiles)}
           caption={chosen && captionOf(chosen)}
           index={chosen?.index}
           total={cards.length}
@@ -216,13 +216,15 @@ function LargeViews({ viewer, hand, cards, drawing, actionsOf }: LargeViewsProps
 
 interface StatusProps {
   deck: Deck;
+  /** "6 cards from 3 rows" or "2 of 6 cards". */
+  count: string;
   caption: string | undefined;
   index: number | undefined;
   total: number;
 }
 
-/** Status bar of the deck tab: the selected card and its place, else the deck's name. */
-function DeckStatus({ deck, caption, index, total }: StatusProps) {
+/** Status bar of the deck tab: the selected card and its place, else the deck's name; the card count. */
+function DeckStatus({ deck, count, caption, index, total }: StatusProps) {
   const { t } = useI18n();
   return (
     <div className="statusbar">
@@ -231,6 +233,7 @@ function DeckStatus({ deck, caption, index, total }: StatusProps) {
           ? deck.name
           : t("deck.selected", { name: caption, index, total })}
       </span>
+      <span className="deck-count">{count}</span>
     </div>
   );
 }

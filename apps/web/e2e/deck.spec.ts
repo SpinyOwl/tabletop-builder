@@ -200,3 +200,22 @@ test("a dealt hand repeats by its seed and deals again", async ({ page }) => {
   await page.keyboard.press("Escape");
   await expect(hand).toBeHidden();
 });
+
+test("the deck tool bar keeps one row and the card count moves to the status bar", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await page.getByRole("button", { name: /Открыть демо/ }).click();
+  await page
+    .getByRole("tree", { name: "Проект" })
+    .getByText("Deck", { exact: true })
+    .first()
+    .click();
+  const toolbar = page.getByRole("toolbar", { name: "Колода" });
+  await expect(toolbar).toBeVisible();
+  expect((await toolbar.boundingBox())!.height).toBeLessThanOrEqual(41);
+  await expect(page.locator(".wb-status").getByText("6 карт из 3 строк")).toBeVisible();
+  // The deal button keeps its name when its label is dropped.
+  await expect(toolbar.getByRole("button", { name: "Раздать руку" })).toBeVisible();
+});
