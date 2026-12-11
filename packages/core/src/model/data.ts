@@ -4,7 +4,15 @@ import { ColorSchema, IdSchema, LocalizedSchema, FolderIdSchema } from "./common
 import { NodePatchSchema } from "./node";
 import { RunStyleSchema } from "./richtext";
 
-export const ColumnTypeSchema = z.enum(["text", "number", "image", "color", "rowRef", "bool"]);
+export const ColumnTypeSchema = z.enum([
+  "text",
+  "number",
+  "image",
+  "color",
+  "rowRef",
+  "bool",
+  "choice",
+]);
 export type ColumnType = z.infer<typeof ColumnTypeSchema>;
 
 export const ColumnSchema = z.object({
@@ -13,6 +21,8 @@ export const ColumnSchema = z.object({
   type: ColumnTypeSchema.default("text"),
   /** Cells hold one value per language: { "en": "Fireball", "ru": "Огненный шар" }. */
   translatable: z.boolean().default(false),
+  /** Values a "choice" column offers, in menu order. */
+  options: z.array(z.string()).optional(),
 });
 export type Column = z.infer<typeof ColumnSchema>;
 

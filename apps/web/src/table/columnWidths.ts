@@ -11,6 +11,7 @@ const DEFAULT_WIDTHS: Record<ColumnType, number> = {
   color: 120,
   image: 160,
   rowRef: 160,
+  choice: 140,
 };
 
 export function clampWidth(width: number): number {

@@ -102,6 +102,13 @@ describe("migrate", () => {
     expect(project.components[0]!.patches).toEqual({ g: { labels: "none" } });
   });
 
+  it("reads v4 tables unchanged, before columns had lists of values", () => {
+    const { schemaVersion: _, ...v4 } = createProject("Old", "deck");
+    expect(
+      parseProject({ ...v4, schemaVersion: 4 }).tables[0]!.columns[0]!.options,
+    ).toBeUndefined();
+  });
+
   it("has a migration for every version below current", () => {
     for (let v = 1; v < CURRENT_SCHEMA_VERSION; v++) expect(MIGRATIONS[v]).toBeTypeOf("function");
   });
