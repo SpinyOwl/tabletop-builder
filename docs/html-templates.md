@@ -36,7 +36,6 @@ The same fields as visual text, filled per card from the deck row:
 | `{{Name}}`                                                          | The row's column, else the project variable of that name.             |
 | `{{row.Name}}`, `{{project.name}}`                                  | Only the row / only the project variable.                             |
 | `{{$index}}`, `{{$copy}}`, `{{$total}}`, `{{$date}}`, `{{$locale}}` | Card number, copy number, deck size, date, language.                  |
-| `{{t:key}}`                                                         | The translation of `key`.                                             |
 | `{{keyword:Haste}}`                                                 | The keyword in its style.                                             |
 | `:fire:`                                                            | A project icon (image) or a built-in icon (drawn in the text colour). |
 
