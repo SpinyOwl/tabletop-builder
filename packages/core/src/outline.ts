@@ -92,6 +92,8 @@ export function outlinePath(spec: OutlineSpec, offset = 0): string {
       const flat = shape.orientation === "flat";
       const ox = flat ? offset / COS30 : offset;
       const oy = flat ? offset : offset / COS30;
+      // The pointed ends move faster than the sides, so they can cross first.
+      if (Math.min(w + 2 * ox, h + 2 * oy) <= 0) return "";
       return hexPath(-ox, -oy, w + 2 * ox, h + 2 * oy, flat);
     }
   }

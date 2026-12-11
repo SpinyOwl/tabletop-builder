@@ -81,6 +81,11 @@ describe("outlinePath", () => {
   it("is empty when the safe area swallows the shape", () => {
     expect(outlinePath({ ...box, shape: { kind: "ellipse" } }, -5)).toBe("");
   });
+
+  it("is empty when a hexagon's pointed ends cross before its sides", () => {
+    const shape = { kind: "hex" as const, orientation: "pointy" as const };
+    expect(outlinePath({ width: 30, height: 20, radius: 0, shape }, -9)).toBe("");
+  });
 });
 
 describe("isRectShape", () => {

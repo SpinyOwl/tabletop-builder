@@ -43,6 +43,20 @@ describe("offsetPath", () => {
     expect(b.y1).toBeLessThan(25 - 2.5);
   });
 
+  it("offsets a subpath drawn inside another as part of one filled outline", () => {
+    const d = "M0 0H10V10H0Z M2 2H8V8H2Z";
+    expect(bounds(offsetPath(d, -1))).toEqual({ x0: 1, x1: 9, y0: 1, y1: 9 });
+    expect(pathPolygons(offsetPath(d, -1))).toHaveLength(1);
+  });
+
+  it("keeps a hole drawn the other way round", () => {
+    expect(pathPolygons(offsetPath("M0 0H10V10H0Z M2 2V8H8V2Z", 1))).toHaveLength(2);
+  });
+
+  it("is empty for coordinates too large to offset instead of throwing", () => {
+    expect(offsetPath("M0 0L1e20 0L5 5Z", 1)).toBe("");
+  });
+
   it("is empty when the outline shrinks to nothing", () => {
     expect(offsetPath("M0 0H4V4H0Z", -3)).toBe("");
   });

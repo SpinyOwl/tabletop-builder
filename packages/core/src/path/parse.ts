@@ -3,7 +3,17 @@ import type { Point, Segment, Subpath } from "./types";
 
 export type { Point, Segment, Subpath } from "./types";
 
-const TOKEN = /[MmLlHhVvCcSsQqTtAaZz]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g;
+/** One command letter or number after optional separators; sticky, so reading stops at the first character that is neither. */
+const TOKEN = /[\s,]*([MmLlHhVvCcSsQqTtAaZz]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?)/y;
+const isCommand = (token: string) => /^[a-z]$/i.test(token);
+
+/** Commands and numbers up to the end or the first character path data can't hold. */
+function rawTokens(d: string): string[] {
+  const out: string[] = [];
+  TOKEN.lastIndex = 0;
+  for (let match = TOKEN.exec(d); match; match = TOKEN.exec(d)) out.push(match[1]!);
+  return out;
+}
 
 /** Number of arguments each command takes per repetition. */
 const ARITY: Record<string, number> = {
@@ -27,8 +37,8 @@ function tokenize(d: string): string[] {
   const out: string[] = [];
   let command = "";
   let argIndex = 0;
-  for (const raw of d.match(TOKEN) ?? []) {
-    if (/^[a-z]$/i.test(raw)) {
+  for (const raw of rawTokens(d)) {
+    if (isCommand(raw)) {
       command = raw.toLowerCase();
       argIndex = 0;
       out.push(raw);
@@ -59,15 +69,17 @@ class PathReader {
   constructor(private readonly tokens: string[]) {}
 
   hasCommand(): boolean {
-    return this.index < this.tokens.length && /^[a-z]$/i.test(this.tokens[this.index]!);
+    return this.index < this.tokens.length && isCommand(this.tokens[this.index]!);
   }
 
   nextCommand(): string {
     return this.tokens[this.index++]!;
   }
 
+  /** True when the next `count` tokens are all numbers, so a cut-short command is not read. */
   hasArgs(count: number): boolean {
-    return this.index + count <= this.tokens.length && !this.hasCommand();
+    if (this.index + count > this.tokens.length) return false;
+    return this.tokens.slice(this.index, this.index + count).every((token) => !isCommand(token));
   }
 
   num(): number {

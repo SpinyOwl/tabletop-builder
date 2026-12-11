@@ -68,7 +68,13 @@ describe("parsePath", () => {
   });
 
   it("stops at garbage instead of throwing", () => {
-    expect(parsePath("M0 0L1 1X9 9")).toHaveLength(1);
+    const [p] = parsePath("M0 0L1 1X9 9");
+    expect(p!.segments.map((s) => s.to)).toEqual([{ x: 1, y: 1 }]);
     expect(parsePath("")).toEqual([]);
+  });
+
+  it("stops at a command cut short instead of reading the next letter as a number", () => {
+    const [p] = parsePath("M0 0L1 1L5Z");
+    expect(p!.segments.map((s) => s.to)).toEqual([{ x: 1, y: 1 }]);
   });
 });
