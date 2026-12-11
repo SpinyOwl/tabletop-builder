@@ -5,7 +5,7 @@
   "identifier": "com.spinyowl.tabletop-builder",
   "build": {
     "beforeDevCommand": "pnpm --filter @ttb/web dev",
-    "beforeBuildCommand": "pnpm --filter @ttb/web build",
+    "beforeBuildCommand": "pnpm --filter @ttb/web build && pnpm -w licenses:desktop",
     "devUrl": "http://localhost:5173",
     "frontendDist": "../../web/dist"
   },

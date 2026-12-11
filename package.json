@@ -22,6 +22,7 @@
     "e2e:webkit": "pnpm --filter @ttb/web e2e:webkit",
     "desktop:dev": "pnpm --filter @ttb/desktop tauri dev",
     "desktop:build": "pnpm --filter @ttb/desktop tauri build",
+    "licenses:desktop": "node scripts/third-party-licenses.mjs --crates",
     "check:bundle": "node scripts/check-bundle.mjs apps/web/dist",
     "check:pr-size": "node scripts/check-pr-size.mjs origin/main",
     "audit": "pnpm audit --prod --audit-level=high",
