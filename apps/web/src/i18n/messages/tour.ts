@@ -48,8 +48,7 @@ export const tourMessages = defineMessages(
     "tour.deck.outline.text":
       "Список карт в том же порядке и с тем же поиском, что и сетка. Клик выбирает карту.",
     "tour.table.outline.title": "Колонки",
-    "tour.table.outline.text":
-      "Колонки таблицы с их типами. Клик показывает колонку в таблице.",
+    "tour.table.outline.text": "Колонки таблицы с их типами. Клик показывает колонку в таблице.",
     "tour.table.properties.title": "Свойства таблицы",
     "tour.table.properties.text":
       "Название, число строк и колонок, переводимые колонки и колоды, которые берут из неё данные.",
