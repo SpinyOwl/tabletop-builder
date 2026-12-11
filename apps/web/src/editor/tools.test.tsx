@@ -43,13 +43,24 @@ describe("editor tools", () => {
     expect(useEditor.getState().tool).toBe("brush");
   });
 
-  it("docks the tool groups, Insert and the side switch in one bar", async () => {
+  it("docks the tool groups, ready-made elements, interactions and the side switch in one bar", async () => {
     await openEditor();
     const bar = screen.getByRole("toolbar", { name: "Инструменты" }).parentElement!;
     expect(bar.className).toBe("etool");
     expect(bar.querySelectorAll(".tools > .seg")).toHaveLength(2);
     expect(within(bar).getByRole("group", { name: "Сторона" })).toBeTruthy();
-    expect(within(bar).getByText("Вставить")).toBeTruthy();
+    const ready = within(within(bar).getByRole("group", { name: "Готовые элементы" }));
+    expect(ready.getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual([
+      "Текст по дуге",
+      "Повтор",
+      "Сетка",
+      "Дорожка",
+      "Шестерня",
+      "HTML-блок",
+    ]);
+    const parts = within(within(bar).getByRole("group", { name: "Взаимодействия" }));
+    expect(parts.getAllByRole("button")).toHaveLength(3);
+    expect(within(bar).queryByRole("button", { name: /Вставить/ })).toBeNull();
   });
 
   it("picks tools from the palette and by key", async () => {

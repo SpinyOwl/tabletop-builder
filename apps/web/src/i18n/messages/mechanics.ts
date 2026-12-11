@@ -71,6 +71,8 @@ export const mechanicsMessages = defineMessages(
     "insert.dial": "Диск",
     "insert.slider": "Ползунок",
     "insert.window": "Окно",
+    "insert.static": "Готовые элементы",
+    "insert.faceOnly": "взаимодействия только на лицевой стороне",
   },
   {
     "parts.title": "Interactions",
@@ -143,5 +145,7 @@ export const mechanicsMessages = defineMessages(
     "insert.dial": "Dial",
     "insert.slider": "Slider",
     "insert.window": "Window",
+    "insert.static": "Ready-made elements",
+    "insert.faceOnly": "interactions go on the face only",
   },
 );

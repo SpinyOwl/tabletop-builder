@@ -82,6 +82,11 @@
   color: var(--fg);
 }
 
+.seg button[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: default;
+}
+
 .seg button[aria-pressed="true"] {
   background: var(--bg-content);
   color: var(--fg);
@@ -340,6 +345,35 @@
 
 .tb-item:empty {
   display: none;
+}
+
+/* Play and the side switch keep their place; ready-made elements give way first. */
+.etool-end {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+/* Icon buttons name themselves only in «⋯», where they stack as a list. */
+.tb-name {
+  display: none;
+}
+
+.tb-more .insert-seg {
+  flex-direction: column;
+  align-items: stretch;
+  background: none;
+}
+
+.tb-more .insert-seg button {
+  display: flex;
+  justify-content: flex-start;
+  gap: var(--sp-2);
+}
+
+.tb-more .tb-name {
+  display: inline;
 }
 
 .tb-more .deck-vsep {

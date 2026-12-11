@@ -2,23 +2,11 @@
   position: relative;
 }
 
-/* A quiet button: no frame until hovered. */
-.insert > .btn {
-  gap: var(--sp-1);
-  border-color: transparent;
-  background-color: transparent;
-}
-
-.insert.compact .insert-list {
-  left: auto;
-  right: 0;
-}
-
 .insert-list {
   position: absolute;
   z-index: var(--z-popover);
   top: calc(100% + 4px);
-  left: 0;
+  right: 0;
   width: max-content;
   display: flex;
   flex-direction: column;
@@ -27,6 +15,13 @@
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 10px;
+}
+
+/* Static elements above, interactions below. */
+.insert-sep {
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--line);
 }
 
 /* The structure under the tree: its own height, set by the splitter above it. */

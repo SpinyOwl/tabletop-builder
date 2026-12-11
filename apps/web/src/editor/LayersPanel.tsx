@@ -15,7 +15,8 @@ import { useProjectStore } from "../state/context";
 import { bindingLabel } from "./bindingLabel";
 import { getTemplate, reorder, sideRoot } from "./commands";
 import { useEditor } from "./editorStore";
-import { InsertMenu, type Rig } from "./InsertMenu";
+import { InsertMenu } from "./InsertMenu";
+import type { Rig } from "./insertables";
 import { NODE_ICONS } from "./nodeIcons";
 import { DeletedLayers } from "./preview/DeletedLayers";
 import { isAddedHere, type EditTarget } from "./preview/editTarget";
@@ -105,7 +106,7 @@ export function LayersPanel({ templateId, onInsert, shown, edits }: Props) {
         >
           <Icon of={ArrowDown} size={14} />
         </button>
-        {root && <InsertMenu onInsert={onInsert} compact />}
+        {root && <InsertMenu onInsert={onInsert} />}
       </div>
       {open && (
         <>
