@@ -125,5 +125,5 @@ test("tool bars move what doesn't fit into «Ещё» instead of clipping it", a
 
   await page.setViewportSize({ width: 1920, height: 800 });
   await expect(page.getByRole("button", { name: "Ещё", exact: true })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Данные" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Данные", exact: true })).toBeVisible();
 });
