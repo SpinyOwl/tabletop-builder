@@ -18,3 +18,4 @@ export * from "./bindings";
 export * from "./projectTexts";
 export * from "./fieldCatalog";
 export * from "./matchingBack";
+export * from "./languageColumns";

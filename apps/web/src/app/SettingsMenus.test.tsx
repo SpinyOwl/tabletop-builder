@@ -20,9 +20,9 @@ function renderMenus() {
 describe("settings menus", () => {
   it("switches language from the pop-up", () => {
     renderMenus();
-    fireEvent.click(screen.getByRole("button", { name: "Язык" }));
+    fireEvent.click(screen.getByRole("button", { name: "Язык интерфейса" }));
     fireEvent.click(screen.getByRole("menuitemradio", { name: "English" }));
-    expect(screen.getByRole("button", { name: "Language" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Interface language" })).toBeTruthy();
     expect(screen.queryByRole("menu")).toBeNull();
     expect(localStorage.getItem("ttb:locale")).toBe("en");
   });
@@ -51,7 +51,7 @@ describe("settings menus", () => {
     expect(document.activeElement?.textContent).toBe("Тёмная");
     fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.queryByRole("menu")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Язык" }));
+    fireEvent.click(screen.getByRole("button", { name: "Язык интерфейса" }));
     fireEvent.pointerDown(document.body);
     expect(screen.queryByRole("menu")).toBeNull();
   });

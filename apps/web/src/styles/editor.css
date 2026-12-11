@@ -258,3 +258,16 @@
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
+
+/* Card-text language: "Texts" caption + RU/EN buttons. */
+.locale-switch,
+.locale-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  flex: none;
+}
+
+.locale-label {
+  font: var(--text-sm);
+}
