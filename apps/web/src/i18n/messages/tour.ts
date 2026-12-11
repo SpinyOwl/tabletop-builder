@@ -14,6 +14,9 @@ export const tourMessages = defineMessages(
     "tour.editor.canvas.title": "Холст",
     "tour.editor.canvas.text":
       "Колесо прокручивает, Ctrl + колесо масштабирует, {fit} вписывает карту. Метки по углам — линии реза, штриховка — вылет.",
+    "tour.editor.shape.title": "Форма",
+    "tour.editor.shape.text":
+      "Свой контур реза: точки, перо, фигуры, сложение контуров и зеркало. Вылет и безопасная зона идут по контуру.",
     "tour.editor.outline.title": "Элементы",
     "tour.editor.outline.text":
       "Стрелки ↑ ↓ меняют порядок наложения, глаз скрывает элемент. «Взаимодействия» — движущиеся детали для Play.",
@@ -145,6 +148,9 @@ export const tourMessages = defineMessages(
     "tour.editor.canvas.title": "Canvas",
     "tour.editor.canvas.text":
       "The wheel scrolls, Ctrl + wheel zooms, {fit} fits the card. Corner marks are cut lines, the hatching is the bleed.",
+    "tour.editor.shape.title": "Shape",
+    "tour.editor.shape.text":
+      "Your own cut line: points, pen, figures, combined contours and a mirror. Bleed and safe area follow it.",
     "tour.editor.outline.title": "Elements",
     "tour.editor.outline.text":
       "The ↑ ↓ arrows change the stacking order, the eye hides an element. “Interactions” are the moving pieces for Play.",

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { isRectShape, outlinePath } from "./outline";
+import { pathToCustomShape } from "./shape/convert";
 
 const box = { width: 20, height: 10, radius: 0 };
 
@@ -61,9 +62,30 @@ describe("outlinePath", () => {
     expect(d.startsWith(`M13 ${-Math.round(k * 1000) / 1000}L28 `)).toBe(true);
   });
 
-  it("returns a custom path as drawn", () => {
-    const shape = { kind: "path" as const, d: "M0 0L10 0L5 8Z" };
-    expect(outlinePath({ ...box, shape }, 3)).toBe("M0 0L10 0L5 8Z");
+  it("draws a custom shape from its points without an offset", () => {
+    const shape = pathToCustomShape("M0 0L10 0L5 8Z")!;
+    expect(outlinePath({ ...box, shape })).toBe("M0 0L10 0L5 8Z");
+  });
+
+  it("grows and shrinks a custom shape along its outline", () => {
+    const shape = pathToCustomShape("M0 0H10V10H0Z")!;
+    expect(outlinePath({ ...box, shape }, 1)).toMatch(/-1 -1/);
+    expect(outlinePath({ ...box, shape }, -1)).toMatch(/1 1/);
+  });
+
+  it("shrinks a rounded rectangle for the safe area with a smaller radius", () => {
+    expect(outlinePath({ ...box, radius: 3 }, -1)).toBe(
+      "M3 1H17A2 2 0 0 1 19 3V7A2 2 0 0 1 17 9H3A2 2 0 0 1 1 7V3A2 2 0 0 1 3 1Z",
+    );
+  });
+
+  it("is empty when the safe area swallows the shape", () => {
+    expect(outlinePath({ ...box, shape: { kind: "ellipse" } }, -5)).toBe("");
+  });
+
+  it("is empty when a hexagon's pointed ends cross before its sides", () => {
+    const shape = { kind: "hex" as const, orientation: "pointy" as const };
+    expect(outlinePath({ width: 30, height: 20, radius: 0, shape }, -9)).toBe("");
   });
 });
 

@@ -10,6 +10,7 @@ import { useEditor } from "./editorStore";
 import { TemplateInspector } from "./inspector/TemplateInspector";
 import { NodeInspector } from "./inspector/NodeInspector";
 import { PartSection } from "./inspector/PartSection";
+import { FigureShapeButton } from "./inspector/FigureShapeButton";
 import { nodeSetter } from "./inspector/types";
 
 interface Props {
@@ -48,6 +49,9 @@ export function Inspector({ templateId, edits, cardOnly, shown }: Props) {
       />
       {side === "face" && !cardOnly && !shown && (
         <PartSection template={template} selection={selection} />
+      )}
+      {side === "face" && !cardOnly && !shown && nodes.length === 1 && (
+        <FigureShapeButton template={template} node={nodes[0]!} />
       )}
       <NodeInspector root={root} nodes={nodes} set={set} sources={sources} bind={bind} />
     </>

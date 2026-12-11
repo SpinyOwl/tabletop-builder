@@ -13,6 +13,7 @@ import { mechanicsMessages } from "./mechanics";
 import { printMessages } from "./print";
 import { projectMessages } from "./project";
 import { resourcesMessages } from "./resources";
+import { shapeMessages } from "./shape";
 import { shellMessages } from "./shell";
 import { tableMessages } from "./table";
 import { tourMessages } from "./tour";
@@ -40,6 +41,7 @@ const PARTS = [
   backMessages,
   keysMessages,
   tourMessages,
+  shapeMessages,
 ] as const;
 
 type KeysOf<P> = P extends { ru: infer R } ? keyof R : never;

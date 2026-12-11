@@ -139,6 +139,17 @@ describe("migrate", () => {
     expect(project.folders.map((f) => f.category)).toEqual(["templates", "tables"]);
   });
 
+  it("turns v9 custom path outlines into editable contours", () => {
+    const { schemaVersion: _, templates, ...v9 } = createProject("Old", "deck");
+    const old = JSON.parse(JSON.stringify(templates)) as Record<string, unknown>[];
+    old[0]!.shape = { kind: "path", d: "M0 0H10V10H0Z" };
+    old.push({ ...old[0]!, id: "broken", shape: { kind: "path", d: "M0 0" } });
+    const project = parseProject({ ...v9, templates: old, schemaVersion: 9 });
+    const shape = project.templates[0]!.shape;
+    expect(shape.kind === "custom" && shape.contours[0]!.points).toHaveLength(4);
+    expect(project.templates[1]!.shape).toEqual({ kind: "rect" });
+  });
+
   it("has a migration for every version below current", () => {
     for (let v = 1; v < CURRENT_SCHEMA_VERSION; v++) expect(MIGRATIONS[v]).toBeTypeOf("function");
   });

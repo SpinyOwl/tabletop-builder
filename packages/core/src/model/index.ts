@@ -3,6 +3,7 @@ export * from "./binding";
 export * from "./richtext";
 export * from "./node";
 export * from "./template";
+export * from "./shape";
 export * from "./data";
 export * from "./print";
 export * from "./terrain";

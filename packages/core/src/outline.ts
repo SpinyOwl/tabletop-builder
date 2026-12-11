@@ -1,4 +1,6 @@
 import type { Shape } from "./model/template";
+import { offsetPath } from "./path/offset";
+import { customShapePath } from "./shape/customPath";
 
 /** What an outline needs: the trim size, corner radius and shape (rectangle if absent). */
 export interface OutlineSpec {
@@ -68,11 +70,13 @@ function hexPath(x: number, y: number, w: number, h: number, flat: boolean): str
 
 /**
  * The cut outline as an SVG path in trim coordinates (origin at the trim corner),
- * grown outwards by `offset` mm (the bleed) or shrunk by a negative one.
- * A custom path is returned as drawn: it is not offset.
+ * grown outwards by `offset` mm (the bleed) or shrunk by a negative one (the
+ * safe area). Empty when a shrunk outline vanishes.
  */
 export function outlinePath(spec: OutlineSpec, offset = 0): string {
   const { width: w, height: h, radius, shape = { kind: "rect" } } = spec;
+  if (shape.kind === "custom") return offsetPath(customShapePath(shape, spec), offset);
+  if (Math.min(w, h) + 2 * offset <= 0) return "";
   switch (shape.kind) {
     case "rect":
       return rectPath(
@@ -89,10 +93,10 @@ export function outlinePath(spec: OutlineSpec, offset = 0): string {
       const flat = shape.orientation === "flat";
       const ox = flat ? offset / COS30 : offset;
       const oy = flat ? offset : offset / COS30;
+      // The pointed ends move faster than the sides, so they can cross first.
+      if (Math.min(w + 2 * ox, h + 2 * oy) <= 0) return "";
       return hexPath(-ox, -oy, w + 2 * ox, h + 2 * oy, flat);
     }
-    case "path":
-      return shape.d;
   }
 }
 

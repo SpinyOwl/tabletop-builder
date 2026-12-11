@@ -98,6 +98,9 @@ importers:
       monaco-editor:
         specifier: ^0.58.0
         version: 0.58.0
+      paper:
+        specifier: ^0.12.20
+        version: 0.12.20
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -144,6 +147,9 @@ importers:
 
   packages/core:
     dependencies:
+      clipper2-ts:
+        specifier: ^3.0.0
+        version: 3.0.0
       fflate:
         specifier: ^0.8.4
         version: 0.8.4
@@ -1570,6 +1576,10 @@ packages:
     resolution: {integrity: sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg==}
     engines: {node: '>=18'}
 
+  clipper2-ts@3.0.0:
+    resolution: {integrity: sha512-fpWBZ+rP3Hv7B1IfqoNZ2XI1Nc3yxbpAsd+mp+mlo7MQoj1hN83YInLSgy7JxHmUZNtn+QGehvPP9HZEZ+doKA==}
+    engines: {node: '>=14.0.0'}
+
   commander@2.20.3:
     resolution: {integrity: sha512-GpVkmM8vF2vQUkj2LvZmD35JxeJOLCwJ9cUkugyk2nuhbv3+mJvpLYYt+0+USMxE+oj+ey/lJEnhZw75x/OMcQ==}
 
@@ -2413,6 +2423,10 @@ packages:
 
   pako@2.2.0:
     resolution: {integrity: sha512-zJq6RP/5q+TO2OpFV3FHzlPnFjmkb7Nc99a5SNjJE+uu/PkpChs+NIZSSzbBoD+6kjiISXjfYdwj1ZRQ81dz/w==}
+
+  paper@0.12.20:
+    resolution: {integrity: sha512-il3NkXmeQKZvTSp0bVUHWecXbf+QmThhG1H2zV3ZQXVK/iD7paWbUJXaYqgM8nL1Dzr7fMYV26BMfYeJs2hdxQ==}
+    engines: {node: '>=8.0.0'}
 
   parse5-parser-stream@8.1.1:
     resolution: {integrity: sha512-hMcVbbUJcQmP8rURWUdYrT1flRiBiBVjq/RYGguJpDUgIXSqdYKlE0CxthmdMWoSlBAuL5bUBa73g0pttSy7Hw==}
@@ -4519,6 +4533,8 @@ snapshots:
 
   chai@6.3.0: {}
 
+  clipper2-ts@3.0.0: {}
+
   commander@2.20.3: {}
 
   common-tags@1.8.2: {}
@@ -5418,6 +5434,8 @@ snapshots:
   package-json-from-dist@1.0.1: {}
 
   pako@2.2.0: {}
+
+  paper@0.12.20: {}
 
   parse5-parser-stream@8.1.1:
     dependencies:

@@ -1,10 +1,11 @@
-import { CARD_SIZES, type Template } from "@ttb/core";
+import { CARD_SIZES, resizeTemplate, type Template } from "@ttb/core";
 import { useI18n } from "../../i18n/useI18n";
 import { useProjectStore } from "../../state/context";
 import { getTemplate } from "../commands";
 import { NumberField, Section, SelectField, TextField } from "../fields";
 import { BackSection } from "./BackSection";
 import { ShapeField } from "./ShapeField";
+import { useShapeEditor } from "../shape/shapeStore";
 import { Hint } from "../../ui/Hint";
 
 export function TemplateInspector({ template }: { template: Template }) {
@@ -33,7 +34,7 @@ export function TemplateInspector({ template }: { template: Template }) {
           ]}
           onChange={(id) => {
             const p = CARD_SIZES.find((x) => x.id === id);
-            if (p) set((c) => void ((c.width = p.width), (c.height = p.height)));
+            if (p) set((c) => resizeTemplate(c, p.width, p.height));
           }}
         />
         <div className="f-pair">
@@ -42,20 +43,27 @@ export function TemplateInspector({ template }: { template: Template }) {
             unit="mm"
             value={template.width}
             min={1}
-            onChange={(v) => v > 0 && set((c) => void (c.width = v))}
+            onChange={(v) => v > 0 && set((c) => resizeTemplate(c, v, c.height))}
           />
           <NumberField
             label={t("size.height")}
             unit="mm"
             value={template.height}
             min={1}
-            onChange={(v) => v > 0 && set((c) => void (c.height = v))}
+            onChange={(v) => v > 0 && set((c) => resizeTemplate(c, c.width, v))}
           />
         </div>
         <ShapeField
           shape={template.shape}
           onChange={(shape) => set((c) => void (c.shape = shape))}
         />
+        <button
+          type="button"
+          className="btn"
+          onClick={() => useShapeEditor.getState().setActive(true)}
+        >
+          {t("shape.edit")}
+        </button>
         {template.shape.kind === "rect" && (
           <NumberField
             label={t("editor.radius")}

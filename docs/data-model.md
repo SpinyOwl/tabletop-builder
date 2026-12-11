@@ -58,7 +58,7 @@ A part (`Template.parts`) is a set of face nodes printed on its own; a joint (`T
 
 ## Versions and migrations
 
-`CURRENT_SCHEMA_VERSION` in `project.ts`. Any schema change bumps it and adds an entry to `MIGRATIONS` (keyed by the version it upgrades from) plus a test with an old document. `parseProject` migrates, then validates. Schema 8 dropped `Component.kind`; schema 9 renamed `components` to `templates` (and the `components` folder category to `templates`). A document from a newer app throws `ProjectVersionError`.
+`CURRENT_SCHEMA_VERSION` in `project.ts`. Any schema change bumps it and adds an entry to `MIGRATIONS` (keyed by the version it upgrades from) plus a test with an old document. `parseProject` migrates, then validates. Schema 8 dropped `Component.kind`; schema 9 renamed `components` to `templates` (and the `components` folder category to `templates`); schema 10 turned the `path` shape into `custom` contours ([template-shapes.md](template-shapes.md)). A document from a newer app throws `ProjectVersionError`.
 
 ## Storage
 

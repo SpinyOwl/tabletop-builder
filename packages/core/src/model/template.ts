@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { IdSchema, MmSchema, PointSchema, FolderIdSchema } from "./common";
 import { NodeSchema, type GroupNode, type Node } from "./node";
+import { CustomShapeSchema } from "./shape";
 
 /**
  * Where a new template starts: its default size, corner and name. Not
@@ -16,8 +17,8 @@ export const ShapeSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("ellipse") }),
   /** Hexagon inscribed in the trim box; pointy = vertices at top and bottom. */
   z.object({ kind: z.literal("hex"), orientation: z.enum(["pointy", "flat"]).default("pointy") }),
-  /** Custom outline in trim coordinates (origin at the trim corner). */
-  z.object({ kind: z.literal("path"), d: z.string().min(1) }),
+  /** Custom outline of editable contours in trim coordinates (origin at the trim corner). */
+  CustomShapeSchema,
 ]);
 export type Shape = z.infer<typeof ShapeSchema>;
 

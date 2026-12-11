@@ -3,6 +3,7 @@ import type { Tour, TourSide, TourStep } from "./types";
 type ScreenStep =
   | "editor.tools"
   | "editor.canvas"
+  | "editor.shape"
   | "editor.outline"
   | "editor.properties"
   | "deck.tools"
@@ -44,6 +45,7 @@ const EDITOR: Tour = {
       keys: { select: "editor.tool.select", hand: "editor.tool.hand" },
     }),
     step("editor.canvas", "view", "inside", { keys: { fit: "editor.fit" } }),
+    step("editor.shape", "shape-mode", "bottom"),
     step("editor.outline", "outline", "right", EXPLORER),
     step("editor.properties", "properties", "left", PROPERTIES),
   ],
