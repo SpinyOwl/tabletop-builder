@@ -224,7 +224,8 @@ export function addDeckFrom(
     project.templates.find((x) => x.id === sources.template) ??
     pushed(project.templates, starterTemplate(STARTER_TEXT[lang].template(name), lang));
   const table =
-    project.tables.find((x) => x.id === sources.table) ?? pushed(project.tables, starterTable(name, lang));
+    project.tables.find((x) => x.id === sources.table) ??
+    pushed(project.tables, starterTable(name, lang));
   const deck: Deck = {
     id: newId("d"),
     name,
@@ -249,7 +250,12 @@ export function addEmptyTable(project: Project, name: string, lang: ContentLang 
     id: newId("t"),
     name: taken.has(name) ? nextNumberedName(name, taken) : name,
     columns: [
-      { id: newId("col"), name: STARTER_TEXT[lang].columns.name, type: "text", translatable: false },
+      {
+        id: newId("col"),
+        name: STARTER_TEXT[lang].columns.name,
+        type: "text",
+        translatable: false,
+      },
     ],
     rows: [],
     source: { kind: "local" },
