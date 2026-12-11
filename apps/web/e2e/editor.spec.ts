@@ -111,7 +111,7 @@ test("a component opens in the editor and the back side can be added @webkit", a
   await page.getByRole("button", { name: /Открыть демо/ }).click();
   await page
     .getByRole("region", { name: "Рабочая область" })
-    .getByRole("link", { name: /^Шаблон «Заклинания»/ })
+    .getByRole("link", { name: /^Герой/ })
     .click();
   await expect(page.getByTestId("canvas")).toBeVisible();
   await page.getByRole("button", { name: "Рубашка" }).click();
