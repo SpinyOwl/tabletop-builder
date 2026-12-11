@@ -61,7 +61,14 @@ async function frameBoxes(page: Page) {
     properties: await box("Свойства", "complementary"),
     toggle: await page.getByRole("button", { name: "Свойства", exact: true }).boundingBox(),
     treeHead: await treeHeadTop(page),
+    toolBar: await toolBarBox(page),
   };
+}
+
+/** Where the open tab's own tool bar sits: every tab has one, in the same place. */
+async function toolBarBox(page: Page) {
+  const box = await page.locator(".wb-view .etool").first().boundingBox();
+  return box && { x: box.x, y: box.y, height: box.height };
 }
 
 test("the frame's panels stay in place on every kind of tab", async ({ page }) => {
