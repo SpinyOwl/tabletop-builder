@@ -6,6 +6,7 @@ import {
   type Project,
   type Table,
 } from "@ttb/core";
+import type { Setter } from "../inspector/types";
 import { OFF } from "./terrains";
 
 /** The table a grid takes its cells from, if it links one that exists. */
@@ -38,4 +39,30 @@ export function paintLinkedCell(
   if (brush === OFF) return;
   const terrain = project.terrains.find((t) => t.id === brush) ?? null;
   writeTableCell(table, grid, cell, { terrain });
+}
+
+interface TextTarget {
+  grid: GridNode;
+  cell: Cell;
+  /** Edits the grid node, as the inspector does. */
+  set: Setter;
+  /** Edits the project, where a linked table lives. */
+  updateProject(recipe: (draft: Project) => void): void;
+}
+
+/**
+ * Writes a cell's label or terrain (an id, empty for none): into the grid's
+ * own cells, or into its linked table when it has one.
+ */
+export function cellTextSetter({ grid, cell, set, updateProject }: TextTarget) {
+  return (field: "label" | "terrain", value: string) => {
+    if (grid.cellsTable === undefined)
+      return set(`cells.${cellKey(cell)}.${field}`, value || undefined);
+    updateProject((d) => {
+      const table = linkedTable(d, grid);
+      const terrain = d.terrains.find((x) => x.id === value) ?? null;
+      const patch = field === "label" ? { label: value } : { terrain };
+      if (table) writeTableCell(table, grid, cell, patch);
+    });
+  };
 }

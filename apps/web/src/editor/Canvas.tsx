@@ -6,14 +6,14 @@ import { useI18n } from "../i18n/useI18n";
 import { useProjectStore } from "../state/context";
 import { getComponent, globalBounds, sideRoot } from "./commands";
 import { useMechanicsContext } from "./parts/useMechanicsContext";
-import { useEditor, type ActiveSpace, type Side } from "./editorStore";
+import { useEditor, type Side } from "./editorStore";
 import { toReact } from "./toReact";
 import { normBox, sizeOf, type Box, type Pt } from "./canvas/geometry";
 import { useElementSize, useSpaceHeld, useWheelNavigation } from "./canvas/hooks";
 import { Guides, SelectionLayer } from "./canvas/Overlays";
 import { BrushPreview } from "./canvas/BrushPreview";
 import { CellTip } from "./canvas/CellTip";
-import { SpaceLabelEdit } from "./canvas/InlineLabel";
+import { LabelEdit, type LabelTarget } from "./canvas/LabelEdit";
 import { isMapTool } from "./canvas/paint";
 import { SelectedJointHandles } from "./canvas/JointHandles";
 import { ExplodedParts } from "./canvas/ExplodedParts";
@@ -75,7 +75,7 @@ export function Canvas(props: Props) {
   const spaceHeld = useSpaceHeld();
   const [drag, setDrag] = useState<Drag | null>(null);
   const [hover, setHover] = useState<Pt | null>(null);
-  const [labelled, setLabelled] = useState<ActiveSpace | null>(null);
+  const [labelled, setLabelled] = useState<LabelTarget | null>(null);
   useWheelNavigation(svg, zoom > 0);
 
   const { frames, active, others } = useSideLayout(component, size);
@@ -139,6 +139,9 @@ export function Canvas(props: Props) {
             pointerMove(ctx, i);
           }}
           onPointerUp={() => pointerUp(ctx)}
+          onClick={() =>
+            editor.tool === "cellLabel" && setLabelled(useEditor.getState().activeCell)
+          }
           onDoubleClick={() =>
             editor.tool === "select" && setLabelled(useEditor.getState().activeSpace)
           }
@@ -175,9 +178,9 @@ export function Canvas(props: Props) {
           </AtFrame>
         </svg>
       )}
-      <SpaceLabelEdit
+      <LabelEdit
         {...{ root, componentId, update }}
-        space={labelled}
+        target={labelled}
         frameX={active.x}
         onClose={() => setLabelled(null)}
       />

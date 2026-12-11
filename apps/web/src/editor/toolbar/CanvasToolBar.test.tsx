@@ -33,7 +33,7 @@ async function openMap(terrains: Project["terrains"]) {
   renderApp(`/p/${project.id}/c/${project.components[0]!.id}`, platform);
   await screen.findByRole("tree", { name: "Слои" });
   const saved = async () => (await platform.projects.load(project.id)) as Project;
-  return { saved };
+  return { saved, gridId: grid.id };
 }
 
 const bar = () => screen.getByRole("toolbar", { name: "Панель инструмента" });
@@ -139,5 +139,22 @@ describe("canvas tool bar", () => {
     expect(within(bar()).getByText("Щёлкните клетку, чтобы подписать её")).toBeTruthy();
     fireEvent.click(within(bar()).getByRole("button", { name: "Свернуть панель" }));
     expect(within(bar()).queryByText("Щёлкните клетку, чтобы подписать её")).toBeNull();
+  });
+
+  it("names the picked cell in place with the label tool", async () => {
+    const { saved, gridId } = await openMap([]);
+    act(() => useEditor.getState().setView(4, { x: 0, y: 0 }));
+    act(() => useEditor.getState().setTool("cellLabel"));
+    const canvas = await screen.findByTestId("canvas");
+    act(() => useEditor.getState().setActiveCell({ gridId, col: 1, row: 0 }));
+    fireEvent.click(canvas);
+    const input = screen.getByRole("textbox", { name: /Клетка/ });
+    fireEvent.change(input, { target: { value: "Замок" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    await waitFor(async () => {
+      const grid = sideRoot((await saved()).components[0]!, "face")!.children.at(-1)!;
+      expect(grid).toMatchObject({ cells: { "1,0": { terrain: "forest", label: "Замок" } } });
+    });
+    expect(screen.queryByRole("textbox", { name: /Клетка/ })).toBeNull();
   });
 });
