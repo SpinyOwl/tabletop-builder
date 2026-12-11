@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { createProject, ensureTranslationTable, type Project } from "@ttb/core";
+import { createProject, type Project } from "@ttb/core";
 import { createMemoryPlatform } from "@ttb/platform";
 import { renderApp } from "../test/renderApp";
 
@@ -294,21 +294,6 @@ describe("table page languages", () => {
       .getAllByRole("rowheader")
       .map((h) => h.textContent);
     expect(numbers).toEqual(["2", "3"]);
-  });
-
-  it("keeps the translations table's columns: no new columns, only renaming", async () => {
-    await openTable((project) => {
-      const translations = ensureTranslationTable(project, "Переводы");
-      project.tables.unshift(project.tables.pop()!);
-      translations.rows.push({ id: "r_title", cells: { [translations.key!]: "title" } });
-    });
-    await screen.findByRole("grid");
-    expect(screen.getByRole("button", { name: "Строка" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Колонка" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /Text/ }));
-    expect(screen.getByRole("menuitem", { name: "Переименовать" })).toBeTruthy();
-    expect(screen.queryByRole("menuitem", { name: "Удалить колонку" })).toBeNull();
-    expect(screen.queryByRole("menuitemcheckbox", { name: "Переводится на языки" })).toBeNull();
   });
 
   it("says when the table is gone", async () => {

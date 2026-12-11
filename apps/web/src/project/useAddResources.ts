@@ -7,7 +7,6 @@ import {
   localizeComponent,
   addTextResource,
   createComponent,
-  ensureTranslationTable,
   findComponentPreset,
   tableFromCsv,
 } from "@ttb/core";
@@ -17,7 +16,7 @@ import { useProjectStore } from "../state/context";
 import { pickTableFile, tableName } from "../table/tableFile";
 import type { ComponentChoice } from "./NewComponentDialog";
 
-/** Adds decks, components, HTML cards, markups, styles and tables (translations, from CSV or XLSX); a new one opens in its tab. */
+/** Adds decks, components, HTML cards, markups, styles and tables (from CSV or XLSX); a new one opens in its tab. */
 export function useAddResources(projectId: string) {
   const update = useStore(useProjectStore(), (s) => s.update);
   const navigate = useNavigate();
@@ -36,13 +35,6 @@ export function useAddResources(projectId: string) {
           : createComponent(choice.blank, { name: t(`kind.${choice.blank}`), ...choice.init });
     update((d) => void d.components.push(component));
     void navigate(`/p/${projectId}/c/${component.id}`);
-  };
-
-  /** Opens the {{t:key}} table, creating it first if the project has none. */
-  const addTranslations = () => {
-    let id = "";
-    update((d) => void (id = ensureTranslationTable(d, t("table.translationsName")).id));
-    void navigate(`/p/${projectId}/t/${id}`);
   };
 
   /** Picks a CSV or XLSX file (first sheet) and opens it as a new table. */
@@ -74,5 +66,5 @@ export function useAddResources(projectId: string) {
     void navigate(`/p/${projectId}/${kind === "markup" ? "m" : "s"}/${id}`);
   };
 
-  return { addDeck, addComponent, addTranslations, addCsvTable, addHtml, addCode };
+  return { addDeck, addComponent, addCsvTable, addHtml, addCode };
 }

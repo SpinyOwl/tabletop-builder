@@ -35,7 +35,6 @@ function TableView({ project, table }: { project: Project; table: Table }) {
   const actions = sheet.linked ? readOnly(editable) : editable;
   const rows = useRowSelection(shown);
   // {{t:key}} reads the key column and the first translatable column: keep that shape.
-  const fixedColumns = table.id === project.translationTable;
   const [params] = useSearchParams();
   const deleteSelected = () => {
     actions.deleteRows(rows.selected);
@@ -48,7 +47,7 @@ function TableView({ project, table }: { project: Project; table: Table }) {
         editable={!sheet.linked}
         selectedRows={rows.selected.length}
         onAddRow={actions.addRow}
-        onAddColumn={fixedColumns ? undefined : (anchor) => setAdding({ anchor })}
+        onAddColumn={(anchor) => setAdding({ anchor })}
         onDeleteRows={deleteSelected}
         query={search.query}
         onQuery={search.setQuery}
@@ -111,7 +110,6 @@ function TableView({ project, table }: { project: Project; table: Table }) {
           }}
           anchor={menu.anchor}
           actions={actions.column(menu.column)}
-          fixed={fixedColumns}
           viewOnly={Boolean(sheet.linked)}
           onInsert={(side) => {
             const index = table.columns.findIndex((c) => c.id === menu.column.id);
