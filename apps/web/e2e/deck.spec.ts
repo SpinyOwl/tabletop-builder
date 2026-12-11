@@ -106,7 +106,9 @@ test("a deck card opens large and turns over when dragged", async ({ page }) => 
   await expect(viewer).toBeHidden();
 });
 
-test("a deck card saves as PNG, opens large on double click and in the editor on F2 @webkit", async ({ page }) => {
+test("a deck card saves as PNG, opens large on double click and in the editor on F2 @webkit", async ({
+  page,
+}) => {
   await page.addInitScript(() => {
     delete (window as { showSaveFilePicker?: unknown }).showSaveFilePicker;
   });
