@@ -1,9 +1,10 @@
 import { useStore } from "zustand";
-import { cellKey, writeTableCell, type GridNode } from "@ttb/core";
+import { cellKey, type GridNode } from "@ttb/core";
 import { useI18n } from "../../i18n/useI18n";
 import { useProjectStore } from "../../state/context";
 import { CheckField, Section, SelectField, TextField } from "../fields";
 import { useEditor } from "../editorStore";
+import { cellTextSetter } from "../grid/linkedCells";
 import { cellName } from "../grid/readout";
 import type { Setter } from "./types";
 
@@ -22,15 +23,12 @@ export function CellSection({ node, set }: { node: GridNode; set: Setter }) {
   const cell = node.cells[key] ?? {};
   const setCell = (field: string, value: unknown) =>
     set(`cells.${key}.${field}`, value || undefined);
-  const setText = (field: "label" | "terrain", value: string) => {
-    if (node.cellsTable === undefined) return setCell(field, value);
-    store.getState().update((d) => {
-      const table = d.tables.find((x) => x.id === node.cellsTable);
-      const terrain = d.terrains.find((x) => x.id === value) ?? null;
-      const patch = field === "label" ? { label: value } : { terrain };
-      if (table) writeTableCell(table, node, active, patch);
-    });
-  };
+  const setText = cellTextSetter({
+    grid: node,
+    cell: active,
+    set,
+    updateProject: store.getState().update,
+  });
   const options = [
     { value: "", label: t("terrain.none") },
     ...terrains.map((x) => ({ value: x.id, label: x.name })),
