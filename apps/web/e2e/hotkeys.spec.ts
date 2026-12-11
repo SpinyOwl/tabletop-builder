@@ -2,6 +2,8 @@ import { expect, test } from "@playwright/test";
 
 test("a rebound palette key works at once and after a reload", async ({ page }) => {
   await page.goto("/");
+  // The key listener exists once the library has rendered; pressing earlier is lost.
+  await expect(page.getByRole("heading", { level: 1, name: "Проекты" })).toBeVisible();
   await page.keyboard.press("Control+/");
   await expect(page.getByRole("heading", { name: "Горячие клавиши" })).toBeVisible();
   const row = page.locator("li", { hasText: "Найти ресурс или команду" });
