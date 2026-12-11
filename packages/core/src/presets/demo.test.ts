@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Component } from "../model/component";
+import type { Table } from "../model/data";
 import type { Node } from "../model/node";
 import { ProjectSchema, type Project } from "../model/project";
 import { richTextToMarkup } from "../model/richtext";
@@ -25,6 +26,10 @@ function fieldsOf(component: Component): string[] {
       : [],
   );
 }
+
+/** Every cell of the table's translatable columns. */
+const translatedCells = (table: Table) =>
+  table.columns.filter((c) => c.translatable).flatMap((c) => table.rows.map((r) => r.cells[c.id]));
 
 describe.each(["en", "ru"] as const)("demo project (%s)", (lang) => {
   const project = createDemoProject("Demo", lang);
@@ -64,6 +69,26 @@ describe.each(["en", "ru"] as const)("demo project (%s)", (lang) => {
     expect(map && map.type === "grid" && map.cellsTable).toBe(table?.id);
     const labels = table!.rows.flatMap((r) => Object.values(r.cells));
     expect(labels).toEqual(expect.arrayContaining(Object.values(text.places)));
+  });
+
+  it("is bilingual: translated columns and a {{t:key}} table for fixed captions", () => {
+    expect(project.locales).toEqual(lang === "ru" ? ["ru", "en"] : ["en", "ru"]);
+    expect(project.defaultLocale).toBe(lang);
+    const translated = project.tables.flatMap(translatedCells);
+    expect(translated.length).toBeGreaterThan(20);
+    for (const cell of translated)
+      expect(cell).toEqual({ ru: expect.any(String), en: expect.any(String) });
+    const table = project.tables.find((t) => t.id === project.translationTable)!;
+    expect(table.name).toBe(text.translations);
+    const keys = table.rows.map((r) => r.cells[table.key!]);
+    const markup = [
+      ...project.components
+        .flatMap(nodesOf)
+        .flatMap((n) => (n.type === "text" ? [richTextToMarkup(n.content)] : [])),
+      ...project.markups.map((m) => m.html),
+    ].join("\n");
+    const used = [...markup.matchAll(/\{\{t:(\w+)\}\}/g)].map((m) => m[1]);
+    expect(new Set(used)).toEqual(new Set(keys));
   });
 
   it("binds every deck's template to columns of its own table", () => {

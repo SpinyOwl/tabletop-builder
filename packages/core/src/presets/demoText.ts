@@ -5,6 +5,9 @@ export type SheetField = "Name" | "Class" | "Health" | "Mana" | "Speed" | "Abili
 
 /** Every name and sample value of the demo project, "Forest Wardens", in one language. */
 export interface DemoText {
+  spells: string;
+  heroes: string;
+  translations: string;
   back: { name: string; title: string };
   legendary: { name: string; column: string; card: string };
   quests: {
@@ -36,6 +39,9 @@ export interface DemoText {
 
 export const DEMO_TEXT: Readonly<Record<ContentLang, DemoText>> = {
   en: {
+    spells: "Spells",
+    heroes: "Heroes",
+    translations: "Translations",
     back: { name: "Card back", title: "Forest Wardens" },
     legendary: { name: "Legendary spell", column: "Template", card: "Ice wall" },
     quests: {
@@ -97,6 +103,9 @@ export const DEMO_TEXT: Readonly<Record<ContentLang, DemoText>> = {
     places: { village: "Village", tower: "Tower", ruins: "Ruins", grove: "Grove" },
   },
   ru: {
+    spells: "Заклинания",
+    heroes: "Герои",
+    translations: "Переводы",
     back: { name: "Рубашка", title: "Стражи леса" },
     legendary: { name: "Легендарное заклинание", column: "Шаблон", card: "Ледяная стена" },
     quests: {
