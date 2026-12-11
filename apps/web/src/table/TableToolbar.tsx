@@ -8,7 +8,8 @@ interface Props {
   editable: boolean;
   selectedRows: number;
   onAddRow(): void;
-  onAddColumn(): void;
+  /** Absent for a table whose columns are fixed (the translations table). */
+  onAddColumn?: (() => void) | undefined;
   onDeleteRows(): void;
   /** Language tools after the edit buttons. */
   languages: ReactNode;
@@ -28,10 +29,12 @@ export function TableToolbar(props: Props) {
             <Icon of={Plus} size={14} />
             {t("table.addRow")}
           </button>
-          <button type="button" className="btn small" onClick={onAddColumn}>
-            <Icon of={Plus} size={14} />
-            {t("table.addColumn")}
-          </button>
+          {onAddColumn && (
+            <button type="button" className="btn small" onClick={onAddColumn}>
+              <Icon of={Plus} size={14} />
+              {t("table.addColumn")}
+            </button>
+          )}
         </>
       )}
       {editable && selectedRows > 0 && (
