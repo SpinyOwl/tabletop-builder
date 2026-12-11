@@ -44,7 +44,7 @@ test("the deck tab shows backs and resizes its cards", async ({ page }) => {
   await expect(page.locator('.deck-grid[data-side="both"]')).toBeVisible();
   const first = page.locator(".deck-card").first();
   const before = (await first.boundingBox())!.width;
-  await toolbar.getByLabel("Размер карт").fill("252");
+  await page.locator(".statusbar").getByLabel("Размер карт").fill("252");
   await expect.poll(async () => (await first.boundingBox())!.width).toBeGreaterThan(before);
 });
 
@@ -60,6 +60,7 @@ test("the deck tab finds and groups cards", async ({ page }) => {
   await page.getByLabel("Найти карту").fill("лечение");
   await expect(page.locator(".deck-card")).toHaveCount(1);
   await page.getByLabel("Найти карту").fill("");
+  await page.getByRole("button", { name: "Вид" }).click();
   await page.getByLabel("Группы").selectOption({ label: "Цена" });
   await expect(page.locator(".deck-group")).toHaveCount(3);
 });
@@ -225,4 +226,7 @@ test("the deck tool bar keeps one row and the card count moves to the status bar
   await expect(page.locator(".wb-status").getByText("6 карт из 3 строк")).toBeVisible();
   // The deal button keeps its name when its label is dropped.
   await expect(toolbar.getByRole("button", { name: "Раздать руку" })).toBeVisible();
+  // Nothing is cut off: the bar fits its width with the properties panel open.
+  const overflow = await toolbar.evaluate((el) => el.scrollWidth - el.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
 });

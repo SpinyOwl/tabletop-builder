@@ -22,7 +22,7 @@ export const tourMessages = defineMessages(
       "Размер, цвет и шрифт выделенного слоя. В разделе «Данные» слой привязывается к колонке таблицы или условию.",
     "tour.deck.tools.title": "Панель колоды",
     "tour.deck.tools.text":
-      "Поиск по картам, порядок и группы по колонкам, язык, лицо или рубашка, раздача руки и размер карт.",
+      "Поиск по картам, меню «Вид» с группами, порядком, копиями и размером, язык текстов, лицо или рубашка, раздача руки и ссылка на таблицу.",
     "tour.deck.cards.title": "Карты",
     "tour.deck.cards.text":
       "Клик выделяет карту, Enter открывает её крупно ({flip} переворачивает), {more} добавляет копию, {edit} правит шаблон. Правый клик — все действия.",
@@ -30,7 +30,8 @@ export const tourMessages = defineMessages(
     "tour.deck.properties.text":
       "Шаблон, таблица, колонка копий и рубашка. «Какие строки в колоде» отбирает строки по условию.",
     "tour.table.tools.title": "Панель таблицы",
-    "tour.table.tools.text": "Строки и колонки, языки переводимых колонок, импорт и экспорт CSV.",
+    "tour.table.tools.text":
+      "Поиск по строкам, строки и колонки, язык текстов, меню «Данные» с CSV и переводами, корзина и колоды, которые используют таблицу.",
     "tour.table.grid.title": "Ячейки",
     "tour.table.grid.text":
       "Работает как в электронной таблице: стрелки, {edit} правит ячейку, {fill} заполняет вниз, вставка из Excel.",
@@ -122,7 +123,7 @@ export const tourMessages = defineMessages(
       "Size, colour and font of the selected layer. The “Data” section binds a layer to a table column or a condition.",
     "tour.deck.tools.title": "Deck tool bar",
     "tour.deck.tools.text":
-      "Search the cards, order and group by columns, language, face or back, deal a hand and card size.",
+      "Search the cards, the View menu with groups, order, copies and size, text language, face or back, deal a hand and a link to the table.",
     "tour.deck.cards.title": "Cards",
     "tour.deck.cards.text":
       "A click selects a card, Enter opens it large ({flip} turns it over), {more} adds a copy, {edit} edits the template. Right click for every action.",
@@ -131,7 +132,7 @@ export const tourMessages = defineMessages(
       "Template, table, copies column and back. “Which rows are in the deck” picks rows by a condition.",
     "tour.table.tools.title": "Table tool bar",
     "tour.table.tools.text":
-      "Rows and columns, languages of translatable columns, CSV import and export.",
+      "Search the rows, rows and columns, text language, the Data menu with CSV and translations, the trash and the decks that use the table.",
     "tour.table.grid.title": "Cells",
     "tour.table.grid.text":
       "Works like a spreadsheet: arrows, {edit} edits a cell, {fill} fills down, paste from Excel.",
