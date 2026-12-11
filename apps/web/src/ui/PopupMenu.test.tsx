@@ -46,4 +46,19 @@ describe("PopupMenu", () => {
     fireEvent.pointerDown(document.body);
     expect(onClose).toHaveBeenCalledTimes(2);
   });
+
+  it("shows an on/off entry as a checkbox with a tick when on", () => {
+    const items = [
+      { label: "Grid", run: vi.fn(), checked: true },
+      { label: "Rulers", run: vi.fn(), checked: false },
+    ];
+    render(<PopupMenu at={{ x: 0, y: 0 }} label="View" items={items} onClose={vi.fn()} />);
+    const grid = screen.getByRole("menuitemcheckbox", { name: "Grid" });
+    expect(grid.getAttribute("aria-checked")).toBe("true");
+    expect(grid.querySelector(".menu-check")).toBeTruthy();
+    const rulers = screen.getByRole("menuitemcheckbox", { name: "Rulers" });
+    expect(rulers.getAttribute("aria-checked")).toBe("false");
+    expect(rulers.querySelector(".menu-check")).toBeNull();
+    expect(document.activeElement).toBe(grid);
+  });
 });
