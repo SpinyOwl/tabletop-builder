@@ -114,7 +114,7 @@ describe("node inspector", () => {
     const { savedFace } = await openEditor();
     insertFromToolbar("Повтор");
     const [repeatId] = useEditor.getState().selection;
-    const content = screen.getByLabelText<HTMLSelectElement>("Что повторять");
+    const content = screen.getByLabelText<HTMLSelectElement>("Слой");
     const frame = [...content.options].find((o) => o.text === "Frame")!;
     fireEvent.change(content, { target: { value: frame.value } });
     await waitFor(async () => {

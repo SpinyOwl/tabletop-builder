@@ -7,7 +7,6 @@ import { MapSections } from "./MapSections";
 import { SpaceSection } from "./SpaceSection";
 import { TrackSection } from "./TrackSection";
 import { HtmlSection } from "./HtmlSection";
-import { RepeatContentField } from "./RepeatContentField";
 import { TextSection } from "./TextSection";
 import type { Setter } from "./types";
 
@@ -59,31 +58,10 @@ function ImageSection({ node: n, set }: { node: NodeOf<"image">; set: Setter }) 
   );
 }
 
-/** What a type section may need beyond the node: its neighbours and structural edits. */
-export interface TypeSectionContext {
-  /** Layers in the same group as the node. */
-  siblings: Node[];
-  /** Makes a sibling layer the content of the repeat `repeatId`. */
-  swapRepeatChild(repeatId: string, layerId: string): void;
-}
-
-function RepeatSection({
-  node: n,
-  set,
-  context,
-}: {
-  node: NodeOf<"repeat">;
-  set: Setter;
-  context: TypeSectionContext;
-}) {
+function RepeatSection({ node: n, set }: { node: NodeOf<"repeat">; set: Setter }) {
   const { t } = useI18n();
   return (
     <Section title={t("node.repeat")}>
-      <RepeatContentField
-        node={n}
-        siblings={context.siblings}
-        onPick={(id) => context.swapRepeatChild(n.id, id)}
-      />
       <NumberField
         label={t("editor.count")}
         step={1}
@@ -162,22 +140,14 @@ function GearSection({ node: n, set }: { node: NodeOf<"gear">; set: Setter }) {
 }
 
 /** Sections that only apply to one node type. */
-export function TypeSections({
-  node,
-  set,
-  context,
-}: {
-  node: Node;
-  set: Setter;
-  context: TypeSectionContext;
-}) {
+export function TypeSections({ node, set }: { node: Node; set: Setter }) {
   switch (node.type) {
     case "text":
       return <TextSection node={node} set={set} />;
     case "image":
       return <ImageSection node={node} set={set} />;
     case "repeat":
-      return <RepeatSection node={node} set={set} context={context} />;
+      return <RepeatSection node={node} set={set} />;
     case "gear":
       return <GearSection node={node} set={set} />;
     case "grid":

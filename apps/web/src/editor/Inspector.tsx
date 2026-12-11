@@ -59,11 +59,16 @@ export function Inspector({ templateId, edits, cardOnly, shown }: Props) {
         set={set}
         sources={sources}
         bind={bind}
-        editSide={(recipe) =>
-          edits.update((d) => {
-            const draftRoot = sideRoot(getTemplate(d, templateId)!, side);
-            if (draftRoot) recipe(draftRoot);
-          })
+        // Variant and card differences track moves between groups only, not
+        // into or out of a repeat, so the swap is offered on the template alone.
+        editSide={
+          edits.active
+            ? undefined
+            : (recipe) =>
+                edits.update((d) => {
+                  const draftRoot = sideRoot(getTemplate(d, templateId)!, side);
+                  if (draftRoot) recipe(draftRoot);
+                })
         }
       />
     </>

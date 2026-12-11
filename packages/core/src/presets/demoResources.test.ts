@@ -126,6 +126,6 @@ describe.each(["en", "ru"] as const)("demo resources (%s)", (lang) => {
       }),
     );
     const english = names.filter((name) => /^[A-Za-z ]+$/.test(name) && name !== "HTML");
-    expect(english).toEqual(lang === "ru" ? [] : english);
+    if (lang === "ru") expect(english).toEqual([]);
   });
 });

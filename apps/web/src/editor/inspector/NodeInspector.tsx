@@ -13,6 +13,7 @@ import {
 } from "../fields";
 import { DataSection, type BindingSetter } from "../data/DataSection";
 import type { DataSources } from "../data/useDataFields";
+import { RepeatContentSection } from "./RepeatContentSection";
 import { TextPathSection } from "./TextLinkFields";
 import { EffectsSection, SizeFields, TypeSections } from "./TypeSections";
 import type { Setter } from "./types";
@@ -199,8 +200,30 @@ interface Props {
   set: Setter;
   sources: DataSources;
   bind: BindingSetter;
-  /** Structural edit of the side's root, as one undo step. */
-  editSide(recipe: (root: GroupNode) => void): void;
+  /**
+   * Structural edit of the side's root, as one undo step; absent while edits
+   * go to a variant's or card's differences, which can't store such moves.
+   */
+  editSide?: ((recipe: (root: GroupNode) => void) => void) | undefined;
+}
+
+/** Which layer a repeat copies, offered when the edit target can store the swap. */
+function RepeatContent({
+  node,
+  siblings,
+  editSide,
+}: Pick<Props, "editSide"> & {
+  node: Node;
+  siblings: Node[];
+}) {
+  if (node.type !== "repeat" || !editSide || siblings.length === 0) return null;
+  return (
+    <RepeatContentSection
+      node={node}
+      siblings={siblings}
+      onPick={(layerId) => editSide((r) => swapRepeatChild(r, node.id, layerId))}
+    />
+  );
 }
 
 export function NodeInspector({ root, nodes, set, sources, bind, editSide }: Props) {
@@ -213,17 +236,8 @@ export function NodeInspector({ root, nodes, set, sources, bind, editSide }: Pro
     <div className="inspector">
       <TransformSection nodes={nodes} common={common} set={set} />
       {nodes.every((x) => "style" in x) && <StyleSection nodes={nodes} common={common} set={set} />}
-      {single && (
-        <TypeSections
-          node={n}
-          set={set}
-          context={{
-            siblings,
-            swapRepeatChild: (repeatId, layerId) =>
-              editSide((r) => swapRepeatChild(r, repeatId, layerId)),
-          }}
-        />
-      )}
+      {single && <TypeSections node={n} set={set} />}
+      {single && <RepeatContent node={n} siblings={siblings} editSide={editSide} />}
       {single && <DataSection node={n} sources={sources} bind={bind} />}
       {single && n.type === "text" && paths.length > 0 && (
         <TextPathSection node={n} paths={paths} set={set} />

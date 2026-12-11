@@ -220,13 +220,10 @@ export function swapRepeatChild(root: GroupNode, repeatId: string, nodeId: strin
   const { x, y } = repeat.transform;
   const layer = at.parent.children[at.index]!;
   const old = repeat.child;
-  at.parent.children[at.index] = shifted(old, x, y);
-  repeat.child = shifted(layer, -x, -y);
-}
-
-function shifted<T extends Node>(node: T, dx: number, dy: number): T {
-  return {
-    ...node,
-    transform: { ...node.transform, x: node.transform.x + dx, y: node.transform.y + dy },
-  };
+  old.transform.x += x;
+  old.transform.y += y;
+  layer.transform.x -= x;
+  layer.transform.y -= y;
+  at.parent.children[at.index] = old;
+  repeat.child = layer;
 }
