@@ -27,6 +27,9 @@
     "active": true,
     "targets": "all",
     "category": "GraphicsAndDesign",
+    "copyright": "Copyright (c) 2026 SpinyOwl",
+    "license": "LicenseRef-FCL-1.0-MIT",
+    "licenseFile": "../../../LICENSE",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

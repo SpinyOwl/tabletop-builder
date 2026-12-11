@@ -2,6 +2,7 @@
   "name": "@ttb/desktop",
   "version": "0.0.0",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "description": "Tauri 2 desktop shell around apps/web.",
   "scripts": {

@@ -2,6 +2,7 @@
   "name": "@ttb/render-svg",
   "version": "0.0.0",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "description": "Scene to SVG renderer shared by canvas, previews and export.",
   "exports": {

@@ -1,6 +1,7 @@
 {
   "name": "tabletop-builder",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "packageManager": "pnpm@10.28.0",
   "engines": {
