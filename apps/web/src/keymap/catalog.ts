@@ -64,6 +64,13 @@ export const HOTKEYS = [
   },
   { id: "tabs.next", scope: "workbench", label: "keys.nextTab", keys: ["Ctrl+Tab"] },
   { id: "tabs.previous", scope: "workbench", label: "keys.previousTab", keys: ["Ctrl+Shift+Tab"] },
+  { id: "lang.next", scope: "workbench", label: "keys.nextLanguage", keys: ["Alt+L"] },
+  {
+    id: "lang.previous",
+    scope: "workbench",
+    label: "keys.previousLanguage",
+    keys: ["Alt+Shift+L"],
+  },
   { id: "panels.explorer", scope: "workbench", label: "menu.explorer", keys: ["CmdOrCtrl+B"] },
   {
     id: "panels.properties",
