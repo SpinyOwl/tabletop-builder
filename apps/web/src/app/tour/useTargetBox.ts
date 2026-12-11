@@ -3,6 +3,8 @@ import type { Box } from "./placement";
 
 /** How long a step waits for its element before it is skipped. */
 export const TARGET_TIMEOUT_MS = 3000;
+/** How long a step waits before it asks to show a hidden element. */
+const REVEAL_AFTER_MS = 200;
 
 export type TargetState =
   | { status: "none" }
@@ -29,7 +31,11 @@ function sameBox(a: Box, b: Box) {
  * The box of the `[data-tour=mark]` element, followed every frame (panels
  * resize, pages scroll); "missing" when it doesn't show up in time.
  */
-export function useTargetBox(mark: string | undefined, key: string): TargetState {
+export function useTargetBox(
+  mark: string | undefined,
+  key: string,
+  reveal?: () => void,
+): TargetState {
   const [tracked, setTracked] = useState<{ key: string; state: TargetState } | null>(null);
 
   useEffect(() => {
@@ -37,6 +43,7 @@ export function useTargetBox(mark: string | undefined, key: string): TargetState
     const startedAt = performance.now();
     let frame = 0;
     let scrolled = false;
+    let revealed = false;
     const track = () => {
       const element = findTarget(mark);
       if (element) {
@@ -50,6 +57,9 @@ export function useTargetBox(mark: string | undefined, key: string): TargetState
             ? was
             : { key, state: { status: "found", box } },
         );
+      } else if (reveal && !revealed && performance.now() - startedAt > REVEAL_AFTER_MS) {
+        revealed = true;
+        reveal();
       } else if (performance.now() - startedAt > TARGET_TIMEOUT_MS) {
         setTracked({ key, state: { status: "missing" } });
         return;
@@ -58,6 +68,8 @@ export function useTargetBox(mark: string | undefined, key: string): TargetState
     };
     frame = requestAnimationFrame(track);
     return () => cancelAnimationFrame(frame);
+    // `reveal` runs at most once per step; a new function for the same step changes nothing.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mark, key]);
 
   if (!mark) return { status: "none" };

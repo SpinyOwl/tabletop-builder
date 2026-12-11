@@ -17,6 +17,8 @@ export interface TourStep {
   /** The `data-tour` mark of the highlighted element; none = a centred card. */
   target?: string;
   side?: TourSide;
+  /** App command that shows the target when it is hidden, e.g. a collapsed side panel. */
+  reveal?: string;
   title: MessageKey;
   text: MessageKey;
   /** Placeholders in the text filled with the current key of an action: `{play}` → "F5". */

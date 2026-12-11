@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useLocation, useNavigate } from "react-router";
+import { menuCommands, useCommands } from "../commands";
 import { TourBackdrop } from "./TourBackdrop";
 import { TourPopover } from "./TourPopover";
 import { useTour } from "./tourStore";
@@ -53,12 +54,24 @@ function useTourKeys(step: TourStep | undefined) {
 
 const NO_CONTEXT: TourContext = {};
 
+/** Runs the app command with this id, if some part of the app offers it now. */
+function runCommand(id: string) {
+  void menuCommands(useCommands.getState().sources)
+    .find((c) => c.id === id)
+    ?.run();
+}
+
 /** The running tour, drawn over the whole app; nothing when no tour runs. */
 export function TourOverlay() {
   const active = useTour((s) => s.active);
   const { next, back, stop, pass } = useTour.getState();
   const step = active?.tour.steps[active.index];
-  const target = useTargetBox(step?.target, `${active?.tour.id}:${active?.index}`);
+  const reveal = step?.reveal;
+  const target = useTargetBox(
+    step?.target,
+    `${active?.tour.id}:${active?.index}`,
+    reveal ? () => runCommand(reveal) : undefined,
+  );
 
   useStepRoute(step, active?.context ?? NO_CONTEXT, pass);
   useAdvanceOnRoute(step, next);

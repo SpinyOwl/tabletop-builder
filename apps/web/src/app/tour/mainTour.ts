@@ -48,15 +48,15 @@ export const MAIN_TOUR: Tour = {
   id: "main",
   steps: [
     step("intro", "bottom", { route: (c) => `/p/${c.project}` }),
-    step("tree", "right", { target: "explorer" }),
+    step("tree", "right", { target: "explorer", reveal: "view.explorer" }),
     step("canvas", "inside", { route: page("c", "template"), target: "view" }),
     step("tools", "bottom", {
       target: "tools",
       keys: { select: "editor.tool.select", rect: "editor.tool.rect", text: "editor.tool.text" },
     }),
     step("tabs", "bottom", { target: "tabs" }),
-    step("outline", "right", { target: "outline" }),
-    step("inspector", "left", { target: "properties" }),
+    step("outline", "right", { target: "outline", reveal: "view.explorer" }),
+    step("inspector", "left", { target: "properties", reveal: "view.properties" }),
     step("table", "inside", { route: page("t", "table"), target: "view" }),
     step("deck", "inside", { route: page("d", "deck"), target: "view" }),
     step("play", "bottom", {

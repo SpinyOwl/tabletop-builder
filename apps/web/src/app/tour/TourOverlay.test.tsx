@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { createMemoryRouter, Link, RouterProvider } from "react-router";
 import { I18nProvider } from "../../i18n/I18nProvider";
 import { TourOverlay } from "./TourOverlay";
+import { useCommands } from "../commands";
 import { useTour } from "./tourStore";
 import { readTourProgress } from "./tourProgress";
 import type { Tour } from "./types";
@@ -123,6 +124,32 @@ describe("TourOverlay", () => {
     expect(useTour.getState().active).toBeNull();
     expect(readTourProgress("test")).toEqual({ state: "done" });
   }, 6000);
+
+  it("asks the app to show a hidden target, once", async () => {
+    let runs = 0;
+    useCommands
+      .getState()
+      .set("test", [{ id: "view.panel", menu: "view", label: "", run: () => runs++ }]);
+    renderPages();
+    act(() =>
+      useTour.getState().start({
+        id: "reveal",
+        steps: [
+          {
+            id: "panel",
+            target: "panel",
+            reveal: "view.panel",
+            title: "app.title",
+            text: "app.tagline",
+          },
+        ],
+      }),
+    );
+    await waitFor(() => expect(runs).toBe(1));
+    await act(() => new Promise((done) => setTimeout(done, 300)));
+    expect(runs).toBe(1);
+    useCommands.getState().remove("test");
+  });
 
   it("stops on Esc and remembers the step", async () => {
     renderPages();
