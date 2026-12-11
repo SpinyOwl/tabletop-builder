@@ -1,6 +1,14 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { createFolder, createProject, moveToFolder, type Project } from "@ttb/core";
+import {
+  createComponent,
+  createGroup,
+  createNode,
+  createFolder,
+  createProject,
+  moveToFolder,
+  type Project,
+} from "@ttb/core";
 import { createMemoryPlatform } from "@ttb/platform";
 import { stubLayoutApis } from "../test/layout";
 import { renderApp } from "../test/renderApp";
@@ -175,5 +183,44 @@ describe("token sets in the tree", () => {
     expect(p.components.find((c) => c.id === deck.template)?.kind).toBe("token");
     const row = within(tree).getAllByRole("treeitem", { name: deck.name })[0]!;
     expect(row.querySelector(".lucide-circle-dot")).toBeTruthy();
+  });
+});
+
+describe("component types in the tree", () => {
+  it("shows each component's type as its icon, tooltip and a quiet note", async () => {
+    const { componentRow } = await openTree((p) => {
+      p.components.push(
+        createComponent("character", { name: "Hero" }),
+        createComponent("board", { name: "Map" }),
+        createComponent("token", { name: "Coin" }),
+        createComponent("token", {
+          name: "Figure",
+          face: createGroup([createNode({ type: "dieline", d: "M0 0H9", kind: "fold" })]),
+        }),
+      );
+    });
+    const kinds = [
+      ["Deck template", "Карта", "rectangle-vertical"],
+      ["Hero", "Персонаж", "square-user"],
+      ["Map", "Поле", "layout-grid"],
+      ["Coin", "Жетон", "circle-dot"],
+      ["Figure", "Фигурка", "person-standing"],
+    ] as const;
+    for (const [name, kind, icon] of kinds) {
+      const row = componentRow(name);
+      expect(row.querySelector(`.lucide-${icon}`)).toBeTruthy();
+      expect(row.querySelector(".tree-icon")?.getAttribute("title")).toBe(kind);
+      expect(row.querySelector(".tree-type")?.textContent).toBe(kind);
+    }
+  });
+
+  it("names a deck's template by its role, not its type", async () => {
+    const { tree, project } = await openTree();
+    fireEvent.click(
+      within(tree).getByRole("treeitem", { name: project.decks[0]!.name }).firstChild!,
+    );
+    const link = within(tree).getAllByRole("treeitem", { name: /^Deck template/ })[0]!;
+    expect(link.querySelector(".tree-role")?.textContent).toBe("шаблон");
+    expect(link.querySelector(".tree-type")).toBeNull();
   });
 });
