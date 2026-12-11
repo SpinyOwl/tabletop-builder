@@ -84,6 +84,8 @@ export const printMessages = defineMessages(
     "print.packing.grid": "Сеткой, как карты",
     "print.tokens.hint":
       "Круглые и шестиугольные жетоны плотно ложатся смещёнными рядами, если так помещается больше. Зазор между контурами — поле «Зазор» выше. В предпросмотре таких листов видна линия реза, файлы реза — в разделе «Резка».",
+    "print.sheetSize": "Размер листов",
+    "print.sheetSizeHint": "Справа — лист целиком по высоте окна",
     "print.tiling": "Большие поля",
     "print.tiling.mode": "Если не помещается",
     "print.tiling.overlap": "Части с нахлёстом",
@@ -200,6 +202,8 @@ export const printMessages = defineMessages(
     "print.packing.grid": "Grid, like cards",
     "print.tokens.hint":
       "Round and hex tokens nest in offset rows when more fit that way. The gap between outlines is the Gap field above. The preview of such sheets shows the cut line; cut files are under Cutting.",
+    "print.sheetSize": "Sheet size",
+    "print.sheetSizeHint": "Right end: a whole sheet fits the window height",
     "print.tiling": "Large boards",
     "print.tiling.mode": "When it doesn't fit",
     "print.tiling.overlap": "Overlapping tiles",

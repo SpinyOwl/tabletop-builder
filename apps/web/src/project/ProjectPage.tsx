@@ -29,7 +29,7 @@ export function ProjectPage() {
 
 function ProjectOverview({ project }: { project: Project }) {
   return (
-    <div className="page overview">
+    <div className="page wide overview">
       <ProjectHeader project={project} />
       <DecksPanel project={project} />
       <ComponentsPanel project={project} />

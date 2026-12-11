@@ -103,6 +103,11 @@ input[type="radio"] {
   gap: 24px;
 }
 
+/* Grids of cards (library, overview) use a wide screen instead of a narrow column. */
+.page.wide {
+  max-width: 1600px;
+}
+
 .page-head {
   display: flex;
   justify-content: space-between;

@@ -727,3 +727,17 @@
     transition: none;
   }
 }
+
+/* Print previews: at full scale a whole sheet fits the view height; the slider shrinks them. */
+.sheet-scroll {
+  container-type: size;
+}
+
+.sheet-scroll .sheet-grid {
+  --sheet-w: min(
+    100cqw - 2 * var(--sp-4),
+    (100cqh - 2 * var(--sp-4) - 28px) * var(--paper-ratio) * var(--sheet-scale)
+  );
+  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), var(--sheet-w)));
+  justify-content: center;
+}

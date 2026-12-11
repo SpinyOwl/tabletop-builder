@@ -87,7 +87,7 @@ export function LibraryPage() {
   };
 
   return (
-    <div className="page">
+    <div className="page wide">
       <section className="page-head">
         <h1 className="grow">{t("library.title")}</h1>
         {platform.folders && (
