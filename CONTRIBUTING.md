@@ -36,6 +36,10 @@ A pull request changes at most 8 large or 16 small implementation files (small =
 
 `pnpm check` runs the same gates as CI: Prettier, ESLint (typescript-eslint strict + stylistic), type check and unit tests. CI adds build, e2e, bundle budget, the PR size check, a dependency audit, CodeQL (results checked in the job: any error or warning fails it) and deploy; the desktop job runs only when `apps/desktop` changes. See [docs/development.md](docs/development.md#what-ci-checks) for when each job runs.
 
+## Dependency licenses
+
+`pnpm build` writes `third-party-licenses.json`, `THIRD-PARTY-NOTICES.txt` and `LICENSE.txt` into `apps/web/dist`; the desktop build adds the Rust crates (`pnpm -w licenses:desktop`). The build fails when a dependency's license is not in the allowlist in `scripts/licenses/policy.mjs` (permissive licenses, MPL-2.0 and OFL-1.1). Adding a license to the allowlist needs the owner's approval.
+
 ## Git
 
 - Branches: `<type>/<short-name>` with type feat, fix, refactor, chore, docs, test.
