@@ -1,10 +1,10 @@
 import { useState, type PointerEvent as RPointerEvent, type RefObject } from "react";
-import { snapPoint, type Template } from "@ttb/core";
+import { boxBetween, customShapePath, primitiveContour, snapPoint, type Template } from "@ttb/core";
 import { useProjectStore } from "../../state/context";
 import { useEditor } from "../editorStore";
 import { editableShape } from "./editableShape";
 import { dragShape, finishShapeDrag, hitOf, startPointsDrag, type ShapeDrag } from "./shapeDrag";
-import { samePoint, useShapeEditor } from "./shapeStore";
+import { samePoint, useShapeEditor, type ShapeTool } from "./shapeStore";
 import { addPrimitive, isSegment, penInsert, penPlace } from "./shapeTools";
 
 interface Pt {
@@ -16,14 +16,31 @@ type Press = RPointerEvent<SVGSVGElement>;
 const isPrimitive = (tool: string): tool is "rect" | "ellipse" | "polygon" =>
   tool === "rect" || tool === "ellipse" || tool === "polygon";
 
+/** The outline of the primitive being dragged out, drawn before it is added. */
+function primitivePreview(drag: ShapeDrag | null, tool: ShapeTool, sides: number) {
+  if (drag?.kind !== "primitive" || (tool !== "rect" && tool !== "ellipse" && tool !== "polygon"))
+    return undefined;
+  const box = boxBetween(drag.from, drag.to, drag.square);
+  const contour = primitiveContour(tool, box, sides);
+  return customShapePath({ kind: "custom", mirror: "none", contours: [contour] }, box);
+}
+
+const CURSORS: Partial<Record<ShapeTool, string>> = {
+  pen: "crosshair",
+  rect: "crosshair",
+  ellipse: "crosshair",
+  polygon: "crosshair",
+  hand: "grab",
+};
+
 /**
  * Pointer handling of the shape canvas: each tool's press, drag and release.
- * Returns the handlers and the drag in progress (for previews and the cursor).
+ * Returns the handlers, the primitive being drawn and the cursor.
  */
 export function useShapePointer(
   template: Template,
   svg: RefObject<SVGSVGElement | null>,
-  spaceHeld: boolean,
+  { spaceHeld, onCursor }: { spaceHeld: boolean; onCursor(p: Pt): void },
 ) {
   const store = useProjectStore();
   const { zoom, pan, snap, setView } = useEditor();
@@ -85,6 +102,7 @@ export function useShapePointer(
   };
 
   const onPointerMove = (e: Press) => {
+    onCursor(point(e));
     if (!drag) return;
     if (drag.kind === "pan") {
       setView(zoom, {
@@ -110,5 +128,10 @@ export function useShapePointer(
     setDrag(null);
   };
 
-  return { drag, point, handlers: { onPointerDown, onPointerMove, onPointerUp } };
+  const { tool, sides } = shapeEditor;
+  return {
+    preview: primitivePreview(drag, tool, sides),
+    cursor: drag?.kind === "pan" || spaceHeld ? "grab" : (CURSORS[tool] ?? "default"),
+    handlers: { onPointerDown, onPointerMove, onPointerUp },
+  };
 }
