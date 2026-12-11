@@ -53,7 +53,13 @@ function SizePicker(props: {
 }
 
 /** Board kind and size, with how many A4 sheets it prints on. */
-export function NewBoardForm({ onCreate }: { onCreate(spec: BoardSpec): void }) {
+export function NewBoardForm({
+  onCreate,
+  onCancel,
+}: {
+  onCreate(spec: BoardSpec): void;
+  onCancel(): void;
+}) {
   const { t } = useI18n();
   const [kind, setKind] = useState<BoardKind>("hexMap");
   const [size, setSize] = useState({ width: 457, height: 457 });
@@ -84,9 +90,14 @@ export function NewBoardForm({ onCreate }: { onCreate(spec: BoardSpec): void }) 
       <p className="muted">
         {t("board.sheets", { count: sheetsToPrint(size.width, size.height) })}
       </p>
-      <button type="submit" className="btn primary">
-        {t("board.create")}
-      </button>
+      <div className="actions">
+        <button type="button" className="btn" onClick={onCancel}>
+          {t("common.cancel")}
+        </button>
+        <button type="submit" className="btn primary">
+          {t("board.create")}
+        </button>
+      </div>
     </form>
   );
 }

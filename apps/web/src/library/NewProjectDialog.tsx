@@ -1,19 +1,29 @@
 import { useState } from "react";
-import type { ProjectPreset } from "@ttb/core";
+import { nextNumberedName, type ProjectPreset } from "@ttb/core";
 import { PRESETS } from "./presets";
 import { Dialog } from "../ui/Dialog";
 import { useI18n } from "../i18n/useI18n";
 
 interface Props {
   initialPreset: ProjectPreset;
+  /** Names of the projects already in the library; the suggested name avoids them. */
+  taken: readonly string[];
   onCreate(name: string, preset: ProjectPreset): void;
   onClose(): void;
 }
 
-export function NewProjectDialog({ initialPreset, onCreate, onClose }: Props) {
+/** The preset's name, numbered when the library already has a project called so. */
+function suggestedName(title: string, taken: ReadonlySet<string>): string {
+  return taken.has(title) ? nextNumberedName(title, taken) : title;
+}
+
+export function NewProjectDialog({ initialPreset, taken, onCreate, onClose }: Props) {
   const { t } = useI18n();
-  const [name, setName] = useState(t("new.defaultName"));
   const [preset, setPreset] = useState<ProjectPreset>(initialPreset);
+  // The name follows the chosen preset until the user types one.
+  const [typed, setTyped] = useState<string | null>(null);
+  const title = preset === "blank" ? t("new.blankName") : t(`preset.${preset}`);
+  const name = typed ?? suggestedName(title, new Set(taken));
 
   return (
     <Dialog title={t("new.title")} onClose={onClose}>
@@ -26,7 +36,7 @@ export function NewProjectDialog({ initialPreset, onCreate, onClose }: Props) {
       >
         <label className="field">
           <span>{t("common.name")}</span>
-          <input value={name} onChange={(e) => setName(e.target.value)} required />
+          <input value={name} onChange={(e) => setTyped(e.target.value)} required />
         </label>
         <fieldset className="choices">
           {PRESETS.map((p) => (

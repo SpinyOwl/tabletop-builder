@@ -132,7 +132,12 @@ export function LibraryPage() {
       <LibraryFooter />
 
       {dialog && (
-        <NewProjectDialog initialPreset={dialog} onCreate={create} onClose={closeDialog} />
+        <NewProjectDialog
+          initialPreset={dialog}
+          taken={projects?.map((p) => p.name) ?? []}
+          onCreate={create}
+          onClose={closeDialog}
+        />
       )}
       {toast && <Toast message={toast} onDone={clearToast} />}
     </div>

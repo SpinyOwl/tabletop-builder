@@ -1,7 +1,17 @@
-import { useState } from "react";
-import { COMPONENT_PRESETS, type BoardSpec, type Component, type ComponentKind } from "@ttb/core";
-import { Dialog } from "../ui/Dialog";
+import { useMemo, useState } from "react";
+import { useStore } from "zustand";
+import {
+  COMPONENT_PRESETS,
+  type BoardSpec,
+  type Component,
+  type ComponentKind,
+  type Project,
+} from "@ttb/core";
+import { formatSizeMm } from "../editor/units";
 import { useI18n } from "../i18n/useI18n";
+import { useProjectStore } from "../state/context";
+import { ComponentPreview } from "../ui/ComponentPreview";
+import { Dialog } from "../ui/Dialog";
 import { NewBoardForm } from "./NewBoardForm";
 
 const BLANK_KINDS: readonly ComponentKind[] = ["card", "character", "board"];
@@ -15,6 +25,9 @@ const BLANK_TOKENS: readonly { label: "ellipse" | "hexPointy" | "rect"; init: Bl
   { label: "rect", init: { shape: { kind: "rect" } } },
 ];
 
+/** Preset groups in the order the dialog lists them. */
+const GROUPS: readonly ("card" | "token" | "character")[] = ["card", "token", "character"];
+
 export type ComponentChoice =
   { preset: string } | { blank: ComponentKind; init?: BlankInit } | { board: BoardSpec };
 
@@ -25,36 +38,19 @@ export function NewComponentDialog({
   onPick(c: ComponentChoice): void;
   onClose(): void;
 }) {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
+  const project = useStore(useProjectStore(), (s) => s.project)!;
   const [board, setBoard] = useState(false);
   if (board) {
     return (
       <Dialog title={t("board.new")} onClose={onClose}>
-        <NewBoardForm onCreate={(spec) => onPick({ board: spec })} />
+        <NewBoardForm onCreate={(spec) => onPick({ board: spec })} onCancel={onClose} />
       </Dialog>
     );
   }
   return (
-    <Dialog title={t("project.newComponent")} onClose={onClose}>
-      <h3 className="label">{t("project.presets")}</h3>
-      <div className="preset-row">
-        {COMPONENT_PRESETS.map((p) => {
-          const c = p.build();
-          return (
-            <button
-              key={p.id}
-              type="button"
-              className="preset"
-              onClick={() => onPick({ preset: p.id })}
-            >
-              <strong>{p.name[locale]}</strong>
-              <span className="muted mono">
-                {t(`kind.${p.kind}`)} · {c.width} × {c.height}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+    <Dialog title={t("project.newComponent")} onClose={onClose} wide>
+      <PresetGroups project={project} onPick={(id) => onPick({ preset: id })} />
       <h3 className="label">{t("project.blank")}</h3>
       <div className="toolbar">
         {BLANK_KINDS.map((k) => (
@@ -80,4 +76,28 @@ export function NewComponentDialog({
       </div>
     </Dialog>
   );
+}
+
+/** Presets grouped by kind, each with a drawn preview and its size. */
+function PresetGroups({ project, onPick }: { project: Project; onPick(id: string): void }) {
+  const { t, locale } = useI18n();
+  const built = useMemo(() => COMPONENT_PRESETS.map((p) => ({ ...p, sample: p.build() })), []);
+  return GROUPS.map((kind) => (
+    <section key={kind} className="preset-group">
+      <h3 className="label">{t(`project.group.${kind}`)}</h3>
+      <div className="preset-row">
+        {built
+          .filter((p) => p.kind === kind)
+          .map((p) => (
+            <button key={p.id} type="button" className="preset" onClick={() => onPick(p.id)}>
+              <span className="preset-thumb" aria-hidden>
+                <ComponentPreview project={project} component={p.sample} idPrefix={`np${p.id}_`} />
+              </span>
+              <strong>{p.name[locale]}</strong>
+              <span className="muted">{formatSizeMm(p.sample.width, p.sample.height, t)}</span>
+            </button>
+          ))}
+      </div>
+    </section>
+  ));
 }
