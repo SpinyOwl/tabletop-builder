@@ -49,7 +49,7 @@ export const workbenchMessages = defineMessages(
     "tree.addPrintProfile": "Профиль печати",
     "files.title": "Файлы",
     "files.hint":
-      "Так проект лежит в папке на диске: те же файлы и имена. Клик открывает ресурс файла.",
+      "Так проект лежит в папке на диске: те же файлы и имена. Клик открывает ресурс файла, «Открыть как текст» в меню — сам файл.",
     "tree.section.templates": "Шаблоны",
     "tree.section.data": "Данные",
     "tree.section.build": "Сборка",
@@ -173,7 +173,7 @@ export const workbenchMessages = defineMessages(
     "tree.addPrintProfile": "Print profile",
     "files.title": "Files",
     "files.hint":
-      "The project as its folder on disk: the same files and names. A click opens the file's resource.",
+      "The project as its folder on disk: the same files and names. A click opens the file's resource, «Open as text» in the menu the file itself.",
     "tree.section.templates": "Templates",
     "tree.section.data": "Data",
     "tree.section.build": "Build",

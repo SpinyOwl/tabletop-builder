@@ -127,3 +127,21 @@ test("tool bars move what doesn't fit into «Ещё» instead of clipping it", a
   await expect(page.getByRole("button", { name: "Ещё", exact: true })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Данные", exact: true })).toBeVisible();
 });
+
+test("the editor bar shows captioned groups and moves the last ones into «Ещё» when short", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1920, height: 800 });
+  await page.goto("/");
+  await page.getByRole("button", { name: /Открыть демо/ }).click();
+  await page.getByRole("tree", { name: "Проект" }).getByText("Карта леса", { exact: true }).click();
+  const bar = page.locator(".wb-view .etool").first();
+  await expect(bar.getByRole("group", { name: "Раскладка" })).toBeVisible();
+  await expect(bar.getByRole("group", { name: "Взаимодействия" })).toBeVisible();
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  expect(await clippedTools(page)).toBe(0);
+  await bar.getByRole("button", { name: "Ещё", exact: true }).click();
+  await page.getByRole("group", { name: "Ещё" }).getByRole("button", { name: "Диск" }).click();
+  await expect(page.getByRole("list", { name: "Взаимодействия" }).getByText("Диск")).toBeVisible();
+});

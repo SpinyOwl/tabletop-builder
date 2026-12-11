@@ -4,13 +4,15 @@ import type { CodeMarker, SourceRange } from "./codeMarkers";
 import type { CodeLanguage } from "./monaco/completions";
 
 export interface CodeEditorProps {
-  language: CodeLanguage;
+  /** Completion works in HTML and CSS; JSON and plain text are only highlighted. */
+  language: CodeLanguage | "json" | "plaintext";
   value: string;
   /** Accessible name of the editor. */
   label: string;
   /** Names completion offers inside {{…}}, :icon: and var(…). */
-  catalog: readonly FieldEntry[];
-  onChange: (text: string) => void;
+  catalog?: readonly FieldEntry[] | undefined;
+  /** Left out, the text is read-only. */
+  onChange?: ((text: string) => void) | undefined;
   /** Selects this stretch, scrolled into view; a new object each time it is asked. */
   reveal?: SourceRange | undefined;
   /** Problems to underline, with their messages on hover (Monaco only). */
@@ -37,8 +39,9 @@ function PlainEditor({ value, label, onChange, reveal, wrap = true }: CodeEditor
       className={wrap ? "code-input mono" : "code-input mono nowrap"}
       aria-label={label}
       spellCheck={false}
+      readOnly={!onChange}
       value={value}
-      onChange={(e) => onChange(e.target.value)}
+      onChange={(e) => onChange?.(e.target.value)}
     />
   );
 }
