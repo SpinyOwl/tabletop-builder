@@ -27,6 +27,19 @@ export function KeywordsSection({ project }: { project: Project }) {
       title={t("res.keywords")}
       hint={t("res.keywordsHint")}
       count={project.keywords.length}
+      tools={
+        <NewNameForm
+          label={t("res.newKeyword")}
+          placeholder="Haste"
+          submitLabel={t("res.addKeyword")}
+          accepts={isNew}
+          onAdd={(name) =>
+            update(
+              (d) => void d.keywords.push({ name: name.trim(), names: {}, style: { bold: true } }),
+            )
+          }
+        />
+      }
     >
       {project.keywords.length === 0 && <ResourceEmpty icon={Tag} text={t("res.noKeywords")} />}
       <ul className="res-list">
@@ -34,17 +47,6 @@ export function KeywordsSection({ project }: { project: Project }) {
           <KeywordRow key={k.name} project={project} keyword={k} index={i} edit={edit} />
         ))}
       </ul>
-      <NewNameForm
-        label={t("res.newKeyword")}
-        placeholder="Haste"
-        submitLabel={t("res.addKeyword")}
-        accepts={isNew}
-        onAdd={(name) =>
-          update(
-            (d) => void d.keywords.push({ name: name.trim(), names: {}, style: { bold: true } }),
-          )
-        }
-      />
     </ResourceTabLayout>
   );
 }

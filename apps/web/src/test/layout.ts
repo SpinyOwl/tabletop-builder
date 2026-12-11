@@ -16,4 +16,5 @@ export function stubLayoutApis() {
     }
   };
   Element.prototype.setPointerCapture ??= () => undefined;
+  Element.prototype.scrollIntoView ??= () => undefined;
 }
