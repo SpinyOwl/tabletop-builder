@@ -8,6 +8,10 @@ export interface ActiveSpace {
   trackId: string;
   index: number;
 }
+/** What a brush press does: paint the footprint, fill the area, or pick the cell's terrain. */
+export type BrushMode = "paint" | "fill" | "pick";
+/** Brush footprint: the cell, then one or two rings around it. */
+export type BrushSize = 1 | 2 | 3;
 /** Which sides the canvas shows; in "both" the edited one is `side`. */
 export type SideView = Side | "both";
 
@@ -24,6 +28,9 @@ export interface EditorState {
   showGuides: boolean;
   /** Terrain id the map brush paints with, "off" to remove cells, "" for the first terrain. */
   brush: string;
+  /** Mode of the map brush and the cell eraser; Alt and Shift override it while held. */
+  brushMode: BrushMode;
+  brushSize: BrushSize;
   /** Moved nodes land on the centre of the map cell beneath them. */
   snapToCells: boolean;
   /** The map cell edited in the inspector, picked with the label tool. */
@@ -45,6 +52,8 @@ export interface EditorState {
   setSnap(step: number): void;
   setShowGuides(v: boolean): void;
   setBrush(brush: string): void;
+  setBrushMode(mode: BrushMode): void;
+  setBrushSize(size: BrushSize): void;
   setSnapToCells(v: boolean): void;
   setActiveCell(cell: ActiveCell | null): void;
   setActiveSpace(space: ActiveSpace | null): void;
@@ -67,6 +76,8 @@ const initial = {
   snap: 0.5,
   showGuides: true,
   brush: "",
+  brushMode: "paint" as BrushMode,
+  brushSize: 1 as BrushSize,
   snapToCells: false,
   activeCell: null as ActiveCell | null,
   activeSpace: null as ActiveSpace | null,
@@ -97,6 +108,8 @@ export const useEditor = create<EditorState>()((set) => ({
   setSnap: (snap) => set({ snap }),
   setShowGuides: (showGuides) => set({ showGuides }),
   setBrush: (brush) => set({ brush }),
+  setBrushMode: (brushMode) => set({ brushMode }),
+  setBrushSize: (brushSize) => set({ brushSize }),
   setSnapToCells: (snapToCells) => set({ snapToCells }),
   setActiveCell: (activeCell) => set({ activeCell }),
   setActiveSpace: (activeSpace) => set({ activeSpace }),

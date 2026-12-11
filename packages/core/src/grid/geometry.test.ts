@@ -5,6 +5,7 @@ import {
   cellDistance,
   cellNeighbours,
   cellPolygon,
+  cellsWithin,
   fromAxial,
   gridCells,
   gridSize,
@@ -90,6 +91,29 @@ describe("neighbours and distance", () => {
     expect(cellDistance(pointy, { col: 0, row: 0 }, { col: 3, row: 3 })).toBe(5);
     expect(cellDistance(square, { col: 0, row: 0 }, { col: 2, row: 1 })).toBe(3);
     expect(cellDistance(square, { col: 0, row: 0 }, { col: 2, row: 1 }, true)).toBe(2);
+  });
+});
+
+describe("cells within a radius", () => {
+  const big = (g: GridGeometry): GridGeometry => ({ ...g, cols: 9, rows: 9 });
+  const centre = { col: 4, row: 4 };
+
+  it("grows a hex brush to 1, 7 and 19 cells in either orientation and offset", () => {
+    for (const g of [pointy, flat, { ...flat, offset: "even" as const }].map(big)) {
+      expect([0, 1, 2].map((r) => cellsWithin(g, centre, r).length)).toEqual([1, 7, 19]);
+      expect(sorted(cellsWithin(g, centre, 1))).toEqual(
+        sorted([centre, ...cellNeighbours(g, centre)]),
+      );
+    }
+  });
+
+  it("grows a square brush to 1, 9 and 25 cells", () => {
+    expect([0, 1, 2].map((r) => cellsWithin(big(square), centre, r).length)).toEqual([1, 9, 25]);
+  });
+
+  it("leaves out cells beyond the edge", () => {
+    expect(cellsWithin(square, { col: 0, row: 0 }, 1)).toHaveLength(4);
+    expect(cellsWithin(pointy, { col: 0, row: 0 }, 1)).toHaveLength(3);
   });
 });
 

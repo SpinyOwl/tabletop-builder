@@ -187,6 +187,20 @@ export function cellNeighbours(g: GridGeometry, cell: Cell, diagonals = false): 
     .filter((c) => inGrid(g, c));
 }
 
+/**
+ * Existing cells at most `radius` steps from a cell: hex steps on hex grids,
+ * king's moves on square ones (a 3 × 3 block at radius 1). A brush footprint.
+ */
+export function cellsWithin(g: GridGeometry, cell: Cell, radius: number): Cell[] {
+  const cells: Cell[] = [];
+  for (let row = cell.row - radius; row <= cell.row + radius; row++)
+    for (let col = cell.col - radius; col <= cell.col + radius; col++) {
+      const c = { col, row };
+      if (inGrid(g, c) && cellDistance(g, cell, c, true) <= radius) cells.push(c);
+    }
+  return cells;
+}
+
 function insidePolygon(p: Point, poly: Point[]): boolean {
   let inside = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {

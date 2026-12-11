@@ -82,6 +82,30 @@ describe("map brush gestures", () => {
     expect(useEditor.getState().brush).toBe("off");
   });
 
+  it("paints the whole footprint of a bigger brush on press and drag", () => {
+    const { ctx, cells } = setup();
+    useEditor.getState().setTool("brush");
+    useEditor.getState().setBrushSize(2);
+    pointerDown(ctx(), at(5, 5));
+    expect(Object.keys(cells()).sort()).toEqual(["0,0", "0,1", "1,0", "1,1"]);
+    pointerMove(ctx(), at(25, 25));
+    pointerUp(ctx());
+    expect(Object.keys(cells())).toHaveLength(7);
+    expect(cells()["2,0"]).toBeUndefined();
+  });
+
+  it("fills and picks by the mode of the bar, then goes back to painting", () => {
+    const { ctx, cells } = setup();
+    useEditor.getState().setTool("brush");
+    useEditor.getState().setBrushMode("fill");
+    pointerDown(ctx(), at(5, 5));
+    expect(Object.keys(cells())).toHaveLength(9);
+    useEditor.getState().setBrush("off");
+    useEditor.getState().setBrushMode("pick");
+    pointerDown(ctx(), at(25, 25));
+    expect(useEditor.getState()).toMatchObject({ brush: "forest", brushMode: "paint" });
+  });
+
   it("opens the clicked cell in the inspector with the label tool", () => {
     const { ctx, cells } = setup();
     useEditor.getState().setTool("cellLabel");
