@@ -98,3 +98,7 @@
 .markup-issues code {
   margin-left: var(--sp-1);
 }
+
+.code-input.nowrap {
+  white-space: pre;
+}
