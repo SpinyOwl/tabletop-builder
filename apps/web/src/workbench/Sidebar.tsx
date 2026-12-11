@@ -1,9 +1,9 @@
-import type { KeyboardEvent, PointerEvent, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useI18n } from "../i18n/useI18n";
+import { useResizeHandle } from "./useResizeHandle";
 import { useStoredSize, type SizeLimits } from "./useStoredSize";
 
 const LIMITS: SizeLimits = { initial: 260, min: 180, max: 480 };
-const KEY_STEP = 16;
 
 interface Props {
   /** Remembers the width under this name. */
@@ -21,29 +21,7 @@ interface Props {
 export function Sidebar({ id, side, label, drawer, closed, children }: Props) {
   const { t } = useI18n();
   const [width, setWidth] = useStoredSize(`sidebar.${id}`, LIMITS);
-  const towardsCentre = side === "left" ? 1 : -1;
-
-  const startDrag = (e: PointerEvent<HTMLDivElement>) => {
-    const startX = e.clientX;
-    const startWidth = width;
-    const handle = e.currentTarget;
-    handle.setPointerCapture(e.pointerId);
-    const move = (ev: globalThis.PointerEvent) =>
-      setWidth(startWidth + (ev.clientX - startX) * towardsCentre);
-    const stop = () => {
-      handle.removeEventListener("pointermove", move);
-      handle.removeEventListener("pointerup", stop);
-    };
-    handle.addEventListener("pointermove", move);
-    handle.addEventListener("pointerup", stop);
-  };
-
-  const onKey = (e: KeyboardEvent) => {
-    const step = { ArrowRight: KEY_STEP, ArrowLeft: -KEY_STEP }[e.key];
-    if (step === undefined) return;
-    e.preventDefault();
-    setWidth(width + step * towardsCentre);
-  };
+  const handle = useResizeHandle(width, setWidth, side === "left" ? "right" : "left");
 
   return (
     <aside
@@ -64,8 +42,8 @@ export function Sidebar({ id, side, label, drawer, closed, children }: Props) {
         aria-valuemin={LIMITS.min}
         aria-valuemax={LIMITS.max}
         tabIndex={0}
-        onPointerDown={startDrag}
-        onKeyDown={onKey}
+        onPointerDown={handle.onPointerDown}
+        onKeyDown={handle.onKeyDown}
       />
     </aside>
   );
