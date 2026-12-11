@@ -35,7 +35,7 @@ function renderPages() {
 const tour: Tour = {
   id: "test",
   steps: [
-    { id: "intro", title: "app.title", text: "app.tagline" },
+    { id: "intro", title: "app.title", text: "tour.export.text", keys: { export: "app.export" } },
     { id: "home", target: "home", title: "tour.next", text: "app.tagline" },
     {
       id: "deck",
@@ -50,6 +50,13 @@ const tour: Tour = {
       title: "tour.close",
       text: "app.tagline",
       advanceOnRoute: /^\/play$/,
+    },
+    {
+      id: "gone",
+      route: (c) => c.missing,
+      target: "home",
+      title: "app.later",
+      text: "app.tagline",
     },
     { id: "end", target: "nowhere", title: "app.ok", text: "app.tagline" },
   ],
@@ -77,11 +84,12 @@ describe("TourOverlay", () => {
     renderPages();
     start();
     expect((await title()).textContent).toBe("Tabletop Builder");
-    expect(screen.getByText("Шаг 1 из 5")).toBeTruthy();
+    expect(screen.getByText("Шаг 1 из 6")).toBeTruthy();
+    expect(screen.getByText(/кнопка «Экспорт» или Ctrl\+P/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Далее" }));
     expect((await title()).textContent).toBe("Далее");
     fireEvent.keyDown(window, { key: "ArrowLeft" });
-    expect(await screen.findByText("Шаг 1 из 5")).toBeTruthy();
+    expect(await screen.findByText("Шаг 1 из 6")).toBeTruthy();
   });
 
   it("opens the step's route before highlighting its element", async () => {
@@ -96,14 +104,21 @@ describe("TourOverlay", () => {
     start(3);
     expect(await screen.findByRole("button", { name: "Пропустить шаг" })).toBeTruthy();
     fireEvent.keyDown(window, { key: "ArrowRight" });
-    expect(screen.getByText("Шаг 4 из 5")).toBeTruthy();
+    expect(screen.getByText("Шаг 4 из 6")).toBeTruthy();
     fireEvent.click(screen.getByRole("link", { name: "play" }));
-    await waitFor(() => expect(useTour.getState().active?.index).toBe(4));
+    // Step 5 has no route in the context, so the tour lands on step 6.
+    await waitFor(() => expect(useTour.getState().active?.index).toBe(5));
+  });
+
+  it("passes over a step with no route in the context", async () => {
+    renderPages();
+    start(4);
+    await waitFor(() => expect(useTour.getState().active?.index).toBe(5));
   });
 
   it("passes over a step whose element never shows up and finishes the tour", async () => {
     renderPages();
-    start(4);
+    start(5);
     await act(() => new Promise((done) => setTimeout(done, 3200)));
     expect(useTour.getState().active).toBeNull();
     expect(readTourProgress("test")).toEqual({ state: "done" });
