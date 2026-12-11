@@ -91,12 +91,12 @@ describe("deck card actions", () => {
     expect(edit.textContent).toMatch("F2");
   });
 
-  it("no longer edits on E", async () => {
+  it("still edits on E, kept as a second key", async () => {
     const { router } = await openDeck();
     const ice = tile("Ice wall");
     ice.focus();
     fireEvent.keyDown(ice, { key: "e" });
-    expect(router.state.location.pathname).not.toMatch("/c/");
+    await waitFor(() => expect(router.state.location.pathname).toMatch("/c/"));
   });
 
   it("duplicates the card's row right below it", async () => {

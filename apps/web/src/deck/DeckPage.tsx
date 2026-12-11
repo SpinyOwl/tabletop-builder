@@ -280,6 +280,10 @@ const KEY_ACTIONS: Record<string, CardActionId> = {
   Enter: "open",
   " ": "open",
   F2: "edit",
+  e: "edit",
+  E: "edit",
+  у: "edit",
+  У: "edit",
   "+": "copyMore",
   "=": "copyMore",
   "-": "copyLess",
@@ -287,7 +291,7 @@ const KEY_ACTIONS: Record<string, CardActionId> = {
 };
 
 /**
- * Keys on a focused tile: Enter or Space open it large, F2 edits it, + − Del
+ * Keys on a focused tile: Enter or Space open it large, F2 (or E) edits it, + − Del
  * change its copies, the menu key opens its menu.
  */
 function tileKeyAction(e: KeyboardEvent<HTMLElement>): CardActionId | "menu" | undefined {
