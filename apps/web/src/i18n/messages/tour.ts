@@ -7,6 +7,18 @@ export const tourMessages = defineMessages(
     "tour.skipStep": "Пропустить шаг",
     "tour.close": "Прервать тур",
     "tour.count": "Шаг {n} из {total}",
+    "tour.start": "Обучающий тур",
+    "tour.resume": "Продолжить тур (шаг {n})",
+    "tour.welcome.title": "Добро пожаловать в Tabletop Builder",
+    "tour.welcome.text":
+      "Короткий тур (≈2 минуты) откроет демо-проект и покажет главное: дерево проекта, редактор, таблицы, колоды, Play и печать. Пройти его снова можно в любой момент: ☰ → Справка.",
+    "tour.welcome.start": "Начать тур",
+    "tour.welcome.skip": "Пропустить",
+    "tour.finished.title": "Тур пройден",
+    "tour.finished.text":
+      "Оставить демо-проект в библиотеке, чтобы поэкспериментировать, или удалить его?",
+    "tour.finished.keep": "Оставить демо",
+    "tour.finished.delete": "Удалить демо",
     "tour.intro.title": "Это демо-проект",
     "tour.intro.text":
       "В нём есть всё, что умеет приложение: колоды, жетоны, доски, движущиеся части. Пройдёмся по главному — это пара минут.",
@@ -56,6 +68,17 @@ export const tourMessages = defineMessages(
     "tour.skipStep": "Skip step",
     "tour.close": "Stop the tour",
     "tour.count": "Step {n} of {total}",
+    "tour.start": "Guided tour",
+    "tour.resume": "Resume tour (step {n})",
+    "tour.welcome.title": "Welcome to Tabletop Builder",
+    "tour.welcome.text":
+      "A short tour (≈2 minutes) opens a demo project and shows the essentials: the project tree, editor, tables, decks, Play and print. Take it again any time from ☰ → Help.",
+    "tour.welcome.start": "Start tour",
+    "tour.welcome.skip": "Skip",
+    "tour.finished.title": "Tour complete",
+    "tour.finished.text": "Keep the demo project in the library to experiment with, or delete it?",
+    "tour.finished.keep": "Keep demo",
+    "tour.finished.delete": "Delete demo",
     "tour.intro.title": "This is a demo project",
     "tour.intro.text":
       "It has everything the app can do: decks, tokens, boards, moving parts. Let's walk through the essentials — it takes a couple of minutes.",

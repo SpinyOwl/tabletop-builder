@@ -9,6 +9,7 @@ import { NativeWindow } from "./NativeWindow";
 import { OpenRequestHandler } from "./OpenRequestHandler";
 import { LanguageMenu, ThemeMenu } from "./SettingsMenus";
 import { TitleSlotContext } from "./titleSlot";
+import { TourCommands } from "./tour/TourCommands";
 import { TourOverlay } from "./tour/TourOverlay";
 
 export function Shell() {
@@ -39,6 +40,7 @@ export function Shell() {
       <AppCommands />
       <CheatSheet />
       <TourOverlay />
+      <TourCommands />
       {platform.window && <NativeWindow window={platform.window} />}
     </div>
   );

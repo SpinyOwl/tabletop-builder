@@ -69,7 +69,7 @@ export default defineProject({
     environment: "jsdom",
     // One jsdom per worker instead of per file: about 40% faster.
     pool: "vmThreads",
-    setupFiles: ["src/test/webCrypto.ts"],
+    setupFiles: ["src/test/webCrypto.ts", "src/test/skipTour.ts"],
     include: ["src/**/*.test.{ts,tsx}"],
   },
 });

@@ -12,6 +12,9 @@ interface ActiveTour {
 
 interface TourState {
   active: ActiveTour | null;
+  /** The tour that just ran to its end, until `dismissFinished`; for follow-ups such as keeping the demo. */
+  finished: { tourId: string; context: TourContext } | null;
+  dismissFinished(): void;
   start(tour: Tour, options?: { from?: number; context?: TourContext }): void;
   next(): void;
   back(): void;
@@ -29,6 +32,8 @@ function clampStep(tour: Tour, index: number) {
 
 export const useTour = create<TourState>()((set, get) => ({
   active: null,
+  finished: null,
+  dismissFinished: () => set({ finished: null }),
   start: (tour, { from = 0, context = {} } = {}) =>
     set({ active: { tour, index: clampStep(tour, from), direction: 1, context } }),
   next: () => {
@@ -39,7 +44,7 @@ export const useTour = create<TourState>()((set, get) => ({
       return;
     }
     writeTourProgress(active.tour.id, { state: "done" });
-    set({ active: null });
+    set({ active: null, finished: { tourId: active.tour.id, context: active.context } });
   },
   back: () => {
     const active = get().active;
