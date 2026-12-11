@@ -13,6 +13,9 @@ const SCOPE_PARENT: Record<HotkeyScope, HotkeyScope | undefined> = {
   editor: "workbench",
 };
 
+/** Scopes in the order the hotkeys page lists them. */
+export const HOTKEY_SCOPES = Object.keys(SCOPE_PARENT) as HotkeyScope[];
+
 function lineage(scope: HotkeyScope): HotkeyScope[] {
   const parent = SCOPE_PARENT[scope];
   return parent ? [scope, ...lineage(parent)] : [scope];

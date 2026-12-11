@@ -1,0 +1,160 @@
+/* Hotkeys page: actions by scope, keys as key caps that record a new shortcut. */
+.keys-page {
+  max-width: 880px;
+}
+
+.keys-title {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+}
+
+.keys-title p {
+  margin: 0;
+}
+
+.keys-page .page-head {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.keys-search {
+  flex: 1 1 240px;
+}
+
+.keys-group h2 {
+  margin: 0 0 var(--sp-2);
+  font: var(--w-strong) var(--text-md);
+  color: var(--fg-muted);
+}
+
+.keys-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--bg-content);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+}
+
+.keys-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 28px;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 40px;
+  padding: var(--sp-1) var(--sp-3);
+  font: var(--text-md);
+}
+
+.keys-row + .keys-row {
+  border-top: 1px solid var(--border);
+}
+
+.keys-row[data-changed] {
+  background: var(--accent-soft);
+}
+
+.keys-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-2);
+}
+
+.keys-mark {
+  font: var(--text-xs);
+  color: var(--accent);
+}
+
+.keys-chords {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+}
+
+.keys-chip {
+  display: inline-flex;
+  align-items: center;
+}
+
+.keys-page kbd,
+.keys-page .kbd {
+  display: inline-flex;
+  align-items: center;
+  height: var(--ctl-sm);
+  padding: 0 var(--sp-2);
+  font: var(--w-medium) var(--text-sm);
+  font-family: var(--mono);
+  color: var(--fg);
+  background: var(--bg-panel);
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: var(--r-sm);
+  white-space: nowrap;
+}
+
+.keys-page button.kbd {
+  cursor: pointer;
+}
+
+.keys-page button.kbd:hover {
+  border-color: var(--accent);
+}
+
+.keys-page .kbd[aria-pressed="true"],
+.keys-page .kbd.recording {
+  color: var(--accent);
+  border-color: var(--accent);
+  font-family: var(--font);
+}
+
+.keys-icon {
+  display: inline-grid;
+  place-items: center;
+  width: var(--ctl-sm);
+  height: var(--ctl-sm);
+  padding: 0;
+  color: var(--fg-muted);
+  background: none;
+  border: 0;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+
+.keys-icon:hover {
+  color: var(--fg);
+  background: var(--bg-hover);
+}
+
+.keys-hint {
+  font: var(--text-xs);
+  color: var(--fg-faint);
+}
+
+.keys-tail {
+  display: inline-grid;
+  place-items: center;
+  color: var(--fg-faint);
+}
+
+.keys-note {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-1) 0 var(--sp-2);
+  font: var(--text-sm);
+  color: var(--fg-muted);
+}
+
+.keys-note.warn {
+  color: var(--fg);
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--warn-soft);
+  border-radius: var(--r-sm);
+}

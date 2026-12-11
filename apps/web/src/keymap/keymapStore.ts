@@ -36,8 +36,13 @@ export function keysOf(overrides: KeymapOverrides, id: HotkeyId): readonly Chord
   return overrides[id] ?? hotkeyAction(id)?.keys ?? [];
 }
 
+function sameKeys(a: readonly ChordText[], b: readonly ChordText[]): boolean {
+  return a.length === b.length && a.every((k, i) => k === b[i]);
+}
+
 interface KeymapState {
   overrides: KeymapOverrides;
+  /** Sets an action's keys; keys equal to the defaults drop the override. */
   setKeys(id: HotkeyId, keys: readonly ChordText[]): void;
   reset(id: HotkeyId): void;
   /** Replaces every override at once, e.g. back to the defaults with `{}`. */
@@ -51,7 +56,13 @@ export const useKeymap = create<KeymapState>()((set, get) => {
   };
   return {
     overrides: loadOverrides(),
-    setKeys: (id, keys) => save(cleanOverrides({ ...get().overrides, [id]: keys })),
+    setKeys: (id, keys) => {
+      const action = hotkeyAction(id);
+      if (!action || action.fixed) return;
+      const { [id]: _old, ...rest } = get().overrides;
+      const next = cleanOverrides({ [id]: keys })[id] ?? [];
+      save(sameKeys(next, action.keys) ? rest : { ...rest, [id]: next });
+    },
     reset: (id) => {
       const { [id]: _gone, ...rest } = get().overrides;
       save(rest);

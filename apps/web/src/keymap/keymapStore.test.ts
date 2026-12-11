@@ -57,3 +57,16 @@ describe("conflicts", () => {
     expect(conflictsOf({ "app.palette": [] }, "app.export", "CmdOrCtrl+K")).toEqual([]);
   });
 });
+
+describe("setting keys", () => {
+  it("drops the override when the keys are the defaults again", () => {
+    useKeymap.getState().setKeys("app.palette", ["F1"]);
+    useKeymap.getState().setKeys("app.palette", ["CmdOrCtrl+K"]);
+    expect(useKeymap.getState().overrides).toEqual({});
+  });
+
+  it("leaves fixed actions alone", () => {
+    useKeymap.getState().setKeys("editor.deselect", []);
+    expect(useKeymap.getState().overrides).toEqual({});
+  });
+});
