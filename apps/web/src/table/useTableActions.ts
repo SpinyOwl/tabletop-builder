@@ -33,7 +33,8 @@ export interface TableActions {
   deleteRows(rowIds: readonly string[]): void;
   restoreRows(rowIds: readonly string[]): void;
   emptyTrash(): void;
-  paste(at: CellAt, block: string[][]): void;
+  /** Pastes down the rows in `order` (as shown), adding rows past the end. */
+  paste(at: CellAt, block: string[][], order: readonly string[]): void;
   fillDown(from: CellAt, rowIds: readonly string[]): void;
   undo(redo: boolean): void;
 }
@@ -78,7 +79,7 @@ export function useTableActions(project: Project, table: Table, locale: string):
       void platform.dialogs
         .confirm(t("table.confirmEmptyTrash", { count: table.trash.length }))
         .then((ok) => ok && edit((tb) => emptyTrash(tb))),
-    paste: (at, block) => edit((tb) => pasteBlock(tb, at, block, languageOf(tb))),
+    paste: (at, block, order) => edit((tb) => pasteBlock(tb, at, block, languageOf(tb), order)),
     fillDown: (from, ids) => edit((tb) => fillDown(tb, from, ids)),
     undo: (redo) => (redo ? store.getState().redo() : store.getState().undo()),
   };

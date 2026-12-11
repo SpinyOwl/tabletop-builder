@@ -122,7 +122,11 @@ export function useGridKeys({ table, rows: shown, req, actions, selected, reveal
     const row = cursor && shown[cursor.row];
     if (!cursor || !row || draft !== null || !text) return;
     e.preventDefault();
-    actions.paste({ rowId: row.id, col: cursor.col }, parseTsv(text));
+    actions.paste(
+      { rowId: row.id, col: cursor.col },
+      parseTsv(text),
+      shown.map((r) => r.id),
+    );
   };
 
   const pick = (c: Cursor, edit: boolean) => {

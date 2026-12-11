@@ -14,19 +14,22 @@ export function parseTsv(text: string): string[][] {
 }
 
 /**
- * Writes a block of text cells from `at`, adding rows at the end when the
- * block runs past the last row; columns past the last one are dropped.
+ * Writes a block of text cells from `at` down the rows in `order` (the rows
+ * as shown, by id), adding rows at the end when the block runs past the last
+ * one; columns past the last one are dropped.
  */
 export function pasteBlock(
   table: Table,
   at: CellAt,
   block: string[][],
   languageOf: (columnId: string) => CellLanguage | undefined,
+  order: readonly string[] = table.rows.map((r) => r.id),
 ): void {
-  const start = table.rows.findIndex((r) => r.id === at.rowId);
+  const start = order.indexOf(at.rowId);
   if (start < 0) return;
+  const rowAt = (i: number) => table.rows.find((r) => r.id === order[start + i]);
   block.forEach((cells, i) => {
-    const row = table.rows[start + i] ?? addRow(table);
+    const row = rowAt(i) ?? addRow(table);
     cells.forEach((text, j) => {
       const column = table.columns[at.col + j];
       if (column)
