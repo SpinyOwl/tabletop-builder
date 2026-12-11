@@ -53,9 +53,16 @@
   display: grid;
   grid-template-columns: minmax(8em, 12em) 7em 1fr auto;
   gap: 10px;
-  align-items: center;
+  /* Stacked values make rows tall: the name reads with the first value. */
+  align-items: baseline;
   padding: var(--sp-2) 0;
   border-bottom: 1px solid var(--border);
+}
+
+/* Controls without text have no baseline; pin them to the top instead. */
+.res-row > .toolbar,
+.res-row > .icon-btn {
+  align-self: start;
 }
 
 /* Keyword rows have one more column: translated names before the reminders. */
