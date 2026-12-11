@@ -2,7 +2,7 @@ import { findNode, type Binding, type Component, type Node } from "@ttb/core";
 import { useStore } from "zustand";
 import { useI18n } from "../i18n/useI18n";
 import { useProjectStore } from "../state/context";
-import { getComponent, setNodeBinding, setNodeProp, sideRoot } from "./commands";
+import { getComponent, setNodeBinding, sideRoot } from "./commands";
 import { useDataFields } from "./data/useDataFields";
 import type { EditTarget } from "./preview/editTarget";
 import { OverrideBar } from "./preview/OverrideBar";
@@ -10,6 +10,7 @@ import { useEditor } from "./editorStore";
 import { ComponentInspector } from "./inspector/ComponentInspector";
 import { NodeInspector } from "./inspector/NodeInspector";
 import { PartSection } from "./inspector/PartSection";
+import { nodeSetter } from "./inspector/types";
 
 interface Props {
   componentId: string;
@@ -29,8 +30,7 @@ export function Inspector({ componentId, edits, cardOnly, shown }: Props) {
   const root = sideRoot(component, side);
   const nodes = root ? selection.map((id) => findNode(root, id)).filter((n): n is Node => !!n) : [];
   const sources = useDataFields(project, componentId);
-  const set = (path: string, value: unknown) =>
-    edits.update((d) => setNodeProp(getComponent(d, componentId)!, side, selection, path, value));
+  const set = nodeSetter(edits.update, componentId, side, selection);
   const bind = (prop: string, binding: Binding | undefined) =>
     edits.update((d) =>
       setNodeBinding(getComponent(d, componentId)!, side, selection, prop, binding),

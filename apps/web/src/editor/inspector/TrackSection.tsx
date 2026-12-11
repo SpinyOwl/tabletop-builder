@@ -1,28 +1,22 @@
 import type { TrackNode } from "@ttb/core";
-import { trackSpaces } from "@ttb/core";
 import { useI18n } from "../../i18n/useI18n";
 import { CheckField, ColorField, NumberField, Section, SelectField, TextField } from "../fields";
-import { defaultTrackPath } from "../track/trackPath";
+import { TRACK_PATHS, countFixed, setTrackPath, shownCount } from "../track/trackPath";
 import type { Setter } from "./types";
 
-const PATHS = ["edge", "snake", "custom"] as const;
 const SHAPES = ["square", "circle", "hex"] as const;
 
 const whole = (v: number, min: number) => Math.max(min, Math.round(v));
 
 function PathFields({ node: n, set }: { node: TrackNode; set: Setter }) {
   const { t } = useI18n();
-  const setPath = (path: TrackNode["path"]) => {
-    set("path", path);
-    if (path === "custom" && !n.d) set("d", defaultTrackPath(n));
-  };
   return (
     <>
       <SelectField
         label={t("track.path")}
         value={n.path}
-        options={PATHS.map((v) => ({ value: v, label: t(`track.${v}`) }))}
-        onChange={setPath}
+        options={TRACK_PATHS.map((v) => ({ value: v, label: t(`track.${v}`) }))}
+        onChange={(path) => setTrackPath(n, set, path)}
       />
       {n.path === "custom" && (
         <TextField label={t("track.d")} value={n.d} multiline onChange={(v) => set("d", v)} />
@@ -58,7 +52,6 @@ function NumberingFields({ node: n, set }: { node: TrackNode; set: Setter }) {
 /** Path, spaces and numbering of a track node. */
 export function TrackSection({ node: n, set }: { node: TrackNode; set: Setter }) {
   const { t } = useI18n();
-  const edge = n.path === "edge";
   return (
     <Section title={t("node.track")}>
       <PathFields node={n} set={set} />
@@ -67,8 +60,8 @@ export function TrackSection({ node: n, set }: { node: TrackNode; set: Setter })
           label={t("track.count")}
           step={1}
           min={1}
-          value={edge ? trackSpaces(n).length : n.count}
-          onChange={(v) => !edge && set("count", whole(v, 1))}
+          value={shownCount(n)}
+          onChange={(v) => !countFixed(n) && set("count", whole(v, 1))}
         />
         <NumberField
           label={t("track.size")}

@@ -1,4 +1,27 @@
-import { pathSegments, type Point, type Segment, type TrackNode } from "@ttb/core";
+import { findNode, pathSegments, trackSpaces } from "@ttb/core";
+import type { GroupNode, Point, Segment, TrackNode } from "@ttb/core";
+import type { Setter } from "../inspector/types";
+
+/** The selected track while it is the only selected layer. */
+export function selectedTrack(root: GroupNode | undefined, selection: string[]) {
+  const node = root && selection.length === 1 ? findNode(root, selection[0]!) : undefined;
+  return node?.type === "track" ? node : undefined;
+}
+
+/** The ways spaces are laid out, in the order the editor offers them. */
+export const TRACK_PATHS = ["edge", "snake", "custom"] as const;
+
+/** Switches the path; a first custom path starts as a curve across the box. */
+export function setTrackPath(n: TrackNode, set: Setter, path: TrackNode["path"]): void {
+  set("path", path);
+  if (path === "custom" && !n.d) set("d", defaultTrackPath(n));
+}
+
+/** An edge track fits its spaces to the box, so its count is shown but not set. */
+export const countFixed = (n: TrackNode) => n.path === "edge";
+
+/** The number of spaces as the editor shows it. */
+export const shownCount = (n: TrackNode) => (countFixed(n) ? trackSpaces(n).length : n.count);
 
 /** A gentle S-curve across the box: where a new custom path starts. */
 export function defaultTrackPath({ w, h, size }: Pick<TrackNode, "w" | "h" | "size">): string {
