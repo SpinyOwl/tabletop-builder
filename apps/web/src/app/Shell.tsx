@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, Outlet } from "react-router";
 import { useI18n } from "../i18n/useI18n";
+import { CheatSheet } from "../keys/CheatSheet";
 import { usePlatform } from "../platform/context";
 import { AppCommands } from "./AppCommands";
 import { AppMenu } from "./AppMenu";
@@ -35,6 +36,7 @@ export function Shell() {
       </main>
       <OpenRequestHandler />
       <AppCommands />
+      <CheatSheet />
       {platform.window && <NativeWindow window={platform.window} />}
     </div>
   );

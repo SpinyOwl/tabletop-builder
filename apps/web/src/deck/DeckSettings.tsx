@@ -21,7 +21,7 @@ function columnOptions(table: Table | undefined, none: string) {
 }
 
 /** Component kinds that come in decks: cards and tokens. */
-const DECK_KINDS = new Set(["card", "token"]);
+const DECK_KINDS = new Set(["card", "character", "token"]);
 
 /** The deck's back comes from its template's "Back" section; shown here read-only. */
 function TemplateBack({ project, templateId }: { project: Project; templateId: string }) {

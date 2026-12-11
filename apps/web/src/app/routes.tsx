@@ -2,6 +2,7 @@ import type { RouteObject } from "react-router";
 import { CodePage } from "../code/CodePage";
 import { DeckPage } from "../deck/DeckPage";
 import { EditorPage } from "../editor/EditorPage";
+import { HotkeysPage } from "../keys/HotkeysPage";
 import { LibraryPage } from "../library/LibraryPage";
 import { PlayPage } from "../play/PlayPage";
 import { PrintProfilePage } from "../print/PrintProfilePage";
@@ -17,6 +18,7 @@ export const routes: RouteObject[] = [
     element: <Shell />,
     children: [
       { index: true, element: <LibraryPage /> },
+      { path: "keys", element: <HotkeysPage /> },
       {
         path: "p/:projectId",
         element: <Workbench />,

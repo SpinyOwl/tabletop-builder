@@ -6,6 +6,7 @@ import { useStore } from "zustand";
 import type { Project } from "@ttb/core";
 import { useTitleSlot } from "../app/titleSlot";
 import { useI18n } from "../i18n/useI18n";
+import { useHotkeyLabel } from "../keymap/useHotkeyLabel";
 import { usePlatform } from "../platform/context";
 import { useProjectStore } from "../state/context";
 import { exportProjectFile } from "../state/files";
@@ -24,6 +25,8 @@ export function TitleBarContent({ project, onSearch, onExport }: Props) {
   const slot = useTitleSlot();
   const { t } = useI18n();
   const status = useStore(useProjectStore(), (s) => s.status);
+  const paletteKey = useHotkeyLabel("app.palette");
+  const exportKey = useHotkeyLabel("app.export");
   if (!slot) return null;
   return createPortal(
     <>
@@ -38,10 +41,10 @@ export function TitleBarContent({ project, onSearch, onExport }: Props) {
       <button type="button" className="tb-search" onClick={onSearch}>
         <Icon of={Search} size={14} />
         <span className="grow">{t("palette.title")}</span>
-        <kbd>Ctrl K</kbd>
+        {paletteKey && <kbd>{paletteKey}</kbd>}
       </button>
       <HistoryButtons />
-      <button type="button" className="btn small" title="Ctrl+P" onClick={onExport}>
+      <button type="button" className="btn small" title={exportKey} onClick={onExport}>
         <Icon of={Printer} size={14} />
         {t("print.export")}
       </button>

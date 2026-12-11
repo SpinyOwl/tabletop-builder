@@ -1,5 +1,6 @@
 import { isWholePart, removePart, updatePart, type Component, type Part } from "@ttb/core";
 import { useI18n } from "../../i18n/useI18n";
+import { useHotkeyHint } from "../../keymap/useHotkeyLabel";
 import { useProjectStore } from "../../state/context";
 import { getComponent } from "../commands";
 import { useEditor } from "../editorStore";
@@ -27,6 +28,7 @@ export function PartSection({ component, selection }: Props) {
 function MakePart({ component, selection }: Props) {
   const store = useProjectStore();
   const { t } = useI18n();
+  const hint = useHotkeyHint(t("parts.makeHint"), "editor.makePart");
   const make = () => {
     let ids = selection;
     store.getState().update((d) => {
@@ -36,7 +38,7 @@ function MakePart({ component, selection }: Props) {
   };
   return (
     <div className="pad">
-      <button type="button" className="btn" title={t("parts.makeHint")} onClick={make}>
+      <button type="button" className="btn" title={hint} onClick={make}>
         {t("parts.make")}
       </button>
     </div>
