@@ -67,6 +67,7 @@ export const HOTKEYS = [
   },
   { id: "tree.rename", scope: "tree", label: "tree.rename", keys: ["F2"] },
   { id: "tree.remove", scope: "tree", label: "common.delete", keys: ["Delete"] },
+  { id: "editor.play", scope: "editor", label: "play.open", keys: ["F5"] },
   { id: "editor.tool.select", scope: "editor", label: "tool.select", keys: ["V"] },
   { id: "editor.tool.hand", scope: "editor", label: "tool.hand", keys: ["H"] },
   { id: "editor.tool.rect", scope: "editor", label: "tool.rect", keys: ["R"] },
