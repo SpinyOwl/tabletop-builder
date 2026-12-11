@@ -80,7 +80,7 @@ const problemsOf = (command, action) => {
 
 const block = (lines) => {
   console.error(
-    `Blocked by the attribution rule (CLAUDE.md, “Git and GitHub”):\n- ${lines.join("\n- ")}`,
+    `Blocked by the attribution rule (AGENTS.md, “Git and GitHub”):\n- ${lines.join("\n- ")}`,
   );
   process.exit(BLOCK);
 };
