@@ -6,16 +6,18 @@ import { useTour } from "./tourStore";
 import { useTargetBox } from "./useTargetBox";
 import type { TourContext, TourStep } from "./types";
 
-/** Opens the step's route, if it has one and another page is open. */
-function useStepRoute(step: TourStep | undefined, context: TourContext) {
+/** Opens the step's route, if it has one and another page is open; passes over a step with no way there. */
+function useStepRoute(step: TourStep | undefined, context: TourContext, pass: () => void) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   useEffect(() => {
-    const route = step?.route?.(context);
-    if (route && route !== pathname) void navigate(route);
+    if (!step?.route) return;
+    const route = step.route(context);
+    if (route === undefined) pass();
+    else if (route !== pathname) void navigate(route);
     // Only a new step navigates: a "try it" step lets the person move on.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step, context, navigate]);
+  }, [step, context, navigate, pass]);
 }
 
 /** Moves a "try it" step on once the person reached the page it asks for. */
@@ -49,6 +51,8 @@ function useTourKeys(step: TourStep | undefined) {
   }, [step, next, back, stop]);
 }
 
+const NO_CONTEXT: TourContext = {};
+
 /** The running tour, drawn over the whole app; nothing when no tour runs. */
 export function TourOverlay() {
   const active = useTour((s) => s.active);
@@ -56,7 +60,7 @@ export function TourOverlay() {
   const step = active?.tour.steps[active.index];
   const target = useTargetBox(step?.target, `${active?.tour.id}:${active?.index}`);
 
-  useStepRoute(step, active?.context ?? {});
+  useStepRoute(step, active?.context ?? NO_CONTEXT, pass);
   useAdvanceOnRoute(step, next);
   useTourKeys(step);
   useEffect(() => {

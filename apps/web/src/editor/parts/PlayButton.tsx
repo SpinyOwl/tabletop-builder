@@ -30,6 +30,7 @@ export function PlayButton({ projectId, component, rowId }: Props) {
       title={hint}
       aria-label={t("play.open")}
       onClick={() => void navigate(path)}
+      data-tour="play"
     >
       <Icon of={Play} size={14} /> <span className="tb-label">{t("play.open")}</span>
     </button>

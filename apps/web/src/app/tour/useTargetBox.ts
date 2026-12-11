@@ -10,8 +10,10 @@ export type TargetState =
   | { status: "missing" }
   | { status: "found"; box: Box };
 
+/** The marked element, if it is shown: a closed panel keeps its content in the page, hidden. */
 function findTarget(mark: string): HTMLElement | null {
-  return document.querySelector<HTMLElement>(`[data-tour="${mark}"]`);
+  const element = document.querySelector<HTMLElement>(`[data-tour="${mark}"]`);
+  return element && (element.checkVisibility?.() ?? true) ? element : null;
 }
 
 function boxOf(element: HTMLElement): Box {

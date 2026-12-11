@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { X } from "lucide-react";
 import { useI18n } from "../../i18n/useI18n";
+import { useHotkeyLabels } from "../../keymap/useHotkeyLabel";
 import { Icon } from "../../ui/Icon";
 import { placePopover, type Box, type Placement } from "./placement";
 import type { TourStep } from "./types";
@@ -13,6 +14,14 @@ interface Props {
   onBack(): void;
   onNext(): void;
   onStop(): void;
+}
+
+/** The step's key placeholders filled with each action's current key. */
+function useStepKeys(step: TourStep): Record<string, string> {
+  const label = useHotkeyLabels();
+  return Object.fromEntries(
+    Object.entries(step.keys ?? {}).map(([name, id]) => [name, label(id) ?? "—"]),
+  );
 }
 
 function viewport() {
@@ -29,6 +38,7 @@ export function TourPopover({ step, index, total, box, onBack, onNext, onStop }:
   const { t } = useI18n();
   const ref = useRef<HTMLDivElement>(null);
   const [placement, setPlacement] = useState<Placement | null>(null);
+  const keys = useStepKeys(step);
   const tryIt = step.advanceOnRoute !== undefined;
   const last = index === total - 1;
 
@@ -63,7 +73,7 @@ export function TourPopover({ step, index, total, box, onBack, onNext, onStop }:
       </button>
       <h2 id="tour-title">{t(step.title)}</h2>
       <p id="tour-text" aria-live="polite">
-        {t(step.text)}
+        {t(step.text, keys)}
       </p>
       <div className="tour-actions">
         <span className="tour-count">{t("tour.count", { n: index + 1, total })}</span>
