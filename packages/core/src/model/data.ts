@@ -69,7 +69,6 @@ export const DeckSchema = z.object({
   filter: BindingSchema.optional(),
   /** Per-card edits: row id → node id → patch, applied over the template. */
   overrides: z.record(IdSchema, z.record(IdSchema, NodePatchSchema)).default({}),
-  back: IdSchema.optional(),
 });
 export type Deck = z.infer<typeof DeckSchema>;
 

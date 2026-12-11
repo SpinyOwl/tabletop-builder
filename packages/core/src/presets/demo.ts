@@ -65,8 +65,8 @@ function addCardBack(project: Project, text: DemoText): Component {
 /** Spells: the starter deck with a back, plus a gold "legendary" variant picked per row. */
 function addSpells(project: Project, text: DemoText, lang: ContentLang, back: Component): void {
   const deck = addStarterDeck(project, localName("Spells", lang), lang);
-  deck.back = back.id;
   const template = project.components.find((c) => c.id === deck.template)!;
+  template.sharedBack = back.id;
   const variant = addVariant(project, template.id, text.legendary.name)!;
   for (const node of template.face.children) {
     if (node.name === localName("Frame", lang))
@@ -133,8 +133,8 @@ function addQuests(project: Project, text: DemoText, back: Component): void {
     ],
     quests.rows.map((r) => [...r]),
   );
+  card.component.sharedBack = back.id;
   addDeck(project, quests.name, card.component.id, table, count);
-  project.decks.at(-1)!.back = back.id;
 }
 
 /** XP slider under the abilities box, captioned on its left. */
