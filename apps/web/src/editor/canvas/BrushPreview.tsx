@@ -3,7 +3,7 @@ import { useEditor } from "../editorStore";
 import { gridAt } from "../grid/brush";
 import type { Pt } from "./geometry";
 import { fromNodeSpace } from "./nodeSpace";
-import { paintValue, strokeCells } from "./paint";
+import { isPaintTool, paintValue, strokeCells } from "./paint";
 
 interface Props {
   root: GroupNode;
@@ -28,8 +28,7 @@ export function BrushPreview({ root, at, terrains, px }: Props) {
   const brush = useEditor((s) => s.brush);
   const mode = useEditor((s) => s.brushMode);
   const size = useEditor((s) => s.brushSize);
-  const painting = tool === "brush" || tool === "cellEraser";
-  const hit = painting && at ? gridAt(root, at) : undefined;
+  const hit = isPaintTool(tool) && at ? gridAt(root, at) : undefined;
   if (!hit) return null;
   const cells = strokeCells(hit.grid, hit.cell, mode, size);
   if (!cells.length) return null;

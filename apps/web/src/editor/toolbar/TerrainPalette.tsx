@@ -3,6 +3,7 @@ import { Pencil, Plus, type LucideIcon } from "lucide-react";
 import { useI18n } from "../../i18n/useI18n";
 import { Icon } from "../../ui/Icon";
 import { useEditor } from "../editorStore";
+import { TERRAIN_KEYS } from "../grid/mapKeys";
 import { OFF, effectiveBrush } from "../grid/terrains";
 import { TerrainSwatch } from "../grid/TerrainSwatch";
 import { useTerrainActions } from "../grid/useTerrainActions";
@@ -42,7 +43,7 @@ export function TerrainPalette({ counts }: { counts: Map<string, number> | undef
   };
   return (
     <>
-      {terrains.map((x) => (
+      {terrains.map((x, i) => (
         <TerrainSwatch
           key={x.id}
           value={x.id}
@@ -51,6 +52,7 @@ export function TerrainPalette({ counts }: { counts: Map<string, number> | undef
           count={counts?.get(x.id) ?? 0}
           active={current === x.id}
           onEdit={edit}
+          hotkey={TERRAIN_KEYS[i]}
         />
       ))}
       <TerrainSwatch
@@ -58,6 +60,7 @@ export function TerrainPalette({ counts }: { counts: Map<string, number> | undef
         label={t("terrain.off")}
         count={counts?.get(OFF) ?? 0}
         active={current === OFF}
+        hotkey="map.terrainOff"
       />
       <BarButton icon={Plus} label={t("terrain.add")} onClick={addAndEdit} />
       {active && (

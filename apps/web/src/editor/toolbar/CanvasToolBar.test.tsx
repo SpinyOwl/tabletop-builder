@@ -103,6 +103,36 @@ describe("canvas tool bar", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
+  it("picks terrains, sizes and fills by the map keys shown on the swatches", async () => {
+    await openMap([
+      { id: "meadow", name: "Луг", fill: "#cfe0a8" },
+      { id: "forest", name: "Лес", fill: "#86b06f" },
+    ]);
+    const press = (key: string, code: string) => fireEvent.keyDown(window, { key, code });
+    press("2", "Digit2");
+    expect(useEditor.getState().brush).toBe("");
+    act(() => useEditor.getState().setTool("cellEraser"));
+    press("2", "Digit2");
+    expect(useEditor.getState()).toMatchObject({ brush: "forest", tool: "brush" });
+    const forest = within(bar()).getByRole("button", { name: /^Лес/ });
+    expect(forest.querySelector("kbd")!.textContent).toBe("2");
+    expect(forest.title).toBe("Лес (2): 2");
+    expect(within(bar()).getByRole("button", { name: /^Нет клетки/ }).title).toContain("(0)");
+    press("3", "Digit3");
+    press("]", "BracketRight");
+    press("]", "BracketRight");
+    press("]", "BracketRight");
+    press("g", "KeyG");
+    expect(useEditor.getState()).toMatchObject({
+      brush: "forest",
+      brushSize: 3,
+      brushMode: "fill",
+    });
+    press("0", "Digit0");
+    press("[", "BracketLeft");
+    expect(useEditor.getState()).toMatchObject({ brush: "off", brushSize: 2 });
+  });
+
   it("folds to its toggle and hints the other map tools", async () => {
     await openMap([]);
     act(() => useEditor.getState().setTool("cellLabel"));

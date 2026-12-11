@@ -6,13 +6,14 @@ import type { ChordText } from "./chord";
  * key can't mean two things in a scope and one of its parents.
  */
 export type HotkeyScope =
-  "global" | "workbench" | "tree" | "editor" | "deck" | "viewer" | "table" | "play";
+  "global" | "workbench" | "tree" | "editor" | "map" | "deck" | "viewer" | "table" | "play";
 
 const SCOPE_PARENT: Record<HotkeyScope, HotkeyScope | undefined> = {
   global: undefined,
   workbench: "global",
   tree: "workbench",
   editor: "workbench",
+  map: "editor",
   deck: "workbench",
   viewer: "workbench",
   table: "workbench",
@@ -117,6 +118,19 @@ export const HOTKEYS = [
     keys: ["ArrowDown", "Shift+ArrowDown"],
     fixed: true,
   },
+  { id: "map.terrain1", scope: "map", label: "keys.terrain1", keys: ["1"] },
+  { id: "map.terrain2", scope: "map", label: "keys.terrain2", keys: ["2"] },
+  { id: "map.terrain3", scope: "map", label: "keys.terrain3", keys: ["3"] },
+  { id: "map.terrain4", scope: "map", label: "keys.terrain4", keys: ["4"] },
+  { id: "map.terrain5", scope: "map", label: "keys.terrain5", keys: ["5"] },
+  { id: "map.terrain6", scope: "map", label: "keys.terrain6", keys: ["6"] },
+  { id: "map.terrain7", scope: "map", label: "keys.terrain7", keys: ["7"] },
+  { id: "map.terrain8", scope: "map", label: "keys.terrain8", keys: ["8"] },
+  { id: "map.terrain9", scope: "map", label: "keys.terrain9", keys: ["9"] },
+  { id: "map.terrainOff", scope: "map", label: "keys.terrainOff", keys: ["0"] },
+  { id: "map.brushSmaller", scope: "map", label: "keys.brushSmaller", keys: ["["] },
+  { id: "map.brushBigger", scope: "map", label: "keys.brushBigger", keys: ["]"] },
+  { id: "map.fill", scope: "map", label: "keys.brushFill", keys: ["G"] },
   {
     id: "deck.open",
     scope: "deck",

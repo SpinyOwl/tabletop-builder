@@ -11,6 +11,9 @@ import {
   sideRoot,
 } from "./commands";
 import { useEditor, type EditorState } from "./editorStore";
+import { isPaintTool } from "./canvas/paint";
+import { hasGrid } from "./grid/brush";
+import { MAP_ACTIONS, type MapKeyContext } from "./grid/mapKeys";
 import type { Recipe } from "./preview/editTarget";
 import { makePartFromSelection } from "./parts/partActions";
 import { TOOLS } from "./tools";
@@ -103,6 +106,14 @@ const deselect: Action = (ctx) => {
   return false;
 };
 
+/** Map keys work while the brush or the cell eraser is active on a component with a grid. */
+const onMap =
+  (action: (ctx: MapKeyContext) => unknown): Action =>
+  (ctx) => {
+    if (!isPaintTool(ctx.editor.tool) || !hasGrid(current(ctx))) return false;
+    return action({ editor: ctx.editor, terrains: ctx.project.project!.terrains });
+  };
+
 const ACTIONS: Partial<Record<HotkeyId, Action>> = {
   "app.undo": (ctx) => ctx.project.undo(),
   "app.redo": (ctx) => ctx.project.redo(),
@@ -123,6 +134,7 @@ const ACTIONS: Partial<Record<HotkeyId, Action>> = {
       (ctx) => (tool === "image" ? ctx.placeImage() : ctx.editor.setTool(tool)),
     ]),
   ),
+  ...Object.fromEntries(Object.entries(MAP_ACTIONS).map(([id, action]) => [id, onMap(action)])),
 };
 
 /** Editor keyboard shortcuts, active while the editor is mounted. */
