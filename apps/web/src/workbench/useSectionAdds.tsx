@@ -3,17 +3,20 @@ import type { Project, TreeSection } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
 import { NewTemplateDialog } from "../project/NewTemplateDialog";
 import { useAddResources } from "../project/useAddResources";
+import { useUploads } from "../resources/useUploads";
 import type { MenuEntry } from "../ui/MenuButton";
 
 /**
  * What "+" adds, per tree section, and the dialog a choice may open. The tree
  * header lists every section's entries; a section row lists its own.
+ * `onUploaded` runs once uploaded files are in, to show where they went.
  */
-export function useSectionAdds(project: Project) {
+export function useSectionAdds(project: Project, onUploaded: (added: readonly unknown[]) => void) {
   const { t } = useI18n();
   const { addDeck, addTemplate, addCsvTable, addHtml, addCode, addPrintProfile } = useAddResources(
     project.id,
   );
+  const { uploadImages, uploadFonts } = useUploads();
   const [dialog, setDialog] = useState<ReactNode>(null);
   const pickTemplate = () =>
     setDialog(
@@ -32,7 +35,11 @@ export function useSectionAdds(project: Project) {
       { label: t("tree.addMarkup"), run: () => addCode("markup") },
       { label: t("tree.addStylesheet"), run: () => addCode("stylesheet") },
     ],
-    data: [{ label: t("tree.addCsvTable"), run: addCsvTable }],
+    data: [
+      { label: t("tree.addCsvTable"), run: addCsvTable },
+      { label: t("tree.uploadImages"), run: () => void uploadImages().then(onUploaded) },
+      { label: t("tree.uploadFonts"), run: () => void uploadFonts().then(onUploaded) },
+    ],
     build: [{ label: t("tree.addDeck"), run: addDeck }],
     print: [{ label: t("tree.addPrintProfile"), run: addPrintProfile }],
   };

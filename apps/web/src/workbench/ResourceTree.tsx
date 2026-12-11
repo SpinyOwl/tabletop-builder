@@ -25,9 +25,16 @@ import { useTabs } from "./tabsStore";
 import { useStoredSet } from "./useStoredSet";
 import { useSectionAdds } from "./useSectionAdds";
 import { useOpenSource } from "./useSourceCommand";
+import { useTreeUploads } from "./useTreeUploads";
 
 const OPEN_BY_DEFAULT = TREE_SECTIONS.map(({ section }) => `section:${section}`);
 const DUPLICABLE = new Set(["template", "deck", "table", "asset", "printProfile"]);
+
+/** Tab a row opens: its resource's editor or its category's tab; none for sections. */
+function tabPathOf(node: TreeNode): string | undefined {
+  if (node.ref) return editorPath(node.ref);
+  return node.section ? undefined : categoryTabPath(node.category);
+}
 
 /** Tree key of what the work area shows: a resource, or a resource tab's category. */
 function activeKeyOf(pathname: string): string | undefined {
@@ -59,13 +66,14 @@ export function ResourceTree({ project }: { project: Project }) {
   const { pathname } = useLocation();
   const [expanded, setExpanded, collapseAll] = useStoredSet(`tree.${project.id}`, OPEN_BY_DEFAULT);
   const { nodes, look } = useTreeView(project);
-  const adds = useSectionAdds(project);
+  const categories = useMemo(() => categoriesByKey(nodes), [nodes]);
+  const uploads = useTreeUploads(categories, (key) => setExpanded(key, true));
+  const adds = useSectionAdds(project, uploads.revealAssets);
   const [menu, setMenu] = useState<Menu | null>(null);
   const [renaming, setRenaming] = useState<string | undefined>();
   const actions = useResourceActions(project);
   const openSource = useOpenSource(project);
   const { addVariant, addTokenSet } = useMenuAdds(project, actions);
-  const categories = useMemo(() => categoriesByKey(nodes), [nodes]);
   const dragProps = useTreeDrag(categories, (dragged, target) => {
     actions.folders.move(dragged, target.folder);
     setExpanded(target.key, true);
@@ -80,11 +88,7 @@ export function ResourceTree({ project }: { project: Project }) {
   };
 
   const open = (node: TreeNode, pin = false) => {
-    const path = node.ref
-      ? editorPath(node.ref)
-      : node.section
-        ? undefined
-        : categoryTabPath(node.category);
+    const path = tabPathOf(node);
     if (path === undefined) {
       if (node.children.length > 0) setExpanded(node.key, !expanded.has(node.key));
       return;
@@ -96,9 +100,10 @@ export function ResourceTree({ project }: { project: Project }) {
   const commandsFor = (node: TreeNode): MenuCommands => {
     if (node.ref) return resourceCommands(node, node.ref);
     const folder = node.folder;
-    if (folder === undefined) return { newFolder: () => newFolder(node) };
+    const common = { ...uploads.commandsFor(node), newFolder: () => newFolder(node) };
+    if (folder === undefined) return common;
     return {
-      newFolder: () => newFolder(node),
+      ...common,
       rename: () => setRenaming(node.key),
       remove: () => actions.folders.remove(folder, node.label),
     };

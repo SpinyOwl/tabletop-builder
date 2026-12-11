@@ -1,4 +1,4 @@
-import { BUILTIN_ICONS, type Icon, type Project } from "@ttb/core";
+import { addAsset, BUILTIN_ICONS, type Icon, type Project } from "@ttb/core";
 import { ImageUp, Upload, X } from "lucide-react";
 import { useI18n } from "../i18n/useI18n";
 import { usePlatform } from "../platform/context";
@@ -20,7 +20,7 @@ export function IconsSection({ project }: { project: Project }) {
     const assets = await pickImages(platform, true);
     store.getState().update((d) => {
       for (const a of assets) {
-        if (!d.assets.some((x) => x.id === a.id)) d.assets.push(a);
+        addAsset(d, a);
         d.icons.push({ code: iconCodeFor(a.name, d.icons), asset: a.id });
       }
     });

@@ -11,6 +11,9 @@ export interface MenuCommands {
   /** Opens the row's file as text. */
   source?: Command;
   newFolder?: Command;
+  /** «Images and fonts» and its folders: add files there. */
+  uploadImages?: Command;
+  uploadFonts?: Command;
   rename?: Command;
   duplicate?: Command;
   variant?: Command;
@@ -76,6 +79,8 @@ export function TreeMenu({ node, at, commands, onClose }: Props) {
     : [
         item(t("common.open"), commands.open),
         item(t("source.open"), commands.source),
+        item(t("tree.uploadImages"), commands.uploadImages),
+        item(t("tree.uploadFonts"), commands.uploadFonts),
         item(t("tree.newFolder"), commands.newFolder),
         item(t("tree.rename"), commands.rename, renameKey),
         item(t("tree.duplicate"), commands.duplicate),

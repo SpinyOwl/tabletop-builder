@@ -1,4 +1,4 @@
-import { createNode, type Template } from "@ttb/core";
+import { addAsset, createNode, type Template } from "@ttb/core";
 import type { Recipe } from "./preview/editTarget";
 import { usePlatform } from "../platform/context";
 import { addNodes, getTemplate } from "./commands";
@@ -34,7 +34,7 @@ export function usePlaceImage(template: Template, edit: (recipe: Recipe) => void
       },
     });
     edit((d) => {
-      if (!d.assets.some((a) => a.id === asset.id)) d.assets.push(asset);
+      addAsset(d, asset);
       addNodes(getTemplate(d, template.id)!, side, [node]);
     });
     select([node.id]);
