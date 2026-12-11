@@ -180,29 +180,6 @@
   font: var(--text-md);
 }
 
-.deck-pick {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: var(--sp-1);
-  font: var(--text-sm);
-}
-
-.deck-pick select {
-  height: var(--ctl-md);
-  max-width: 140px;
-  border: 0;
-  border-radius: var(--r-sm);
-  background: none;
-  color: var(--fg);
-  font: var(--w-medium) var(--text-sm);
-  cursor: pointer;
-}
-
-.deck-pick select:hover {
-  background: var(--bg-hover);
-}
-
 .deck-vsep {
   flex: none;
   width: 1px;
