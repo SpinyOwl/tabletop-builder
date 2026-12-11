@@ -72,8 +72,10 @@ export function useGridKeys({ table, rows: shown, req, actions, selected, reveal
   const startEdit = (c: Cursor, initial?: string) => {
     const { row, column } = at(c);
     if (!row || !column) return;
-    if (column.type === "bool" && initial === undefined) {
-      write(c, !ownValue(row.cells[column.id], req.locale));
+    // A yes/no cell has no editor: Enter, F2, Space or a double-click flips it.
+    if (column.type === "bool") {
+      if (initial === undefined || initial === " ")
+        write(c, !ownValue(row.cells[column.id], req.locale));
       return;
     }
     setDraft(initial ?? editText(ownValue(row.cells[column.id], req.locale)));

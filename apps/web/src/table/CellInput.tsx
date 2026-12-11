@@ -1,47 +1,93 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FocusEvent, type KeyboardEvent } from "react";
+import type { Column } from "@ttb/core";
+import { useI18n } from "../i18n/useI18n";
+import { useTableAssets } from "./tableAssets";
+
+type Move = "Enter" | "Tab" | "blur";
 
 interface Props {
+  column: Column;
   initial: string;
   /** Saves the text; `move` says the key that finished editing. */
-  onCommit(text: string, move: "Enter" | "Tab" | "blur", shift: boolean): void;
+  onCommit(text: string, move: Move, shift: boolean): void;
   onCancel(): void;
 }
 
-/** In-place editor of one cell: Enter/Tab save and move, Esc drops the change. */
-export function CellInput({ initial, onCommit, onCancel }: Props) {
+/** A hex colour the picker can show; anything else starts it at black. */
+const pickerColor = (text: string) => (/^#[0-9a-f]{6}$/i.test(text) ? text : "#000000");
+
+/**
+ * In-place editor of one cell: Enter/Tab save and move, Esc drops the change.
+ * Text cells take Shift+Enter as a line break; colour cells add a picker,
+ * picture cells list the project's pictures.
+ */
+export function CellInput({ column, initial, onCommit, onCancel }: Props) {
+  const { t } = useI18n();
+  const { images } = useTableAssets();
   const [text, setText] = useState(initial);
-  const input = useRef<HTMLInputElement>(null);
+  const field = useRef<HTMLInputElement & HTMLTextAreaElement & HTMLSelectElement>(null);
   const done = useRef(false);
+  const multiline = column.type === "text";
 
   useEffect(() => {
-    const el = input.current;
+    const el = field.current;
     el?.focus();
-    el?.setSelectionRange(el.value.length, el.value.length);
+    el?.setSelectionRange?.(el.value.length, el.value.length);
   }, []);
 
-  const finish = (move: "Enter" | "Tab" | "blur", shift = false) => {
+  const finish = (move: Move, shift = false, value = text) => {
     if (done.current) return;
     done.current = true;
-    onCommit(text, move, shift);
+    onCommit(value, move, shift);
   };
 
+  const onKeyDown = (e: KeyboardEvent) => {
+    e.stopPropagation();
+    if (e.key === "Enter" && e.shiftKey && multiline) return;
+    if (e.key === "Enter" || e.key === "Tab") {
+      e.preventDefault();
+      finish(e.key, e.shiftKey);
+    } else if (e.key === "Escape") {
+      done.current = true;
+      onCancel();
+    }
+  };
+  // Moving between the text field and the colour picker keeps the editor open.
+  const onBlur = (e: FocusEvent) => {
+    const to = e.relatedTarget as HTMLElement | null;
+    if (!to?.closest(".tg-editor")) finish("blur");
+  };
+  const common = { ref: field, className: "tg-input", value: text, onBlur, onKeyDown };
+
+  if (column.type === "image") {
+    return (
+      <select {...common} onChange={(e) => finish("Enter", false, e.target.value)}>
+        <option value="">{t("table.noPicture")}</option>
+        {images.map((asset) => (
+          <option key={asset.id} value={asset.id}>
+            {asset.name}
+          </option>
+        ))}
+      </select>
+    );
+  }
+  if (multiline) {
+    const rows = Math.min(6, text.split("\n").length);
+    return <textarea {...common} rows={rows} onChange={(e) => setText(e.target.value)} />;
+  }
   return (
-    <input
-      ref={input}
-      className="tg-input"
-      value={text}
-      onChange={(e) => setText(e.target.value)}
-      onBlur={() => finish("blur")}
-      onKeyDown={(e) => {
-        e.stopPropagation();
-        if (e.key === "Enter" || e.key === "Tab") {
-          e.preventDefault();
-          finish(e.key, e.shiftKey);
-        } else if (e.key === "Escape") {
-          done.current = true;
-          onCancel();
-        }
-      }}
-    />
+    <span className="tg-cell-row tg-editor">
+      {column.type === "color" && (
+        <input
+          type="color"
+          className="tg-picker"
+          aria-label={t("table.pickColor")}
+          value={pickerColor(text)}
+          onChange={(e) => setText(e.target.value)}
+          onBlur={onBlur}
+        />
+      )}
+      <input {...common} onChange={(e) => setText(e.target.value)} />
+    </span>
   );
 }

@@ -3,6 +3,7 @@ import type { Column, LocaleRequest, Row } from "@ttb/core";
 import type { PointerEventHandler } from "react";
 import { useI18n } from "../i18n/useI18n";
 import { Icon } from "../ui/Icon";
+import { CellContent } from "./CellContent";
 import { CellInput } from "./CellInput";
 import { cellView } from "./cellText";
 import { COLUMN_TYPE_ICONS } from "./columnIcons";
@@ -172,12 +173,13 @@ export function BodyRow(props: RowProps) {
           >
             {current && editing ? (
               <CellInput
+                column={column}
                 initial={editing.initial}
                 onCommit={editing.commit}
                 onCancel={editing.cancel}
               />
             ) : (
-              text
+              <CellContent column={column} text={text} />
             )}
           </td>
         );

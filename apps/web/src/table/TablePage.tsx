@@ -20,6 +20,7 @@ import { useSheetSource } from "./useSheetSource";
 import { UsedIn } from "./UsedIn";
 import { useRowSearch } from "./useRowSearch";
 import { useTableView, viewRows } from "./tableView";
+import { TableAssetsProvider } from "./TableAssetsProvider";
 
 function TableView({ project, table }: { project: Project; table: Table }) {
   const [menu, setMenu] = useState<{ column: Column; anchor: DOMRect } | null>(null);
@@ -158,5 +159,9 @@ export function TablePage() {
       </div>
     );
   }
-  return <TableView project={project} table={table} />;
+  return (
+    <TableAssetsProvider project={project}>
+      <TableView project={project} table={table} />
+    </TableAssetsProvider>
+  );
 }
