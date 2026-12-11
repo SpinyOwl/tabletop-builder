@@ -24,7 +24,7 @@ test("a deck opens from the project tree and shows its cards @webkit", async ({ 
   await page.goto("/");
   await page.getByRole("button", { name: /Открыть демо/ }).click();
   const tree = page.getByRole("tree", { name: "Проект" });
-  await tree.getByText("Колода", { exact: true }).first().click();
+  await tree.getByText("Заклинания", { exact: true }).first().click();
   await expect(page).toHaveURL(/\/d\/d_/);
   await expect(page.getByText(/\d+ карт из \d+ строк/)).toBeVisible();
   await expect(page.locator(".deck-face > svg").first()).toBeVisible();
@@ -36,7 +36,7 @@ test("the deck tab shows backs and resizes its cards", async ({ page }) => {
   await page.getByRole("button", { name: /Открыть демо/ }).click();
   await page
     .getByRole("tree", { name: "Проект" })
-    .getByText("Колода", { exact: true })
+    .getByText("Заклинания", { exact: true })
     .first()
     .click();
   const toolbar = page.getByRole("toolbar", { name: "Колода" });
@@ -53,7 +53,7 @@ test("the deck tab finds and groups cards", async ({ page }) => {
   await page.getByRole("button", { name: /Открыть демо/ }).click();
   await page
     .getByRole("tree", { name: "Проект" })
-    .getByText("Колода", { exact: true })
+    .getByText("Заклинания", { exact: true })
     .first()
     .click();
   await expect(page.locator(".deck-card")).toHaveCount(3);
@@ -69,10 +69,10 @@ test("a selected deck card shows its row, and arrows move the selection", async 
   await page.getByRole("button", { name: /Открыть демо/ }).click();
   await page
     .getByRole("tree", { name: "Проект" })
-    .getByText("Колода", { exact: true })
+    .getByText("Заклинания", { exact: true })
     .first()
     .click();
-  const cards = page.getByRole("listbox", { name: "Колода" });
+  const cards = page.getByRole("listbox", { name: "Заклинания" });
   await cards.getByRole("option").first().click();
   await expect(page.getByText("Данные строки")).toBeVisible();
   await page.keyboard.press("ArrowRight");
@@ -85,10 +85,10 @@ test("a deck card opens large and turns over when dragged", async ({ page }) => 
   await page.getByRole("button", { name: /Открыть демо/ }).click();
   await page
     .getByRole("tree", { name: "Проект" })
-    .getByText("Колода", { exact: true })
+    .getByText("Заклинания", { exact: true })
     .first()
     .click();
-  const first = page.getByRole("listbox", { name: "Колода" }).getByRole("option").first();
+  const first = page.getByRole("listbox", { name: "Заклинания" }).getByRole("option").first();
   await first.click();
   await page.keyboard.press("Enter");
   const viewer = page.getByRole("dialog");
@@ -116,10 +116,10 @@ test("a deck card saves as PNG, opens large on double click and in the editor on
   await page.getByRole("button", { name: /Открыть демо/ }).click();
   await page
     .getByRole("tree", { name: "Проект" })
-    .getByText("Колода", { exact: true })
+    .getByText("Заклинания", { exact: true })
     .first()
     .click();
-  const first = page.getByRole("listbox", { name: "Колода" }).getByRole("option").first();
+  const first = page.getByRole("listbox", { name: "Заклинания" }).getByRole("option").first();
   await first.click({ button: "right" });
   const download = page.waitForEvent("download");
   await page.getByRole("menuitem", { name: "Сохранить PNG карты" }).click();
@@ -144,12 +144,12 @@ test("copies of a deck card change from the tile", async ({ page }) => {
   await page.getByRole("button", { name: /Открыть демо/ }).click();
   await page
     .getByRole("tree", { name: "Проект" })
-    .getByText("Колода", { exact: true })
+    .getByText("Заклинания", { exact: true })
     .first()
     .click();
   const count = page.getByText(/\d+ карт из \d+ строк/);
   const before = Number((await count.textContent())!.split(" ")[0]);
-  const first = page.getByRole("listbox", { name: "Колода" }).getByRole("option").first();
+  const first = page.getByRole("listbox", { name: "Заклинания" }).getByRole("option").first();
   await first.hover();
   await first.getByRole("button", { name: "Добавить копию" }).click();
   await expect(count).toHaveText(new RegExp(`^${before + 1} карт`));
@@ -163,7 +163,7 @@ test("the palette opens a deck card by name and adds a copy to it", async ({ pag
   await page.getByRole("button", { name: /Открыть демо/ }).click();
   await page
     .getByRole("tree", { name: "Проект" })
-    .getByText("Колода", { exact: true })
+    .getByText("Заклинания", { exact: true })
     .first()
     .click();
   const count = page.getByText(/\d+ карт из \d+ строк/);
@@ -188,7 +188,7 @@ test("a dealt hand repeats by its seed and deals again", async ({ page }) => {
   await page.getByRole("button", { name: /Открыть демо/ }).click();
   await page
     .getByRole("tree", { name: "Проект" })
-    .getByText("Колода", { exact: true })
+    .getByText("Заклинания", { exact: true })
     .first()
     .click();
   await page.getByRole("button", { name: "Раздать руку" }).click();
@@ -216,7 +216,7 @@ test("the deck tool bar keeps one row and the card count moves to the status bar
   await page.getByRole("button", { name: /Открыть демо/ }).click();
   await page
     .getByRole("tree", { name: "Проект" })
-    .getByText("Колода", { exact: true })
+    .getByText("Заклинания", { exact: true })
     .first()
     .click();
   const toolbar = page.getByRole("toolbar", { name: "Колода" });

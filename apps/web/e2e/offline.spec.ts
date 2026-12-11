@@ -11,7 +11,7 @@ test("after the first visit the app opens and works without network", async ({ p
   await expect(page).toHaveURL(/\/p\/p_/);
   await page
     .getByRole("tree", { name: "Проект" })
-    .getByRole("treeitem", { name: "Шаблон «Колода»" })
+    .getByRole("treeitem", { name: "Шаблон «Заклинания»" })
     .click();
   await expect(page.getByTestId("canvas")).toBeVisible();
   await context.setOffline(false);

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { FileArchive, FolderOpen, Plus } from "lucide-react";
-import { createProject, type ProjectPreset } from "@ttb/core";
+import { createDemoProject, createProject, type Project, type ProjectPreset } from "@ttb/core";
 import type { ProjectSummary } from "@ttb/platform";
 import { usePlatform } from "../platform/context";
 import { useProjectStore } from "../state/context";
@@ -46,11 +46,12 @@ export function LibraryPage() {
     void store.getState().close().then(refresh);
   }, [store, refresh]);
 
-  const create = async (name: string, preset: ProjectPreset) => {
-    const project = createProject(name, preset, locale);
+  const open = async (project: Project) => {
     await platform.projects.save(project);
     navigate(`/p/${project.id}`);
   };
+  const create = (name: string, preset: ProjectPreset) => open(createProject(name, preset, locale));
+  const openDemo = () => open(createDemoProject(t("library.demoName"), locale));
 
   const importFiles = async () => {
     try {
@@ -128,7 +129,7 @@ export function LibraryPage() {
         </ul>
       )}
 
-      <PresetList onPreset={setCreating} onDemo={() => create(t("library.demoName"), "deck")} />
+      <PresetList onPreset={setCreating} onDemo={openDemo} />
       <LibraryFooter />
 
       {dialog && (

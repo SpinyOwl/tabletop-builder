@@ -6,7 +6,7 @@ async function openTemplate(page: Page) {
   await expect(page).toHaveURL(/\/p\/p_/);
   await page
     .getByRole("region", { name: "Рабочая область" })
-    .getByRole("link", { name: /^Шаблон «Колода»/ })
+    .getByRole("link", { name: /^Шаблон «Заклинания»/ })
     .click();
   await expect(page.getByTestId("canvas")).toBeVisible();
 }
@@ -111,7 +111,7 @@ test("a component opens in the editor and the back side can be added @webkit", a
   await page.getByRole("button", { name: /Открыть демо/ }).click();
   await page
     .getByRole("region", { name: "Рабочая область" })
-    .getByRole("link", { name: /^Шаблон «Колода»/ })
+    .getByRole("link", { name: /^Шаблон «Заклинания»/ })
     .click();
   await expect(page.getByTestId("canvas")).toBeVisible();
   await page.getByRole("button", { name: "Рубашка" }).click();
@@ -131,7 +131,7 @@ test("on a 1024 px window the properties slide over the canvas and stay inside i
   await page.getByRole("button", { name: "Проект", exact: true }).click();
   await page
     .getByRole("tree", { name: "Проект" })
-    .getByText("Шаблон «Колода»", { exact: true })
+    .getByText("Шаблон «Заклинания»", { exact: true })
     .click();
   await expect(page.getByRole("tree", { name: "Проект" })).toBeHidden();
   await page.getByRole("button", { name: "Свойства", exact: true }).click();
