@@ -15,6 +15,7 @@ import { projectMessages } from "./project";
 import { resourcesMessages } from "./resources";
 import { shellMessages } from "./shell";
 import { tableMessages } from "./table";
+import { tourMessages } from "./tour";
 import { translationsMessages } from "./translations";
 import { workbenchMessages } from "./workbench";
 
@@ -38,6 +39,7 @@ const PARTS = [
   mechanicsMessages,
   backMessages,
   keysMessages,
+  tourMessages,
 ] as const;
 
 type KeysOf<P> = P extends { ru: infer R } ? keyof R : never;

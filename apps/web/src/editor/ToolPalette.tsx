@@ -13,7 +13,7 @@ interface Props {
 export function ToolPalette({ onPlaceImage, mapTools }: Props) {
   const { t } = useI18n();
   return (
-    <div className="tools" role="toolbar" aria-label={t("editor.tools")}>
+    <div className="tools" role="toolbar" aria-label={t("editor.tools")} data-tour="tools">
       {(mapTools ? [...TOOL_GROUPS, MAP_TOOLS] : TOOL_GROUPS).map((group) => (
         <div key={group[0]!.tool} className="seg">
           {group.map((x) => (

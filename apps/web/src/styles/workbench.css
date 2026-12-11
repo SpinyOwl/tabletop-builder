@@ -433,6 +433,10 @@
   cursor: pointer;
 }
 
+.wb-viewbar .wb-viewbar-help {
+  margin-top: auto;
+}
+
 .wb-viewbar button:hover {
   color: var(--fg);
 }

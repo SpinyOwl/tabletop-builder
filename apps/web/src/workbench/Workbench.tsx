@@ -78,13 +78,13 @@ function WorkbenchLayout({ project }: { project: Project }) {
               drawer={explorer.drawer}
             >
               <ResourceTree project={project} />
-              <div className="wb-slot wb-outline" ref={setOutline} />
+              <div className="wb-slot wb-outline" ref={setOutline} data-tour="outline" />
             </Sidebar>
           )}
           <section className="wb-centre" aria-label={t("workbench.view")}>
             <TabBar project={project} />
             <PropertiesToggle panel={propertiesPanel} />
-            <div className="wb-view">
+            <div className="wb-view" data-tour="view">
               <Outlet />
             </div>
             {problemsOpen && (

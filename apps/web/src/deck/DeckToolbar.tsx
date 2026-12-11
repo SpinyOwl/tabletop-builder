@@ -73,7 +73,12 @@ export function DeckToolbar(props: Props) {
   const { project, table, filter, req, onLocale, prefs, onPrefs, onDeal } = props;
   const { t } = useI18n();
   return (
-    <div className="etool deck-toolbar" role="toolbar" aria-label={t("deck.tools")}>
+    <div
+      className="etool deck-toolbar"
+      role="toolbar"
+      aria-label={t("deck.tools")}
+      data-tour="deck-tools"
+    >
       <label className="deck-find">
         <Icon of={Search} size={14} />
         <input

@@ -53,7 +53,7 @@ export function TabBar({ project }: { project: Project }) {
   };
 
   return (
-    <div className="wb-tabs" role="tablist" aria-label={t("workbench.tabs")}>
+    <div className="wb-tabs" role="tablist" aria-label={t("workbench.tabs")} data-tour="tabs">
       {tabs.map((tab) => (
         <div
           key={tab.path}

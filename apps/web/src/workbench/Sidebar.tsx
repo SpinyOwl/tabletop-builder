@@ -52,6 +52,7 @@ export function Sidebar({ id, side, label, drawer, closed, children }: Props) {
         .join(" ")}
       style={{ width }}
       aria-label={label}
+      data-tour={id}
     >
       <div className="wb-side-body">{children}</div>
       <div

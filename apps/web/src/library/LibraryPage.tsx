@@ -17,6 +17,7 @@ import { PresetList } from "./PresetList";
 import { useFolderActions } from "./useFolderActions";
 import { ProjectCard } from "./ProjectCard";
 import { RecentFolders } from "./RecentFolders";
+import { TourWelcome } from "../app/tour/TourWelcome";
 
 export function LibraryPage() {
   const platform = usePlatform();
@@ -143,6 +144,7 @@ export function LibraryPage() {
         />
       )}
       {toast && <Toast message={toast} onDone={clearToast} />}
+      {projects && <TourWelcome hasProjects={projects.length > 0} />}
     </div>
   );
 }

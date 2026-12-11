@@ -38,13 +38,19 @@ export function TitleBarContent({ project, onSearch, onExport }: Props) {
           {t(`save.${status}`)}
         </span>
       </nav>
-      <button type="button" className="tb-search" onClick={onSearch}>
+      <button type="button" className="tb-search" onClick={onSearch} data-tour="search">
         <Icon of={Search} size={14} />
         <span className="grow">{t("palette.title")}</span>
         {paletteKey && <kbd>{paletteKey}</kbd>}
       </button>
       <HistoryButtons />
-      <button type="button" className="btn small" title={exportKey} onClick={onExport}>
+      <button
+        type="button"
+        className="btn small"
+        title={exportKey}
+        onClick={onExport}
+        data-tour="export"
+      >
         <Icon of={Printer} size={14} />
         {t("print.export")}
       </button>

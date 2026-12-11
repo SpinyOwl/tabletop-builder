@@ -1,0 +1,72 @@
+/* Guided tour: dimmed window, a ring around the highlighted element, a step card. */
+.tour {
+  --tour-layer: calc(var(--z-dialog) + 50);
+}
+
+.tour-shade {
+  position: fixed;
+  z-index: var(--tour-layer);
+  background: rgb(10 12 16 / 0.5);
+}
+
+.tour-ring {
+  position: fixed;
+  z-index: var(--tour-layer);
+  border-radius: var(--r-md);
+  outline: 2px solid var(--accent);
+  pointer-events: none;
+}
+
+.tour-ring.blocking {
+  pointer-events: auto;
+}
+
+.tour-popover {
+  position: fixed;
+  z-index: calc(var(--tour-layer) + 1);
+  width: min(340px, calc(100vw - 24px));
+  padding: var(--sp-4) var(--sp-4) var(--sp-3);
+  background: var(--bg-content);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-2);
+  font: var(--text-md);
+}
+
+.tour-popover.docked {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: auto;
+  border-radius: var(--r-md) var(--r-md) 0 0;
+}
+
+.tour-popover h2 {
+  margin: 0 var(--sp-6) var(--sp-2) 0;
+  font: var(--w-strong) var(--text-lg);
+}
+
+.tour-popover p {
+  margin: 0 0 var(--sp-3);
+  color: var(--fg-muted);
+}
+
+.tour-close {
+  position: absolute;
+  top: var(--sp-2);
+  right: var(--sp-2);
+}
+
+.tour-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.tour-count {
+  flex: 1;
+  color: var(--fg-faint);
+  font: var(--text-sm);
+}

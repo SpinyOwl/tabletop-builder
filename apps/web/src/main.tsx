@@ -25,6 +25,7 @@ import "./styles/print.css";
 import "./styles/code.css";
 import "./styles/workbench.css";
 import "./styles/keys.css";
+import "./styles/tour.css";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("#root not found");

@@ -22,7 +22,7 @@ export function TableToolbar(props: Props) {
   const { editable, selectedRows, onAddRow, onAddColumn, onDeleteRows, languages, end } = props;
   const { t } = useI18n();
   return (
-    <div className="etool" role="toolbar" aria-label={t("table.tools")}>
+    <div className="etool" role="toolbar" aria-label={t("table.tools")} data-tour="table-tools">
       {editable && (
         <>
           <button type="button" className="btn small" onClick={onAddRow}>
