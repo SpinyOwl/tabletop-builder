@@ -4,6 +4,7 @@ import { createContext, projectMaps } from "@ttb/render-svg";
 import { useHtmlBlocks } from "../html/useHtmlBlocks";
 import { canvasMeasure } from "./measure";
 import { useAssetHrefs } from "./useAssetHrefs";
+import { useProjectFonts } from "./useProjectFonts";
 
 /** Bumps once web fonts finish loading so text gets re-measured. */
 export function useFontsLoaded(): number {
@@ -33,7 +34,7 @@ function lookups(project: Project) {
  */
 export function useRenderContext(project: Project, idPrefix = "e") {
   const assetHref = useAssetHrefs(project);
-  const fontsLoaded = useFontsLoaded();
+  const fontsLoaded = useFontsLoaded() + useProjectFonts(project);
   const { htmlBlock, generation } = useHtmlBlocks(project);
   const { icons, keywords, terrains, tables } = project;
   const maps = useMemo(
