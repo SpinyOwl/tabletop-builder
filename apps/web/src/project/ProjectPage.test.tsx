@@ -24,15 +24,33 @@ async function openSaved(name = "Alpha") {
 }
 
 describe("project page", () => {
-  it("shows decks and components as previews without a back link", async () => {
+  it("shows decks and templates as previews without a back link", async () => {
     const platform = createMemoryPlatform();
     const project = createProject("Spells", "deck");
     await platform.projects.save(project);
     const { container } = renderApp(`/p/${project.id}`, platform);
     await screen.findByDisplayValue("Spells");
     expect(view().queryByRole("link", { name: /К проектам/ })).toBeNull();
-    expect(view().getByRole("region", { name: "Колоды" })).toBeTruthy();
-    await waitFor(() => expect(container.querySelectorAll(".ov-thumb svg")).toHaveLength(2));
+    expect(view().getByRole("region", { name: "Сборка" })).toBeTruthy();
+    await waitFor(() =>
+      expect(container.querySelectorAll(".ov-thumb svg:not(.lucide)")).toHaveLength(2),
+    );
+  });
+
+  it("splits the overview into the tree's four sections", async () => {
+    const platform = createMemoryPlatform();
+    const project = createProject("Spells", "deck");
+    await platform.projects.save(project);
+    renderApp(`/p/${project.id}`, platform);
+    await screen.findByDisplayValue("Spells");
+    const titles = view()
+      .getAllByRole("region")
+      .map((r) => r.getAttribute("aria-label"));
+    expect(titles).toEqual(["Шаблоны", "Данные", "Сборка", "Печать"]);
+    const data = view().getByRole("region", { name: "Данные" });
+    expect(within(data).getByRole("link").textContent).toMatch(/строк: \d+ · колонок: \d+/);
+    const print = view().getByRole("region", { name: "Печать" });
+    expect(within(print).getByRole("link").textContent).toContain("A4 · книжная");
   });
 
   it("shows a not-found message for an unknown project", async () => {
@@ -53,7 +71,7 @@ describe("project page", () => {
     await openSaved();
     expect(screen.getByText("Колод нет.")).toBeTruthy();
     fireEvent.click(view().getByRole("button", { name: "Колода" }));
-    const decks = view().getByRole("region", { name: "Колоды" });
+    const decks = view().getByRole("region", { name: "Сборка" });
     const link = await within(decks).findByRole("link", { name: /Колода 1/ });
     expect(link.getAttribute("href")).toMatch(/\/d\//);
     expect(within(link).getByText(/строк: \d+ · шаблон/)).toBeTruthy();
@@ -61,7 +79,7 @@ describe("project page", () => {
 
   it("adds a blank hex token and deletes it", async () => {
     const { router, project, platform } = await openSaved();
-    fireEvent.click(view().getByRole("button", { name: "Компонент" }));
+    fireEvent.click(view().getByRole("button", { name: "Шаблон" }));
     fireEvent.click(
       within(screen.getByRole("dialog")).getByRole("button", {
         name: "+ Жетон · гекс, острый верх",
@@ -69,7 +87,7 @@ describe("project page", () => {
     );
     await waitFor(async () => {
       const saved = (await platform.projects.load(project.id)) as Project;
-      expect(saved.components.at(-1)?.shape).toEqual({ kind: "hex", orientation: "pointy" });
+      expect(saved.templates.at(-1)?.shape).toEqual({ kind: "hex", orientation: "pointy" });
     });
     await waitFor(() => expect(router.state.location.pathname).toMatch(/\/c\/c_/));
     void router.navigate(`/p/${project.id}`);
@@ -78,19 +96,19 @@ describe("project page", () => {
     await waitFor(() => expect(view().queryByRole("link", { name: /^Жетон/ })).toBeNull());
   });
 
-  it("adds a component from a preset", async () => {
+  it("adds a template from a preset", async () => {
     const { platform, project } = await openSaved();
-    fireEvent.click(view().getByRole("button", { name: "Компонент" }));
+    fireEvent.click(view().getByRole("button", { name: "Шаблон" }));
     fireEvent.click(screen.getByRole("button", { name: /Заклинание/ }));
     await waitFor(async () => {
       const saved = await platform.projects.load(project.id);
-      expect(saved?.components.map((c) => c.name)).toHaveLength(1);
+      expect(saved?.templates.map((c) => c.name)).toHaveLength(1);
     });
   });
 
-  it("closes the new component dialog with Escape", async () => {
+  it("closes the new template dialog with Escape", async () => {
     await openSaved();
-    fireEvent.click(view().getByRole("button", { name: "Компонент" }));
+    fireEvent.click(view().getByRole("button", { name: "Шаблон" }));
     fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBeNull();
   });

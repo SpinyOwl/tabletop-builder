@@ -13,10 +13,10 @@ export interface SheetOptions {
 }
 
 /**
- * A card drawn on the sheet: the card's own SVG (from renderComponentSvg,
+ * A card drawn on the sheet: the card's own SVG (from renderTemplateSvg,
  * user units mm, origin at the trim corner) moved to its place and clipped
  * to its trim plus the sheet bleed, so neighbours never overlap; a tile is
- * clipped to its region of the component.
+ * clipped to its region of the template.
  */
 function placedCard(art: SvgEl, sheet: Sheet, index: number, prefix: string): SvgEl {
   const { x, y } = sheet.placements[index]!;

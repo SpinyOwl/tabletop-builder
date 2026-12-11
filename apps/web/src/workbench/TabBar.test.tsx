@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, screen, within } from "@testing-library/react";
-import { createComponent, createProject, type Project } from "@ttb/core";
+import { createTemplate, createProject, type Project } from "@ttb/core";
 import { createMemoryPlatform } from "@ttb/platform";
 import { stubLayoutApis } from "../test/layout";
 import { renderApp } from "../test/renderApp";
@@ -17,7 +17,7 @@ afterEach(() => {
 async function openWorkbench(prepare?: (p: Project) => void) {
   const platform = createMemoryPlatform();
   const project = createProject("Spells", "deck");
-  project.components.push(createComponent("token", { name: "Coin" }));
+  project.templates.push(createTemplate("token", { name: "Coin" }));
   prepare?.(project);
   await platform.projects.save(project);
   const app = renderApp(`/p/${project.id}`, platform);
@@ -73,13 +73,13 @@ describe("editor tabs", () => {
     expect(titles()).toEqual([]);
   });
 
-  it("remembers tabs per project and drops tabs of deleted components", async () => {
+  it("remembers tabs per project and drops tabs of deleted templates", async () => {
     const { tabs, treeItem, platform, project } = await openWorkbench();
     fireEvent.doubleClick(tabs().getByRole("tab", { name: /Обзор/ }));
     fireEvent.doubleClick(treeItem("Coin"));
     cleanup();
     useTabs.setState({ projectId: null, tabs: [] });
-    project.components = project.components.filter((c) => c.name !== "Coin");
+    project.templates = project.templates.filter((c) => c.name !== "Coin");
     await platform.projects.save(project);
     renderApp(`/p/${project.id}`, platform);
     const list = await screen.findByRole("tablist");

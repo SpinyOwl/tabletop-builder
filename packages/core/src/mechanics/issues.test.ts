@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createComponent, createGroup, createNode } from "../model/factory";
-import { JointSchema, PartSchema } from "../model/component";
+import { createTemplate, createGroup, createNode } from "../model/factory";
+import { JointSchema, PartSchema } from "../model/template";
 import { faceBounds, mechanicsIssues, windowNodes } from "./issues";
 
 function heroCard() {
@@ -27,7 +27,7 @@ function heroCard() {
     maskMode: "subtract",
   });
   const face = createGroup([dial, base, hole]);
-  const c = createComponent("character", { width: 100, height: 140, face });
+  const c = createTemplate("character", { width: 100, height: 140, face });
   c.parts = [PartSchema.parse({ id: "p", name: "Dial", nodes: ["dial"] })];
   c.joints = [
     JointSchema.parse({ type: "rotate", id: "j", part: "p", pivot: { x: 25, y: 110 }, steps: 12 }),

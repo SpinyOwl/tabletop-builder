@@ -1,22 +1,24 @@
-import type { ComponentType, ResourceCategory, ResourceKind } from "@ttb/core";
+import type { ResourceCategory, ResourceKind, TemplateFeature, TemplateShape } from "@ttb/core";
 import {
   Braces,
-  CircleDot,
+  Circle,
+  Code,
   CodeXml,
   FileCode,
   Folder,
+  FoldVertical,
+  Grid3x3,
+  Hexagon,
   Images,
   Layers,
-  LayoutGrid,
-  NotebookText,
-  Package,
-  PersonStanding,
+  Pentagon,
   Printer,
+  RectangleHorizontal,
   RectangleVertical,
+  RotateCw,
   Route,
   Shapes,
-  SquareCode,
-  SquareUser,
+  SlidersHorizontal,
   Table2,
   Tag,
   type LucideIcon,
@@ -25,7 +27,7 @@ import {
 /** One icon per kind of resource; a category shows the icon of what it holds. */
 export const RESOURCE_ICONS: Record<ResourceKind, LucideIcon> = {
   deck: Layers,
-  component: RectangleVertical,
+  template: RectangleVertical,
   markup: CodeXml,
   stylesheet: FileCode,
   table: Table2,
@@ -38,7 +40,7 @@ export const RESOURCE_ICONS: Record<ResourceKind, LucideIcon> = {
 
 export const CATEGORY_ICONS: Record<ResourceCategory, LucideIcon> = {
   decks: RESOURCE_ICONS.deck,
-  components: RESOURCE_ICONS.component,
+  templates: RESOURCE_ICONS.template,
   markups: RESOURCE_ICONS.markup,
   stylesheets: RESOURCE_ICONS.stylesheet,
   tables: RESOURCE_ICONS.table,
@@ -51,18 +53,21 @@ export const CATEGORY_ICONS: Record<ResourceCategory, LucideIcon> = {
 
 export const FOLDER_ICON = Folder;
 
-/** A deck whose template is a token: a token set. */
-export const TOKEN_SET_ICON = CircleDot;
+/** A template shows its outline: card upright or across, round, hex or a custom outline. */
+export const SHAPE_ICONS: Record<TemplateShape, LucideIcon> = {
+  portrait: RectangleVertical,
+  landscape: RectangleHorizontal,
+  round: Circle,
+  hex: Hexagon,
+  outline: Pentagon,
+};
 
-/** A component shows what it is: card, character, board, token and so on. */
-export const COMPONENT_TYPE_ICONS: Record<ComponentType, LucideIcon> = {
-  card: RectangleVertical,
-  htmlCard: SquareCode,
-  character: SquareUser,
-  board: LayoutGrid,
+/** Small badges for what a template's content does. */
+export const FEATURE_ICONS: Record<TemplateFeature, LucideIcon> = {
+  html: Code,
+  grid: Grid3x3,
   track: Route,
-  token: TOKEN_SET_ICON,
-  standee: PersonStanding,
-  sheet: NotebookText,
-  box: Package,
+  dial: RotateCw,
+  slider: SlidersHorizontal,
+  fold: FoldVertical,
 };

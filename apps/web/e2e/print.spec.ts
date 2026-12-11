@@ -10,21 +10,20 @@ async function openPrintTab(page: Page) {
   await page.goto("/");
   await page.getByRole("button", { name: /Открыть демо/ }).click();
   const tree = page.getByRole("tree", { name: "Проект" });
-  await tree.getByText("Профили печати").click();
   await tree.getByText("A4", { exact: true }).click();
   await expect(page).toHaveURL(/\/p\/pp_/);
 }
 
 test("a print profile opens from the tree and previews the sheets", async ({ page }) => {
   await openPrintTab(page);
-  await expect(page.getByText(/\d+ стр\., \d+ карт/)).toBeVisible();
+  await expect(page.getByText(/\d+ стр\., \d+ детал/)).toBeVisible();
   await expect(page.locator(".sheet-paper svg").first()).toBeVisible();
 });
 
 test("the print tab downloads a PDF with one page per previewed page @webkit", async ({ page }) => {
   await openPrintTab(page);
   await page.getByLabel("Печатать рубашки на обороте").check();
-  const count = await page.getByText(/\d+ стр\., \d+ карт/).textContent();
+  const count = await page.getByText(/\d+ стр\., \d+ детал/).textContent();
   const pages = Number(/(\d+) стр\./.exec(count ?? "")?.[1]);
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Скачать", exact: true }).click();
@@ -71,10 +70,9 @@ test("a dial project prints cut pages, an assembly sheet and cut files in a ZIP"
   await page.getByRole("button", { name: /Герой с диском/ }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Создать" }).click();
   const tree = page.getByRole("tree", { name: "Проект" });
-  await tree.getByText("Профили печати").click();
   await tree.getByText("A4", { exact: true }).click();
   // Three hero bases on one sheet, their dials on another.
-  await expect(page.getByText("2 стр., 6 карт")).toBeVisible();
+  await expect(page.getByText("2 стр., 6 деталей")).toBeVisible();
   await page.getByLabel("Файлы реза для плоттера (.svg, .dxf)").check();
   await page.getByLabel("Страница реза после каждого листа").check();
   await expect(page.locator(".sheet-paper g#cut").first()).toBeAttached();
@@ -96,13 +94,12 @@ test("a board larger than the paper prints as tiles after its assembly page", as
   await page.locator("button", { hasText: "500 × 500" }).click();
   await page.getByRole("button", { name: "Создать", exact: true }).click();
   const tree = page.getByRole("tree", { name: "Проект" });
-  await tree.getByText("Профили печати").click();
   await tree.getByText("A4", { exact: true }).click();
-  await expect(page.getByText("7 стр., 1 поле")).toBeVisible();
+  await expect(page.getByText(/^7 стр\., 1 поле на \d+ листах$/)).toBeVisible();
   await expect(page.locator(".sheet-grid .sheet")).toHaveCount(7);
-  await expect(page.getByText("Стр. 1 · схема сборки")).toBeVisible();
+  await expect(page.getByText("Стр. 1 · компоновка")).toBeVisible();
   await expect(page.getByText("Стр. 2 · лист A1")).toBeVisible();
   await page.getByLabel("Если не помещается").selectOption("fullPage");
-  await expect(page.getByText("1 стр., 1 поле")).toBeVisible();
+  await expect(page.getByText("1 стр., 1 деталь")).toBeVisible();
   await expect(page.locator(".sheet-grid .sheet")).toHaveCount(1);
 });

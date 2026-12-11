@@ -3,7 +3,7 @@ import {
   cardContext,
   createContext,
   projectMaps,
-  renderComponentSvg,
+  renderTemplateSvg,
   renderIssues,
   type RenderContext,
   type RenderIssue,
@@ -42,9 +42,9 @@ function deckIssues(project: Project, deck: Deck, base: RenderContext): CardIssu
     .flatMap((card) => {
       const scope = { project, table, row: card.row, index: card.index, copy: 1, req, date };
       const ctx = cardContext(base, { ...scope, total: cards.length });
-      const svg = renderComponentSvg(card.component, "face", ctx, { bleed: false });
+      const svg = renderTemplateSvg(card.template, "face", ctx, { bleed: false });
       return renderIssues(svg).flatMap((issue): CardIssue[] => {
-        const node = findNode(card.component.face, issue.node);
+        const node = findNode(card.template.face, issue.node);
         // An empty image slot of the template is a design choice; only bound images are checked.
         if (issue.kind === "missingImage" && !node?.bind.asset) return [];
         const layer = node?.name ?? node?.type ?? issue.node;

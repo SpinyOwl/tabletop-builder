@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createComponent } from "@ttb/core";
+import { createTemplate } from "@ttb/core";
 import { ensureSide } from "./commands";
 import { fitView, viewportSize, zoomAtCentre } from "./view";
 
@@ -13,8 +13,8 @@ function mountViewport(w: number, h: number) {
 }
 
 describe("view", () => {
-  it("fits the component with bleed and centres it", () => {
-    const c = createComponent("card", { width: 60, height: 90, bleed: 3 });
+  it("fits the template with bleed and centres it", () => {
+    const c = createTemplate("card", { width: 60, height: 90, bleed: 3 });
     const setView = vi.fn();
     fitView(c, "face", { w: 756, h: 1056 }, setView);
     const [zoom, pan] = setView.mock.lastCall!;
@@ -24,7 +24,7 @@ describe("view", () => {
   });
 
   it("fits the face and the back side by side", () => {
-    const c = createComponent("card", { width: 60, height: 90, bleed: 3 });
+    const c = createTemplate("card", { width: 60, height: 90, bleed: 3 });
     ensureSide(c, "back");
     const setView = vi.fn();
     fitView(c, "both", { w: 1536, h: 1056 }, setView);

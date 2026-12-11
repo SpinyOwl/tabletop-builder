@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { createComponent, createGroup, createNode, createProject } from "@ttb/core";
+import { createTemplate, createGroup, createNode, createProject } from "@ttb/core";
 import { createContext, toSvgString } from "@ttb/render-svg";
 import { flatPageSvg, pageSvg } from "./pageSvg";
 import type { ExportCard } from "./plan";
 import type { Sheet } from "./imposition";
 
 const rect = (fill: string) => createNode({ type: "rect", w: 10, h: 10, style: { fill } });
-const face = createComponent("card", { face: createGroup([rect("#f00")]) });
-const back = createComponent("card", { face: createGroup([rect("#00f")]) });
+const face = createTemplate("card", { face: createGroup([rect("#f00")]) });
+const back = createTemplate("card", { face: createGroup([rect("#00f")]) });
 const scope = {
   project: createProject("p"),
   index: 1,
@@ -17,9 +17,9 @@ const scope = {
   req: { locale: "en", fallback: "en" },
 };
 const card: ExportCard = {
-  component: face,
+  template: face,
   scope,
-  back: { component: back, side: "face" },
+  back: { template: back, side: "face" },
   name: "1",
 };
 const sheet: Sheet = {
@@ -58,7 +58,7 @@ describe("pageSvg", () => {
 
 describe("flatPageSvg", () => {
   it("draws the page through the flat card art", async () => {
-    const shadowed = createComponent("card", {
+    const shadowed = createTemplate("card", {
       face: createGroup([
         createNode({
           type: "rect",
@@ -69,7 +69,7 @@ describe("flatPageSvg", () => {
       ]),
     });
     const svg = toSvgString(
-      await flatPageSvg({ sheet, side: "front" }, [{ ...card, component: shadowed }], base, {
+      await flatPageSvg({ sheet, side: "front" }, [{ ...card, template: shadowed }], base, {
         cropMarks: false,
         pageIndex: 0,
         rasterize: async () => "data:baked",

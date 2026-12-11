@@ -17,7 +17,7 @@ async function openPart() {
   const platform = createMemoryPlatform();
   const project = createProject("Heroes", "deck");
   await platform.projects.save(project);
-  renderApp(`/p/${project.id}/c/${project.components[0]!.id}`, platform);
+  renderApp(`/p/${project.id}/c/${project.templates[0]!.id}`, platform);
   const tree = await screen.findByRole("tree", { name: "Элементы" });
   fireEvent.click(within(tree).getAllByRole("treeitem")[0]!);
   fireEvent.click(screen.getByRole("button", { name: "Добавить взаимодействие" }));

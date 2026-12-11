@@ -237,25 +237,67 @@
   text-overflow: ellipsis;
 }
 
+/* Section rows: small caps titles that split the tree into Templates, Data, Build, Print. */
+.tree-section {
+  font: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+.tree-row:has(.tree-section):not(:first-child) {
+  margin-top: var(--sp-2);
+}
+
+.tree-section-add {
+  margin-left: auto;
+  opacity: 0;
+}
+
+.tree-section-add .icon-btn {
+  width: 20px;
+  height: 20px;
+}
+
+.tree-row:hover .tree-section-add,
+.tree-row:focus-within .tree-section-add,
+.tree-section-add:has([aria-expanded="true"]) {
+  opacity: 1;
+}
+
 .tree-empty {
   color: var(--fg-muted);
 }
 
 .tree-count,
 .tree-role,
-.tree-type {
+.tree-size {
   color: var(--fg-faint);
   font: var(--text-xs);
   font-variant-numeric: tabular-nums;
 }
 
-/* The type note goes first when the tree is narrow; the icon and tooltip still tell it. */
-.tree-type {
+.tree-badges {
+  display: inline-flex;
+  flex: none;
+  gap: 3px;
+  align-items: center;
+  color: var(--fg-faint);
+}
+
+.tree-badge {
+  display: grid;
+  place-items: center;
+}
+
+/* The size goes first when the tree is narrow; the tooltip still tells it. */
+.tree-size {
   flex: none;
 }
 
 @container side (max-width: 220px) {
-  .tree-type {
+  .tree-size {
     display: none;
   }
 }
@@ -500,4 +542,8 @@
 
 .tab-body.scroll {
   overflow: auto;
+}
+
+.files-hint {
+  margin: 0 var(--sp-3) var(--sp-2) 14px;
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_TILING } from "@ttb/core";
-import { splitAxis, tileComponent, tileId } from "./tiling";
+import { splitAxis, tileTemplate, tileId } from "./tiling";
 
 const a4Printable = { width: 200, height: 287 };
 
@@ -35,9 +35,9 @@ describe("tileId", () => {
   });
 });
 
-describe("tileComponent", () => {
+describe("tileTemplate", () => {
   it("splits a 500 × 500 board with 3 mm bleed into 3 × 2 A4 tiles", () => {
-    const tiles = tileComponent({ width: 500, height: 500 }, 3, a4Printable, DEFAULT_TILING)!;
+    const tiles = tileTemplate({ width: 500, height: 500 }, 3, a4Printable, DEFAULT_TILING)!;
     expect(tiles.map((t) => t.id)).toEqual(["A1", "A2", "A3", "B1", "B2", "B3"]);
     expect(tiles[0]).toMatchObject({ column: 0, row: 0, columns: 3, rows: 2 });
     expect(tiles[0]!.region).toMatchObject({ x: -3, y: -3, height: 258 });
@@ -46,7 +46,7 @@ describe("tileComponent", () => {
   });
 
   it("has no glue strips when tiles butt", () => {
-    const tiles = tileComponent({ width: 380, height: 200 }, 0, a4Printable, {
+    const tiles = tileTemplate({ width: 380, height: 200 }, 0, a4Printable, {
       ...DEFAULT_TILING,
       join: "butt",
     })!;

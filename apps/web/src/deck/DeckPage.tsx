@@ -126,7 +126,7 @@ function DeckView({ project, deck }: { project: Project; deck: Deck }) {
               problems={flagged.get(card.row.id)}
               edited={hasOwnEdits(deck, card.row.id)}
               side={prefs.side}
-              back={backs.get(card.component)}
+              back={backs.get(card.template)}
             />
           )}
         />
@@ -140,7 +140,7 @@ function DeckView({ project, deck }: { project: Project; deck: Deck }) {
           req,
           base,
           scope,
-          backOf: (card) => backs.get(card.component),
+          backOf: (card) => backs.get(card.template),
           captionOf,
         }}
         actionsOf={commands.actionsOf}
@@ -384,11 +384,11 @@ function useDeckScope(
   );
 }
 
-/** Each component's back, so that cards of one component share the same object. */
+/** Each template's back, so that cards of one template share the same object. */
 function useBacks(project: Project, cards: DeckCard[]) {
   return useMemo(() => {
-    const components = new Set(cards.map((card) => card.component));
-    return new Map([...components].map((c) => [c, cardBack(project, c)]));
+    const templates = new Set(cards.map((card) => card.template));
+    return new Map([...templates].map((c) => [c, cardBack(project, c)]));
   }, [project, cards]);
 }
 

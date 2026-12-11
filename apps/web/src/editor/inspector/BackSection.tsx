@@ -3,18 +3,18 @@ import { useStore } from "zustand";
 import {
   addMatchingBack,
   backCandidates,
-  findComponent,
+  findTemplate,
   isFoldingLayout,
-  resolveComponent,
+  resolveTemplate,
   sharedBackMismatch,
   type BackGroup,
   type BackMismatch,
-  type Component,
+  type Template,
   type Project,
 } from "@ttb/core";
 import { useI18n } from "../../i18n/useI18n";
 import { useProjectStore } from "../../state/context";
-import { ensureSide, getComponent } from "../commands";
+import { ensureSide, getTemplate } from "../commands";
 import { Section, SelectField, type SelectOption } from "../fields";
 
 const NONE = "";
@@ -31,38 +31,38 @@ type Reason = BackMismatch | "missing";
 /** The chosen shared back when the picker does not list it (another kind, or deleted). */
 function unlistedChoice(
   project: Project,
-  component: Component,
+  template: Template,
   listed: readonly SelectOption<string>[],
 ): Reason | undefined {
-  const id = component.sharedBack;
+  const id = template.sharedBack;
   if (!id || listed.some((o) => o.value === id)) return undefined;
-  return findComponent(project, id) ? sharedBackMismatch(project, component) : "missing";
+  return findTemplate(project, id) ? sharedBackMismatch(project, template) : "missing";
 }
 
-function useBackOptions(project: Project, component: Component) {
+function useBackOptions(project: Project, template: Template) {
   const { t } = useI18n();
   const reasonText = (r: Reason) => t(`back.reason.${r}`);
-  const listed: SelectOption<string>[] = backCandidates(project, component).map((c) => ({
-    value: c.component.id,
+  const listed: SelectOption<string>[] = backCandidates(project, template).map((c) => ({
+    value: c.template.id,
     label: c.mismatch
-      ? t("back.option", { name: c.component.name, reason: reasonText(c.mismatch) })
-      : c.component.name,
+      ? t("back.option", { name: c.template.name, reason: reasonText(c.mismatch) })
+      : c.template.name,
     group: t(GROUP_KEY[c.group]),
-    disabled: c.group === "unfit" && c.component.id !== component.sharedBack,
+    disabled: c.group === "unfit" && c.template.id !== template.sharedBack,
   }));
-  const unlisted = unlistedChoice(project, component, listed);
-  const current = component.sharedBack;
+  const unlisted = unlistedChoice(project, template, listed);
+  const current = template.sharedBack;
   const extra: SelectOption<string>[] =
     current && unlisted
       ? [
           {
             value: current,
-            label: findComponent(project, current)?.name ?? t("back.missing"),
+            label: findTemplate(project, current)?.name ?? t("back.missing"),
             group: t(GROUP_KEY.unfit),
           },
         ]
       : [];
-  const mismatch = current ? (unlisted ?? sharedBackMismatch(project, component)) : undefined;
+  const mismatch = current ? (unlisted ?? sharedBackMismatch(project, template)) : undefined;
   const options: SelectOption<string>[] = [
     { value: NONE, label: t("back.none") },
     { value: OWN, label: t("back.own") },
@@ -72,8 +72,8 @@ function useBackOptions(project: Project, component: Component) {
   return { options, warning: mismatch && t("back.unfit", { reason: reasonText(mismatch) }) };
 }
 
-/** Applies a picker choice: no back, an own drawn back, or a shared back component. */
-function chooseBack(c: Component, choice: string): void {
+/** Applies a picker choice: no back, an own drawn back, or a shared back template. */
+function chooseBack(c: Template, choice: string): void {
   delete c.sharedBack;
   if (choice === OWN) {
     ensureSide(c, "back");
@@ -84,17 +84,17 @@ function chooseBack(c: Component, choice: string): void {
 }
 
 /**
- * The component's back: none, its own drawn side, or a shared back — another
- * component of the same kind, size and outline. A folding layout takes none.
+ * The template's back: none, its own drawn side, or a shared back — another
+ * template of the same kind, size and outline. A folding layout takes none.
  */
-export function BackSection({ component }: { component: Component }) {
+export function BackSection({ template }: { template: Template }) {
   const { t } = useI18n();
   const navigate = useNavigate();
   const store = useProjectStore();
   const project = useStore(store, (s) => s.project!);
-  const shown = resolveComponent(project, component);
+  const shown = resolveTemplate(project, template);
   const { options, warning } = useBackOptions(project, {
-    ...component,
+    ...template,
     sharedBack: shown.sharedBack,
   });
   if (isFoldingLayout(shown)) {
@@ -106,13 +106,13 @@ export function BackSection({ component }: { component: Component }) {
   }
   const value = shown.sharedBack ?? (shown.back ? OWN : NONE);
   const choose = (choice: string) =>
-    store.getState().update((d) => chooseBack(getComponent(d, component.id)!, choice));
-  const linked = shown.sharedBack && findComponent(project, shown.sharedBack);
+    store.getState().update((d) => chooseBack(getTemplate(d, template.id)!, choice));
+  const linked = shown.sharedBack && findTemplate(project, shown.sharedBack);
   const open = (id: string) => void navigate(`/p/${project.id}/c/${id}`);
   const create = () => {
     let id = "";
     store.getState().update((d) => {
-      id = addMatchingBack(d, component.id, t("back.newName", { name: component.name }))?.id ?? "";
+      id = addMatchingBack(d, template.id, t("back.newName", { name: template.name }))?.id ?? "";
     });
     if (id) open(id);
   };

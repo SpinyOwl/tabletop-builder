@@ -1,4 +1,4 @@
-import { withGridTables, type Component, type Project } from "@ttb/core";
+import { withGridTables, type Template, type Project } from "@ttb/core";
 import { Grid3x3, Hexagon, Minus, Plus, Ruler } from "lucide-react";
 import { MenuButton } from "../app/MenuButton";
 import { BoardPrintHint } from "./BoardPrintHint";
@@ -17,20 +17,20 @@ const ZOOM_STEP = 1.25;
 const PX_PER_MM = 3.78;
 
 interface Props {
-  component: Component;
+  template: Template;
   cursor: { x: number; y: number } | null;
   /** Terrains and map tables, to describe the map cell under the cursor. */
   maps: Pick<Project, "terrains" | "tables">;
 }
 
-function ZoomControls({ component }: { component: Component }) {
+function ZoomControls({ template }: { template: Template }) {
   const { t } = useI18n();
   const zoom = useEditor((s) => s.zoom);
   const zoomBy = (f: number) => zoomAtCentre(f, useEditor.getState(), useEditor.getState().setView);
   const fit = () => {
     const size = viewportSize();
     const { sideView, setView } = useEditor.getState();
-    if (size) fitView(component, sideView, size, setView);
+    if (size) fitView(template, sideView, size, setView);
   };
   return (
     <span className="sb-group">
@@ -77,10 +77,10 @@ function SnapStepMenu() {
 }
 
 /** The map cell under the pointer: coordinate, terrain and name. */
-function CellReadout({ component, cursor, maps }: Props) {
+function CellReadout({ template, cursor, maps }: Props) {
   const { t } = useI18n();
   const side = useEditor((s) => s.side);
-  const root = sideRoot(component, side);
+  const root = sideRoot(template, side);
   const hit = root && cursor ? gridAt(withGridTables(root, maps), cursor) : undefined;
   if (!hit) return null;
   return <span className="sb-text">{cellReadout(hit, maps.terrains, t("terrain.off"))}</span>;
@@ -104,21 +104,21 @@ function SnapToCellsToggle() {
 }
 
 export function StatusBar(props: Props) {
-  const { component, cursor } = props;
+  const { template, cursor } = props;
   const { t } = useI18n();
   const { showGuides, setShowGuides } = useEditor();
   return (
     <div className="statusbar">
       <span className="sb-text">
-        {component.name} · {formatSizeMm(component.width, component.height, t)}
+        {template.name} · {formatSizeMm(template.width, template.height, t)}
       </span>
-      <BoardPrintHint component={component} />
+      <BoardPrintHint template={template} />
       <span className="sb-text">
         {cursor ? formatMm(`${cursor.x.toFixed(1)}, ${cursor.y.toFixed(1)}`, t) : ""}
       </span>
       <CellReadout {...props} />
       <span className="grow" />
-      {hasGrid(component) && <SnapToCellsToggle />}
+      {hasGrid(template) && <SnapToCellsToggle />}
       <SnapStepMenu />
       <button
         type="button"
@@ -129,7 +129,7 @@ export function StatusBar(props: Props) {
         <Icon of={Ruler} size={14} />
         {t("editor.guides")}
       </button>
-      <ZoomControls component={component} />
+      <ZoomControls template={template} />
     </div>
   );
 }

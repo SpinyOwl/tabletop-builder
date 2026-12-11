@@ -17,14 +17,14 @@ async function openEditor() {
   const platform = createMemoryPlatform();
   const project = createProject("Spells", "deck");
   await platform.projects.save(project);
-  renderApp(`/p/${project.id}/c/${project.components[0]!.id}`, platform);
-  await screen.findByRole("heading", { name: "Компонент" });
-  const saved = async () => ((await platform.projects.load(project.id)) as Project).components[0]!;
+  renderApp(`/p/${project.id}/c/${project.templates[0]!.id}`, platform);
+  await screen.findByRole("heading", { name: "Шаблон" });
+  const saved = async () => ((await platform.projects.load(project.id)) as Project).templates[0]!;
   return { saved };
 }
 
-describe("component inspector", () => {
-  it("renames the component and changes its bleed", async () => {
+describe("template inspector", () => {
+  it("renames the template and changes its bleed", async () => {
     const { saved } = await openEditor();
     fireEvent.change(screen.getByLabelText("Название"), { target: { value: "Front" } });
     fireEvent.change(screen.getByLabelText("Вылет"), { target: { value: "2" } });

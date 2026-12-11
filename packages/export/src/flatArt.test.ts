@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createComponent, createGroup, createNode } from "@ttb/core";
+import { createTemplate, createGroup, createNode } from "@ttb/core";
 import { createContext, toSvgString } from "@ttb/render-svg";
 import { flatCardArt, layerRuns, type Rasterizer } from "./flatArt";
 
@@ -39,14 +39,14 @@ describe("flatCardArt", () => {
   const ctx = createContext({ target: "print" });
 
   it("keeps a side without effects as plain vector", async () => {
-    const card = createComponent("card", { face: createGroup([rect("#f00")]) });
+    const card = createTemplate("card", { face: createGroup([rect("#f00")]) });
     const svg = toSvgString(await flatCardArt(card, "face", ctx, fake));
     expect(svg).toContain("#f00");
     expect(svg).not.toContain("<image");
   });
 
   it("turns only the layer with effects into an image", async () => {
-    const card = createComponent("card", {
+    const card = createTemplate("card", {
       face: createGroup([rect("#f00"), rect("#0f0", true), rect("#00f")]),
     });
     const svg = toSvgString(await flatCardArt(card, "face", ctx, fake));
@@ -57,7 +57,7 @@ describe("flatCardArt", () => {
   });
 
   it("bakes the whole side in black-and-white", async () => {
-    const card = createComponent("card", { face: createGroup([rect("#0f0")]) });
+    const card = createTemplate("card", { face: createGroup([rect("#0f0")]) });
     const svg = toSvgString(await flatCardArt(card, "face", { ...ctx, variant: "bw" }, fake));
     expect(svg).toContain('href="data:fake,true"');
     expect(svg).not.toContain("#0f0");

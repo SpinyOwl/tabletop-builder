@@ -126,6 +126,6 @@ describe("suggested names", () => {
     const input = within(cell).getByRole("combobox");
     const list = document.getElementById(input.getAttribute("list")!)!;
     const names = [...list.querySelectorAll("option")].map((o) => o.value);
-    expect(names).toEqual([project.components.find((c) => c.id === deck.template)!.name, "Legend"]);
+    expect(names).toEqual([project.templates.find((c) => c.id === deck.template)!.name, "Legend"]);
   });
 });

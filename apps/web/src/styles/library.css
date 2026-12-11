@@ -1,4 +1,4 @@
-/* Template picker (new component dialog). */
+/* Template picker (new template dialog). */
 .preset-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -63,7 +63,7 @@
   text-decoration: none;
 }
 
-/* The first component's face, on the same cutting mat as the editor. */
+/* The first template's face, on the same cutting mat as the editor. */
 .thumb {
   height: clamp(150px, 9vw, 220px);
   display: grid;

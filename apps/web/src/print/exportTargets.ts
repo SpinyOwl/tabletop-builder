@@ -1,7 +1,7 @@
-import type { Project } from "@ttb/core";
+import type { Project, Template } from "@ttb/core";
 import type { ExportTarget } from "@ttb/export";
 
-/** A target as a select value: "project", "deck:<id>" or "component:<id>". */
+/** A target as a select value: "project", "deck:<id>" or "template:<id>". */
 export function targetValue(target: ExportTarget): string {
   return target.kind === "project" ? "project" : `${target.kind}:${target.id}`;
 }
@@ -10,21 +10,36 @@ export function targetValue(target: ExportTarget): string {
 export function parseTarget(project: Project, value: string | null): ExportTarget {
   const [kind, id = ""] = (value ?? "").split(":");
   if (kind === "deck" && project.decks.some((d) => d.id === id)) return { kind, id };
-  if (kind === "component" && project.components.some((c) => c.id === id)) return { kind, id };
+  if (kind === "template" && project.templates.some((c) => c.id === id)) return { kind, id };
   return { kind: "project" };
 }
 
-/** Decks, then card components, then the whole project, as select options. */
-export function targetOptions(project: Project, wholeProject: string) {
+/** One choice of what to print, with the template that pictures it. */
+export interface TargetOption {
+  value: string;
+  label: string;
+  group: ExportTarget["kind"];
+  template?: Template;
+}
+
+/** Decks, then templates (not variants), then the whole project. */
+export function targetOptions(project: Project, wholeProject: string): TargetOption[] {
+  const byId = new Map(project.templates.map((c) => [c.id, c]));
+  const deckOptions = project.decks.map((d): TargetOption => {
+    const template = byId.get(d.template);
+    const option = { value: targetValue({ kind: "deck", id: d.id }), label: d.name };
+    return { ...option, group: "deck", ...(template && { template }) };
+  });
+  const templateOptions = project.templates
+    .filter((c) => !c.extends)
+    .map((c): TargetOption => {
+      const value = targetValue({ kind: "template", id: c.id });
+      return { value, label: c.name, group: "template", template: c };
+    });
   return [
-    ...project.decks.map((d) => ({
-      value: targetValue({ kind: "deck", id: d.id }),
-      label: d.name,
-    })),
-    ...project.components
-      .filter((c) => c.kind === "card" && !c.extends)
-      .map((c) => ({ value: targetValue({ kind: "component", id: c.id }), label: c.name })),
-    { value: "project", label: wholeProject },
+    ...deckOptions,
+    ...templateOptions,
+    { value: "project", label: wholeProject, group: "project" },
   ];
 }
 

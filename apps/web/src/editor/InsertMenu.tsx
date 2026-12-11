@@ -6,7 +6,7 @@ import {
   parseRichText,
   sliderPreset,
   windowPreset,
-  type Component,
+  type Template,
   type MechanicsPreset,
   type Node,
   type RigOptions,
@@ -110,8 +110,8 @@ const MECHANICS: {
   { label: "insert.window", icon: RectangleHorizontal, make: () => windowPreset(AT) },
 ];
 
-/** Rigs inserted layers on the component; the caller supplies where they went. */
-export type Rig = (component: Component, options: Omit<RigOptions, "name">) => void;
+/** Rigs inserted layers on the template; the caller supplies where they went. */
+export type Rig = (template: Template, options: Omit<RigOptions, "name">) => void;
 
 const ARC_WIDTH = 50;
 

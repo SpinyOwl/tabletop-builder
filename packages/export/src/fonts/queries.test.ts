@@ -1,11 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  createComponent,
-  createGroup,
-  createNode,
-  parseRichText,
-  TextStyleSchema,
-} from "@ttb/core";
+import { createTemplate, createGroup, createNode, parseRichText, TextStyleSchema } from "@ttb/core";
 import { fontQueries } from "./queries";
 
 const text = (font: string, weight: number) =>
@@ -18,8 +12,8 @@ const text = (font: string, weight: number) =>
 
 describe("fontQueries", () => {
   it("lists each family and weight with bold and italic, once", () => {
-    const a = createComponent("card", { face: createGroup([text("Noto Sans", 400)]) });
-    const b = createComponent("card", {
+    const a = createTemplate("card", { face: createGroup([text("Noto Sans", 400)]) });
+    const b = createTemplate("card", {
       face: createGroup([text("Noto Sans", 400)]),
       back: createGroup([text("Noto Serif", 800)]),
     });

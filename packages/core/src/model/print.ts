@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { IdSchema, LocaleSchema, MmSchema, SizeSchema, FolderIdSchema } from "./common";
 
-/** How a component larger than the printable area is split over several sheets. */
+/** How a template larger than the printable area is split over several sheets. */
 export const TilingSchema = z.object({
   /** overlap: each tile keeps a glue strip under its neighbour; butt: tiles meet edge to edge. */
   join: z.enum(["overlap", "butt"]).default("overlap"),
@@ -13,7 +13,7 @@ export const TilingSchema = z.object({
   assembly: z.boolean().default(true),
   /** Turn the paper when that needs fewer sheets. */
   rotate: z.boolean().default(false),
-  /** For print shops: no tiles, one page the size of the component with its bleed. */
+  /** For print shops: no tiles, one page the size of the template with its bleed. */
   fullPage: z.boolean().default(false),
 });
 export type Tiling = z.infer<typeof TilingSchema>;

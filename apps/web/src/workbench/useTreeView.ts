@@ -1,42 +1,32 @@
 import { useMemo } from "react";
-import { buildResourceTree, COMPONENT_TYPE_ORDER, componentType, type Project } from "@ttb/core";
-import type { RowLook } from "./ResourceRow";
-import { useTokenSetIds } from "./useMenuAdds";
-import { useStoredFlag } from "./useStoredFlag";
+import { buildResourceTree, templateTraits, type Project } from "@ttb/core";
+import type { RowLook, TemplateLook } from "./ResourceRow";
 
-/** What rows need from the project to pick icons and notes. */
-function useRowLook(project: Project, grouped: boolean): RowLook {
-  const tokenSets = useTokenSetIds(project);
-  const componentTypes = useMemo(
-    () => new Map(project.components.map((c) => [c.id, componentType(c)])),
-    [project.components],
+/** Sizes in the tree to a tenth of a millimetre: 21.65 → 21.7. */
+const tenth = (mm: number) => Math.round(mm * 10) / 10;
+
+/** What rows need from the project to pick icons, badges and sizes. */
+function useRowLook(project: Project): RowLook {
+  const templates = useMemo(
+    () =>
+      new Map(
+        project.templates.map((c): [string, TemplateLook] => [
+          c.id,
+          { traits: templateTraits(c), width: tenth(c.width), height: tenth(c.height) },
+        ]),
+      ),
+    [project.templates],
   );
-  return useMemo(
-    () => ({ tokenSets, componentTypes, typeNotes: !grouped }),
-    [tokenSets, componentTypes, grouped],
+  const deckTemplates = useMemo(
+    () => new Map(project.decks.map((d) => [d.id, d.template])),
+    [project.decks],
   );
+  return useMemo(() => ({ templates, deckTemplates }), [templates, deckTemplates]);
 }
 
-/** The group-by-type switch; turning it on opens the components and every type row. */
-function useGroupByType(setExpanded: (key: string, open: boolean) => void) {
-  const [grouped, setGrouped] = useStoredFlag("tree.groupByType", false);
-  const toggle = () => {
-    if (!grouped) {
-      setExpanded("category:components", true);
-      for (const type of COMPONENT_TYPE_ORDER) setExpanded(`type:${type}`, true);
-    }
-    setGrouped(!grouped);
-  };
-  return { on: grouped, toggle };
-}
-
-/** The tree's rows, their look and the group-by-type switch, remembered between visits. */
-export function useTreeView(project: Project, setExpanded: (key: string, open: boolean) => void) {
-  const groupByType = useGroupByType(setExpanded);
-  const nodes = useMemo(
-    () => buildResourceTree(project, { groupComponentsByType: groupByType.on }),
-    [project, groupByType.on],
-  );
-  const look = useRowLook(project, groupByType.on);
-  return { nodes, look, groupByType };
+/** The tree's rows and their look. */
+export function useTreeView(project: Project) {
+  const nodes = useMemo(() => buildResourceTree(project), [project]);
+  const look = useRowLook(project);
+  return { nodes, look };
 }

@@ -19,21 +19,21 @@ async function openEditor() {
   const platform = createMemoryPlatform();
   const project = createProject("Spells", "deck");
   await platform.projects.save(project);
-  renderApp(`/p/${project.id}/c/${project.components[0]!.id}`, platform);
+  renderApp(`/p/${project.id}/c/${project.templates[0]!.id}`, platform);
   await screen.findByRole("button", { name: "Отменить" });
   const layers = async () => {
     const saved = (await platform.projects.load(project.id)) as Project;
-    return sideRoot(saved.components[0]!, "face")!.children;
+    return sideRoot(saved.templates[0]!, "face")!.children;
   };
   const layerCount = async () => (await layers()).length;
-  return { layers, layerCount, initial: sideRoot(project.components[0]!, "face")!.children.length };
+  return { layers, layerCount, initial: sideRoot(project.templates[0]!, "face")!.children.length };
 }
 
 const key = (k: string, init: KeyboardEventInit = {}) =>
   fireEvent.keyDown(window, { key: k, ...init });
 
 describe("editor tools", () => {
-  it("offers the map brush and cell eraser once the component has a grid", async () => {
+  it("offers the map brush and cell eraser once the template has a grid", async () => {
     await openEditor();
     expect(screen.queryByRole("button", { name: "Кисть местности" })).toBeNull();
     insertFromToolbar("Сетка");

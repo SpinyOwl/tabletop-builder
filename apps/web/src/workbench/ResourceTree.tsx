@@ -1,6 +1,12 @@
 import { useMemo, useState, type KeyboardEvent } from "react";
 import { useLocation, useNavigate } from "react-router";
-import { findUsages, type Project, type ResourceRef, type TreeNode } from "@ttb/core";
+import {
+  findUsages,
+  TREE_SECTIONS,
+  type Project,
+  type ResourceRef,
+  type TreeNode,
+} from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
 import { useKeymap } from "../keymap/keymapStore";
 import { pressedAction } from "../keymap/useHotkeys";
@@ -17,9 +23,10 @@ import { categoriesByKey, useTreeDrag } from "./useTreeDrag";
 import { editorPath, resourceAt } from "./tabs";
 import { useTabs } from "./tabsStore";
 import { useStoredSet } from "./useStoredSet";
+import { useSectionAdds } from "./useSectionAdds";
 
-const OPEN_BY_DEFAULT = ["category:decks", "category:components"];
-const DUPLICABLE = new Set(["component", "deck", "table", "asset", "printProfile"]);
+const OPEN_BY_DEFAULT = TREE_SECTIONS.map(({ section }) => `section:${section}`);
+const DUPLICABLE = new Set(["template", "deck", "table", "asset", "printProfile"]);
 
 /** Tab path of a category edited as a whole on a resource tab. */
 function categoryTabPath(category: string | undefined): string | undefined {
@@ -56,7 +63,8 @@ export function ResourceTree({ project }: { project: Project }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [expanded, setExpanded, collapseAll] = useStoredSet(`tree.${project.id}`, OPEN_BY_DEFAULT);
-  const { nodes, look, groupByType } = useTreeView(project, setExpanded);
+  const { nodes, look } = useTreeView(project);
+  const adds = useSectionAdds(project);
   const [menu, setMenu] = useState<Menu | null>(null);
   const [renaming, setRenaming] = useState<string | undefined>();
   const actions = useResourceActions(project);
@@ -76,7 +84,11 @@ export function ResourceTree({ project }: { project: Project }) {
   };
 
   const open = (node: TreeNode, pin = false) => {
-    const path = node.ref ? editorPath(node.ref) : categoryTabPath(node.category);
+    const path = node.ref
+      ? editorPath(node.ref)
+      : node.section
+        ? undefined
+        : categoryTabPath(node.category);
     if (path === undefined) {
       if (node.children.length > 0) setExpanded(node.key, !expanded.has(node.key));
       return;
@@ -86,14 +98,9 @@ export function ResourceTree({ project }: { project: Project }) {
   };
 
   const commandsFor = (node: TreeNode): MenuCommands => {
-    if (node.componentType) return { groupByType };
     if (node.ref) return resourceCommands(node, node.ref);
     const folder = node.folder;
-    if (folder === undefined)
-      return {
-        newFolder: () => newFolder(node),
-        groupByType: node.category === "components" ? groupByType : undefined,
-      };
+    if (folder === undefined) return { newFolder: () => newFolder(node) };
     return {
       newFolder: () => newFolder(node),
       rename: () => setRenaming(node.key),
@@ -105,7 +112,7 @@ export function ResourceTree({ project }: { project: Project }) {
     open: editorPath(ref) === undefined ? undefined : () => open(node),
     rename: () => setRenaming(node.key),
     duplicate: DUPLICABLE.has(ref.kind) ? () => actions.duplicate(ref) : undefined,
-    variant: ref.kind === "component" ? () => addVariant(ref.id, node.label) : undefined,
+    variant: ref.kind === "template" ? () => addVariant(ref.id, node.label) : undefined,
     tokenSet: ref.kind === "table" ? () => addTokenSet(ref.id, node.label) : undefined,
     usages: () => findUsages(project, ref),
     copyReference: () => actions.copyReference(ref),
@@ -139,7 +146,7 @@ export function ResourceTree({ project }: { project: Project }) {
 
   return (
     <>
-      <TreeHeader project={project} onCollapseAll={collapseAll} groupByType={groupByType} />
+      <TreeHeader project={project} adds={adds.all} onCollapseAll={collapseAll} />
       <Tree
         label={t("workbench.explorer")}
         nodes={nodes}
@@ -155,7 +162,7 @@ export function ResourceTree({ project }: { project: Project }) {
           node.key === renaming ? (
             <RenameInput node={node} onDone={(name) => finishRename(node, name)} />
           ) : (
-            <ResourceRow node={node} look={look} />
+            <ResourceRow node={node} look={look} adds={adds.items} />
           )
         }
       />
@@ -167,6 +174,7 @@ export function ResourceTree({ project }: { project: Project }) {
           onClose={() => setMenu(null)}
         />
       )}
+      {adds.dialog}
       {actions.notice && (
         <Toast
           message={actions.notice.message}

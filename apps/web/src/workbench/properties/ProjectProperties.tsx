@@ -10,7 +10,7 @@ export function ProjectProperties({ project }: { project: Project }) {
   const { t, locale } = useI18n();
   const counts: [string, number][] = [
     [t("tree.decks"), project.decks.length],
-    [t("tree.components"), project.components.length],
+    [t("tree.templates"), project.templates.length],
     [t("tree.tables"), project.tables.length],
   ];
   return (

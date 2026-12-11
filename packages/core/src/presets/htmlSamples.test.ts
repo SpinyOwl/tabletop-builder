@@ -8,13 +8,13 @@ describe("HTML samples preset", () => {
   const req = { locale: "en", fallback: "en" };
 
   it("adds a spell deck, a hero and a token deck drawn by markups", () => {
-    expect(project.components.map((c) => [c.name, c.kind])).toEqual([
-      ["Spell card", "card"],
-      ["Hero", "character"],
-      ["Token", "token"],
+    expect(project.templates.map((c) => [c.name, c.width, c.height])).toEqual([
+      ["Spell card", 63, 88],
+      ["Hero", 148, 210],
+      ["Token", 25, 25],
     ]);
     expect(project.markups.map((m) => m.name)).toEqual(["Spell card", "Hero", "Token"]);
-    expect(project.components[2]!.shape).toEqual({ kind: "ellipse" });
+    expect(project.templates[2]!.shape).toEqual({ kind: "ellipse" });
     expect(project.stylesheets.map((s) => s.name)).toEqual(["base"]);
     const sizes = project.decks.map((d) => [d.name, expandDeck(project, d, req).cards.length]);
     expect(sizes).toEqual([

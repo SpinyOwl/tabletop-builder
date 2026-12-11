@@ -46,9 +46,9 @@ describe("deck card actions", () => {
     const heal = tile("Heal ×3");
     heal.focus();
     fireEvent.keyDown(heal, { key: "F2" });
-    const component = project.components[0]!;
-    await waitFor(() => expect(router.state.location.pathname).toMatch(`/c/${component.id}`));
-    expect(usePreviewRows.getState().picks[component.id]).toEqual({ deck: deck.id, index: 3 });
+    const template = project.templates[0]!;
+    await waitFor(() => expect(router.state.location.pathname).toMatch(`/c/${template.id}`));
+    expect(usePreviewRows.getState().picks[template.id]).toEqual({ deck: deck.id, index: 3 });
     expect(usePreviewRows.getState().cardOnly).toBe(false);
   });
 
@@ -60,7 +60,7 @@ describe("deck card actions", () => {
     fireEvent.click(within(menu).getByRole("menuitem", { name: "Править только эту карту" }));
     await waitFor(() => expect(router.state.location.pathname).toMatch("/c/"));
     expect(usePreviewRows.getState().cardOnly).toBe(true);
-    expect(usePreviewRows.getState().picks[project.components[0]!.id]?.index).toBe(6);
+    expect(usePreviewRows.getState().picks[project.templates[0]!.id]?.index).toBe(6);
   });
 
   it("opens the menu from the keyboard and closes it with Escape", async () => {

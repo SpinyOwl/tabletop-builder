@@ -1,4 +1,4 @@
-import type { Component } from "../model/component";
+import type { Template } from "../model/template";
 import type { Keyword, Variable } from "../model/data";
 import { createNode, newId } from "../model/factory";
 import { TextStyleSchema } from "../model/node";
@@ -72,13 +72,13 @@ function addQuestStylesheet(project: Project, text: DemoText): void {
   project.stylesheets.push({ id: newId("css"), name: "quest", css, folder: undefined });
   const rest = markup.html.slice(style.end).replace(/^\n/, "");
   markup.html = `${markup.html.slice(0, style.start)}<link rel="stylesheet" href="styles/quest.css">\n${rest}`;
-  for (const c of project.components)
+  for (const c of project.templates)
     if (c.face.children.some((n) => n.type === "html" && n.markup === markup.id))
       for (const n of c.face.children) if (n.type === "html") n.vars["--accent"] = "{{accent}}";
 }
 
 /** Card back: the logo picture, title in the display font, edition and players from variables. */
-function dressCardBack(back: Component | undefined, lang: ContentLang, logo: string): void {
+function dressCardBack(back: Template | undefined, lang: ContentLang, logo: string): void {
   if (!back) return;
   for (const n of back.face.children)
     if (n.type === "text" && n.name === localName("Name", lang)) n.textStyle.font = DEMO_FONT;
@@ -112,7 +112,8 @@ function dressCardBack(back: Component | undefined, lang: ContentLang, logo: str
 function addPortraits(project: Project, lang: ContentLang, assets: DemoAssets): void {
   const text = DEMO_TEXT[lang];
   const table = project.tables.find((t) => t.name === text.sheets.name);
-  const sheet = project.components.find((c) => c.kind === "character");
+  const deck = table && project.decks.find((d) => d.table === table.id);
+  const sheet = deck && project.templates.find((c) => c.id === deck.template);
   if (!table || !sheet) return;
   const column = {
     id: newId("col"),
@@ -163,7 +164,7 @@ export function addDemoResources(project: Project, lang: ContentLang, assets: De
   addKeywords(project);
   addQuestStylesheet(project, text);
   dressCardBack(
-    project.components.find((c) => c.name === text.back.name),
+    project.templates.find((c) => c.name === text.back.name),
     lang,
     assetId(assets, DEMO_FILES.logo),
   );

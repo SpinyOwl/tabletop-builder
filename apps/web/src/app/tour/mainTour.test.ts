@@ -12,7 +12,7 @@ describe("main tour", () => {
     expect(Object.keys(context).sort()).toEqual(
       ["deck", "hero", "profile", "project", "table", "template"].sort(),
     );
-    const hero = demo.components.find((c) => c.id === context.hero)!;
+    const hero = demo.templates.find((c) => c.id === context.hero)!;
     expect(hero.joints.length).toBeGreaterThan(0);
     expect(routes(context).filter(Boolean)).toEqual([
       `/p/${demo.id}`,

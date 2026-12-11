@@ -16,9 +16,9 @@ describe("snapping to cells", () => {
         cell: 10,
         transform: { x: 20, y: 0, rotate: 0, scaleX: 1, scaleY: 1 },
       }) as GridNode;
-      sideRoot(d.components[0]!, "face")!.children = [g];
+      sideRoot(d.templates[0]!, "face")!.children = [g];
     });
-    const root = sideRoot(project.components[0]!, "face")!;
+    const root = sideRoot(project.templates[0]!, "face")!;
     expect(cellSnapShift(root, { x: 21, y: 12, w: 4, h: 4 }, [])).toEqual({ x: 2, y: 1 });
     expect(cellSnapShift(root, { x: 0, y: 0, w: 4, h: 4 }, [])).toBeUndefined();
   });

@@ -2,7 +2,7 @@ import { defineMessages } from "../locale";
 
 export const editorMessages = defineMessages(
   {
-    "editor.componentNotFound": "Компонент не найден.",
+    "editor.templateNotFound": "Шаблон не найден.",
     "editor.fit": "Вписать",
     "editor.guides": "Направляющие",
     "editor.off": "выкл",
@@ -63,7 +63,7 @@ export const editorMessages = defineMessages(
     "editor.hide": "Скрыть",
     "editor.layers": "Элементы",
     "editor.lock": "Закрепить",
-    "editor.noBack": "У компонента нет рубашки.",
+    "editor.noBack": "У шаблона нет рубашки.",
     "editor.noLayers": "Элементов нет. Нарисуйте фигуру инструментом на панели сверху.",
     "editor.show": "Показать",
     "editor.unlock": "Открепить",
@@ -76,7 +76,7 @@ export const editorMessages = defineMessages(
     "node.rect": "Прямоугольник",
     "node.text": "Текст",
     "editor.bleed": "Вылет",
-    "editor.component": "Компонент",
+    "editor.template": "Шаблон",
     "editor.custom": "Свой размер",
     "editor.hintSelect":
       "Выделите элемент на холсте или в списке элементов, чтобы править его. Двойной клик выбирает вложенный элемент, Ctrl+клик — элемент под ним.",
@@ -138,7 +138,7 @@ export const editorMessages = defineMessages(
     "unit.mm": "мм",
   },
   {
-    "editor.componentNotFound": "Component not found.",
+    "editor.templateNotFound": "Template not found.",
     "editor.fit": "Fit",
     "editor.guides": "Guides",
     "editor.off": "off",
@@ -199,7 +199,7 @@ export const editorMessages = defineMessages(
     "editor.hide": "Hide",
     "editor.layers": "Elements",
     "editor.lock": "Lock",
-    "editor.noBack": "This component has no back.",
+    "editor.noBack": "This template has no back.",
     "editor.noLayers": "No elements. Draw a shape with a tool in the bar above.",
     "editor.show": "Show",
     "editor.unlock": "Unlock",
@@ -212,7 +212,7 @@ export const editorMessages = defineMessages(
     "node.rect": "Rectangle",
     "node.text": "Text",
     "editor.bleed": "Bleed",
-    "editor.component": "Component",
+    "editor.template": "Template",
     "editor.custom": "Custom",
     "editor.hintSelect":
       "Select an element on the canvas or in the element list to edit it. Double-click picks a nested element, Ctrl+click the element below.",

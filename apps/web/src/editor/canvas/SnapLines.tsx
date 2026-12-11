@@ -1,4 +1,4 @@
-import type { Component } from "@ttb/core";
+import type { Template } from "@ttb/core";
 import { useI18n } from "../../i18n/useI18n";
 import type { SnapGuide } from "./snapGuides";
 
@@ -9,20 +9,20 @@ const OVERRUN_PX = 16;
 /** Magenta lines for what a dragged layer snapped to, labelled unless it is another layer. */
 export function SnapLines({
   guides,
-  component,
+  template,
   px,
 }: {
   guides: SnapGuide[];
-  component: Component;
+  template: Template;
   px: number;
 }) {
   const { t } = useI18n();
-  const reach = component.bleed + OVERRUN_PX * px;
+  const reach = template.bleed + OVERRUN_PX * px;
   return (
     <g className="snap-lines" pointerEvents="none" strokeWidth={px}>
       {guides.map((g) => {
         const vertical = g.axis === "x";
-        const end = (vertical ? component.height : component.width) + reach;
+        const end = (vertical ? template.height : template.width) + reach;
         const label = g.kind === "layer" ? "" : t(`snap.${g.kind}`);
         return (
           <g key={`${g.axis}${g.at}`}>

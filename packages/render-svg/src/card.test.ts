@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { createComponent, createGroup, createNode, createProject, type CardScope } from "@ttb/core";
+import { createTemplate, createGroup, createNode, createProject, type CardScope } from "@ttb/core";
 import { cardContext } from "./card";
 import { createContext } from "./context";
 import { toSvgString } from "./el";
-import { renderComponentSvg } from "./render";
+import { renderTemplateSvg } from "./render";
 
 function scope(): CardScope {
   const project = createProject("Spells", "deck");
@@ -23,8 +23,8 @@ function scope(): CardScope {
 
 function render(children: Parameters<typeof createGroup>[0]) {
   const base = createContext({ target: "print", assetHref: (id) => `blob:${id}` });
-  const card = createComponent("card", { width: 63, height: 88, face: createGroup(children) });
-  return toSvgString(renderComponentSvg(card, "face", cardContext(base, scope())));
+  const card = createTemplate("card", { width: 63, height: 88, face: createGroup(children) });
+  return toSvgString(renderTemplateSvg(card, "face", cardContext(base, scope())));
 }
 
 describe("cardContext", () => {

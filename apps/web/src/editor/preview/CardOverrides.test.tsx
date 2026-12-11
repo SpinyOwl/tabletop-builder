@@ -19,10 +19,10 @@ async function editThirdCard() {
   const platform = createMemoryPlatform();
   const project = createProject("Spells", "deck");
   await platform.projects.save(project);
-  const template = project.components[0]!;
+  const template = project.templates[0]!;
   const title = template.face.children.find((n) => n.name === "Name")!;
   renderApp(`/p/${project.id}/c/${template.id}`, platform);
-  await screen.findByRole("heading", { name: "Компонент" });
+  await screen.findByRole("heading", { name: "Шаблон" });
   fireEvent.change(screen.getByLabelText("Колода для просмотра"), {
     target: { value: project.decks[0]!.id },
   });
@@ -44,7 +44,7 @@ describe("this card only", () => {
         [row]: { [title.id]: { "transform.x": x + 5 } },
       }),
     );
-    const saved = (await load()).components[0]!.face.children.find((n) => n.id === title.id)!;
+    const saved = (await load()).templates[0]!.face.children.find((n) => n.id === title.id)!;
     expect(saved.transform.x).toBe(x);
     expect(screen.getByText("изменено: transform.x")).toBeTruthy();
   });

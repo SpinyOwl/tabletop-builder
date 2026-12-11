@@ -1,6 +1,6 @@
 import { fillTemplate } from "../data/bindings";
 import type { CardScope } from "../data/cardFields";
-import type { Joint } from "../model/component";
+import type { Joint } from "../model/template";
 import { snapValue } from "./joints";
 
 /**
@@ -16,7 +16,7 @@ export function startValue(joint: Joint, scope?: CardScope): number | undefined 
   return text.trim() !== "" && Number.isFinite(value) ? snapValue(joint, value) : undefined;
 }
 
-/** Start value of every joint of a component, 0 where it can't be read. */
+/** Start value of every joint of a template, 0 where it can't be read. */
 export function startValues(joints: readonly Joint[], scope?: CardScope): Record<string, number> {
   return Object.fromEntries(joints.map((j) => [j.id, startValue(j, scope) ?? 0]));
 }

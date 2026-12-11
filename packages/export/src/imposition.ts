@@ -2,7 +2,7 @@ import { DEFAULT_TILING, type Mm, type PrintProfile, type Shape, type Size } fro
 import { fitGrid } from "./grid";
 import { packKind, packSheet, type PackKind } from "./packing";
 import { assemblySheet, type AssemblyMap } from "./boardAssembly";
-import { tileComponent, type Tile } from "./tiling";
+import { tileTemplate, type Tile } from "./tiling";
 
 /** What the layout needs from a print profile; tiling defaults to the profile default. */
 export type LayoutSettings = Pick<
@@ -34,11 +34,11 @@ export interface Sheet {
   columns: number;
   rows: number;
   placements: Placement[];
-  /** Set when the sheet holds one piece of a component larger than the paper. */
+  /** Set when the sheet holds one piece of a template larger than the paper. */
   tile?: Tile;
-  /** Set on the assembly page of a tiled component: its art scaled, with the tile map. */
+  /** Set on the assembly page of a tiled template: its art scaled, with the tile map. */
   assembly?: AssemblyMap;
-  /** Set when the paper is the component's own size, bleed included (for print shops). */
+  /** Set when the paper is the template's own size, bleed included (for print shops). */
   fullPage?: boolean;
   /** Set when shapes are packed in offset lines: no straight cuts, so no crop marks. */
   packed?: boolean;
@@ -163,7 +163,7 @@ const printable = (paper: Size, margin: Mm): Size => ({
 /** Tiles of one item on the given paper, or undefined if they can't fit. */
 function tilesOn(paper: Size, trim: Size, settings: LayoutSettings) {
   const tiling = settings.tiling ?? DEFAULT_TILING;
-  const tiles = tileComponent(trim, settings.bleed, printable(paper, settings.margin), tiling);
+  const tiles = tileTemplate(trim, settings.bleed, printable(paper, settings.margin), tiling);
   return tiles && { paper, tiles };
 }
 

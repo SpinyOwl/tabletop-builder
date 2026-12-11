@@ -9,7 +9,7 @@ describe("suggestedValues", () => {
 
   it("offers the deck template and its variants for the variant column", () => {
     const names = suggestedValues(project, table, deck.templateColumn!);
-    const template = project.components.find((c) => c.id === deck.template)!;
+    const template = project.templates.find((c) => c.id === deck.template)!;
     expect(names[0]).toBe(template.name);
     expect(names.length).toBeGreaterThan(1);
   });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { JointSchema, type Joint } from "../model/component";
+import { JointSchema, type Joint } from "../model/template";
 import {
   clampValue,
   jointPose,

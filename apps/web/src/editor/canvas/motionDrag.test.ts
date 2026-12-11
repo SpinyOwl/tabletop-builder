@@ -54,17 +54,17 @@ describe("followPointer", () => {
 
 function setup() {
   const project = createProject("P", "deck");
-  const component = project.components[0]!;
-  const root = sideRoot(component, "face")!;
+  const template = project.templates[0]!;
+  const root = sideRoot(template, "face")!;
   const disc = createNode({ type: "ellipse", w: 20, h: 20 });
   root.children.push(disc);
-  makePart(component, [disc.id], "Disc");
+  makePart(template, [disc.id], "Disc");
   let current: Drag | null = null;
   const update = vi.fn();
   const ctx = (): PointerContext => ({
     root,
-    component,
-    componentId: component.id,
+    template,
+    templateId: template.id,
     editor: useEditor.getState(),
     spaceHeld: false,
     drag: current,
@@ -87,7 +87,7 @@ function setup() {
     target: null,
   });
   useEditor.getState().select([disc.id]);
-  return { ctx, press, update, joint: component.joints[0]!, drag: () => current };
+  return { ctx, press, update, joint: template.joints[0]!, drag: () => current };
 }
 
 describe("motion gesture", () => {

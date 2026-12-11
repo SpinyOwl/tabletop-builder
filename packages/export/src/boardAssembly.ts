@@ -2,7 +2,7 @@ import { h, num, type SvgEl } from "@ttb/render-svg";
 import type { Sheet } from "./imposition";
 import type { Tile } from "./tiling";
 
-/** The map on an assembly sheet: every tile of the component, drawn at `scale`. */
+/** The map on an assembly sheet: every tile of the template, drawn at `scale`. */
 export interface AssemblyMap {
   tiles: Tile[];
   scale: number;
@@ -21,7 +21,7 @@ const SIDE = 20;
 const MAP_HEIGHT = 0.6;
 
 /**
- * An assembly sheet for one tiled component: the whole component scaled into
+ * An assembly sheet for one tiled template: the whole template scaled into
  * the upper part of the tiles' paper, to be drawn with its tile grid.
  */
 export function assemblySheet(tileSheets: readonly Sheet[]): Sheet {
@@ -68,7 +68,7 @@ function text(
   );
 }
 
-/** The tile grid over the scaled component, each tile named. */
+/** The tile grid over the scaled template, each tile named. */
 function tileGrid(sheet: Sheet, map: AssemblyMap): SvgEl[] {
   const { x, y } = sheet.placements[0]!;
   return map.tiles.flatMap(({ id, region }) => {

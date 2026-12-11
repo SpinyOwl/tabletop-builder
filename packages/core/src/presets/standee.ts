@@ -1,7 +1,7 @@
-import type { Component } from "../model/component";
-import { createComponent, createGroup, createNode } from "../model/factory";
+import type { Template } from "../model/template";
+import { createTemplate, createGroup, createNode } from "../model/factory";
 import type { GroupNode, Node } from "../model/node";
-import type { ComponentPreset } from "./components";
+import type { TemplatePreset } from "./templates";
 import { ACCENT, INK, PAPER, T, background, text } from "./presetNodes";
 
 /** Figure width and height, and the depth of each base tab, in mm. */
@@ -59,7 +59,7 @@ const fold = (y: number): Node =>
  * the right way up after folding. Every strip fills its own box, so a turn
  * about its centre keeps it in place.
  */
-function buildStandee(): Component {
+function buildStandee(): Template {
   const face = createGroup(
     [
       background(WIDTH, HEIGHT, PAPER, BLEED),
@@ -73,7 +73,7 @@ function buildStandee(): Component {
     ],
     "Face",
   );
-  return createComponent("token", {
+  return createTemplate("token", {
     name: "Standee",
     width: WIDTH,
     height: HEIGHT,
@@ -84,7 +84,7 @@ function buildStandee(): Component {
   });
 }
 
-export const STANDEE_PRESET: ComponentPreset = {
+export const STANDEE_PRESET: TemplatePreset = {
   id: "standee",
   kind: "token",
   name: { ru: "Стоячая фигурка", en: "Standee" },

@@ -1,5 +1,5 @@
 import { useStore } from "zustand";
-import { withGridTables, type Component } from "@ttb/core";
+import { withGridTables, type Template } from "@ttb/core";
 import { useI18n } from "../../i18n/useI18n";
 import { useProjectStore } from "../../state/context";
 import type { Pt } from "../canvas/geometry";
@@ -11,16 +11,16 @@ import { BrushControls } from "./BrushControls";
 import { TerrainPalette } from "./TerrainPalette";
 
 interface Props {
-  component: Component;
+  template: Template;
   cursor: Pt | null;
 }
 
 /** Names the grid the map tools act on; counts come from it. */
-function useTarget({ component, cursor }: Props) {
+function useTarget({ template, cursor }: Props) {
   const store = useProjectStore();
   const maps = useStore(store, (s) => s.project!);
   const { side, selection } = useEditor();
-  const root = sideRoot(component, side);
+  const root = sideRoot(template, side);
   return root && brushTarget(withGridTables(root, maps), selection, cursor);
 }
 

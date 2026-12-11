@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, screen, within } from "@testing-library/react";
-import { createComponent, createProject, type Project } from "@ttb/core";
+import { createTemplate, createProject, type Project } from "@ttb/core";
 import { createMemoryPlatform } from "@ttb/platform";
 import { stubLayoutApis } from "../test/layout";
 import { renderApp } from "../test/renderApp";
@@ -32,15 +32,15 @@ describe("problems panel", () => {
   it("lists broken references and opens the resource that fixes one", async () => {
     let variantId = "";
     const { router, project } = await openWith((p) => {
-      const variant = createComponent("card", { name: "Rare", extends: "c_gone" });
+      const variant = createTemplate("card", { name: "Rare", extends: "c_gone" });
       variantId = variant.id;
-      p.components.push(variant);
+      p.templates.push(variant);
       p.tables = [];
     });
     fireEvent.click(screen.getByRole("button", { name: "Проблемы: 2" }));
     const panel = screen.getByRole("region", { name: "Проблемы" });
     expect(within(panel).getByText("«Deck»: таблица удалена")).toBeTruthy();
-    fireEvent.click(within(panel).getByRole("button", { name: "«Rare»: компонент удалён" }));
+    fireEvent.click(within(panel).getByRole("button", { name: "«Rare»: шаблон удалён" }));
     expect(router.state.location.pathname).toBe(`/p/${project.id}/c/${variantId}`);
   });
 

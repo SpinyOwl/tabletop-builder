@@ -1,10 +1,9 @@
-import { componentType, type ComponentType } from "../model/componentType";
-import { RESOURCE_CATEGORIES, type Project, type ResourceCategory } from "../model/project";
+import type { Project, ResourceCategory } from "../model/project";
 import { resourceEntry } from "./resourceActions";
 
 export type ResourceKind =
   | "deck"
-  | "component"
+  | "template"
   | "markup"
   | "stylesheet"
   | "table"
@@ -24,13 +23,16 @@ export interface TreeNode {
   /** Unique within the tree; stable across renders. */
   key: string;
   label: string;
-  /** A category row, or a row for one resource. */
+  /**
+   * A category row, or a row for one resource. A section row carries its
+   * main category: drops and new folders on it go there.
+   */
   category?: ResourceCategory;
+  /** Top-level section row. */
+  section?: TreeSection;
   ref?: ResourceRef;
   /** Id of the user folder this row is. */
   folder?: string;
-  /** Components grouped by type: the type this row gathers. */
-  componentType?: ComponentType;
   children: TreeNode[];
 }
 
@@ -41,27 +43,27 @@ const leaf = (kind: ResourceKind, id: string, label: string, key = `${kind}:${id
   children: [],
 });
 
-/** A deck with links to the component and table it is built from. */
+/** A deck with links to the template and table it is built from. */
 function deckNode(project: Project, deck: Project["decks"][number]): TreeNode {
-  const template = project.components.find((c) => c.id === deck.template);
+  const template = project.templates.find((c) => c.id === deck.template);
   const table = project.tables.find((t) => t.id === deck.table);
   const links = [
-    template && leaf("component", template.id, template.name, `deck:${deck.id}/template`),
+    template && leaf("template", template.id, template.name, `deck:${deck.id}/template`),
     table && leaf("table", table.id, table.name, `deck:${deck.id}/table`),
   ].filter((n): n is TreeNode => n !== undefined);
   return { ...leaf("deck", deck.id, deck.name), children: links };
 }
 
-/** Components with their variants nested under the base they extend. */
-function componentNodes(project: Project): TreeNode[] {
-  const ids = new Set(project.components.map((c) => c.id));
-  const node = (c: Project["components"][number], seen: Set<string>): TreeNode => ({
-    ...leaf("component", c.id, c.name),
-    children: project.components
+/** Templates with their variants nested under the base they extend. */
+function templateNodes(project: Project): TreeNode[] {
+  const ids = new Set(project.templates.map((c) => c.id));
+  const node = (c: Project["templates"][number], seen: Set<string>): TreeNode => ({
+    ...leaf("template", c.id, c.name),
+    children: project.templates
       .filter((v) => v.extends === c.id && !seen.has(v.id))
       .map((v) => node(v, new Set([...seen, v.id]))),
   });
-  return project.components
+  return project.templates
     .filter((c) => c.extends === undefined || !ids.has(c.extends) || c.extends === c.id)
     .map((c) => node(c, new Set([c.id])));
 }
@@ -70,8 +72,8 @@ function categoryItems(project: Project, category: ResourceCategory): TreeNode[]
   switch (category) {
     case "decks":
       return project.decks.map((d) => deckNode(project, d));
-    case "components":
-      return componentNodes(project);
+    case "templates":
+      return templateNodes(project);
     case "markups":
       return project.markups.map((m) => leaf("markup", m.id, m.name));
     case "stylesheets":
@@ -110,54 +112,57 @@ function nestInFolders(
   return level(undefined);
 }
 
-/** Order of type groups: cards first, then the bigger and the odder things. */
-export const COMPONENT_TYPE_ORDER: readonly ComponentType[] = [
-  "card",
-  "htmlCard",
-  "character",
-  "sheet",
-  "token",
-  "standee",
-  "board",
-  "track",
-  "box",
+/** Top-level groups of the tree: what a game is drawn with, filled from, built into and printed by. */
+export type TreeSection = "templates" | "data" | "build" | "print";
+
+/**
+ * Each section's main category, whose folders and resources sit right in the
+ * section, then its other categories as rows of their own.
+ */
+export const TREE_SECTIONS: readonly {
+  section: TreeSection;
+  main: ResourceCategory;
+  more: readonly ResourceCategory[];
+}[] = [
+  { section: "templates", main: "templates", more: ["markups", "stylesheets"] },
+  { section: "data", main: "tables", more: ["variables", "icons", "keywords", "assets"] },
+  { section: "build", main: "decks", more: [] },
+  { section: "print", main: "printProfiles", more: [] },
 ];
 
-/** Folders left with no resources in them (after grouping) are dropped. */
-function withoutEmptyFolders(nodes: TreeNode[]): TreeNode[] {
-  return nodes.flatMap((node) => {
-    if (node.folder === undefined) return [node];
-    const children = withoutEmptyFolders(node.children);
-    return children.length > 0 ? [{ ...node, children }] : [];
-  });
+const SECTION_OF = Object.fromEntries(
+  TREE_SECTIONS.flatMap(({ section, main, more }) => [main, ...more].map((c) => [c, section])),
+) as Record<ResourceCategory, TreeSection>;
+
+/** The section a category belongs to. */
+export function sectionOf(category: ResourceCategory): TreeSection {
+  return SECTION_OF[category];
 }
 
-/** One row per component type in use, each with that type's folders and components. */
-function typeGroups(project: Project, items: TreeNode[]): TreeNode[] {
-  const types = new Map(project.components.map((c) => [c.id, componentType(c)]));
-  return COMPONENT_TYPE_ORDER.flatMap((type) => {
-    const ofType = items.filter((n) => n.ref && types.get(n.ref.id) === type);
-    if (ofType.length === 0) return [];
-    const children = withoutEmptyFolders(nestInFolders(project, "components", ofType));
-    return [{ key: `type:${type}`, label: type, componentType: type, children }];
-  });
+/** A category's folders and resources. */
+function categoryChildren(project: Project, category: ResourceCategory): TreeNode[] {
+  return nestInFolders(project, category, categoryItems(project, category));
 }
 
-export interface TreeOptions {
-  /** Components sit under a row per type instead of straight in their category. */
-  groupComponentsByType?: boolean;
+function categoryNode(project: Project, category: ResourceCategory): TreeNode {
+  return {
+    key: `category:${category}`,
+    label: category,
+    category,
+    children: categoryChildren(project, category),
+  };
 }
 
-/** The project as a tree: every category, each with its folders and resources. */
-export function buildResourceTree(project: Project, options: TreeOptions = {}): TreeNode[] {
-  return RESOURCE_CATEGORIES.map((category) => {
-    const items = categoryItems(project, category);
-    const grouped = category === "components" && options.groupComponentsByType;
-    return {
-      key: `category:${category}`,
-      label: category,
-      category,
-      children: grouped ? typeGroups(project, items) : nestInFolders(project, category, items),
-    };
-  });
+/** The project as a tree: four sections, each with its categories, folders and resources. */
+export function buildResourceTree(project: Project): TreeNode[] {
+  return TREE_SECTIONS.map(({ section, main, more }) => ({
+    key: `section:${section}`,
+    label: section,
+    section,
+    category: main,
+    children: [
+      ...categoryChildren(project, main),
+      ...more.map((category) => categoryNode(project, category)),
+    ],
+  }));
 }

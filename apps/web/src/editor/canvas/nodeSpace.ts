@@ -10,7 +10,7 @@ const rotation = (t: Node["transform"], sign: 1 | -1) => {
   });
 };
 
-/** Component point → a node's own coordinates (group rotation ignored, as elsewhere in the editor). */
+/** Template point → a node's own coordinates (group rotation ignored, as elsewhere in the editor). */
 export function toNodeSpace(root: GroupNode, node: Node, p: Pt): Pt {
   const o = ancestorOffset(root, node.id);
   const t = node.transform;
@@ -19,7 +19,7 @@ export function toNodeSpace(root: GroupNode, node: Node, p: Pt): Pt {
   return { x: r.x / t.scaleX + pivot.x, y: r.y / t.scaleY + pivot.y };
 }
 
-/** A node's own point → component coordinates; inverse of toNodeSpace. */
+/** A node's own point → template coordinates; inverse of toNodeSpace. */
 export function fromNodeSpace(root: GroupNode, node: Node, p: Pt): Pt {
   const o = ancestorOffset(root, node.id);
   const t = node.transform;

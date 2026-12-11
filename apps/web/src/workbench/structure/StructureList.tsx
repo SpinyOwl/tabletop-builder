@@ -22,7 +22,7 @@ const pickOnEnter = (item: StructureItem) => (e: KeyboardEvent) => {
 
 /**
  * The open tab's structure in the frame's Structure section: a flat or
- * indented list whose rows look like the component's layers. A click on a
+ * indented list whose rows look like the template's layers. A click on a
  * row shows that part of the tab (a place in code, a column, a card).
  */
 export function StructureList({

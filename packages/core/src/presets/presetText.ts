@@ -1,4 +1,4 @@
-import type { Component } from "../model/component";
+import type { Template } from "../model/template";
 import type { Node } from "../model/node";
 import type { Project } from "../model/project";
 import { parseRichText, richTextToMarkup } from "../model/richtext";
@@ -77,27 +77,27 @@ export function localizeNodes<T extends Node>(nodes: T[], lang: ContentLang): T[
   return nodes;
 }
 
-/** Renames a freshly built component's layers, parts and itself into `lang`. */
-export function localizeComponent(component: Component, lang: ContentLang): Component {
-  if (lang === "en") return component;
-  component.name = localName(component.name, lang);
-  localizeNodes(component.back ? [component.face, component.back] : [component.face], lang);
-  for (const part of component.parts) part.name = localName(part.name, lang);
-  return component;
+/** Renames a freshly built template's layers, parts and itself into `lang`. */
+export function localizeTemplate(template: Template, lang: ContentLang): Template {
+  if (lang === "en") return template;
+  template.name = localName(template.name, lang);
+  localizeNodes(template.back ? [template.face, template.back] : [template.face], lang);
+  for (const part of template.parts) part.name = localName(part.name, lang);
+  return template;
 }
 
-/** Renames everything a project preset created into `lang`: components, decks, tables. */
+/** Renames everything a project preset created into `lang`: templates, decks, tables. */
 export function localizeProject(project: Project, lang: ContentLang): Project {
   if (lang === "en") return project;
-  for (const c of project.components) localizeComponent(c, lang);
+  for (const c of project.templates) localizeTemplate(c, lang);
   for (const d of project.decks) d.name = localName(d.name, lang);
   for (const t of project.tables) t.name = localName(t.name, lang);
   return project;
 }
 
-/** Rewrites the markup of every text layer of the component, e.g. to rename the fields it shows. */
-export function rewriteTexts(component: Component, rewrite: (markup: string) => string): void {
-  const sides = component.back ? [component.face, component.back] : [component.face];
+/** Rewrites the markup of every text layer of the template, e.g. to rename the fields it shows. */
+export function rewriteTexts(template: Template, rewrite: (markup: string) => string): void {
+  const sides = template.back ? [template.face, template.back] : [template.face];
   for (const side of sides)
     walk(side, (n) => {
       if (n.type === "text") n.content = parseRichText(rewrite(richTextToMarkup(n.content)));

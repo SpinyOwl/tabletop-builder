@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { createComponent, createGroup, createNode, nodeSize, parseRichText } from "@ttb/core";
+import { createTemplate, createGroup, createNode, nodeSize, parseRichText } from "@ttb/core";
 import { createContext } from "./context";
 import { toSvgString } from "./el";
-import { renderComponentSvg } from "./render";
+import { renderTemplateSvg } from "./render";
 import { repeatOffset } from "./render-repeat";
 
 function ring(extra: Record<string, unknown> = {}, text = "{{$item}}") {
@@ -23,8 +23,8 @@ function ring(extra: Record<string, unknown> = {}, text = "{{$item}}") {
 
 const svg = (node: ReturnType<typeof ring>, ctx = createContext()) =>
   toSvgString(
-    renderComponentSvg(
-      createComponent("card", { width: 63, height: 88, face: createGroup([node]) }),
+    renderTemplateSvg(
+      createTemplate("card", { width: 63, height: 88, face: createGroup([node]) }),
       "face",
       ctx,
     ),

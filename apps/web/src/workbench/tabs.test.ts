@@ -36,11 +36,11 @@ describe("tabs", () => {
 
   it("maps resources to their editor paths and back", () => {
     expect(editorPath({ kind: "table", id: "t1" })).toBe("t/t1");
-    expect(editorPath({ kind: "component", id: "c1" })).toBe("c/c1");
+    expect(editorPath({ kind: "template", id: "c1" })).toBe("c/c1");
     expect(editorPath({ kind: "deck", id: "d1" })).toBe("d/d1");
     expect(editorPath({ kind: "printProfile", id: "p1" })).toBe("p/p1");
     expect(resourceAt("t/t1")).toEqual({ kind: "table", id: "t1" });
-    expect(resourceAt("c/c1/extra")).toEqual({ kind: "component", id: "c1" });
+    expect(resourceAt("c/c1/extra")).toEqual({ kind: "template", id: "c1" });
     expect(resourceAt("resources/icons")).toBeUndefined();
   });
 
@@ -52,9 +52,9 @@ describe("tabs", () => {
     expect(tabTitle(project, "t/missing", t)).toBeUndefined();
   });
 
-  it("titles a play tab with the played component", () => {
+  it("titles a play tab with the played template", () => {
     const project = createProject("Heroes", "dial");
-    const card = project.components[0]!;
+    const card = project.templates[0]!;
     expect(tabTitle(project, `play/${card.id}`, (key) => key)).toBe("play.title · Hero");
     expect(tabTitle(project, "play/missing", (key) => key)).toBeUndefined();
   });

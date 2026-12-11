@@ -51,11 +51,11 @@ export interface HtmlBlocksHandle {
 
 /**
  * HTML blocks for the project's on-screen renders. The engine and its fonts
- * load on demand, only once a component has an html node.
+ * load on demand, only once a template has an html node.
  */
 export function useHtmlBlocks(project: Project): HtmlBlocksHandle {
   const platform = usePlatform();
-  const needed = useMemo(() => ENABLED && hasHtml(project.components), [project.components]);
+  const needed = useMemo(() => ENABLED && hasHtml(project.templates), [project.templates]);
   const store = storeFor(project.id);
   const generation = useSyncExternalStore(
     (listener) => {

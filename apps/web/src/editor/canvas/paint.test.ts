@@ -17,14 +17,14 @@ function setup(cellsTable?: string) {
   project.terrains = [{ id: "forest", name: "Forest", fill: "#86b06f" }];
   project.tables.push(TableSchema.parse({ id: "map", name: "Map", columns: [], rows: [] }));
   const grid = createNode({ type: "grid", kind: "square", cols: 3, rows: 3, cell: 10, cellsTable });
-  sideRoot(project.components[0]!, "face")!.children = [grid];
-  const component = project.components[0]!;
+  sideRoot(project.templates[0]!, "face")!.children = [grid];
+  const template = project.templates[0]!;
   let drag: Drag | null = null;
   const commit = vi.fn();
   const ctx = (): PointerContext => ({
-    root: withGridTables(sideRoot(project.components[0]!, "face")!, project),
-    component,
-    componentId: component.id,
+    root: withGridTables(sideRoot(project.templates[0]!, "face")!, project),
+    template,
+    templateId: template.id,
     editor: useEditor.getState(),
     spaceHeld: false,
     drag,
@@ -34,7 +34,7 @@ function setup(cellsTable?: string) {
     commit,
     onPlaceImage: vi.fn(),
   });
-  const cells = () => (sideRoot(project.components[0]!, "face")!.children[0] as GridNode).cells;
+  const cells = () => (sideRoot(project.templates[0]!, "face")!.children[0] as GridNode).cells;
   const table = () => project.tables.find((t) => t.id === "map")!;
   return { ctx, cells, commit, table };
 }

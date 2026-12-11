@@ -47,7 +47,7 @@ export const TRANSLATIONS_TAB = "translations";
 
 /** Path prefix of the kinds edited one resource per tab: "c/<id>", "t/<id>", "m/<id>"… */
 const EDITOR_PREFIXES = {
-  component: "c",
+  template: "c",
   table: "t",
   deck: "d",
   printProfile: "p",
@@ -74,13 +74,13 @@ function editedList(project: Project, kind: EditedKind): readonly { id: string; 
   if (kind === "printProfile") return project.printProfiles;
   if (kind === "markup") return project.markups;
   if (kind === "stylesheet") return project.stylesheets;
-  return project.components;
+  return project.templates;
 }
 
-/** Play of a component: "play/<component id>". */
+/** Play of a template: "play/<template id>". */
 const PLAY_PATH = /^play\/([^/]+)/;
 
-/** True for the Play tab of a component. */
+/** True for the Play tab of a template. */
 export function isPlayTab(path: string): boolean {
   return PLAY_PATH.test(path);
 }
@@ -90,8 +90,8 @@ export function tabTitle(project: Project, path: string, t: Translate): string |
   if (path === "") return t("workbench.overview");
   const played = PLAY_PATH.exec(path);
   if (played) {
-    const component = project.components.find((c) => c.id === played[1]);
-    return component && `${t("play.title")} · ${component.name}`;
+    const template = project.templates.find((c) => c.id === played[1]);
+    return template && `${t("play.title")} · ${template.name}`;
   }
   if (path === TRANSLATIONS_TAB) return t("translations.title");
   const resources = resourceTabAt(path);

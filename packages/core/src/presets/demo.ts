@@ -1,8 +1,8 @@
-import type { Component } from "../model/component";
+import type { Template } from "../model/template";
 import type { Deck, Table } from "../model/data";
 import {
   addStarterDeck,
-  createComponent,
+  createTemplate,
   createGroup,
   createNode,
   createProject,
@@ -10,7 +10,7 @@ import {
 } from "../model/factory";
 import type { Project } from "../model/project";
 import { addVariant } from "../data/variants";
-import { findComponentPreset } from "./components";
+import { findTemplatePreset } from "./templates";
 import { addDemoBoards } from "./demoBoards";
 import { addDemoTokens } from "./demoTokens";
 import { addDemoTranslations, phrase } from "./demoLanguages";
@@ -23,7 +23,7 @@ import { ACCENT, T, background, text as textNode } from "./presetNodes";
 import {
   type ContentLang,
   HERO_TEXT,
-  localizeComponent,
+  localizeTemplate,
   localizeProject,
   localName,
   renameFields,
@@ -34,8 +34,8 @@ const GOLD = "#c9a227";
 const FOREST = "#2f5d3a";
 
 /** The shared card back: forest green, a gold frame and the game's title. */
-function addCardBack(project: Project, text: DemoText): Component {
-  const back = createComponent("card", {
+function addCardBack(project: Project, text: DemoText): Template {
+  const back = createTemplate("card", {
     name: text.back.name,
     face: createGroup(
       [
@@ -60,14 +60,14 @@ function addCardBack(project: Project, text: DemoText): Component {
       "Face",
     ),
   });
-  project.components.push(back);
+  project.templates.push(back);
   return back;
 }
 
 /** Spells: the starter deck with a back, plus a gold "legendary" variant picked per row. */
-function addSpells(project: Project, text: DemoText, lang: ContentLang, back: Component): void {
+function addSpells(project: Project, text: DemoText, lang: ContentLang, back: Template): void {
   const deck = addStarterDeck(project, text.spells, lang);
-  const template = project.components.find((c) => c.id === deck.template)!;
+  const template = project.templates.find((c) => c.id === deck.template)!;
   template.sharedBack = back.id;
   const variant = addVariant(project, template.id, text.legendary.name)!;
   for (const node of template.face.children) {
@@ -121,7 +121,7 @@ function questMarkup({ quests }: DemoText): string {
 }
 
 /** Quests: an HTML/CSS card over a table, coins repeated by the reward. */
-function addQuests(project: Project, text: DemoText, back: Component): void {
+function addQuests(project: Project, text: DemoText, back: Template): void {
   const { quests } = text;
   const card = addHtmlCard(project, quests.kind, { html: questMarkup(text) });
   const { name, reward, text: body, count } = quests.columns;
@@ -135,12 +135,12 @@ function addQuests(project: Project, text: DemoText, back: Component): void {
     ],
     quests.rows.map((r) => [...r]),
   );
-  card.component.sharedBack = back.id;
-  addDeck(project, quests.name, card.component.id, table, count);
+  card.template.sharedBack = back.id;
+  addDeck(project, quests.name, card.template.id, table, count);
 }
 
 /** XP slider under the abilities box, captioned on its left. */
-function addXpSlider(sheet: Component, caption: string): void {
+function addXpSlider(sheet: Template, caption: string): void {
   for (const node of sheet.face.children) {
     if (node.type === "rect" && node.name === "Abilities") node.h = 104;
     if (node.type === "text" && node.name === "Abilities text") node.box.h = 96;
@@ -161,9 +161,9 @@ function addXpSlider(sheet: Component, caption: string): void {
 /** Character sheets: the preset sheet with an XP slider, one per row of a table. */
 function addCharacterSheets(project: Project, text: DemoText, lang: ContentLang): void {
   const { sheets } = text;
-  const sheet = findComponentPreset("character")!.build();
+  const sheet = findTemplatePreset("character")!.build();
   addXpSlider(sheet, sheets.xp);
-  localizeComponent(sheet, lang);
+  localizeTemplate(sheet, lang);
   rewriteTexts(sheet, renameFields(sheets.fields));
   // Stat captions read text variables, so they follow the shown language.
   const f = sheets.fields;
@@ -174,7 +174,7 @@ function addCharacterSheets(project: Project, text: DemoText, lang: ContentLang)
   };
   rewriteTexts(sheet, (markup) => captions[markup] ?? markup);
   sheet.name = sheets.template;
-  project.components.push(sheet);
+  project.templates.push(sheet);
   const table = localTable(
     sheets.name,
     [
@@ -194,14 +194,14 @@ function addCharacterSheets(project: Project, text: DemoText, lang: ContentLang)
 function addHeroes(project: Project, text: DemoText, lang: ContentLang): void {
   addHeroDial(project, lang);
   const heroes = project.decks.at(-1)!;
-  const hero = project.components.find((c) => c.id === heroes.template)!;
+  const hero = project.templates.find((c) => c.id === heroes.template)!;
   rewriteTexts(hero, (markup) => (markup === HERO_TEXT[lang].hint ? phrase("hint") : markup));
   const table = project.tables.find((t) => t.id === heroes.table)!;
-  const standee = findComponentPreset("standee")!.build();
-  localizeComponent(standee, lang);
+  const standee = findTemplatePreset("standee")!.build();
+  localizeTemplate(standee, lang);
   rewriteTexts(standee, renameFields({ Name: table.columns[0]!.name }));
   standee.name = text.standee;
-  project.components.push(standee);
+  project.templates.push(standee);
   project.decks.push({
     id: newId("d"),
     name: text.standees,
@@ -227,7 +227,7 @@ export function addDemo(project: Project, lang: ContentLang = "en"): void {
 }
 
 /**
- * The demo project, "Forest Wardens": one of every kind of component — table
+ * The demo project, "Forest Wardens": one of every kind of template — table
  * decks with backs and a variant, HTML cards, a hero with a dial, character
  * sheets with a slider, standees, tokens of every shape and a token set, a
  * terrain hex map over several sheets with its cells in a table, a square

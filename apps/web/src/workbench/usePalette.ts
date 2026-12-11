@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
-import { buildResourceTree, type Project } from "@ttb/core";
+import { buildResourceTree, sectionOf, type Project } from "@ttb/core";
 import { ChevronRight, Languages, LayoutDashboard, type LucideIcon } from "lucide-react";
 import { menuCommands, shortcutLabel, useCommands, type AppCommand } from "../app/commands";
 import { useI18n } from "../i18n/useI18n";
@@ -52,7 +52,9 @@ export function usePalette(project: Project) {
       const category = categories.get(node.key);
       if (!node.ref || path === undefined || !category) return [];
       const icon = RESOURCE_ICONS[node.ref.kind];
-      const hint = t(`tree.${category}`);
+      const section = t(`tree.section.${sectionOf(category)}`);
+      const name = t(`tree.${category}`);
+      const hint = name === section ? section : `${section} · ${name}`;
       return [{ key: node.key, label: node.label, group: "resources", icon, hint, run: go(path) }];
     });
     const command = (

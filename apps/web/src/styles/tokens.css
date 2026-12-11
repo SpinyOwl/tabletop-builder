@@ -1,6 +1,6 @@
 /* Design tokens v2. Colours only come from here.
-   Layer 1: primitives (raw values, never used by components).
-   Layer 2: semantic tokens (what components use).
+   Layer 1: primitives (raw values, never used by templates).
+   Layer 2: semantic tokens (what templates use).
    The theme is always resolved to data-theme="light|dark" on <html>
    (see app/theme.ts and the pre-paint script in index.html), so dark
    values are written once. */

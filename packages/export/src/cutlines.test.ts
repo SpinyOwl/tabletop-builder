@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createNode, createProject, type Component } from "@ttb/core";
+import { createNode, createProject, type Template } from "@ttb/core";
 import { cardCuts, sheetCuts } from "./cutlines";
 import { translate } from "./matrix";
 import { withParts } from "./parts";
@@ -7,19 +7,19 @@ import { planExport, type ExportCard } from "./plan";
 
 const profile = { locales: [], fileNamePattern: "{{Name}}" };
 
-function heroCards(edit?: (hero: Component) => void) {
+function heroCards(edit?: (hero: Template) => void) {
   const project = createProject("Heroes", "dial");
-  edit?.(project.components[0]!);
+  edit?.(project.templates[0]!);
   const set = planExport(project, { kind: "project" }, profile, "2026-12-10").sets[0]!;
   const cards = withParts(set).cards;
   return { base: cards[0]!, part: cards[3]!, cards };
 }
 
-const plainCard = (component: Partial<Component>): ExportCard => {
+const plainCard = (template: Partial<Template>): ExportCard => {
   const project = createProject("Spells", "deck");
-  const c = project.components[0]!;
+  const c = project.templates[0]!;
   return {
-    component: { ...c, ...component },
+    template: { ...c, ...template },
     scope: {
       project,
       index: 1,
@@ -39,7 +39,7 @@ describe("cut lines of a print item", () => {
     expect(cuts[0]!.d).toMatch(/^M3 0H60A3 3/);
   });
 
-  it("follows the component shape", () => {
+  it("follows the template shape", () => {
     const [hex] = cardCuts(
       plainCard({ width: 40, height: 46, shape: { kind: "hex", orientation: "pointy" } }),
     );
@@ -102,7 +102,7 @@ describe("cut lines of a print item", () => {
       transform: { x: 10, y: 20, rotate: 0, scaleX: 1, scaleY: 1 },
     });
     const card = plainCard({});
-    card.component.face = { ...card.component.face, children: [group] };
+    card.template.face = { ...card.template.face, children: [group] };
     expect(cardCuts(card).slice(1)).toEqual([
       { kind: "score", d: "M0 0H10", matrix: translate(12, 23) },
       { kind: "cut", d: "M0 0V5", matrix: translate(10, 20) },

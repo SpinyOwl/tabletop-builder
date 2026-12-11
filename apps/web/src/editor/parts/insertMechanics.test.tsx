@@ -17,7 +17,7 @@ async function openEditor() {
   const platform = createMemoryPlatform();
   const project = createProject("Heroes", "deck");
   await platform.projects.save(project);
-  renderApp(`/p/${project.id}/c/${project.components[0]!.id}`, platform);
+  renderApp(`/p/${project.id}/c/${project.templates[0]!.id}`, platform);
   return screen.findByRole("tree", { name: "Элементы" });
 }
 

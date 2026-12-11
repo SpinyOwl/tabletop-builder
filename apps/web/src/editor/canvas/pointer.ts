@@ -1,13 +1,13 @@
 import {
   findNode,
   snap,
-  type Component,
+  type Template,
   type ContentLang,
   type GroupNode,
   type Joint,
   type Project,
 } from "@ttb/core";
-import { getComponent, globalBounds, sideRoot } from "../commands";
+import { getTemplate, globalBounds, sideRoot } from "../commands";
 import type { EditorState, Tool } from "../editorStore";
 import {
   applySize,
@@ -59,8 +59,8 @@ type MoveDrag = Extract<Drag, { kind: "move" }>;
 /** Everything the pointer gestures read or change. */
 export interface PointerContext {
   root: GroupNode;
-  component: Component;
-  componentId: string;
+  template: Template;
+  templateId: string;
   editor: EditorState;
   spaceHeld: boolean;
   drag: Drag | null;
@@ -114,7 +114,7 @@ function pickTarget(root: GroupNode, chain: string[], deep: boolean): string | u
 }
 
 export function withRoot(ctx: PointerContext, d: Project): GroupNode {
-  return sideRoot(getComponent(d, ctx.componentId)!, ctx.editor.side)!;
+  return sideRoot(getTemplate(d, ctx.templateId)!, ctx.editor.side)!;
 }
 
 function unionBox(boxes: Box[]): Box | undefined {
@@ -134,7 +134,7 @@ function boundsOf(root: GroupNode, ids: Iterable<string>): Box[] {
 function targetsExcept(ctx: PointerContext, ids: string[]): AxisTargets {
   const others = ctx.root.children.filter((n) => n.visible && !ids.includes(n.id));
   return snapTargets(
-    ctx.component,
+    ctx.template,
     boundsOf(
       ctx.root,
       others.map((n) => n.id),
@@ -348,7 +348,7 @@ function finishCreate(ctx: PointerContext, drag: Extract<Drag, { kind: "create" 
   const node = makeNode(drag.tool, box, ctx.lang);
   if (!node) return;
   ctx.update((d) => {
-    const c = getComponent(d, ctx.componentId)!;
+    const c = getTemplate(d, ctx.templateId)!;
     if (side === "back" && !c.back) return;
     sideRoot(c, side)!.children.push(node);
   });

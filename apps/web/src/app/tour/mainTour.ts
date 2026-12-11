@@ -1,7 +1,7 @@
 import type { Project } from "@ttb/core";
 import type { Tour, TourContext, TourSide, TourStep } from "./types";
 
-/** Ids the main tour opens: the first deck with its template and table, a playable component, a print profile. */
+/** Ids the main tour opens: the first deck with its template and table, a playable template, a print profile. */
 export function mainTourContext(project: Project): TourContext {
   const deck = project.decks[0];
   const ids = {
@@ -9,7 +9,7 @@ export function mainTourContext(project: Project): TourContext {
     deck: deck?.id,
     template: deck?.template,
     table: deck?.table,
-    hero: project.components.find((c) => c.joints.length > 0)?.id,
+    hero: project.templates.find((c) => c.joints.length > 0)?.id,
     profile: project.printProfiles[0]?.id,
   };
   return Object.fromEntries(

@@ -1,7 +1,7 @@
 import type { Project } from "@ttb/core";
 import type { ExportSet, FontFile, FontQuery } from "@ttb/export";
 import { createTakumiEngine, HtmlBlocks, type HtmlEngine } from "@ttb/render-html";
-import { cardContext, renderComponentSvg, type RenderContext } from "@ttb/render-svg";
+import { cardContext, renderTemplateSvg, type RenderContext } from "@ttb/render-svg";
 import { BUILTIN_FAMILIES } from "./builtinFonts";
 
 let shared: HtmlEngine | undefined;
@@ -39,8 +39,8 @@ export async function drawHtmlBlocks(
   const ctx = { ...base, htmlBlock: blocks.lookup };
   for (const card of sets.flatMap((s) => s.cards)) {
     const cardCtx = cardContext(ctx, card.scope);
-    renderComponentSvg(card.component, "face", cardCtx);
-    if (card.back) renderComponentSvg(card.back.component, card.back.side, cardCtx);
+    renderTemplateSvg(card.template, "face", cardCtx);
+    if (card.back) renderTemplateSvg(card.back.template, card.back.side, cardCtx);
   }
   await engine.addFonts(fonts);
   await blocks.drawPending();

@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router";
 import { useStore } from "zustand";
-import { resolveComponent, type Node } from "@ttb/core";
+import { resolveTemplate, type Node } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
 import { useProjectStore } from "../state/context";
 import { useOpenProject } from "../state/useOpenProject";
 import { Slot } from "../workbench/slots";
 import { Canvas } from "./Canvas";
-import { addNodes, getComponent } from "./commands";
+import { addNodes, getTemplate } from "./commands";
 import { useEditor } from "./editorStore";
 import { hasGrid } from "./grid/brush";
 import { InsertMenu, type Rig } from "./InsertMenu";
@@ -30,14 +30,14 @@ import { ToolbarOverflow } from "../ui/ToolbarOverflow";
 import { useRenderContext } from "./useRenderContext";
 
 export function EditorPage() {
-  const { projectId = "", componentId = "" } = useParams();
+  const { projectId = "", templateId = "" } = useParams();
   const { project, missing } = useOpenProject(projectId);
   const { t } = useI18n();
   const reset = useEditor((s) => s.reset);
 
   useEffect(() => {
     reset();
-  }, [componentId, reset]);
+  }, [templateId, reset]);
 
   if (missing) {
     return (
@@ -48,15 +48,15 @@ export function EditorPage() {
     );
   }
   if (!project) return <div className="page muted">{t("common.loading")}</div>;
-  if (!getComponent(project, componentId)) {
+  if (!getTemplate(project, templateId)) {
     return (
       <div className="page">
-        <p>{t("editor.componentNotFound")}</p>
+        <p>{t("editor.templateNotFound")}</p>
         <Link to={`/p/${projectId}`}>{t("common.back")}</Link>
       </div>
     );
   }
-  return <Editor componentId={componentId} />;
+  return <Editor templateId={templateId} />;
 }
 
 /** What the mat's marks mean; shown with the guides. */
@@ -66,30 +66,30 @@ function MatLegend() {
   return show ? <p className="mat-legend">{t("editor.matLegend")}</p> : null;
 }
 
-function Editor({ componentId }: { componentId: string }) {
+function Editor({ templateId }: { templateId: string }) {
   const store = useProjectStore();
   const project = useStore(store, (s) => s.project)!;
-  const stored = getComponent(project, componentId)!;
-  const component = useMemo(() => resolveComponent(project, stored), [project, stored]);
-  const preview = usePreviewCard(project, component, useRenderContext(project));
-  const cardEdits = useCardEdits(componentId, preview);
+  const stored = getTemplate(project, templateId)!;
+  const template = useMemo(() => resolveTemplate(project, stored), [project, stored]);
+  const preview = usePreviewCard(project, template, useRenderContext(project));
+  const cardEdits = useCardEdits(templateId, preview);
   const variantEdits = useVariantEdits(stored);
   const edits = cardEdits.active ? cardEdits : variantEdits;
   const shown = cardEdits.active
-    ? preview.card?.component
+    ? preview.card?.template
     : variantEdits.active
-      ? component
+      ? template
       : undefined;
-  const placeImage = usePlaceImage(component, edits.update);
+  const placeImage = usePlaceImage(template, edits.update);
   const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null);
   const { t } = useI18n();
-  useEditorShortcuts(store, componentId, () => void placeImage(), edits.update, t("parts.newName"));
+  useEditorShortcuts(store, templateId, () => void placeImage(), edits.update, t("parts.newName"));
 
   const insert = (nodes: Node[], rig?: Rig) => {
     const { side, selection, select } = useEditor.getState();
     const target = selection[selection.length - 1];
     edits.update((d) => {
-      const c = getComponent(d, componentId)!;
+      const c = getTemplate(d, templateId)!;
       addNodes(c, side, nodes, target);
       if (rig && side === "face") rig(c, { target });
     });
@@ -100,21 +100,21 @@ function Editor({ componentId }: { componentId: string }) {
   return (
     <div className="editor">
       <Slot name="outline">
-        <LayersPanel componentId={componentId} onInsert={insert} shown={shown} edits={edits} />
-        {!shown && <PartsPanel componentId={componentId} />}
+        <LayersPanel templateId={templateId} onInsert={insert} shown={shown} edits={edits} />
+        {!shown && <PartsPanel templateId={templateId} />}
       </Slot>
       <section className="stage">
         <div className="etool">
-          <ToolPalette onPlaceImage={() => void placeImage()} mapTools={hasGrid(component)} />
+          <ToolPalette onPlaceImage={() => void placeImage()} mapTools={hasGrid(template)} />
           <InsertMenu onInsert={insert} />
           <ToolbarOverflow align="end">
-            <PlayButton projectId={project.id} component={stored} rowId={preview.card?.row.id} />
-            <SideSwitch component={component} />
+            <PlayButton projectId={project.id} template={stored} rowId={preview.card?.row.id} />
+            <SideSwitch template={template} />
           </ToolbarOverflow>
         </div>
         <div className="stage-body">
           <Canvas
-            componentId={componentId}
+            templateId={templateId}
             renderCtx={preview.renderCtx}
             shown={shown}
             update={edits.update}
@@ -122,21 +122,21 @@ function Editor({ componentId }: { componentId: string }) {
             onCursor={setCursor}
           />
           <MatLegend />
-          <CanvasToolBar component={shown ?? component} cursor={cursor} update={edits.update} />
+          <CanvasToolBar template={shown ?? template} cursor={cursor} update={edits.update} />
         </div>
         <PreviewDataBar project={project} preview={preview} />
         <CardStrip preview={preview} />
       </section>
       <Slot name="properties">
         <Inspector
-          componentId={componentId}
+          templateId={templateId}
           edits={edits}
           cardOnly={cardEdits.active}
           shown={shown}
         />
       </Slot>
       <Slot name="status">
-        <StatusBar component={component} cursor={cursor} maps={project} />
+        <StatusBar template={template} cursor={cursor} maps={project} />
       </Slot>
     </div>
   );

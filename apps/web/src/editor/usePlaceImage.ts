@@ -1,7 +1,7 @@
-import { createNode, type Component } from "@ttb/core";
+import { createNode, type Template } from "@ttb/core";
 import type { Recipe } from "./preview/editTarget";
 import { usePlatform } from "../platform/context";
-import { addNodes, getComponent } from "./commands";
+import { addNodes, getTemplate } from "./commands";
 import { useEditor } from "./editorStore";
 import { pickImages } from "./images";
 
@@ -9,7 +9,7 @@ const MAX_IMAGE_MM = 40;
 const IMAGE_SHARE = 0.8;
 
 /** Asks for an image file and places it at a point (or centred); `edit` applies the change. */
-export function usePlaceImage(component: Component, edit: (recipe: Recipe) => void) {
+export function usePlaceImage(template: Template, edit: (recipe: Recipe) => void) {
   const platform = usePlatform();
   return async (at?: { x: number; y: number }) => {
     const { side, select, setTool } = useEditor.getState();
@@ -17,7 +17,7 @@ export function usePlaceImage(component: Component, edit: (recipe: Recipe) => vo
     setTool("select");
     if (!asset) return;
     const ratio = asset.px ? asset.px.height / asset.px.width : 1;
-    const w = Math.min(component.width * IMAGE_SHARE, MAX_IMAGE_MM);
+    const w = Math.min(template.width * IMAGE_SHARE, MAX_IMAGE_MM);
     const h = w * ratio;
     const node = createNode({
       type: "image",
@@ -26,8 +26,8 @@ export function usePlaceImage(component: Component, edit: (recipe: Recipe) => vo
       w,
       h,
       transform: {
-        x: at?.x ?? (component.width - w) / 2,
-        y: at?.y ?? (component.height - h) / 2,
+        x: at?.x ?? (template.width - w) / 2,
+        y: at?.y ?? (template.height - h) / 2,
         rotate: 0,
         scaleX: 1,
         scaleY: 1,
@@ -35,7 +35,7 @@ export function usePlaceImage(component: Component, edit: (recipe: Recipe) => vo
     });
     edit((d) => {
       if (!d.assets.some((a) => a.id === asset.id)) d.assets.push(asset);
-      addNodes(getComponent(d, component.id)!, side, [node]);
+      addNodes(getTemplate(d, template.id)!, side, [node]);
     });
     select([node.id]);
   };

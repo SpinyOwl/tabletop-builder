@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  createComponent,
+  createTemplate,
   createGroup,
   createProject,
   DeckSchema,
@@ -11,11 +11,11 @@ import { planExport } from "./plan";
 
 function project(): Project {
   const p = { ...createProject("p"), locales: ["ru", "en"], defaultLocale: "ru" };
-  const template = createComponent("card", { id: "tpl", name: "Spell", sharedBack: "back" });
-  const variant = createComponent("card", { id: "var", name: "Rare", extends: "tpl" });
-  const back = createComponent("card", { id: "back", name: "Back" });
-  const token = createComponent("token", { id: "tok", name: "Token", back: createGroup([]) });
-  p.components = [template, variant, back, token];
+  const template = createTemplate("card", { id: "tpl", name: "Spell", sharedBack: "back" });
+  const variant = createTemplate("card", { id: "var", name: "Rare", extends: "tpl" });
+  const back = createTemplate("card", { id: "back", name: "Back" });
+  const token = createTemplate("token", { id: "tok", name: "Token", back: createGroup([]) });
+  p.templates = [template, variant, back, token];
   p.tables = [
     TableSchema.parse({
       id: "t",
@@ -56,25 +56,25 @@ describe("planExport", () => {
     expect(sets.map((s) => s.locale)).toEqual(["ru", "en"]);
     expect(sets[0]!.cards.map((c) => c.name)).toEqual(["Fire_ru", "Fire_ru (2)", "Ice_ru"]);
     expect(sets[1]!.cards[2]!.scope).toMatchObject({ index: 3, total: 3, req: { locale: "en" } });
-    expect(sets[0]!.cards[0]!.back).toMatchObject({ component: { id: "back" }, side: "face" });
+    expect(sets[0]!.cards[0]!.back).toMatchObject({ template: { id: "back" }, side: "face" });
   });
 
-  it("exports one component with its own back side", () => {
+  it("exports one template with its own back side", () => {
     const { sets } = planExport(
       project(),
-      { kind: "component", id: "tok" },
+      { kind: "template", id: "tok" },
       { locales: "default", fileNamePattern: "{{$index:02}}" },
       "2026-12-10",
     );
     expect(sets).toHaveLength(1);
-    expect(sets[0]!.cards.map((c) => [c.component.id, c.name, c.back?.side])).toEqual([
+    expect(sets[0]!.cards.map((c) => [c.template.id, c.name, c.back?.side])).toEqual([
       ["tok", "01", "back"],
     ]);
   });
 
-  it("exports decks, then components no deck draws, for the whole project", () => {
+  it("exports decks, then templates no deck draws, for the whole project", () => {
     const { sets } = planExport(project(), { kind: "project" }, profile, "2026-12-10");
-    expect(sets[0]!.cards.map((c) => c.component.id)).toEqual(["tpl", "tpl", "tpl", "tok"]);
+    expect(sets[0]!.cards.map((c) => c.template.id)).toEqual(["tpl", "tpl", "tpl", "tok"]);
   });
 
   it("reports deck problems once", () => {

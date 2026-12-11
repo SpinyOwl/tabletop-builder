@@ -3,7 +3,7 @@ import {
   outlinePath,
   partBounds,
   windowNodes,
-  type Component,
+  type Template,
   type Joint,
   type Rect,
 } from "@ttb/core";
@@ -11,7 +11,7 @@ import {
   cardContext,
   h,
   num,
-  renderComponentSvg,
+  renderTemplateSvg,
   type FontSpec,
   type MechanicsMode,
   type RenderContext,
@@ -19,7 +19,7 @@ import {
 } from "@ttb/render-svg";
 import { partsAssemblyText, type PartsAssemblyText } from "./partsAssemblyText";
 import type { ExtraPageInput } from "./extraPages";
-import { partComponent } from "./parts";
+import { partTemplate } from "./parts";
 import type { ExportCard } from "./plan";
 
 const MARGIN = 15;
@@ -66,7 +66,7 @@ function wrap(ctx: RenderContext, text: string, size: number, width: number): st
 }
 
 interface PartItem {
-  component: Component;
+  template: Template;
   mode: MechanicsMode;
   box: Rect;
   joint?: Joint | undefined;
@@ -81,37 +81,37 @@ interface Block {
 function blocksOf(cards: readonly ExportCard[]): Block[] {
   const seen = new Set<string>();
   return cards.flatMap((card): Block[] => {
-    const { component } = card;
-    if (card.mechanics?.kind !== "base" || seen.has(component.id)) return [];
-    seen.add(component.id);
-    const parts = component.parts.flatMap((part): PartItem[] => {
-      const box = part.separate ? partBounds(component.face, part) : undefined;
+    const { template } = card;
+    if (card.mechanics?.kind !== "base" || seen.has(template.id)) return [];
+    seen.add(template.id);
+    const parts = template.parts.flatMap((part): PartItem[] => {
+      const box = part.separate ? partBounds(template.face, part) : undefined;
       if (!box) return [];
-      const joint = component.joints.find((j) => j.part === part.id);
+      const joint = template.joints.find((j) => j.part === part.id);
       const mode = { kind: "part" as const, part: part.id };
-      return [{ component: partComponent(component, part, box), mode, box, joint }];
+      return [{ template: partTemplate(template, part, box), mode, box, joint }];
     });
     return parts.length ? [{ card, parts }] : [];
   });
 }
 
-function partName(component: Component, joint: Joint): string {
-  return component.parts.find((p) => p.id === joint.part)?.name ?? "";
+function partName(template: Template, joint: Joint): string {
+  return template.parts.find((p) => p.id === joint.part)?.name ?? "";
 }
 
 /** Numbered steps for one card in the sheet's language. */
 function steps(block: Block, t: PartsAssemblyText): string[] {
-  const { component } = block.card;
+  const { template } = block.card;
   const joints = block.parts.flatMap((p) => p.joint ?? []);
   const holes = joints.some((j) => j.type === "rotate" && fastenerHole(j.fastener) > 0);
   const moves = joints.map((j) =>
     j.type === "rotate"
-      ? t.turn(partName(component, j), j.fastener.kind)
-      : t.slide(partName(component, j)),
+      ? t.turn(partName(template, j), j.fastener.kind)
+      : t.slide(partName(template, j)),
   );
   const list = [
     t.cutOut,
-    ...(windowNodes(component.face).length ? [t.windows] : []),
+    ...(windowNodes(template.face).length ? [t.windows] : []),
     ...(holes ? [t.holes] : []),
     ...moves,
     t.check,
@@ -120,14 +120,14 @@ function steps(block: Block, t: PartsAssemblyText): string[] {
 }
 
 function art(
-  component: Component,
+  template: Template,
   mechanics: MechanicsMode,
   card: ExportCard,
   ctx: RenderContext,
   prefix: string,
 ) {
   const own = cardContext({ ...ctx, idPrefix: prefix }, card.scope);
-  return renderComponentSvg(component, "face", { ...own, mechanics }).children;
+  return renderTemplateSvg(template, "face", { ...own, mechanics }).children;
 }
 
 /** Where a part goes on the base: its pivot, or the middle of its box for a slider. */
@@ -146,7 +146,7 @@ function drawBlock(
   prefix: string,
 ) {
   const { card } = block;
-  const base = card.component;
+  const base = card.template;
   const s = Math.min(1, ART_HEIGHT / base.height);
   const clip = `${prefix}trim`;
   const children: SvgEl[] = [
@@ -169,7 +169,7 @@ function drawBlock(
       h(
         "g",
         { transform: `translate(${num(left)} ${num(y)}) scale(${num(s)})` },
-        ...art(item.component, item.mode, card, ctx, `${prefix}p${i}_`),
+        ...art(item.template, item.mode, card, ctx, `${prefix}p${i}_`),
       ),
     );
     const to = target(item);
@@ -203,8 +203,8 @@ function fastenerLines(cards: readonly ExportCard[], t: PartsAssemblyText): stri
   const counts = new Map<string, { kind: "brad" | "grommet"; hole: number; n: number }>();
   for (const card of cards) {
     if (card.mechanics?.kind !== "base") continue;
-    const separate = new Set(card.component.parts.filter((p) => p.separate).map((p) => p.id));
-    for (const j of card.component.joints) {
+    const separate = new Set(card.template.parts.filter((p) => p.separate).map((p) => p.id));
+    for (const j of card.template.joints) {
       if (j.type !== "rotate" || j.fastener.kind === "none" || !separate.has(j.part)) continue;
       const hole = fastenerHole(j.fastener);
       const key = `${j.fastener.kind}:${hole}`;

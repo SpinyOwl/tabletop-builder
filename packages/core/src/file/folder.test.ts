@@ -1,6 +1,6 @@
 import { strFromU8, strToU8 } from "fflate";
 import { describe, expect, it } from "vitest";
-import { createComponent, createProject } from "../model/factory";
+import { createTemplate, createProject } from "../model/factory";
 import { CURRENT_SCHEMA_VERSION } from "../model/project";
 import { projectPaths, readProjectFolder, writeProjectFolder, type ProjectFiles } from "./folder";
 
@@ -32,7 +32,7 @@ describe("project folder", () => {
     expect([...files.keys()].sort()).toEqual(
       [
         "project.json",
-        `components/${project.components[0]!.name}.json`,
+        `templates/${project.templates[0]!.name}.json`,
         `decks/${deck.name}.json`,
         `tables/${table.name}.json`,
         `tables/${table.name}.csv`,
@@ -47,19 +47,33 @@ describe("project folder", () => {
     );
     const manifest = json(files, "project.json");
     expect(manifest).toMatchObject({ schemaVersion: CURRENT_SCHEMA_VERSION, generator });
-    expect(manifest.components).toBeUndefined();
+    expect(manifest.templates).toBeUndefined();
     expect(json(files, `tables/${table.name}.json`).rows).toBeUndefined();
     expect(json(files, "assets.json")[0]).toMatchObject({ id: "h1", file: "art.png" });
   });
 
   it("numbers files of resources with the same name", () => {
     const p = createProject("X");
-    p.components.push(createComponent("card", { name: "Hero" }));
-    p.components.push(createComponent("card", { name: "hero" }));
+    p.templates.push(createTemplate("card", { name: "Hero" }));
+    p.templates.push(createTemplate("card", { name: "hero" }));
     const files = writeProjectFolder(p, new Map(), generator);
-    expect(files.has("components/Hero.json")).toBe(true);
-    expect(files.has("components/hero (2).json")).toBe(true);
-    expect(readProjectFolder(files).project.components).toHaveLength(2);
+    expect(files.has("templates/Hero.json")).toBe(true);
+    expect(files.has("templates/hero (2).json")).toBe(true);
+    expect(readProjectFolder(files).project.templates).toHaveLength(2);
+  });
+
+  it("reads templates from the components folder of schema 8 and drops it on the next save", () => {
+    const p = createProject("Old", "deck");
+    const files = writeProjectFolder(p, new Map(), generator);
+    for (const path of [...files.keys()].filter((k) => k.startsWith("templates/"))) {
+      files.set(path.replace("templates/", "components/"), files.get(path)!);
+      files.delete(path);
+    }
+    const manifest = json(files, "project.json");
+    files.set("project.json", strToU8(JSON.stringify({ ...manifest, schemaVersion: 8 })));
+    const back = readProjectFolder(files).project;
+    expect(back.templates.map((t) => t.id)).toEqual(p.templates.map((t) => t.id));
+    expect(projectPaths(files).some((path) => path.startsWith("components/"))).toBe(true);
   });
 
   it("reports missing assets", () => {
@@ -93,7 +107,7 @@ describe("project folder", () => {
 
   it("stores markups and stylesheets as plain .html and .css files", () => {
     const { project, assets } = projectWithAsset();
-    project.folders.push({ id: "f1", category: "components", name: "Cards" });
+    project.folders.push({ id: "f1", category: "templates", name: "Cards" });
     project.markups.push({ id: "mk1", name: "Spell", folder: "f1", html: "<div>{{Name}}</div>\n" });
     project.stylesheets.push({ id: "css1", name: "base", folder: undefined, css: ".a{}" });
     const files = writeProjectFolder(project, assets, generator);

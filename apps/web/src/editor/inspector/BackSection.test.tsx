@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
-import { createComponent, createProject, type Project } from "@ttb/core";
+import { createTemplate, createProject, type Project } from "@ttb/core";
 import { createMemoryPlatform } from "@ttb/platform";
 import { stubLayoutApis } from "../../test/layout";
 import { renderApp } from "../../test/renderApp";
@@ -16,18 +16,18 @@ afterEach(() => {
 async function openTemplate(edit?: (p: Project) => void) {
   const platform = createMemoryPlatform();
   const project = createProject("Spells", "deck");
-  project.components.push(
-    createComponent("card", { id: "back", name: "Green back" }),
-    createComponent("card", { id: "wide", name: "Wide", width: 88, height: 63 }),
-    createComponent("token", { id: "tok", name: "Coin" }),
+  project.templates.push(
+    createTemplate("card", { id: "back", name: "Green back" }),
+    createTemplate("card", { id: "wide", name: "Wide", width: 88, height: 63 }),
+    createTemplate("token", { id: "tok", name: "Coin" }),
   );
   edit?.(project);
   await platform.projects.save(project);
-  const id = project.components[0]!.id;
+  const id = project.templates[0]!.id;
   renderApp(`/p/${project.id}/c/${id}`, platform);
   await screen.findByRole("tree", { name: "Элементы" });
   const saved = async () =>
-    ((await platform.projects.load(project.id)) as Project).components.find((c) => c.id === id)!;
+    ((await platform.projects.load(project.id)) as Project).templates.find((c) => c.id === id)!;
   return { saved };
 }
 
@@ -35,7 +35,7 @@ const select = () => screen.getByLabelText<HTMLSelectElement>("Рубашка");
 const option = (label: string) =>
   [...select().options].find((o) => o.textContent === label) ?? null;
 
-describe("component back section", () => {
+describe("template back section", () => {
   it("offers fitting backs and greys out the rest with a reason", async () => {
     await openTemplate();
     expect(option("Green back")?.disabled).toBe(false);
@@ -67,7 +67,7 @@ describe("component back section", () => {
   });
 
   it("warns about an unfit back chosen earlier", async () => {
-    await openTemplate((p) => void (p.components[0]!.sharedBack = "wide"));
+    await openTemplate((p) => void (p.templates[0]!.sharedBack = "wide"));
     expect(screen.getByText("Рубашка не подходит: другой размер")).toBeTruthy();
     expect(select().value).toBe("wide");
   });

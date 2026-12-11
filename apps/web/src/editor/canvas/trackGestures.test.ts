@@ -17,14 +17,14 @@ function setup() {
     transform: { x: 10, y: 10, rotate: 0, scaleX: 1, scaleY: 1 },
   }) as TrackNode;
   let project: Project = produce(createProject("Score", "deck"), (d) => {
-    sideRoot(d.components[0]!, "face")!.children = [track];
+    sideRoot(d.templates[0]!, "face")!.children = [track];
   });
   let drag: Drag | null = null;
   const commit = vi.fn();
   const ctx = (): PointerContext => ({
-    root: sideRoot(project.components[0]!, "face")!,
-    component: project.components[0]!,
-    componentId: project.components[0]!.id,
+    root: sideRoot(project.templates[0]!, "face")!,
+    template: project.templates[0]!,
+    templateId: project.templates[0]!.id,
     editor: useEditor.getState(),
     spaceHeld: false,
     drag,
@@ -34,7 +34,7 @@ function setup() {
     commit,
     onPlaceImage: vi.fn(),
   });
-  const saved = () => sideRoot(project.components[0]!, "face")!.children[0] as TrackNode;
+  const saved = () => sideRoot(project.templates[0]!, "face")!.children[0] as TrackNode;
   useEditor.getState().select([track.id]);
   return { ctx, saved, commit, id: track.id };
 }

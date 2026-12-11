@@ -1,42 +1,42 @@
-import { findNode, type Binding, type Component, type Node } from "@ttb/core";
+import { findNode, type Binding, type Template, type Node } from "@ttb/core";
 import { useStore } from "zustand";
 import { useI18n } from "../i18n/useI18n";
 import { useProjectStore } from "../state/context";
-import { getComponent, setNodeBinding, sideRoot } from "./commands";
+import { getTemplate, setNodeBinding, sideRoot } from "./commands";
 import { useDataFields } from "./data/useDataFields";
 import type { EditTarget } from "./preview/editTarget";
 import { OverrideBar } from "./preview/OverrideBar";
 import { useEditor } from "./editorStore";
-import { ComponentInspector } from "./inspector/ComponentInspector";
+import { TemplateInspector } from "./inspector/TemplateInspector";
 import { NodeInspector } from "./inspector/NodeInspector";
 import { PartSection } from "./inspector/PartSection";
 import { nodeSetter } from "./inspector/types";
 
 interface Props {
-  componentId: string;
+  templateId: string;
   edits: EditTarget;
   /** True when edits go to a deck card, false for a variant or the template. */
   cardOnly: boolean;
   /** The previewed card's own copy while editing only that card. */
-  shown: Component | undefined;
+  shown: Template | undefined;
 }
 
-export function Inspector({ componentId, edits, cardOnly, shown }: Props) {
+export function Inspector({ templateId, edits, cardOnly, shown }: Props) {
   const { t } = useI18n();
   const store = useProjectStore();
   const project = useStore(store, (s) => s.project)!;
   const { selection, side } = useEditor();
-  const component = shown ?? getComponent(project, componentId)!;
-  const root = sideRoot(component, side);
+  const template = shown ?? getTemplate(project, templateId)!;
+  const root = sideRoot(template, side);
   const nodes = root ? selection.map((id) => findNode(root, id)).filter((n): n is Node => !!n) : [];
-  const sources = useDataFields(project, componentId);
-  const set = nodeSetter(edits.update, componentId, side, selection);
+  const sources = useDataFields(project, templateId);
+  const set = nodeSetter(edits.update, templateId, side, selection);
   const bind = (prop: string, binding: Binding | undefined) =>
     edits.update((d) =>
-      setNodeBinding(getComponent(d, componentId)!, side, selection, prop, binding),
+      setNodeBinding(getTemplate(d, templateId)!, side, selection, prop, binding),
     );
 
-  if (!root || nodes.length === 0) return <ComponentInspector component={component} />;
+  if (!root || nodes.length === 0) return <TemplateInspector template={template} />;
   return (
     <>
       <OverrideBar
@@ -47,7 +47,7 @@ export function Inspector({ componentId, edits, cardOnly, shown }: Props) {
         inherited={t(cardOnly ? "override.none" : "variant.none")}
       />
       {side === "face" && !cardOnly && !shown && (
-        <PartSection component={component} selection={selection} />
+        <PartSection template={template} selection={selection} />
       )}
       <NodeInspector root={root} nodes={nodes} set={set} sources={sources} bind={bind} />
     </>

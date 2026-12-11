@@ -16,7 +16,7 @@ async function play(query = "") {
   const platform = createMemoryPlatform();
   const project = createProject("Heroes", "dial");
   await platform.projects.save(project);
-  const card = project.components[0]!;
+  const card = project.templates[0]!;
   renderApp(`/p/${project.id}/play/${card.id}${query}`, platform);
   await screen.findByRole("heading", { name: "Knight" });
   return { project, card };
@@ -53,7 +53,7 @@ describe("play mode", () => {
     const project = createProject("Heroes", "dial");
     await platform.projects.save(project);
     const mage = project.tables[0]!.rows[2]!.id;
-    renderApp(`/p/${project.id}/play/${project.components[0]!.id}?row=${mage}`, platform);
+    renderApp(`/p/${project.id}/play/${project.templates[0]!.id}?row=${mage}`, platform);
     expect(await screen.findByRole("heading", { name: "Mage" })).toBeTruthy();
     expect(health()).toBe("4");
   });

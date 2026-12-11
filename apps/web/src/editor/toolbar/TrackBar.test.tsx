@@ -19,13 +19,13 @@ async function insertTrack() {
   const platform = createMemoryPlatform();
   const project = createProject("Score", "deck");
   await platform.projects.save(project);
-  renderApp(`/p/${project.id}/c/${project.components[0]!.id}`, platform);
+  renderApp(`/p/${project.id}/c/${project.templates[0]!.id}`, platform);
   await screen.findByRole("tree", { name: "Элементы" });
   insertFromToolbar("Дорожка");
   await screen.findByLabelText("Путь дорожки", { selector: "select" });
   return async () => {
     const saved = (await platform.projects.load(project.id)) as Project;
-    return sideRoot(saved.components[0]!, "face")!.children.at(-1) as TrackNode;
+    return sideRoot(saved.templates[0]!, "face")!.children.at(-1) as TrackNode;
   };
 }
 

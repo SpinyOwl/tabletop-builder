@@ -37,7 +37,7 @@ export const tourMessages = defineMessages(
       "Работает как в электронной таблице: стрелки, {edit} правит ячейку, {fill} заполняет вниз, вставка из Excel.",
     "tour.print.tools.title": "Что печатать",
     "tour.print.tools.text":
-      "Колода, компонент или весь проект, язык и формат: PDF для печати, PNG карт, листы для Tabletop Simulator.",
+      "Слева выберите колоду, шаблон или весь проект; здесь — язык и формат: PDF для печати, PNG карт, листы для Tabletop Simulator.",
     "tour.print.pages.title": "Листы",
     "tour.print.pages.text":
       "Предпросмотр точно как в PDF. Клик открывает лист крупно с масштабом.",
@@ -95,8 +95,8 @@ export const tourMessages = defineMessages(
       "В нём есть всё, что умеет приложение: колоды, жетоны, доски, движущиеся части. Пройдёмся по главному — это пара минут.",
     "tour.tree.title": "Дерево проекта",
     "tour.tree.text":
-      "Здесь всё, из чего состоит игра: колоды, компоненты, таблицы, доски и профили печати. «+» добавляет новое, правый клик открывает действия.",
-    "tour.canvas.title": "Редактор компонента",
+      "Здесь всё, из чего состоит игра, в четырёх разделах: шаблоны (карты, жетоны, доски), данные (таблицы, картинки), сборка (колоды) и печать. «+» у раздела добавляет новое, правый клик открывает действия.",
+    "tour.canvas.title": "Редактор шаблона",
     "tour.canvas.text":
       "Это шаблон карты на коврике с миллиметровой сеткой. Край карты — линия реза, штриховка за ним — вылет под обрез.",
     "tour.tools.title": "Инструменты",
@@ -127,8 +127,7 @@ export const tourMessages = defineMessages(
     "tour.print.text":
       "Профиль печати раскладывает карты на листы: бумага, поля, метки реза, двусторонняя печать.",
     "tour.export.title": "Экспорт",
-    "tour.export.text":
-      "PDF для печати или PNG по одному компоненту — кнопка «Экспорт» или {export}.",
+    "tour.export.text": "PDF для печати или PNG по одному шаблону — кнопка «Экспорт» или {export}.",
     "tour.search.title": "Поиск и команды",
     "tour.search.text":
       "{palette} находит любой ресурс или команду. Тур можно пройти снова: ☰ → Справка → «Обучающий тур».",
@@ -169,7 +168,7 @@ export const tourMessages = defineMessages(
       "Works like a spreadsheet: arrows, {edit} edits a cell, {fill} fills down, paste from Excel.",
     "tour.print.tools.title": "What to print",
     "tour.print.tools.text":
-      "A deck, a component or the whole project, the language and the format: PDF for print, card PNGs, Tabletop Simulator sheets.",
+      "Pick a deck, a template or the whole project on the left; here, the language and the format: PDF for print, card PNGs, Tabletop Simulator sheets.",
     "tour.print.pages.title": "Sheets",
     "tour.print.pages.text":
       "The preview matches the PDF exactly. A click opens a sheet large with zoom.",
@@ -228,8 +227,8 @@ export const tourMessages = defineMessages(
       "It has everything the app can do: decks, tokens, boards, moving parts. Let's walk through the essentials — it takes a couple of minutes.",
     "tour.tree.title": "Project tree",
     "tour.tree.text":
-      "Everything your game is made of: decks, components, tables, boards and print profiles. “+” adds something new, right click opens actions.",
-    "tour.canvas.title": "Component editor",
+      "Everything your game is made of, in four sections: templates (cards, tokens, boards), data (tables, images), build (decks) and print. A section’s “+” adds something new, right click opens actions.",
+    "tour.canvas.title": "Template editor",
     "tour.canvas.text":
       "A card template on a cutting mat with a millimetre grid. The card edge is the cut line, the hatching beyond it is the bleed.",
     "tour.tools.title": "Tools",
@@ -260,7 +259,7 @@ export const tourMessages = defineMessages(
     "tour.print.text":
       "A print profile lays cards out on sheets: paper, margins, cut marks, double-sided printing.",
     "tour.export.title": "Export",
-    "tour.export.text": "PDF for print or PNG per component — the Export button or {export}.",
+    "tour.export.text": "PDF for print or PNG per template — the Export button or {export}.",
     "tour.search.title": "Search and commands",
     "tour.search.text":
       "{palette} finds any resource or command. Take the tour again from ☰ → Help → “Guided tour”.",

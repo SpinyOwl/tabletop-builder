@@ -1,4 +1,4 @@
-import { type Component, type Project, type TrackNode } from "@ttb/core";
+import { type Template, type Project, type TrackNode } from "@ttb/core";
 import { useI18n } from "../../i18n/useI18n";
 import { useEditor } from "../editorStore";
 import { nodeSetter, type Setter } from "../inspector/types";
@@ -6,7 +6,7 @@ import { TRACK_PATHS, countFixed, setTrackPath, shownCount } from "../track/trac
 import { Stepper } from "./Stepper";
 
 interface Props {
-  component: Component;
+  template: Template;
   update(recipe: (draft: Project) => void): void;
 }
 
@@ -30,10 +30,10 @@ function PathSwitch({ node, set }: { node: TrackNode; set: Setter }) {
 }
 
 /** Track bar: the path, the number of spaces and the highlight step of the selected track. */
-export function TrackBar({ node, component, update }: Props & { node: TrackNode }) {
+export function TrackBar({ node, template, update }: Props & { node: TrackNode }) {
   const { t } = useI18n();
   const side = useEditor((s) => s.side);
-  const set = nodeSetter(update, component.id, side, [node.id]);
+  const set = nodeSetter(update, template.id, side, [node.id]);
   return (
     <>
       <span className="cb-text">{node.name ?? t("node.track")}</span>

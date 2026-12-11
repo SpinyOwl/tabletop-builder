@@ -1,11 +1,11 @@
-import type { Component } from "@ttb/core";
+import type { Template } from "@ttb/core";
 import type { HotkeyId } from "../keymap/catalog";
 import { useHotkeys, type HotkeyHandlers } from "../keymap/useHotkeys";
 import type { ProjectStoreHook } from "../state/projectStore";
 import {
   deleteNodes,
   duplicateNodes,
-  getComponent,
+  getTemplate,
   groupNodes,
   moveNodes,
   sideRoot,
@@ -22,11 +22,11 @@ import { fitView, viewportSize } from "./view";
 interface ShortcutContext {
   editor: EditorState;
   project: ReturnType<ProjectStoreHook["getState"]>;
-  componentId: string;
+  templateId: string;
   placeImage(): void;
-  /** Applies a change: to the component, or to a variant's or card's differences. */
+  /** Applies a change: to the template, or to a variant's or card's differences. */
   edit(recipe: Recipe): void;
-  /** The project store itself: part edits always go to the component. */
+  /** The project store itself: part edits always go to the template. */
   store: ReturnType<ProjectStoreHook["getState"]>;
   /** Name of a new part in the UI language. */
   partName: string;
@@ -37,12 +37,12 @@ type Action = (ctx: ShortcutContext, e: KeyboardEvent) => unknown;
 
 const NUDGE_BIG_MM = 5;
 
-function editComponent(ctx: ShortcutContext, fn: (c: Component) => void) {
-  ctx.edit((d) => fn(getComponent(d, ctx.componentId)!));
+function editTemplate(ctx: ShortcutContext, fn: (c: Template) => void) {
+  ctx.edit((d) => fn(getTemplate(d, ctx.templateId)!));
 }
 
-function current(ctx: ShortcutContext): Component {
-  return getComponent(ctx.project.project!, ctx.componentId)!;
+function current(ctx: ShortcutContext): Template {
+  return getTemplate(ctx.project.project!, ctx.templateId)!;
 }
 
 /** Runs `action` only while something is selected. */
@@ -54,14 +54,14 @@ const onSelection =
 const duplicate: Action = (ctx) => {
   const { side, selection, select } = ctx.editor;
   let created: string[] = [];
-  editComponent(ctx, (c) => (created = duplicateNodes(c, side, selection)));
+  editTemplate(ctx, (c) => (created = duplicateNodes(c, side, selection)));
   select(created);
 };
 
 const group: Action = (ctx) => {
   const { side, selection, select } = ctx.editor;
   let id: string | undefined;
-  editComponent(ctx, (c) => (id = groupNodes(c, side, selection)));
+  editTemplate(ctx, (c) => (id = groupNodes(c, side, selection)));
   if (id) select([id]);
 };
 
@@ -70,7 +70,7 @@ const makePart: Action = (ctx) => {
   if (side !== "face" || !selection.length) return;
   let ids = selection;
   ctx.store.update((d) => {
-    ids = makePartFromSelection(d, ctx.componentId, selection, ctx.partName);
+    ids = makePartFromSelection(d, ctx.templateId, selection, ctx.partName);
   });
   select(ids);
 };
@@ -87,7 +87,7 @@ const fit: Action = (ctx) => {
 
 const remove: Action = (ctx) => {
   const { side, selection, select } = ctx.editor;
-  editComponent(ctx, (c) => deleteNodes(c, side, selection));
+  editTemplate(ctx, (c) => deleteNodes(c, side, selection));
   select([]);
 };
 
@@ -96,7 +96,7 @@ const nudge =
   (ctx, e) => {
     const { side, selection, snap } = ctx.editor;
     const step = e.shiftKey ? NUDGE_BIG_MM : snap || 0.5;
-    editComponent(ctx, (c) => moveNodes(c, side, selection, ux * step, uy * step));
+    editTemplate(ctx, (c) => moveNodes(c, side, selection, ux * step, uy * step));
   };
 
 /** Esc also reaches dialogs and menus above the canvas. */
@@ -106,7 +106,7 @@ const deselect: Action = (ctx) => {
   return false;
 };
 
-/** Map keys work while the brush or the cell eraser is active on a component with a grid. */
+/** Map keys work while the brush or the cell eraser is active on a template with a grid. */
 const onMap =
   (action: (ctx: MapKeyContext) => unknown): Action =>
   (ctx) => {
@@ -140,7 +140,7 @@ const ACTIONS: Partial<Record<HotkeyId, Action>> = {
 /** Editor keyboard shortcuts, active while the editor is mounted. */
 export function useEditorShortcuts(
   store: ProjectStoreHook,
-  componentId: string,
+  templateId: string,
   placeImage: () => void,
   edit: (recipe: Recipe) => void,
   partName: string,
@@ -149,7 +149,7 @@ export function useEditorShortcuts(
   const context = (): ShortcutContext => ({
     editor: useEditor.getState(),
     project: store.getState(),
-    componentId,
+    templateId,
     placeImage,
     edit,
     store: store.getState(),

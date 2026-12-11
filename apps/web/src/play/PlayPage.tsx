@@ -21,35 +21,35 @@ import { usePlayCard, type PlayCard as Played } from "./usePlayCard";
 
 /** Play: a card with its moving parts, as on the table. State is kept per card. */
 export function PlayPage() {
-  const { projectId = "", componentId = "" } = useParams();
+  const { projectId = "", templateId = "" } = useParams();
   const { project, missing } = useOpenProject(projectId);
   const { t } = useI18n();
   if (missing) return <div className="page">{t("project.notFound")}</div>;
   if (!project) return <div className="page muted">{t("common.loading")}</div>;
-  return <PlayView project={project} componentId={componentId} />;
+  return <PlayView project={project} templateId={templateId} />;
 }
 
-function PlayView({ project, componentId }: { project: Project; componentId: string }) {
+function PlayView({ project, templateId }: { project: Project; templateId: string }) {
   const { t } = useI18n();
   const [search] = useSearchParams();
   const base = useRenderContext(project, "g");
-  const played = usePlayCard(project, componentId, search.get("row"), base);
+  const played = usePlayCard(project, templateId, search.get("row"), base);
   if (!played) return <div className="page">{t("play.notFound")}</div>;
   // A new card (or row) starts from its own saved state.
-  const key = playKey(project.id, played.component.id, played.card?.row.id);
+  const key = playKey(project.id, played.template.id, played.card?.row.id);
   return <PlayTable key={key} project={project} played={played} />;
 }
 
 /** Values of the played card, loaded from and saved to localStorage. */
 function usePlayValues(projectId: string, played: Played) {
-  const { component, card, scope } = played;
-  const key = playKey(projectId, component.id, card?.row.id);
+  const { template, card, scope } = played;
+  const key = playKey(projectId, template.id, card?.row.id);
   const start = useCallback(
-    () => startPlayValues(component.joints, scope),
-    [component.joints, scope],
+    () => startPlayValues(template.joints, scope),
+    [template.joints, scope],
   );
   const [values, setValues] = useState<PlayValues>(() =>
-    loadPlayValues(localStorage, key, component.joints, start()),
+    loadPlayValues(localStorage, key, template.joints, start()),
   );
   const set = (id: string, value: number) => {
     const next = { ...values, [id]: value };
@@ -66,10 +66,10 @@ function usePlayValues(projectId: string, played: Played) {
 function PlayTable({ project, played }: { project: Project; played: Played }) {
   const { t } = useI18n();
   const navigate = useNavigate();
-  const { component, ctx, title, rows, card } = played;
+  const { template, ctx, title, rows, card } = played;
   const { values, set, reset } = usePlayValues(project.id, played);
   const [activeId, setActiveId] = useState<string>();
-  const active = component.joints.find((j) => j.id === activeId) ?? component.joints[0];
+  const active = template.joints.find((j) => j.id === activeId) ?? template.joints[0];
   const at = card ? rows.indexOf(card.row.id) : -1;
   const goTo = (i: number) => {
     const row = rows[(i + rows.length) % rows.length];
@@ -116,7 +116,7 @@ function PlayTable({ project, played }: { project: Project; played: Played }) {
       </header>
       <div className="play-body">
         <PlayCard
-          component={component}
+          template={template}
           ctx={ctx}
           values={values}
           onChange={set}
@@ -124,9 +124,9 @@ function PlayTable({ project, played }: { project: Project; played: Played }) {
           onActive={(j) => setActiveId(j.id)}
         />
         <aside className="play-values" aria-label={t("play.values")}>
-          {component.joints.length === 0 && <p className="muted">{t("play.noParts")}</p>}
-          {component.joints.map((joint) => {
-            const part = component.parts.find((p) => p.id === joint.part);
+          {template.joints.length === 0 && <p className="muted">{t("play.noParts")}</p>}
+          {template.joints.map((joint) => {
+            const part = template.parts.find((p) => p.id === joint.part);
             const value = Math.round((values[joint.id] ?? 0) * 100) / 100;
             return (
               <div

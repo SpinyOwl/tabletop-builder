@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render } from "@testing-library/react";
-import { createComponent } from "@ttb/core";
+import { createTemplate } from "@ttb/core";
 import { imposeSheets, printPages, type ExportCard } from "@ttb/export";
 import { createContext } from "@ttb/render-svg";
 import { I18nProvider } from "../i18n/I18nProvider";
@@ -17,21 +17,21 @@ const settings = {
   bleed: 3,
 };
 
-function firstPage(shape: ExportCard["component"]["shape"]) {
-  const component = { ...createComponent("token", { width: 25, height: 25 }), shape };
+function firstPage(shape: ExportCard["template"]["shape"]) {
+  const template = { ...createTemplate("token", { width: 25, height: 25 }), shape };
   const cards: ExportCard[] = Array.from({ length: 3 }, () => ({
-    component,
+    template,
     scope: { req: { locale: "en", fallback: "en" } } as ExportCard["scope"],
     name: "t",
   }));
   const { sheets } = imposeSheets(
-    cards.map((c) => c.component),
+    cards.map((c) => c.template),
     settings,
   );
   return { page: printPages(sheets, duplex)[0]!, cards };
 }
 
-function cutPaths(shape: ExportCard["component"]["shape"]) {
+function cutPaths(shape: ExportCard["template"]["shape"]) {
   const { page, cards } = firstPage(shape);
   const { container } = render(
     <I18nProvider>

@@ -7,7 +7,8 @@ import { useOpenProject } from "../state/useOpenProject";
 import { ProjectProperties } from "../workbench/properties/ProjectProperties";
 import { useI18n } from "../i18n/useI18n";
 import { exportProjectFile } from "../state/files";
-import { ComponentsPanel, DecksPanel } from "./panels";
+import { TemplatesPanel, DecksPanel } from "./panels";
+import { PrintProfilesPanel, TablesPanel } from "./sectionPanels";
 import { Download } from "lucide-react";
 import { Icon } from "../ui/Icon";
 import { TabView } from "../workbench/TabView";
@@ -29,6 +30,7 @@ export function ProjectPage() {
   return <ProjectOverview project={project} />;
 }
 
+/** The project in four sections, as in the tree: templates, data, build, print. */
 function ProjectOverview({ project }: { project: Project }) {
   const platform = usePlatform();
   const { t } = useI18n();
@@ -50,8 +52,10 @@ function ProjectOverview({ project }: { project: Project }) {
     >
       <div className="page wide overview">
         <ProjectHeader project={project} />
+        <TemplatesPanel project={project} />
+        <TablesPanel project={project} />
         <DecksPanel project={project} />
-        <ComponentsPanel project={project} />
+        <PrintProfilesPanel project={project} />
       </div>
       <ProjectProperties project={project} />
     </TabView>

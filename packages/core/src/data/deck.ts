@@ -1,5 +1,5 @@
 import type { Binding } from "../model/binding";
-import type { Component } from "../model/component";
+import type { Template } from "../model/template";
 import type { Deck, Row, Table } from "../model/data";
 import type { Project } from "../model/project";
 import { parseCopies } from "./deckCopies";
@@ -7,7 +7,7 @@ import type { LocaleRequest } from "../locale/localize";
 import { rowField, type CardScope } from "./cardFields";
 import { compileExpr, conditionsHold, ExprError, truthy } from "./expr/index";
 import { withPatches } from "./patches";
-import { findComponent, resolveComponent } from "./variants";
+import { findTemplate, resolveTemplate } from "./variants";
 
 /** One card of an expanded deck, ready to render. */
 export interface DeckCard {
@@ -16,7 +16,7 @@ export interface DeckCard {
   index: number;
   copy: number;
   /** Template (or the row's variant) with the card's own edits applied. */
-  component: Component;
+  template: Template;
 }
 
 export type DeckProblem =
@@ -67,15 +67,15 @@ function templateOf(
   project: Project,
   deck: Deck,
   row: Row,
-  fallback: Component,
+  fallback: Template,
   problems: DeckProblem[],
-): Component {
+): Template {
   const value = deck.templateColumn === undefined ? undefined : row.cells[deck.templateColumn];
   if (value === undefined || value === null || value === "" || typeof value === "object") {
     return fallback;
   }
-  const variant = findComponent(project, String(value));
-  if (variant) return resolveComponent(project, variant);
+  const variant = findTemplate(project, String(value));
+  if (variant) return resolveTemplate(project, variant);
   problems.push({ kind: "unknownVariant", deck: deck.id, row: row.id, value: String(value) });
   return fallback;
 }
@@ -86,21 +86,21 @@ function templateOf(
  */
 export function expandDeck(project: Project, deck: Deck, req: LocaleRequest): ExpandedDeck {
   const problems: DeckProblem[] = [];
-  const template = findComponent(project, deck.template);
+  const template = findTemplate(project, deck.template);
   const table = project.tables.find((t) => t.id === deck.table);
   if (!template) problems.push({ kind: "noTemplate", deck: deck.id });
   if (!table) problems.push({ kind: "noTable", deck: deck.id });
   if (!template || !table) return { cards: [], problems };
 
-  const base = resolveComponent(project, template);
+  const base = resolveTemplate(project, template);
   const cards: DeckCard[] = [];
   for (const row of filterRows(deck, table.rows, rowScope(project, table, req), problems)) {
     const copies = copiesOf(deck, table, row, problems);
     if (copies === 0) continue;
     const drawn = templateOf(project, deck, row, base, problems);
-    const component = withPatches(drawn, deck.overrides[row.id] ?? {});
+    const template = withPatches(drawn, deck.overrides[row.id] ?? {});
     for (let copy = 1; copy <= copies; copy++) {
-      cards.push({ row, index: cards.length + 1, copy, component });
+      cards.push({ row, index: cards.length + 1, copy, template });
     }
   }
   return { cards, problems };

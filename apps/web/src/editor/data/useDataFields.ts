@@ -3,18 +3,18 @@ import type { Project, Table } from "@ttb/core";
 import type { ConditionField } from "../../ui/ConditionRow";
 
 export interface DataSources {
-  /** Columns of the decks' tables that use the component, then project variables. */
+  /** Columns of the decks' tables that use the template, then project variables. */
   fields: ConditionField[];
   /** Tables with a key column, for lookups. */
   lookups: Table[];
 }
 
-/** What a component's layers can read: its decks' columns, variables, lookup tables. */
-export function useDataFields(project: Project, componentId: string): DataSources {
+/** What a template's layers can read: its decks' columns, variables, lookup tables. */
+export function useDataFields(project: Project, templateId: string): DataSources {
   return useMemo(() => {
     const tables = new Set(
       project.decks
-        .filter((d) => d.template === componentId || d.templateColumn !== undefined)
+        .filter((d) => d.template === templateId || d.templateColumn !== undefined)
         .map((d) => d.table),
     );
     const byName = new Map<string, ConditionField>();
@@ -27,5 +27,5 @@ export function useDataFields(project: Project, componentId: string): DataSource
     }
     const lookups = project.tables.filter((t) => t.key !== undefined);
     return { fields: [...byName.values()], lookups };
-  }, [project.decks, project.tables, project.variables, componentId]);
+  }, [project.decks, project.tables, project.variables, templateId]);
 }

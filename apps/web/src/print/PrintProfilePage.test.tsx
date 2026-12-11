@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { createProject, type Project } from "@ttb/core";
 import { createMemoryPlatform } from "@ttb/platform";
 import { renderApp } from "../test/renderApp";
@@ -69,8 +69,20 @@ describe("print profile page", () => {
 describe("print profile preview", () => {
   it("lays out the first deck's cards on sheets", async () => {
     await openProfile();
-    expect(await screen.findByText("1 стр., 6 карт")).toBeTruthy();
+    expect(await screen.findByText("1 стр., 6 деталей")).toBeTruthy();
     expect(screen.getByText("Стр. 1 · лицо")).toBeTruthy();
+  });
+
+  it("picks what to print from the list beside the sheets", async () => {
+    await openProfile();
+    const targets = await screen.findByRole("navigation", { name: "Что печатать" });
+    const project = within(targets).getByRole("button", { name: "Весь проект" });
+    expect(project.getAttribute("aria-current")).toBeNull();
+    fireEvent.click(within(targets).getByRole("button", { name: "Deck template" }));
+    expect(await screen.findByText("1 стр., 1 деталь")).toBeTruthy();
+    expect(
+      within(targets).getByRole("button", { name: "Deck template" }).getAttribute("aria-current"),
+    ).toBe("true");
   });
 
   it("adds a back page after each front with double-sided printing", async () => {
@@ -91,7 +103,7 @@ describe("cutting", () => {
   it("previews cards with moving parts as bases and parts, with cut lines when cutting is on", async () => {
     await openProfile("dial");
     // Three hero bases, then their three dials on a sheet of their own.
-    expect(await screen.findByText("2 стр., 6 карт")).toBeTruthy();
+    expect(await screen.findByText("2 стр., 6 деталей")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Открыть крупно: Стр. 1 · лицо" }));
     const viewer = await screen.findByRole("dialog");
     expect(viewer.querySelector("g#cut")).toBeNull();

@@ -2,10 +2,10 @@ import {
   cardBack,
   createNamer,
   expandDeck,
-  resolveComponent,
+  resolveTemplate,
   type BackFace,
   type CardScope,
-  type Component,
+  type Template,
   type Deck,
   type DeckProblem,
   type PrintProfile,
@@ -16,11 +16,11 @@ import { cardFileStem } from "./fileNames";
 import { exportLocales } from "./locales";
 
 export type ExportTarget =
-  { kind: "deck"; id: string } | { kind: "component"; id: string } | { kind: "project" };
+  { kind: "deck"; id: string } | { kind: "template"; id: string } | { kind: "project" };
 
-/** One card to draw: its component, the scope its fields read, its back. */
+/** One card to draw: its template, the scope its fields read, its back. */
 export interface ExportCard {
-  component: Component;
+  template: Template;
   scope: CardScope;
   back?: BackFace | undefined;
   /** File name without extension, from the profile pattern. */
@@ -48,29 +48,29 @@ function deckCards(project: Project, deck: Deck, req: Req, date: string) {
   const table = project.tables.find((t) => t.id === deck.table);
   const total = cards.length;
   const items = cards.map((card) => ({
-    component: card.component,
+    template: card.template,
     scope: { project, table, row: card.row, index: card.index, copy: card.copy, total, date, req },
-    back: cardBack(project, card.component),
+    back: cardBack(project, card.template),
   }));
   return { items, problems };
 }
 
-function componentCard(project: Project, component: Component, req: Req, date: string) {
-  const resolved = resolveComponent(project, component);
+function templateCard(project: Project, template: Template, req: Req, date: string) {
+  const resolved = resolveTemplate(project, template);
   const scope = { project, index: 1, copy: 1, total: 1, date, req };
-  return { component: resolved, scope, back: cardBack(project, resolved) };
+  return { template: resolved, scope, back: cardBack(project, resolved) };
 }
 
-/** Components drawn as part of others (deck templates, shared backs) and every variant of them. */
+/** Templates drawn as part of others (deck templates, shared backs) and every variant of them. */
 function drawnWithOthers(project: Project): Set<string> {
   const used = new Set([
     ...project.decks.map((d) => d.template),
-    ...project.components.flatMap((c) => (c.sharedBack ? [c.sharedBack] : [])),
+    ...project.templates.flatMap((c) => (c.sharedBack ? [c.sharedBack] : [])),
   ]);
   let grew = true;
   while (grew) {
     grew = false;
-    for (const c of project.components) {
+    for (const c of project.templates) {
       if (c.extends && used.has(c.extends) && !used.has(c.id)) {
         used.add(c.id);
         grew = true;
@@ -89,15 +89,15 @@ function targetCards(project: Project, target: ExportTarget, req: Req, date: str
         : [];
   const fromDecks = decks.map((d) => deckCards(project, d, req, date));
   const standalone =
-    target.kind === "component"
-      ? project.components.filter((c) => c.id === target.id)
+    target.kind === "template"
+      ? project.templates.filter((c) => c.id === target.id)
       : target.kind === "project"
-        ? project.components.filter((c) => !drawnWithOthers(project).has(c.id))
+        ? project.templates.filter((c) => !drawnWithOthers(project).has(c.id))
         : [];
   return {
     items: [
       ...fromDecks.flatMap((d) => d.items),
-      ...standalone.map((c) => componentCard(project, c, req, date)),
+      ...standalone.map((c) => templateCard(project, c, req, date)),
     ],
     problems: fromDecks.flatMap((d) => d.problems),
   };
@@ -105,7 +105,7 @@ function targetCards(project: Project, target: ExportTarget, req: Req, date: str
 
 /**
  * What an export writes: per language of the profile, the cards of a deck,
- * one component, or the whole project (every deck, then components no deck
+ * one template, or the whole project (every deck, then templates no deck
  * draws), each with its back and a file name unique within its language.
  * Deck problems come from the first language only, since they don't
  * depend on it.

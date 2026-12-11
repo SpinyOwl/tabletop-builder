@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
-import type { Component, Project } from "@ttb/core";
+import type { Template, Project } from "@ttb/core";
 import { useI18n } from "../../i18n/useI18n";
 import { Icon } from "../../ui/Icon";
 import { useStoredFlag } from "../../workbench/useStoredFlag";
@@ -16,22 +16,21 @@ import { MotionBar } from "./MotionBar";
 import { TrackBar } from "./TrackBar";
 
 interface Props {
-  component: Component;
+  template: Template;
   cursor: Pt | null;
   /** Where edits of the selected layer go, as in the inspector. */
   update(recipe: (draft: Project) => void): void;
 }
 
 /** What the bar holds for the current tool and selection, or nothing. */
-function useBarContent({ component, cursor, update }: Props): ReactNode {
+function useBarContent({ template, cursor, update }: Props): ReactNode {
   const { tool, side, selection } = useEditor();
-  const track = selectedTrack(sideRoot(component, side), selection);
-  const motion = useSelectedJoint(component);
-  if (isMapTool(tool) && hasGrid(component))
-    return <MapBar component={component} cursor={cursor} />;
+  const track = selectedTrack(sideRoot(template, side), selection);
+  const motion = useSelectedJoint(template);
+  if (isMapTool(tool) && hasGrid(template)) return <MapBar template={template} cursor={cursor} />;
   if (tool === "select" && track)
-    return <TrackBar node={track} component={component} update={update} />;
-  if (motion) return <MotionBar component={component} {...motion} />;
+    return <TrackBar node={track} template={template} update={update} />;
+  if (motion) return <MotionBar template={template} {...motion} />;
   return null;
 }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  createComponent,
+  createTemplate,
   createGroup,
   createNode,
   createProject,
@@ -10,7 +10,7 @@ import {
 import { createContext } from "./context";
 import { toSvgString } from "./el";
 import { cardMechanics, type MechanicsMode } from "./mechanics";
-import { renderComponentSvg, renderSide } from "./render";
+import { renderTemplateSvg, renderSide } from "./render";
 
 const at = (x: number, y: number) => ({ x, y, rotate: 0, scaleX: 1, scaleY: 1 });
 
@@ -19,7 +19,7 @@ function hero(fastener: Record<string, unknown> = { kind: "brad" }) {
   const dial = createNode({ type: "group", id: "dial", children: [disc], transform: at(5, 90) });
   const strip = createNode({ type: "rect", id: "strip", w: 50, h: 10, transform: at(50, 100) });
   const base = createNode({ type: "rect", id: "base", w: 100, h: 140, style: { fill: "#fa0" } });
-  const c = createComponent("character", {
+  const c = createTemplate("character", {
     width: 100,
     height: 140,
     face: createGroup([dial, strip, base]),
@@ -50,7 +50,7 @@ function hero(fastener: Record<string, unknown> = { kind: "brad" }) {
 }
 
 const svg = (mechanics?: MechanicsMode, c = hero()) =>
-  toSvgString(renderComponentSvg(c, "face", createContext({ target: "print", mechanics })));
+  toSvgString(renderTemplateSvg(c, "face", createContext({ target: "print", mechanics })));
 
 describe("moving parts rendering", () => {
   it("draws everything at rest without a mode", () => {
@@ -100,7 +100,7 @@ describe("moving parts rendering", () => {
 describe("card mechanics", () => {
   it("assembles each joint at its start, filled from the card's fields", () => {
     const project = createProject("Heroes", "dial");
-    const card = project.components[0]!;
+    const card = project.templates[0]!;
     const ctx = createContext({ resolveField: (n) => (n === "Health" ? "4" : undefined) });
     const joint = card.joints[0]!;
     expect(cardMechanics(card, ctx)).toEqual({ kind: "assembled", values: { [joint.id]: 4 } });
@@ -108,11 +108,11 @@ describe("card mechanics", () => {
       kind: "assembled",
       values: { [joint.id]: 0 },
     });
-    expect(cardMechanics(createProject("x", "deck").components[0]!, ctx)).toBeUndefined();
+    expect(cardMechanics(createProject("x", "deck").templates[0]!, ctx)).toBeUndefined();
   });
 
   it("draws a card's dial turned to its start when no mode is given", () => {
-    const card = createProject("Heroes", "dial").components[0]!;
+    const card = createProject("Heroes", "dial").templates[0]!;
     const ctx = createContext({ resolveField: (n) => (n === "Health" ? "3" : undefined) });
     const svg = toSvgString(renderSide(card, "face", ctx).content);
     expect(svg).toContain("rotate(-90 ");

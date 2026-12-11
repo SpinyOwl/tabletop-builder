@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { createNode, createPrintProfile, createProject, type Component } from "@ttb/core";
+import { createNode, createPrintProfile, createProject, type Template } from "@ttb/core";
 import { createMemoryPlatform } from "@ttb/platform";
 import { I18nProvider } from "../i18n/I18nProvider";
 import { ProjectStoreContext } from "../state/context";
@@ -13,25 +13,25 @@ afterEach(() => {
   useEditor.getState().reset();
 });
 
-function renderBar(prepare?: (c: Component) => void) {
+function renderBar(prepare?: (c: Template) => void) {
   const project = createProject("P", "deck");
   project.printProfiles = [createPrintProfile({ name: "A4" })];
-  const component = project.components[0]!;
-  prepare?.(component);
+  const template = project.templates[0]!;
+  prepare?.(template);
   const store = createProjectStore(createMemoryPlatform());
   store.getState().open(project);
   render(
     <I18nProvider>
       <ProjectStoreContext value={store}>
         <StatusBar
-          component={component}
+          template={template}
           cursor={{ x: 1.25, y: 2 }}
           maps={{ terrains: TERRAINS, tables: [] }}
         />
       </ProjectStoreContext>
     </I18nProvider>,
   );
-  return component;
+  return template;
 }
 
 const TERRAINS = [{ id: "forest", name: "Лес", fill: "#86b06f" }];
@@ -59,7 +59,7 @@ describe("editor status bar", () => {
     expect(screen.queryByText(/Печать «A4»/)).toBeNull();
   });
 
-  it("names the component with its size and the cursor in mm", () => {
+  it("names the template with its size and the cursor in mm", () => {
     const c = renderBar();
     expect(screen.getByText(`${c.name} · ${c.width} × ${c.height} мм`)).toBeTruthy();
     expect(screen.getByText("1.3, 2.0 мм")).toBeTruthy();

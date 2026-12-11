@@ -64,7 +64,7 @@ export function unpackProject(data: Uint8Array): UnpackedProject {
   const json = files.get(MANIFEST_FILE);
   if (!json) throw new Error(`Not a Tabletop Builder file: ${MANIFEST_FILE} is missing`);
   const manifest = JSON.parse(strFromU8(json)) as Record<string, unknown>;
-  if (Array.isArray(manifest.components)) return unpackLegacy(manifest, files);
+  if (Array.isArray(manifest.templates)) return unpackLegacy(manifest, files);
   return readProjectFolder(files);
 }
 

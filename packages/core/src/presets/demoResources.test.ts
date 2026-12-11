@@ -28,7 +28,7 @@ function fakeAssets(): Map<string, Asset> {
 
 const nodes = (project: Project): Node[] => {
   const all: Node[] = [];
-  for (const c of project.components) walk(c.face, (n) => void all.push(n));
+  for (const c of project.templates) walk(c.face, (n) => void all.push(n));
   return all;
 };
 

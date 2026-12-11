@@ -1,4 +1,4 @@
-import { outlinePath, type Component } from "@ttb/core";
+import { outlinePath, type Template } from "@ttb/core";
 import type { Box } from "./geometry";
 import { MAT_FILL } from "./Mat";
 import type { SideFrame } from "./sides";
@@ -10,8 +10,8 @@ const MARGIN = 10;
  * The mat drawn over everything outside each side's bleed outline, so art that
  * spills past it (and the corners a round or hex shape cuts away) looks trimmed.
  */
-export function Pasteboard({ component, view, frames }: Props) {
-  const outline = outlinePath(component, component.bleed);
+export function Pasteboard({ template, view, frames }: Props) {
+  const outline = outlinePath(template, template.bleed);
   const area = {
     x: view.x - MARGIN,
     y: view.y - MARGIN,
@@ -43,7 +43,7 @@ export function Pasteboard({ component, view, frames }: Props) {
 }
 
 interface Props {
-  component: Component;
+  template: Template;
   view: Box;
   frames: SideFrame[];
 }

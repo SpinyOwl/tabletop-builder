@@ -1,17 +1,17 @@
 import { webCrypto } from "../crypto";
 import { buildBoard } from "../presets/boards";
-import { findComponentPreset } from "../presets/components";
+import { findTemplatePreset } from "../presets/templates";
 import { addHeroDial } from "../presets/heroDial";
 import { addHtmlSamples } from "../presets/htmlSamples";
 import {
   type ContentLang,
-  localizeComponent,
+  localizeTemplate,
   localizeProject,
   localName,
   STARTER_TEXT,
 } from "../presets/presetText";
 import { CARD_SIZES, PAPER_SIZES } from "../presets/sizes";
-import type { Component, ComponentKind } from "./component";
+import type { Template, TemplateKind } from "./template";
 import type { Deck, Table } from "./data";
 import type { GroupNode, Node, NodeType } from "./node";
 import { NodeSchema } from "./node";
@@ -47,7 +47,7 @@ export function createGroup(children: Node[] = [], name?: string): GroupNode {
   return createNode({ type: "group", children, ...(name ? { name } : {}) });
 }
 
-export const KIND_DEFAULT_SIZE: Record<ComponentKind, { width: number; height: number }> = {
+export const KIND_DEFAULT_SIZE: Record<TemplateKind, { width: number; height: number }> = {
   card: { width: 63, height: 88 },
   character: { width: 148, height: 210 },
   board: { width: 500, height: 500 },
@@ -56,10 +56,8 @@ export const KIND_DEFAULT_SIZE: Record<ComponentKind, { width: number; height: n
   box: { width: 200, height: 150 },
 };
 
-export function createComponent(
-  kind: ComponentKind,
-  init: Partial<Omit<Component, "kind">> = {},
-): Component {
+/** A new template starting from `kind`'s size, corner and name; the kind itself isn't kept. */
+export function createTemplate(kind: TemplateKind, init: Partial<Template> = {}): Template {
   const size = KIND_DEFAULT_SIZE[kind];
   return {
     id: newId("c"),
@@ -75,7 +73,6 @@ export function createComponent(
     parts: [],
     joints: [],
     ...init,
-    kind,
   };
 }
 
@@ -100,7 +97,7 @@ export function createProject(
     updatedAt: now,
     locales: ["en"],
     defaultLocale: "en",
-    components: [],
+    templates: [],
     decks: [],
     tables: [],
     variables: {},
@@ -117,10 +114,10 @@ export function createProject(
   };
   if (preset === "deck") addStarterDeck(project, localName("Deck", lang), lang);
   // Character and board projects start from a drawn sample, so the library thumbnail shows it.
-  if (preset === "character") project.components.push(findComponentPreset("character")!.build());
+  if (preset === "character") project.templates.push(findTemplatePreset("character")!.build());
   if (preset === "board") {
     const size = KIND_DEFAULT_SIZE.board;
-    project.components.push(buildBoard({ kind: "hexMap", name: "Board", ...size }));
+    project.templates.push(buildBoard({ kind: "hexMap", name: "Board", ...size }));
   }
   if (preset === "html") addHtmlSamples(project);
   if (preset === "dial") addHeroDial(project, lang);
@@ -153,7 +150,7 @@ export function addStarterDeck(project: Project, name = "Deck", lang: ContentLan
     source: { kind: "local" },
     trash: [],
   };
-  const template = createComponent("card", {
+  const template = createTemplate("card", {
     name: text.template(name),
     width: poker.width,
     height: poker.height,
@@ -212,7 +209,7 @@ export function addStarterDeck(project: Project, name = "Deck", lang: ContentLan
     countColumn: cCount.id,
     overrides: {},
   };
-  project.components.push(localizeComponent(template, lang));
+  project.templates.push(localizeTemplate(template, lang));
   project.tables.push(table);
   project.decks.push(deck);
   return deck;

@@ -13,18 +13,18 @@ afterEach(() => {
   useEditor.getState().reset();
 });
 
-async function openEditor(componentId?: string, prepare?: (project: Project) => void) {
+async function openEditor(templateId?: string, prepare?: (project: Project) => void) {
   const platform = createMemoryPlatform();
   const project = createProject("Spells", "deck");
   prepare?.(project);
   await platform.projects.save(project);
-  const id = componentId ?? project.components[0]!.id;
+  const id = templateId ?? project.templates[0]!.id;
   const app = renderApp(`/p/${project.id}/c/${id}`, platform);
   return { ...app, project };
 }
 
 describe("editor page", () => {
-  it("shows the canvas of the component", async () => {
+  it("shows the canvas of the template", async () => {
     await openEditor();
     const undo = await screen.findByRole("button", { name: "Отменить" });
     expect(undo).toHaveProperty("disabled", true);
@@ -55,7 +55,7 @@ describe("editor page", () => {
     expect(useEditor.getState().side).toBe("back");
     await waitFor(async () => {
       const saved = await platform.projects.load(project.id);
-      expect(saved?.components[0]?.back).toBeTruthy();
+      expect(saved?.templates[0]?.back).toBeTruthy();
     });
   });
 
@@ -68,7 +68,7 @@ describe("editor page", () => {
         box: { w: 40, h: 8, fit: "none" },
         content: parseRichText("{{game}}"),
       });
-      project.components[0]!.face.children.push(label);
+      project.templates[0]!.face.children.push(label);
     });
     await screen.findByRole("button", { name: "Отменить" });
     useEditor.getState().setView(4, { x: 0, y: 0 });
@@ -76,8 +76,8 @@ describe("editor page", () => {
     await waitFor(() => expect(canvas.textContent).toContain("Ashes"));
   });
 
-  it("reports an unknown component", async () => {
+  it("reports an unknown template", async () => {
     await openEditor("c_missing");
-    expect(await screen.findByText("Компонент не найден.")).toBeTruthy();
+    expect(await screen.findByText("Шаблон не найден.")).toBeTruthy();
   });
 });

@@ -11,7 +11,7 @@ describe("IndexedDB project store", () => {
     await store.save(a);
     await store.save(b);
     expect((await store.list()).map((s) => s.name)).toEqual(["B", "A"]);
-    expect((await store.list())[0]).toMatchObject({ decks: 1, components: 1 });
+    expect((await store.list())[0]).toMatchObject({ decks: 1, templates: 1 });
     expect(await store.load(b.id)).toEqual(b);
     await store.remove(a.id);
     expect((await store.list()).map((s) => s.name)).toEqual(["B"]);

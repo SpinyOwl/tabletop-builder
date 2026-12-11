@@ -10,7 +10,7 @@ afterEach(() => {
 });
 
 describe("library", () => {
-  it("draws the first component of each project as its thumbnail", async () => {
+  it("draws the first template of each project as its thumbnail", async () => {
     const platform = createMemoryPlatform();
     await platform.projects.save(createProject("Spells", "deck"));
     const { container } = renderApp("/", platform);

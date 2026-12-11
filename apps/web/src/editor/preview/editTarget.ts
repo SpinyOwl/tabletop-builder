@@ -3,7 +3,7 @@ import { ADDED, DELETED, type NodePatch, type Project } from "@ttb/core";
 export type Recipe = (draft: Project) => void;
 
 /**
- * Where editor changes go: the component itself, or its differences from a
+ * Where editor changes go: the template itself, or its differences from a
  * base (a deck card's overrides, a variant's patches) while `active`.
  */
 export interface EditTarget {

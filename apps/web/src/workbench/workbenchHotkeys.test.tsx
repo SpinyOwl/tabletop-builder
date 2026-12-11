@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { act, cleanup, fireEvent, screen, within } from "@testing-library/react";
-import { createComponent, createProject } from "@ttb/core";
+import { createTemplate, createProject } from "@ttb/core";
 import { createMemoryPlatform } from "@ttb/platform";
 import { useKeymap } from "../keymap/keymapStore";
 import { stubLayoutApis } from "../test/layout";
@@ -19,7 +19,7 @@ afterEach(() => {
 async function openWorkbench() {
   const platform = createMemoryPlatform();
   const project = createProject("Spells", "deck");
-  project.components.push(createComponent("token", { name: "Coin" }));
+  project.templates.push(createTemplate("token", { name: "Coin" }));
   await platform.projects.save(project);
   renderApp(`/p/${project.id}`, platform);
   await screen.findByRole("tree");

@@ -4,8 +4,8 @@ import type { Node } from "../model/node";
 import type { Project } from "../model/project";
 import { parseRichText } from "../model/richtext";
 import { nameColumn } from "../data/rowName";
-import { type ContentLang, localizeComponent } from "./presetText";
-import { findComponentPreset } from "./components";
+import { type ContentLang, localizeTemplate } from "./presetText";
+import { findTemplatePreset } from "./templates";
 
 /** Column names read as "how many copies", compared case-insensitively. */
 const COPIES_COLUMNS = new Set(["count", "copies", "qty", "копии", "кол-во", "количество"]);
@@ -36,12 +36,12 @@ export function addTokenSet(
 ): Deck | undefined {
   const table = project.tables.find((t) => t.id === tableId);
   if (!table) return undefined;
-  const template = findComponentPreset("token")!.build();
+  const template = findTemplatePreset("token")!.build();
   const label = nameColumn(table);
   if (label) relabel(template.face.children, label.name);
-  localizeComponent(template, lang);
+  localizeTemplate(template, lang);
   template.name = name;
-  project.components.push(template);
+  project.templates.push(template);
   const deck: Deck = {
     id: newId("d"),
     name,
@@ -52,9 +52,4 @@ export function addTokenSet(
   };
   project.decks.push(deck);
   return deck;
-}
-
-/** True when the deck's template is a token: the tree and deck view show it as a token set. */
-export function isTokenSet(project: Project, deck: Deck): boolean {
-  return project.components.find((c) => c.id === deck.template)?.kind === "token";
 }

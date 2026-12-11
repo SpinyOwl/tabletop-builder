@@ -1,13 +1,13 @@
-import { partBounds, type Component, type Part, type Rect } from "@ttb/core";
+import { partBounds, type Template, type Part, type Rect } from "@ttb/core";
 import type { ExportCard, ExportSet } from "./plan";
 
 /**
- * A part alone as a component of its own size: everything moved so the
+ * A part alone as a template of its own size: everything moved so the
  * part's box starts at 0,0. The part mode then draws only the part; its
  * box is a plain rectangle so the card's own shape doesn't clip it.
  */
-export function partComponent(component: Component, part: Part, box: Rect): Component {
-  const c = structuredClone(component);
+export function partTemplate(template: Template, part: Part, box: Rect): Template {
+  const c = structuredClone(template);
   for (const child of c.face.children) {
     child.transform.x -= box.x;
     child.transform.y -= box.y;
@@ -18,7 +18,7 @@ export function partComponent(component: Component, part: Part, box: Rect): Comp
   }
   return {
     ...c,
-    name: `${component.name} · ${part.name}`,
+    name: `${template.name} · ${part.name}`,
     width: box.w,
     height: box.h,
     radius: 0,
@@ -29,13 +29,13 @@ export function partComponent(component: Component, part: Part, box: Rect): Comp
 
 /** The separate parts of a card, each as its own item without a back. */
 function partCards(card: ExportCard): ExportCard[] {
-  const { component } = card;
-  return component.parts.flatMap((part) => {
-    const box = part.separate ? partBounds(component.face, part) : undefined;
+  const { template } = card;
+  return template.parts.flatMap((part) => {
+    const box = part.separate ? partBounds(template.face, part) : undefined;
     if (!box) return [];
     return [
       {
-        component: partComponent(component, part, box),
+        template: partTemplate(template, part, box),
         scope: card.scope,
         name: `${card.name}-${part.name}`,
         mechanics: { kind: "part", part: part.id },
@@ -44,7 +44,7 @@ function partCards(card: ExportCard): ExportCard[] {
   });
 }
 
-const hasSeparateParts = (card: ExportCard) => card.component.parts.some((p) => p.separate);
+const hasSeparateParts = (card: ExportCard) => card.template.parts.some((p) => p.separate);
 
 /**
  * What a print run lays out: each card with moving parts as its base (parts

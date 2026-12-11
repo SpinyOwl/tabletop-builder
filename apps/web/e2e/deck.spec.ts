@@ -24,7 +24,8 @@ test("a deck opens from the project tree and shows its cards @webkit", async ({ 
   await page.goto("/");
   await page.getByRole("button", { name: /Открыть демо/ }).click();
   const tree = page.getByRole("tree", { name: "Проект" });
-  await tree.getByText("Заклинания", { exact: true }).first().click();
+  // The deck shares its name with the table; Build comes after Data.
+  await tree.getByText("Заклинания", { exact: true }).last().click();
   await expect(page).toHaveURL(/\/d\/d_/);
   await expect(page.getByText(/\d+ карт из \d+ строк/)).toBeVisible();
   await expect(page.locator(".deck-face > svg").first()).toBeVisible();
@@ -37,7 +38,7 @@ test("the deck tab shows backs and resizes its cards", async ({ page }) => {
   await page
     .getByRole("tree", { name: "Проект" })
     .getByText("Заклинания", { exact: true })
-    .first()
+    .last()
     .click();
   const toolbar = page.getByRole("toolbar", { name: "Колода" });
   await toolbar.getByRole("button", { name: "Обе" }).click();
@@ -54,7 +55,7 @@ test("the deck tab finds and groups cards", async ({ page }) => {
   await page
     .getByRole("tree", { name: "Проект" })
     .getByText("Заклинания", { exact: true })
-    .first()
+    .last()
     .click();
   await expect(page.locator(".deck-card")).toHaveCount(3);
   await page.getByLabel("Найти карту").fill("лечение");
@@ -71,7 +72,7 @@ test("a selected deck card shows its row, and arrows move the selection", async 
   await page
     .getByRole("tree", { name: "Проект" })
     .getByText("Заклинания", { exact: true })
-    .first()
+    .last()
     .click();
   const cards = page.getByRole("listbox", { name: "Заклинания" });
   await cards.getByRole("option").first().click();
@@ -87,7 +88,7 @@ test("a deck card opens large and turns over when dragged", async ({ page }) => 
   await page
     .getByRole("tree", { name: "Проект" })
     .getByText("Заклинания", { exact: true })
-    .first()
+    .last()
     .click();
   const first = page.getByRole("listbox", { name: "Заклинания" }).getByRole("option").first();
   await first.click();
@@ -118,7 +119,7 @@ test("a deck card saves as PNG, opens large on double click and in the editor on
   await page
     .getByRole("tree", { name: "Проект" })
     .getByText("Заклинания", { exact: true })
-    .first()
+    .last()
     .click();
   const first = page.getByRole("listbox", { name: "Заклинания" }).getByRole("option").first();
   await first.click({ button: "right" });
@@ -146,7 +147,7 @@ test("copies of a deck card change from the tile", async ({ page }) => {
   await page
     .getByRole("tree", { name: "Проект" })
     .getByText("Заклинания", { exact: true })
-    .first()
+    .last()
     .click();
   const count = page.getByText(/\d+ карт из \d+ строк/);
   const before = Number((await count.textContent())!.split(" ")[0]);
@@ -165,7 +166,7 @@ test("the palette opens a deck card by name and adds a copy to it", async ({ pag
   await page
     .getByRole("tree", { name: "Проект" })
     .getByText("Заклинания", { exact: true })
-    .first()
+    .last()
     .click();
   const count = page.getByText(/\d+ карт из \d+ строк/);
   const before = Number((await count.textContent())!.split(" ")[0]);
@@ -190,7 +191,7 @@ test("a dealt hand repeats by its seed and deals again", async ({ page }) => {
   await page
     .getByRole("tree", { name: "Проект" })
     .getByText("Заклинания", { exact: true })
-    .first()
+    .last()
     .click();
   await page.getByRole("button", { name: "Раздать руку" }).click();
   const hand = page.getByRole("dialog", { name: "Рука" });
@@ -218,7 +219,7 @@ test("the deck tool bar keeps one row and the card count moves to the status bar
   await page
     .getByRole("tree", { name: "Проект" })
     .getByText("Заклинания", { exact: true })
-    .first()
+    .last()
     .click();
   const toolbar = page.getByRole("toolbar", { name: "Колода" });
   await expect(toolbar).toBeVisible();

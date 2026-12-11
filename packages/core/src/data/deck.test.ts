@@ -12,7 +12,7 @@ function setup() {
   delete deck.countColumn;
   const table = project.tables[0]!;
   const col = (name: string) => table.columns.find((c) => c.name === name)!.id;
-  const firstText = (p: Project) => p.components[0]!.face.children[0]!.id;
+  const firstText = (p: Project) => p.templates[0]!.face.children[0]!.id;
   return { project, deck, table, col, firstText };
 }
 
@@ -73,9 +73,9 @@ describe("expandDeck", () => {
 
   it("draws rows with their variant and the card's own edits", () => {
     const { project, deck, table, firstText } = setup();
-    const template = project.components[0]!;
+    const template = project.templates[0]!;
     const nodeId = firstText(project);
-    project.components.push({
+    project.templates.push({
       ...template,
       id: "c_gold",
       name: "Gold",
@@ -93,7 +93,7 @@ describe("expandDeck", () => {
     table.rows[1]!.cells.v = "Nope";
     deck.overrides = { [table.rows[2]!.id]: { [nodeId]: { visible: false } } };
     const { cards, problems } = expandDeck(project, deck, req);
-    const first = (i: number) => cards[i]!.component.face.children[0]!;
+    const first = (i: number) => cards[i]!.template.face.children[0]!;
     expect(first(0).name).toBe("Gold background");
     expect(first(1).name).toBe(template.face.children[0]!.name);
     expect(first(2).visible).toBe(false);
@@ -107,7 +107,7 @@ describe("expandDeck", () => {
     const { project, deck } = setup();
     project.tables = [];
     expect(expandDeck(project, deck, req).problems).toEqual([{ kind: "noTable", deck: deck.id }]);
-    project.components = [];
+    project.templates = [];
     expect(expandDeck(project, deck, req).problems.map((p) => p.kind)).toEqual([
       "noTemplate",
       "noTable",

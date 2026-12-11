@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { createComponent, createNode } from "../model/factory";
+import { createTemplate, createNode } from "../model/factory";
 import { mechanicsIssues } from "../mechanics/issues";
 import { dialPreset, sliderPreset, windowPreset } from "./mechanics";
 
 function place(nodes: ReturnType<typeof dialPreset>["nodes"]) {
-  const c = createComponent("card", { width: 63, height: 88 });
+  const c = createTemplate("card", { width: 63, height: 88 });
   c.face.children.push(...nodes);
   return c;
 }

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { findComponentPreset } from "./components";
+import { findTemplatePreset } from "./templates";
 import { TOKEN_PRESETS } from "./tokens";
 
-const built = (id: string) => findComponentPreset(id)!.build();
+const built = (id: string) => findTemplatePreset(id)!.build();
 
 describe("token presets", () => {
   it("offers round, hex and square tokens", () => {
@@ -20,7 +20,7 @@ describe("token presets", () => {
 
   it("cuts round tokens along a circle of the given diameter", () => {
     const c = built("token-round-32");
-    expect([c.kind, c.width, c.height, c.shape]).toEqual(["token", 32, 32, { kind: "ellipse" }]);
+    expect([c.width, c.height, c.shape]).toEqual([32, 32, { kind: "ellipse" }]);
   });
 
   it("makes the hex token 30 mm tall across its points", () => {

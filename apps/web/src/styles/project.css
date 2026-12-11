@@ -12,7 +12,7 @@
   border-color: var(--line);
 }
 
-/* Project overview: decks and components as preview cards, like the library. */
+/* Project overview: decks and templates as preview cards, like the library. */
 .ov-section {
   display: flex;
   flex-direction: column;
@@ -89,4 +89,10 @@
   position: absolute;
   right: var(--sp-2);
   bottom: var(--sp-3);
+}
+
+/* Tables and print profiles have no face to preview: a plain icon instead. */
+.ov-thumb svg.lucide {
+  color: var(--fg-faint);
+  box-shadow: none;
 }

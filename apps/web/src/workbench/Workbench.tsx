@@ -7,6 +7,7 @@ import { useLocaleHotkeys } from "../language/useLocaleHotkeys";
 import { useOpenProject } from "../state/useOpenProject";
 import { Icon } from "../ui/Icon";
 import { CommandPalette } from "./CommandPalette";
+import { FilesTree } from "./FilesTree";
 import { FolderWatch } from "./FolderWatch";
 import { OutlinePane } from "./OutlinePane";
 import { ProblemsPanel } from "./ProblemsPanel";
@@ -41,6 +42,7 @@ export function Workbench() {
 }
 
 const PROBLEMS_KEY = "layout.problems";
+const FILES_KEY = "layout.explorerFiles";
 
 function WorkbenchLayout({ project }: { project: Project }) {
   const { t } = useI18n();
@@ -49,6 +51,13 @@ function WorkbenchLayout({ project }: { project: Project }) {
   const [status, setStatus] = useState<HTMLElement | null>(null);
   const [problemsOpen, toggleProblems, flipProblems] = useStoredFlag(PROBLEMS_KEY, false);
   const { explorer, properties: propertiesPanel } = usePanels(useLocation().pathname);
+  const [filesView, setFilesView] = useStoredFlag(FILES_KEY, false);
+  /** The left bar's Project and Files buttons: show that view, or hide the panel if it shows it. */
+  const showExplorer = (files: boolean) => {
+    if (explorer.open && filesView === files) return explorer.toggle();
+    setFilesView(files);
+    if (!explorer.open) explorer.toggle();
+  };
   const hasProblems = useProblems(project).length > 0;
   const openExport = useExportCommand(project);
   const palette = usePalette(project);
@@ -66,10 +75,12 @@ function WorkbenchLayout({ project }: { project: Project }) {
         <TitleBarContent project={project} onSearch={palette.show} onExport={openExport} />
         <div className="wb-body">
           <ViewBar
-            explorerOpen={explorer.open}
+            explorerOpen={explorer.open && !filesView}
+            filesOpen={explorer.open && filesView}
             problemsOpen={problemsOpen}
             hasProblems={hasProblems}
-            onExplorer={explorer.toggle}
+            onExplorer={() => showExplorer(false)}
+            onFiles={() => showExplorer(true)}
             onSearch={palette.show}
             onProblems={() => toggleProblems(!problemsOpen)}
           />
@@ -81,7 +92,7 @@ function WorkbenchLayout({ project }: { project: Project }) {
               drawer={explorer.drawer}
             >
               <div className="wb-tree-pane">
-                <ResourceTree project={project} />
+                {filesView ? <FilesTree project={project} /> : <ResourceTree project={project} />}
               </div>
               <OutlinePane slotRef={setOutline} />
             </Sidebar>

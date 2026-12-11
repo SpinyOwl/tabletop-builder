@@ -43,7 +43,7 @@ function marksAround(xs: number[], ys: number[], box: Box, paper: Size): SvgEl {
 }
 
 /**
- * Where a tile is cut, in component coordinates: at the trim on the component's
+ * Where a tile is cut, in template coordinates: at the trim on the template's
  * outer edges, at the tile's own edge inside.
  */
 export function tileCuts(tile: Tile, trim: Size) {

@@ -20,10 +20,10 @@ async function openEditor(prepare?: (p: Project) => void) {
   const project = createProject("Spells", "deck");
   prepare?.(project);
   await platform.projects.save(project);
-  renderApp(`/p/${project.id}/c/${project.components[0]!.id}`, platform);
+  renderApp(`/p/${project.id}/c/${project.templates[0]!.id}`, platform);
   await screen.findByRole("tree", { name: "Элементы" });
   const savedFace = async () =>
-    sideRoot(((await platform.projects.load(project.id)) as Project).components[0]!, "face")!;
+    sideRoot(((await platform.projects.load(project.id)) as Project).templates[0]!, "face")!;
   return { savedFace };
 }
 

@@ -1,8 +1,8 @@
-import type { Component, Shape } from "../model/component";
-import { createComponent, createGroup, createNode } from "../model/factory";
+import type { Template, Shape } from "../model/template";
+import { createTemplate, createGroup, createNode } from "../model/factory";
 import type { GroupNode, Node } from "../model/node";
 import { outlinePath } from "../outline";
-import type { ComponentPreset } from "./components";
+import type { TemplatePreset } from "./templates";
 import { ACCENT, background, text } from "./presetNodes";
 
 const BLEED = 2;
@@ -77,8 +77,8 @@ function tokenSide(spec: TokenSpec, fill: string, name: string, extra: Node[] = 
   return createGroup([background(w, h, fill, FILL_REACH), ring, label, ...extra], name);
 }
 
-function buildToken(spec: TokenSpec, back?: GroupNode): Component {
-  return createComponent("token", {
+function buildToken(spec: TokenSpec, back?: GroupNode): Template {
+  return createTemplate("token", {
     name: "Token",
     width: spec.width,
     height: spec.height,
@@ -112,7 +112,7 @@ function woundedBack(spec: TokenSpec): GroupNode {
 const DOUBLE_SIDED = round(25, "token-double");
 
 /** Token presets: shapes and sizes common in board games, names bound to {{Name}}. */
-export const TOKEN_PRESETS: readonly ComponentPreset[] = [
+export const TOKEN_PRESETS: readonly TemplatePreset[] = [
   ...SPECS.map((spec) => ({
     id: spec.id,
     kind: "token" as const,

@@ -20,7 +20,7 @@ describe("cheat sheet", () => {
     const platform = createMemoryPlatform();
     const project = createProject("Spells", "deck");
     await platform.projects.save(project);
-    const { router } = renderApp(`/p/${project.id}/c/${project.components[0]!.id}`, platform);
+    const { router } = renderApp(`/p/${project.id}/c/${project.templates[0]!.id}`, platform);
     await screen.findByRole("button", { name: "Отменить" });
     question();
     const sheet = screen.getByRole("dialog", { name: "Клавиши этого экрана" });

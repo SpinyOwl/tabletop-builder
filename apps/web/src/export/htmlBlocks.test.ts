@@ -1,16 +1,16 @@
 import { describe, expect, it, vi } from "vitest";
-import { createComponent, createGroup, createNode, createProject } from "@ttb/core";
+import { createTemplate, createGroup, createNode, createProject } from "@ttb/core";
 import type { ExportSet } from "@ttb/export";
 import type { HtmlEngine } from "@ttb/render-html";
-import { cardContext, createContext, renderComponentSvg, toSvgString } from "@ttb/render-svg";
+import { cardContext, createContext, renderTemplateSvg, toSvgString } from "@ttb/render-svg";
 import { drawHtmlBlocks, htmlFontQueries } from "./htmlBlocks";
 
 const project = createProject("p");
 project.markups.push({ id: "mk", name: "Card", html: "<b>{{$index}}</b>", folder: undefined });
 project.fonts.push({ family: "Hand", source: "upload", weight: 400, style: "normal" });
 const html = createNode({ type: "html", w: 10, h: 10, markup: "mk" });
-const htmlCard = createComponent("card", { face: createGroup([html]) });
-const plain = createComponent("card", { face: createGroup([]) });
+const htmlCard = createTemplate("card", { face: createGroup([html]) });
+const plain = createTemplate("card", { face: createGroup([]) });
 const scope = (index: number) => ({
   project,
   index,
@@ -23,9 +23,9 @@ const sets: ExportSet[] = [
   {
     locale: "en",
     cards: [1, 2].map((i) => ({
-      component: plain,
+      template: plain,
       scope: scope(i),
-      back: { component: htmlCard, side: "face" as const },
+      back: { template: htmlCard, side: "face" as const },
       name: `c${i}`,
     })),
   },
@@ -58,7 +58,7 @@ describe("export HTML blocks", () => {
     expect(engine.addFonts).toHaveBeenCalledWith(fonts);
     expect(engine.render).toHaveBeenCalledTimes(2);
     const ctx = cardContext({ ...createContext(), htmlBlock: blocks.lookup }, scope(2));
-    const svg = toSvgString(renderComponentSvg(htmlCard, "face", ctx));
+    const svg = toSvgString(renderTemplateSvg(htmlCard, "face", ctx));
     expect(svg).toContain("&lt;b&gt;2&lt;/b&gt;");
   });
 });

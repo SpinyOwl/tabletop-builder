@@ -10,7 +10,7 @@ import { mechanicsProblems } from "./mechanicsProblems";
 type Translate = I18n["t"];
 
 const BROKEN: Partial<Record<ResourceRef["kind"], MessageKey>> = {
-  component: "problems.missingComponent",
+  template: "problems.missingTemplate",
   table: "problems.missingTable",
   asset: "problems.missingAsset",
 };
@@ -18,7 +18,7 @@ const BROKEN: Partial<Record<ResourceRef["kind"], MessageKey>> = {
 /** Name a person sees for a resource; keyed resources are their own name. */
 export function resourceName(project: Project, ref: ResourceRef): string {
   const lists = {
-    component: project.components,
+    template: project.templates,
     deck: project.decks,
     table: project.tables,
     asset: project.assets,
@@ -90,14 +90,14 @@ export function describeProblem(project: Project, d: Diagnostic, t: Translate): 
         target: { kind: "deck", id: d.deck },
       };
     case "badBack": {
-      const component: ResourceRef = { kind: "component", id: d.component };
+      const template: ResourceRef = { kind: "template", id: d.template };
       return {
         text: t("problems.badBack", {
-          component: resourceName(project, component),
-          back: resourceName(project, { kind: "component", id: d.back }),
+          template: resourceName(project, template),
+          back: resourceName(project, { kind: "template", id: d.back }),
           reason: t(`back.reason.${d.reason}`),
         }),
-        target: component,
+        target: template,
       };
     }
     case "badFilter":

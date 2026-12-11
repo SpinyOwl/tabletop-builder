@@ -53,8 +53,8 @@ export function useResourceActions(project: Project) {
 
   const duplicate = (ref: ResourceRef) => update((d) => void duplicateResource(d, ref));
 
-  /** Adds a variant of a component and returns its id, so the caller can open it. */
-  const addComponentVariant = (baseId: string, baseName: string) => {
+  /** Adds a variant of a template and returns its id, so the caller can open it. */
+  const addTemplateVariant = (baseId: string, baseName: string) => {
     let id: string | undefined;
     update((d) => void (id = addVariant(d, baseId, t("tree.variantName", { name: baseName }))?.id));
     return id;
@@ -77,7 +77,7 @@ export function useResourceActions(project: Project) {
 
   const remove = (ref: ResourceRef, label: string) => {
     update((d) => deleteResource(d, ref));
-    if (ref.kind === "component" && pathname.endsWith(`/c/${ref.id}`)) {
+    if (ref.kind === "template" && pathname.endsWith(`/c/${ref.id}`)) {
       void navigate(`/p/${project.id}`);
     }
     notifyRemoved(label);
@@ -120,7 +120,7 @@ export function useResourceActions(project: Project) {
   };
 
   return {
-    ...{ rename, duplicate, addComponentVariant, addTokenSetFor, remove, folders, copyReference },
+    ...{ rename, duplicate, addTemplateVariant, addTokenSetFor, remove, folders, copyReference },
     ...{ notice, clearNotice },
   };
 }

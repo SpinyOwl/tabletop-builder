@@ -19,7 +19,7 @@ function heroSheets(paper = { width: 210, height: 297 }) {
     "2026-12-10",
   ).sets[0]!;
   const { cards } = withParts(set);
-  const sizes = cards.map((c) => ({ width: c.component.width, height: c.component.height }));
+  const sizes = cards.map((c) => ({ width: c.template.width, height: c.template.height }));
   const settings = { paper, orientation: "portrait" as const, margin: 5, gap: 0, bleed: 3 };
   return { cards, sheets: imposeSheets(sizes, settings).sheets };
 }

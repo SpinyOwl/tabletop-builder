@@ -54,7 +54,7 @@ export function deleteFolder(project: Project, id: string): void {
   const up = folder.parent;
   for (const child of project.folders) if (child.parent === id) moveFolder(project, child.id, up);
   const entries = [
-    ...project.components,
+    ...project.templates,
     ...project.decks,
     ...project.tables,
     ...Object.values(project.variables),

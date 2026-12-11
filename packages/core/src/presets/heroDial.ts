@@ -1,11 +1,11 @@
-import { createComponent, createGroup, createNode } from "../model/factory";
+import { createTemplate, createGroup, createNode } from "../model/factory";
 import { TextStyleSchema } from "../model/node";
 import type { Project } from "../model/project";
 import { parseRichText } from "../model/richtext";
 import { updateJoint } from "../mechanics/edit";
 import { addDeck, localTable } from "./htmlSamples";
 import { dialPreset } from "./mechanics";
-import { type ContentLang, HERO_TEXT, localizeComponent, localName } from "./presetText";
+import { type ContentLang, HERO_TEXT, localizeTemplate, localName } from "./presetText";
 import { CARD_SIZES } from "./sizes";
 
 const at = (x: number, y: number) => ({ x, y, rotate: 0, scaleX: 1, scaleY: 1 });
@@ -19,7 +19,7 @@ export function addHeroDial(project: Project, lang: ContentLang = "en"): void {
   const { name, health, count } = text.columns;
   const size = CARD_SIZES[0]!;
   const dial = dialPreset({ x: (size.width - 50) / 2, y: 34 });
-  const card = createComponent("card", {
+  const card = createTemplate("card", {
     name: "Hero",
     width: size.width,
     height: size.height,
@@ -58,7 +58,7 @@ export function addHeroDial(project: Project, lang: ContentLang = "en"): void {
   });
   dial.rig(card, { name: "Health dial" });
   updateJoint(card, card.parts[0]!.id, { start: `{{${health}}}` });
-  project.components.push(localizeComponent(card, lang));
+  project.templates.push(localizeTemplate(card, lang));
   const heroes = localName("Heroes", lang);
   const table = localTable(
     heroes,

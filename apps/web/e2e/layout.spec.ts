@@ -80,15 +80,17 @@ test("the frame's panels stay in place on every kind of tab", async ({ page }) =
   await expect(page).toHaveURL(/\/c\/c_/);
   const frame = await frameBoxes(page);
 
-  const tabs: [string[], RegExp][] = [
-    [["Заклинания"], /\/d\/d_/],
-    [["Таблицы 6", "Заклинания"], /\/t\/t_/],
-    [["Разметка HTML 1", "Задание"], /\/m\/mk_/],
-    [["Стили CSS 1", "quest"], /\/s\/css_/],
-    [["Профили печати 1", "A4"], /\/p\/pp_/],
+  const open = (name: string, which: "first" | "last" = "last") => item(name)[which]().click();
+  // The demo's table and deck share a name; Data comes before Build.
+  const tabs: [() => Promise<void>, RegExp][] = [
+    [() => open("Заклинания"), /\/d\/d_/],
+    [() => open("Заклинания", "first"), /\/t\/t_/],
+    [() => open("Разметка HTML 1").then(() => open("Задание")), /\/m\/mk_/],
+    [() => open("Стили CSS 1").then(() => open("quest")), /\/s\/css_/],
+    [() => open("A4"), /\/p\/pp_/],
   ];
-  for (const [path, url] of tabs) {
-    for (const name of path) await item(name).last().click();
+  for (const [go, url] of tabs) {
+    await go();
     await expect(page).toHaveURL(url);
     expect(await frameBoxes(page), `frame on ${url}`).toEqual(frame);
   }
@@ -113,7 +115,8 @@ test("tool bars move what doesn't fit into «Ещё» instead of clipping it", a
   await page.getByRole("button", { name: /Открыть демо/ }).click();
   const tree = page.getByRole("tree", { name: "Проект" });
   const item = (name: string) => tree.getByRole("treeitem", { name, exact: true });
-  for (const name of ["Таблицы 6", "Заклинания"]) await item(name).last().click();
+  // The table shares its name with the deck; Data comes before Build.
+  await item("Заклинания").first().click();
   await expect(page).toHaveURL(/\/t\/t_/);
   expect(await clippedTools(page)).toBe(0);
   await page.getByRole("button", { name: "Ещё", exact: true }).click();
@@ -122,5 +125,5 @@ test("tool bars move what doesn't fit into «Ещё» instead of clipping it", a
 
   await page.setViewportSize({ width: 1920, height: 800 });
   await expect(page.getByRole("button", { name: "Ещё", exact: true })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Данные" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Данные", exact: true })).toBeVisible();
 });

@@ -12,6 +12,7 @@ import { Slot } from "../workbench/slots";
 import { ExportBar } from "./ExportBar";
 import { defaultTarget, parseTarget, targetOptions, targetValue } from "./exportTargets";
 import { printCount } from "./pageText";
+import { PrintTargetList } from "./PrintTargetList";
 import { PrintSettings } from "./PrintSettings";
 import { SheetPreview } from "./SheetPreview";
 import { SheetViewer } from "./SheetViewer";
@@ -45,29 +46,11 @@ function PrintProfileView({ project, profile }: { project: Project; profile: Pri
   );
 
   return (
-    <div className="deck-view">
+    <div className="deck-view print-layout">
       <div className="etool" role="toolbar" aria-label={t("print.tools")} data-tour="print-tools">
-        <select
-          aria-label={t("print.target")}
-          value={targetValue(target)}
-          onChange={(e) => choose(e.target.value)}
-        >
-          {targetOptions(project, t("print.wholeProject")).map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
         <LocaleSwitch locales={project.locales} value={locale} onChange={setLocale} />
         <ToolbarOverflow align="end">
-          <span className="muted tb-count">
-            {printCount(
-              t,
-              language,
-              pages,
-              cards.map((c) => c.component.kind),
-            )}
-          </span>
+          <span className="muted tb-count">{printCount(t, language, pages, cards.length)}</span>
           <span className="tb-size">
             <span className="size-icon" title={t("print.sheetSize")} aria-hidden>
               <Icon of={ZoomIn} size={14} />
@@ -87,34 +70,42 @@ function PrintProfileView({ project, profile }: { project: Project; profile: Pri
         </ToolbarOverflow>
         <ExportBar project={project} profile={profile} target={target} problems={problems} />
       </div>
-      <div
-        className="deck-scroll sheet-scroll"
-        style={
-          {
-            "--paper-ratio": paper ? paper.width / paper.height : 1,
-            "--sheet-scale": scale / 100,
-          } as CSSProperties
-        }
-      >
-        {unfit > 0 && <p className="note-warn">{t("print.unfit", { n: unfit })}</p>}
-        {pages.length === 0 ? (
-          <p className="muted deck-empty">{t("print.empty")}</p>
-        ) : (
-          <ul className="sheet-grid">
-            {pages.map((page, i) => (
-              <SheetPreview
-                key={i}
-                page={page}
-                index={i}
-                cards={cards}
-                base={base}
-                cropMarks={profile.cropMarks}
-                cutLines={cutLines}
-                onOpen={setViewing}
-              />
-            ))}
-          </ul>
-        )}
+      <div className="print-body">
+        <PrintTargetList
+          project={project}
+          options={targetOptions(project, t("print.wholeProject"))}
+          value={targetValue(target)}
+          onChoose={choose}
+        />
+        <div
+          className="deck-scroll sheet-scroll"
+          style={
+            {
+              "--paper-ratio": paper ? paper.width / paper.height : 1,
+              "--sheet-scale": scale / 100,
+            } as CSSProperties
+          }
+        >
+          {unfit > 0 && <p className="note-warn">{t("print.unfit", { n: unfit })}</p>}
+          {pages.length === 0 ? (
+            <p className="muted deck-empty">{t("print.empty")}</p>
+          ) : (
+            <ul className="sheet-grid">
+              {pages.map((page, i) => (
+                <SheetPreview
+                  key={i}
+                  page={page}
+                  index={i}
+                  cards={cards}
+                  base={base}
+                  cropMarks={profile.cropMarks}
+                  cutLines={cutLines}
+                  onOpen={setViewing}
+                />
+              ))}
+            </ul>
+          )}
+        </div>
       </div>
       {viewing !== null && pages[viewing] && (
         <SheetViewer

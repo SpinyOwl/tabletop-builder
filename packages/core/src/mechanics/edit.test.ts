@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createComponent, createGroup, createNode } from "../model/factory";
+import { createTemplate, createGroup, createNode } from "../model/factory";
 import {
   clearJoint,
   defaultJoint,
@@ -21,7 +21,7 @@ function card() {
     transform: { x: 10, y: 80, rotate: 0, scaleX: 1, scaleY: 1 },
   });
   const strip = createNode({ type: "rect", id: "strip", w: 30, h: 8 });
-  return createComponent("character", {
+  return createTemplate("character", {
     width: 100,
     height: 140,
     face: createGroup([disc, strip]),

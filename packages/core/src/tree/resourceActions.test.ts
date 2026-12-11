@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createComponent, createProject } from "../model/factory";
+import { createTemplate, createProject } from "../model/factory";
 import {
   deleteResource,
   duplicateResource,
@@ -20,11 +20,11 @@ describe("resource actions", () => {
     project.variables = { a: { type: "text", value: 1 }, b: { type: "text", value: 2 } };
     project.icons.push({ code: "fire", asset: "a1" });
     project.keywords.push({ name: "Haste", names: {}, style: { bold: true } });
-    renameResource(project, { kind: "component", id: template }, "Front");
+    renameResource(project, { kind: "template", id: template }, "Front");
     renameResource(project, { kind: "variable", id: "a" }, "z");
     renameResource(project, { kind: "icon", id: "fire" }, "flame");
     renameResource(project, { kind: "keyword", id: "Haste" }, "Swift");
-    expect(project.components.find((c) => c.id === template)?.name).toBe("Front");
+    expect(project.templates.find((c) => c.id === template)?.name).toBe("Front");
     expect(Object.keys(project.variables)).toEqual(["z", "b"]);
     expect(project.icons[0]?.code).toBe("flame");
     expect(project.keywords[0]?.name).toBe("Swift");
@@ -32,11 +32,11 @@ describe("resource actions", () => {
 
   it("duplicates a resource right after the original with a fresh id", () => {
     const { project, template } = deckProject();
-    const name = project.components[0]!.name;
-    const copy = duplicateResource(project, { kind: "component", id: template });
+    const name = project.templates[0]!.name;
+    const copy = duplicateResource(project, { kind: "template", id: template });
     expect(copy?.id).not.toBe(template);
-    expect(project.components[1]?.id).toBe(copy?.id);
-    expect(project.components[1]?.name).not.toBe(name);
+    expect(project.templates[1]?.id).toBe(copy?.id);
+    expect(project.templates[1]?.name).not.toBe(name);
     expect(duplicateResource(project, { kind: "variable", id: "x" })).toBeUndefined();
   });
 
@@ -54,12 +54,12 @@ describe("resource actions", () => {
 
   it("finds decks, variants and icons that point at a resource", () => {
     const { project, deck, template, table } = deckProject();
-    const variant = createComponent("card", { name: "Rare", extends: template });
-    project.components.push(variant);
+    const variant = createTemplate("card", { name: "Rare", extends: template });
+    project.templates.push(variant);
     project.icons.push({ code: "fire", asset: "a1" });
-    expect(findUsages(project, { kind: "component", id: template })).toEqual([
+    expect(findUsages(project, { kind: "template", id: template })).toEqual([
       { kind: "deck", id: deck.id },
-      { kind: "component", id: variant.id },
+      { kind: "template", id: variant.id },
     ]);
     expect(findUsages(project, { kind: "table", id: table })).toEqual([
       { kind: "deck", id: deck.id },

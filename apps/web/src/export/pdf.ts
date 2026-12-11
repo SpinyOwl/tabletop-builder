@@ -72,7 +72,7 @@ export async function printPdf(
   path: string,
 ): Promise<{ bytes: Uint8Array; unfit: number; cutFiles: WrittenFile[] }> {
   const { cards } = withParts(set);
-  const items = cards.map((c) => c.component);
+  const items = cards.map((c) => c.template);
   const { sheets, unfit } = imposeSheets(items, profile);
   const pages: PdfPage[] = [];
   for (const [pageIndex, page] of printPages(sheets, profile.duplex).entries()) {

@@ -21,13 +21,13 @@ function columns(project: Project): FieldEntry[] {
 
 function cssVars(project: Project): FieldEntry[] {
   const out: FieldEntry[] = [];
-  for (const component of project.components) {
-    for (const side of [component.face, component.back]) {
+  for (const template of project.templates) {
+    for (const side of [template.face, template.back]) {
       if (!side) continue;
       walk(side, (n) => {
         if (n.type !== "html") return;
         for (const name of Object.keys(n.vars)) {
-          out.push({ kind: "cssVar", name, detail: component.name });
+          out.push({ kind: "cssVar", name, detail: template.name });
         }
       });
     }

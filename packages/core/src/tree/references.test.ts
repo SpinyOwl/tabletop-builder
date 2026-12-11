@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createComponent, createProject } from "../model/factory";
+import { createTemplate, createProject } from "../model/factory";
 import { projectDiagnostics } from "../locale/diagnostics";
 import { brokenReferences } from "./references";
 
@@ -11,16 +11,16 @@ describe("brokenReferences", () => {
   it("reports decks, variants and icons that point at deleted resources", () => {
     const project = createProject("Spells", "deck");
     const deck = project.decks[0]!;
-    const base = project.components[0]!;
-    project.components.push(createComponent("card", { name: "Rare", extends: base.id }));
+    const base = project.templates[0]!;
+    project.templates.push(createTemplate("card", { name: "Rare", extends: base.id }));
     project.icons.push({ code: "fire", asset: "a_gone" });
-    project.components.shift();
+    project.templates.shift();
     project.tables = [];
     expect(brokenReferences(project)).toEqual([
       {
         kind: "brokenReference",
         from: { kind: "deck", id: deck.id },
-        to: { kind: "component", id: base.id },
+        to: { kind: "template", id: base.id },
       },
       {
         kind: "brokenReference",
@@ -29,8 +29,8 @@ describe("brokenReferences", () => {
       },
       {
         kind: "brokenReference",
-        from: { kind: "component", id: project.components[0]!.id },
-        to: { kind: "component", id: base.id },
+        from: { kind: "template", id: project.templates[0]!.id },
+        to: { kind: "template", id: base.id },
       },
       {
         kind: "brokenReference",

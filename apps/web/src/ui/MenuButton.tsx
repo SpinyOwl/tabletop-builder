@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { Icon } from "./Icon";
 import { MenuItems } from "./PopupMenu";
@@ -31,12 +31,41 @@ interface Props {
   badge?: number;
 }
 
+/** Bottom edge of what can show `el`: the window, or a scrolling box around it. */
+function visibleBottom(el: HTMLElement): number {
+  let bottom = window.innerHeight;
+  for (let box = el.parentElement; box; box = box.parentElement) {
+    if (getComputedStyle(box).overflowY !== "visible") {
+      bottom = Math.min(bottom, box.getBoundingClientRect().bottom);
+    }
+  }
+  return bottom;
+}
+
+/** Placement of a menu above its button instead of below. */
+const OPEN_UP = { top: "auto", bottom: "calc(100% + 6px)" } as const;
+
+/** Whether an open menu should flip above its button to stay in view. */
+function useOpensUp(open: boolean) {
+  const menu = useRef<HTMLDivElement>(null);
+  const [up, setUp] = useState(false);
+  useLayoutEffect(() => {
+    const el = menu.current;
+    if (!open || !el) return setUp(false);
+    const below = el.getBoundingClientRect().bottom > visibleBottom(el);
+    const room = el.parentElement!.getBoundingClientRect().top - el.offsetHeight;
+    setUp(below && room > 0);
+  }, [open]);
+  return { menu, up };
+}
+
 /** A button that opens a short menu below it; picking an entry closes the menu. */
 export function MenuButton(props: Props) {
   const { icon, label, items, iconOnly, disabled, after, badge } = props;
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   useDismiss(root, open, () => setOpen(false));
+  const { menu, up } = useOpensUp(open);
   return (
     <div className="menu-root" ref={root}>
       <button
@@ -54,7 +83,13 @@ export function MenuButton(props: Props) {
         {badge !== undefined && <span className="badge">{badge}</span>}
       </button>
       {open && (
-        <div className="menu" role="menu" aria-label={label}>
+        <div
+          ref={menu}
+          className="menu"
+          role="menu"
+          aria-label={label}
+          style={up ? OPEN_UP : undefined}
+        >
           <MenuItems items={items} onPick={() => setOpen(false)} />
         </div>
       )}

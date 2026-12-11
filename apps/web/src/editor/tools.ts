@@ -23,7 +23,7 @@ export const TOOL_GROUPS: ToolDef[][] = [
   ],
 ];
 
-/** Map tools, shown while the component has a grid: paint terrain, remove cells, pick a cell to name. */
+/** Map tools, shown while the template has a grid: paint terrain, remove cells, pick a cell to name. */
 export const MAP_TOOLS: ToolDef[] = [
   { tool: "brush", icon: Paintbrush, hotkey: "editor.tool.brush" },
   { tool: "cellEraser", icon: Eraser, hotkey: "editor.tool.cellEraser" },

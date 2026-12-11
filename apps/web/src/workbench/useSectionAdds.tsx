@@ -1,0 +1,44 @@
+import { useState, type ReactNode } from "react";
+import type { Project, TreeSection } from "@ttb/core";
+import { useI18n } from "../i18n/useI18n";
+import { NewTemplateDialog } from "../project/NewTemplateDialog";
+import { useAddResources } from "../project/useAddResources";
+import type { MenuEntry } from "../ui/MenuButton";
+
+/**
+ * What "+" adds, per tree section, and the dialog a choice may open. The tree
+ * header lists every section's entries; a section row lists its own.
+ */
+export function useSectionAdds(project: Project) {
+  const { t } = useI18n();
+  const { addDeck, addTemplate, addCsvTable, addHtml, addCode, addPrintProfile } = useAddResources(
+    project.id,
+  );
+  const [dialog, setDialog] = useState<ReactNode>(null);
+  const pickTemplate = () =>
+    setDialog(
+      <NewTemplateDialog
+        onPick={(choice) => {
+          setDialog(null);
+          addTemplate(choice);
+        }}
+        onClose={() => setDialog(null)}
+      />,
+    );
+  const items: Record<TreeSection, MenuEntry[]> = {
+    templates: [
+      { label: t("tree.addTemplate"), run: pickTemplate },
+      { label: t("tree.addHtmlCard"), run: addHtml },
+      { label: t("tree.addMarkup"), run: () => addCode("markup") },
+      { label: t("tree.addStylesheet"), run: () => addCode("stylesheet") },
+    ],
+    data: [{ label: t("tree.addCsvTable"), run: addCsvTable }],
+    build: [{ label: t("tree.addDeck"), run: addDeck }],
+    print: [{ label: t("tree.addPrintProfile"), run: addPrintProfile }],
+  };
+  /** Every section's entries, a separator between sections. */
+  const all = Object.values(items).flatMap((entries, i) =>
+    entries.map((entry, j) => (i > 0 && j === 0 ? { ...entry, separated: true } : entry)),
+  );
+  return { items, all, dialog };
+}

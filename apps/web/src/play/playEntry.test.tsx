@@ -27,8 +27,8 @@ async function open(
 
 describe("play entry points", () => {
   it("opens Play from the editor button and with F5", async () => {
-    const { project, router } = await open("dial", (p) => `/p/${p.id}/c/${p.components[0]!.id}`);
-    const card = project.components[0]!;
+    const { project, router } = await open("dial", (p) => `/p/${p.id}/c/${p.templates[0]!.id}`);
+    const card = project.templates[0]!;
     fireEvent.click(await screen.findByRole("button", { name: /Играть/ }));
     await waitFor(() =>
       expect(router.state.location.pathname).toBe(`/p/${project.id}/play/${card.id}`),
@@ -41,7 +41,7 @@ describe("play entry points", () => {
   });
 
   it("offers no Play for a card without moving parts", async () => {
-    await open("deck", (p) => `/p/${p.id}/c/${p.components[0]!.id}`);
+    await open("deck", (p) => `/p/${p.id}/c/${p.templates[0]!.id}`);
     await screen.findByRole("tree", { name: "Элементы" });
     expect(screen.queryByRole("button", { name: /Играть/ })).toBeNull();
   });

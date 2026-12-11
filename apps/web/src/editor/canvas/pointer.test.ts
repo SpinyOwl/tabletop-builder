@@ -16,13 +16,13 @@ import { handlePoint, makeNode, resizeBox, snapBox } from "./geometry";
 
 function setup() {
   let project: Project = createProject("P", "deck");
-  const component = project.components[0]!;
+  const template = project.templates[0]!;
   let drag: Drag | null = null;
-  const root = () => sideRoot(project.components[0]!, "face")!;
+  const root = () => sideRoot(project.templates[0]!, "face")!;
   const ctx = (): PointerContext => ({
     root: root(),
-    component,
-    componentId: component.id,
+    template,
+    templateId: template.id,
     editor: useEditor.getState(),
     spaceHeld: false,
     drag,
@@ -36,7 +36,7 @@ function setup() {
   const stacked = () => {
     const ids = [0, 1].map(() => makeNode("rect", { x: 100, y: 100, w: 10, h: 10 })!);
     project = produce(project, (d) => {
-      sideRoot(d.components[0]!, "face")!.children.push(...ids);
+      sideRoot(d.templates[0]!, "face")!.children.push(...ids);
     });
     return ids.map((n) => n.id) as [string, string];
   };
@@ -118,7 +118,7 @@ describe("pointer gestures", () => {
 
   it("snaps a moved layer to the card centre and shows a guide", () => {
     const { ctx, root, getDrag } = setup();
-    const W = ctx().component.width;
+    const W = ctx().template.width;
     const node = root().children.find((n) => !n.locked && globalBounds(root(), n.id)!.w < W / 2)!;
     const b = globalBounds(root(), node.id)!;
     const dx = W / 2 - (b.x + b.w / 2) + 0.3;

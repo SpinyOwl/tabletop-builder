@@ -12,6 +12,6 @@ describe("exportStem", () => {
 
   it("uses the project name for the whole project or a missing target", () => {
     expect(exportStem(project, { kind: "project" })).toBe("My game");
-    expect(exportStem(project, { kind: "component", id: "gone" })).toBe("My game");
+    expect(exportStem(project, { kind: "template", id: "gone" })).toBe("My game");
   });
 });
