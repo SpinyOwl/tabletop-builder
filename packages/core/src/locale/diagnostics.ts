@@ -1,3 +1,4 @@
+import { sharedBackMismatch, type BackMismatch } from "../data/backs";
 import { expandDeck, type DeckProblem } from "../data/deck";
 import type { Table } from "../model/data";
 import type { Project } from "../model/project";
@@ -17,6 +18,7 @@ export type DeckDiagnostic = Extract<
 export type Diagnostic =
   | { kind: "untranslated"; table: string; row: string; column: string; locale: string }
   | { kind: "nameClash"; name: string; table: string }
+  | { kind: "badBack"; component: string; back: string; reason: BackMismatch }
   | DeckDiagnostic
   | BrokenReference;
 
@@ -60,11 +62,22 @@ export function deckDiagnostics(project: Project): Diagnostic[] {
   );
 }
 
+/** Components whose shared back does not fit them (size, outline, kind…). */
+export function backDiagnostics(project: Project): Diagnostic[] {
+  return project.components.flatMap((c): Diagnostic[] => {
+    const reason = sharedBackMismatch(project, c);
+    return reason && c.sharedBack
+      ? [{ kind: "badBack", component: c.id, back: c.sharedBack, reason }]
+      : [];
+  });
+}
+
 export function projectDiagnostics(project: Project): Diagnostic[] {
   return [
     ...brokenReferences(project),
     ...untranslatedCells(project),
     ...nameClashes(project),
     ...deckDiagnostics(project),
+    ...backDiagnostics(project),
   ];
 }
