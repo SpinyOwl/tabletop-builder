@@ -139,15 +139,8 @@
   color: var(--fg-faint);
 }
 
-/* Tool bar: search, column pickers, then the view switches. */
-/* One row: labels drop first (.tb-label), then the row scrolls rather than wrapping. */
-.deck-toolbar {
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: thin;
-}
-
-.deck-toolbar > :not(.grow, .deck-find) {
+/* Tool bar: search, column pickers, then the view switches; labels drop first (.tb-label), then «⋯» takes the rest. */
+.deck-toolbar > :not(.grow, .deck-find, .tb-overflow) {
   flex: none;
 }
 

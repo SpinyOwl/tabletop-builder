@@ -15,6 +15,8 @@ export interface CodeEditorProps {
   reveal?: SourceRange | undefined;
   /** Problems to underline, with their messages on hover (Monaco only). */
   markers?: readonly CodeMarker[] | undefined;
+  /** Long lines wrap at the pane's edge instead of scrolling sideways (default on). */
+  wrap?: boolean | undefined;
 }
 
 // Monaco and its workers load only when a code tab opens. Unit tests run in
@@ -22,7 +24,7 @@ export interface CodeEditorProps {
 const MonacoEditor = lazy(() => import("./monaco/MonacoEditor"));
 const USE_MONACO = import.meta.env.MODE !== "test";
 
-function PlainEditor({ value, label, onChange, reveal }: CodeEditorProps) {
+function PlainEditor({ value, label, onChange, reveal, wrap = true }: CodeEditorProps) {
   const area = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
     if (!reveal || !area.current) return;
@@ -32,7 +34,7 @@ function PlainEditor({ value, label, onChange, reveal }: CodeEditorProps) {
   return (
     <textarea
       ref={area}
-      className="code-input mono"
+      className={wrap ? "code-input mono" : "code-input mono nowrap"}
       aria-label={label}
       spellCheck={false}
       value={value}

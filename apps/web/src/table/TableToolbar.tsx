@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Plus, Search, Trash } from "lucide-react";
 import { useI18n } from "../i18n/useI18n";
+import { ToolbarOverflow } from "../ui/ToolbarOverflow";
 import { Icon } from "../ui/Icon";
 
 interface Props {
@@ -62,8 +63,7 @@ export function TableToolbar(props: Props) {
         />
       </label>
       {languages}
-      <span className="grow" />
-      {end}
+      <ToolbarOverflow align="end">{end}</ToolbarOverflow>
     </div>
   );
 }

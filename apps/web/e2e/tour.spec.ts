@@ -55,7 +55,22 @@ test("the ? in the view bar tours the open screen", async ({ page }) => {
     .last()
     .click();
   await page.getByRole("button", { name: "Обзор этого экрана" }).click();
-  for (const title of ["Панель колоды", "Карты", "Настройки колоды"]) {
+  for (const title of ["Панель колоды", "Карты", "Карты колоды", "Настройки колоды"]) {
+    await expect(page.locator(".tour-popover h2")).toHaveText(title);
+    await page.keyboard.press("ArrowRight");
+  }
+  await expect(page.locator(".tour-popover")).toBeHidden();
+
+  // Every kind of tab has its tour, HTML included.
+  await page.getByRole("tree", { name: "Проект" }).getByText("Разметка HTML").click();
+  await page
+    .getByRole("tree", { name: "Проект" })
+    .getByText("Задание", { exact: true })
+    .last()
+    .click();
+  await expect(page).toHaveURL(/\/m\/mk_/);
+  await page.getByRole("button", { name: "Обзор этого экрана" }).click();
+  for (const title of ["Панель кода", "Код", "Элементы", "Свойства"]) {
     await expect(page.locator(".tour-popover h2")).toHaveText(title);
     await page.keyboard.press("ArrowRight");
   }
