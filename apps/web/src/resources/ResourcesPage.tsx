@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import { Navigate, useParams } from "react-router";
 import type { Project } from "@ttb/core";
+import { ProjectProperties } from "../workbench/properties/ProjectProperties";
 import { useI18n } from "../i18n/useI18n";
 import { useOpenProject } from "../state/useOpenProject";
 import { IconsSection } from "./IconsSection";
@@ -31,6 +32,7 @@ export function ResourcesPage() {
   return (
     <div className="page">
       <Section project={project} />
+      <ProjectProperties project={project} />
     </div>
   );
 }

@@ -17,6 +17,7 @@ import { TableStatus } from "./TableStatus";
 import { useLanguageView } from "./useLanguageView";
 import { readOnly, useTableActions } from "./useTableActions";
 import { useSheetSource } from "./useSheetSource";
+import { TableProperties } from "./TableProperties";
 import { UsedIn } from "./UsedIn";
 import { useRowSearch } from "./useRowSearch";
 import { useTableView, viewRows } from "./tableView";
@@ -134,6 +135,7 @@ function TableView({ project, table }: { project: Project; table: Table }) {
           onClose={() => setLinking(false)}
         />
       )}
+      <TableProperties project={project} table={table} />
       <Slot name="status">
         <TableStatus table={table} shown={shown.length} view={tab.view} onResetView={tab.reset} />
       </Slot>

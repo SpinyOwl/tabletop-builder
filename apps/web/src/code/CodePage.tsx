@@ -6,6 +6,7 @@ import { useItemUpdate } from "../state/useItemUpdate";
 import { useOpenProject } from "../state/useOpenProject";
 import type { HtmlBlockIssue } from "@ttb/render-html";
 import { CodeEditor } from "./CodeEditor";
+import { CodeProperties } from "./CodeProperties";
 import { openingTag, type SourceRange } from "./codeMarkers";
 import { MarkupPreview } from "./MarkupPreview";
 import { useCodeMarkers } from "./useCodeMarkers";
@@ -22,7 +23,7 @@ function findSource(project: Project, kind: CodeKind, id: string) {
 
 const textOf = (item: Markup | Stylesheet) => ("html" in item ? item.html : item.css);
 
-interface CodeViewProps {
+export interface CodeViewProps {
   kind: CodeKind;
   item: Markup | Stylesheet;
   project: Project;
@@ -59,6 +60,7 @@ function CodeView({ kind, item, project }: CodeViewProps) {
           onIssues={setIssues}
         />
       )}
+      <CodeProperties kind={kind} item={item} project={project} />
     </div>
   );
 }
