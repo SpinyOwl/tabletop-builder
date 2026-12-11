@@ -24,7 +24,7 @@ import { SideSwitch } from "./SideSwitch";
 import { useEditorShortcuts } from "./shortcuts";
 import { StatusBar } from "./StatusBar";
 import { ToolPalette } from "./ToolPalette";
-import { BrushHint } from "./grid/BrushHint";
+import { CanvasToolBar } from "./toolbar/CanvasToolBar";
 import { usePlaceImage } from "./usePlaceImage";
 import { useRenderContext } from "./useRenderContext";
 
@@ -105,7 +105,6 @@ function Editor({ componentId }: { componentId: string }) {
       <section className="stage">
         <div className="etool">
           <ToolPalette onPlaceImage={() => void placeImage()} mapTools={hasGrid(component)} />
-          <BrushHint />
           <InsertMenu onInsert={insert} />
           <span className="grow" />
           <PlayButton projectId={project.id} component={stored} rowId={preview.card?.row.id} />
@@ -122,6 +121,7 @@ function Editor({ componentId }: { componentId: string }) {
             onCursor={setCursor}
           />
           <MatLegend />
+          <CanvasToolBar component={component} cursor={cursor} />
         </div>
         <CardStrip preview={preview} />
       </section>
