@@ -1,3 +1,5 @@
+import { useCallback } from "react";
+import { useNavigate } from "react-router";
 import { create } from "zustand";
 import { readSetting, writeSetting } from "../app/settings";
 import { closeTab, openTab, type Tab } from "./tabs";
@@ -51,3 +53,15 @@ export const useTabs = create<TabsState>((set, get) => {
     },
   };
 });
+
+/** Shows a project path in a tab (kept unless `pin` is false) and navigates to it. */
+export function useOpenTab(projectId: string) {
+  const navigate = useNavigate();
+  return useCallback(
+    (path: string, pin = true) => {
+      if (path) useTabs.getState().open(path, pin);
+      void navigate(`/p/${projectId}/${path}`);
+    },
+    [navigate, projectId],
+  );
+}
