@@ -41,14 +41,30 @@ export function mirrorChain(points: readonly ShapePoint[], axis: Axis, at: numbe
   return [...loop, ...back];
 }
 
+interface Box {
+  width: number;
+  height: number;
+}
+
+const axisAt = (axis: Axis, box: Box) => (axis === "x" ? box.width / 2 : box.height / 2);
+
+/**
+ * Axes to mirror across, in order. A quarter chain may run either way round,
+ * so with both axes the one its last point lies on goes first: that copy
+ * joins at the last point and leaves a chain from axis to axis for the other.
+ */
+function mirrorOrder(points: readonly ShapePoint[], mirror: Mirror, box: Box): Axis[] {
+  if (mirror === "none") return [];
+  if (mirror !== "xy") return [mirror];
+  const last = points.at(-1)!;
+  const endsOnX = onAxis(last, "x", axisAt("x", box)) && !onAxis(last, "y", axisAt("y", box));
+  return endsOnX ? ["x", "y"] : ["y", "x"];
+}
+
 /** The full closed point lists of a contour, its mirror copies included. */
-export function expandContour(
-  contour: Contour,
-  mirror: Mirror,
-  box: { width: number; height: number },
-): ShapePoint[] {
-  let points = contour.points;
-  if (mirror === "y" || mirror === "xy") points = mirrorChain(points, "y", box.height / 2);
-  if (mirror === "x" || mirror === "xy") points = mirrorChain(points, "x", box.width / 2);
-  return points;
+export function expandContour(contour: Contour, mirror: Mirror, box: Box): ShapePoint[] {
+  return mirrorOrder(contour.points, mirror, box).reduce<ShapePoint[]>(
+    (points, axis) => mirrorChain(points, axis, axisAt(axis, box)),
+    contour.points,
+  );
 }

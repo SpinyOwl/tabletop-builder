@@ -74,6 +74,22 @@ describe("customShapePath", () => {
     expect(bounds(customShapePath(tiny, box))).toEqual([0, 0, 2, 2]);
   });
 
+  it("rounds every corner of a square by half its side into a circle", () => {
+    const round = shape([corner(0, 0, 5), corner(10, 0, 5), corner(10, 10, 5), corner(0, 10, 5)]);
+    expect(bounds(customShapePath(round, box))).toEqual([0, 0, 10, 10]);
+  });
+
+  it("keeps a point lying on its neighbour next to a rounded corner", () => {
+    const doubled = shape([
+      corner(0, 0),
+      corner(10, 0, 2),
+      corner(10, 10),
+      corner(10, 10),
+      corner(0, 10),
+    ]);
+    expect(bounds(customShapePath(doubled, box))).toEqual([0, 0, 10, 10]);
+  });
+
   it("rounds a corner between two curves", () => {
     const tip = shape([
       corner(0, 0),

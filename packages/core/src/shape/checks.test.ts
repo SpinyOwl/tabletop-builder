@@ -37,6 +37,17 @@ describe("shape checks", () => {
     expect(shapeIssues(t)).toContainEqual({ kind: "radiusTooLarge", contour: 0, point: 1 });
   });
 
+  it("measures the rounding by the corner's angle: a sharp tip needs more of its sides", () => {
+    const sharp = template("M0 0H20L10 20Z");
+    if (sharp.shape.kind === "custom") sharp.shape.contours[0]!.points[2]!.radius = 6;
+    expect(shapeIssues(sharp)).toContainEqual({ kind: "radiusTooLarge", contour: 0, point: 2 });
+    const hex = template("M5 0H15L20 10L15 20H5L0 10Z");
+    if (hex.shape.kind === "custom") hex.shape.contours[0]!.points[1]!.radius = 7;
+    expect(shapeIssues(hex)).not.toContainEqual(
+      expect.objectContaining({ kind: "radiusTooLarge" }),
+    );
+  });
+
   it("warns that a lopsided outline with a back won't line up after turning the sheet", () => {
     const lopsided = template("M0 0H20L0 20Z", { sharedBack: "b" });
     expect(shapeIssues(lopsided)).toContainEqual({ kind: "asymmetricBack" });

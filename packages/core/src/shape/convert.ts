@@ -4,9 +4,8 @@ import { pathPolygons } from "../path/offset";
 import type { Point, Subpath } from "../path/types";
 import type { Contour, CustomShape, ShapePoint } from "../model/shape";
 import { customShapePath } from "./customPath";
+import { primitiveContour } from "./primitives";
 
-/** Handle length of a quarter circle drawn as one cubic, as a share of the radius. */
-const KAPPA = 0.5522847498;
 const COLLINEAR = 1e-6;
 
 const corner = (x: number, y: number, radius = 0): ShapePoint => ({ x, y, type: "corner", radius });
@@ -19,31 +18,9 @@ function polygonShape(points: readonly (readonly [number, number])[], radius = 0
   };
 }
 
-function ellipseShape(w: number, h: number): CustomShape {
-  const [rx, ry] = [w / 2, h / 2];
-  const [kx, ky] = [rx * KAPPA, ry * KAPPA];
-  const smooth = (x: number, y: number, inn: Point, out: Point): ShapePoint => ({
-    x,
-    y,
-    in: inn,
-    out,
-    type: "symmetric",
-    radius: 0,
-  });
-  return {
-    kind: "custom",
-    mirror: "none",
-    contours: [
-      {
-        points: [
-          smooth(rx, 0, { x: rx - kx, y: 0 }, { x: rx + kx, y: 0 }),
-          smooth(w, ry, { x: w, y: ry - ky }, { x: w, y: ry + ky }),
-          smooth(rx, h, { x: rx + kx, y: h }, { x: rx - kx, y: h }),
-          smooth(0, ry, { x: 0, y: ry + ky }, { x: 0, y: ry - ky }),
-        ],
-      },
-    ],
-  };
+function ellipseShape(width: number, height: number): CustomShape {
+  const contour = primitiveContour("ellipse", { x: 0, y: 0, width, height });
+  return { kind: "custom", mirror: "none", contours: [contour] };
 }
 
 /** Editable points of any outline: presets become their corners or curves, a custom shape stays. */

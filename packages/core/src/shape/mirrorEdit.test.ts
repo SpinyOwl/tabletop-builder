@@ -52,6 +52,20 @@ describe("mirror editing", () => {
     ]);
     const shape: CustomShape = { kind: "custom", mirror: "xy", contours: [{ points: chain }] };
     expect(customShapeBounds(shape, box)).toEqual({ x: 0, y: 0, width: 20, height: 10 });
+    // The whole rectangle, without a slit along an axis: either way round.
+    const rectangle = [
+      [0, 5],
+      [0, 0],
+      [10, 0],
+      [20, 0],
+      [20, 5],
+      [20, 10],
+      [10, 10],
+      [0, 10],
+    ];
+    expect(xy(unmirrorShape(shape, box).contours[0]!.points)).toEqual(rectangle);
+    const reversed: CustomShape = { ...shape, contours: [{ points: [...chain].reverse() }] };
+    expect(unmirrorShape(reversed, box).contours[0]!.points).toHaveLength(8);
   });
 
   it("gives nothing for a loop that never reaches the axis", () => {

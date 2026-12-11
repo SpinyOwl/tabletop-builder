@@ -72,7 +72,9 @@ function parameterAt(from: Point, s: Cubic, distance: number, fromEnd: boolean):
 function trim(piece: Piece, start: number, end: number): Piece {
   const { from, segment } = piece;
   if (segment.kind === "line") {
-    const dir = unit(sub(segment.to, from))!;
+    const dir = unit(sub(segment.to, from));
+    // A zero-length side has no corners cut from it (it has no tangent), so it stays as is.
+    if (!dir) return piece;
     return {
       from: add(from, dir, start),
       segment: { kind: "line", to: add(segment.to, dir, -end) },
@@ -143,16 +145,26 @@ export function filletSubpath(subpath: Subpath, radii: readonly number[]): Subpa
     const cut = trim(pieces[i]!, before?.cut ?? 0, after?.cut ?? 0);
     start ??= cut.from;
     out.push(cut.segment);
-    if (after) out.push(arcAcross(cut, pieces[(i + 1) % n]!, after));
+    if (after)
+      out.push(arcAcross({ trimmed: cut, original: pieces[i]! }, pieces[(i + 1) % n]!, after));
   }
   return { start: start!, segments: out, closed: true };
 }
 
-/** The arc from the end of a trimmed piece to the trimmed start of the next one. */
-function arcAcross(trimmed: Piece, next: Piece, corner: Corner): Segment {
+/**
+ * The arc from the end of a trimmed piece to the trimmed start of the next one.
+ * A side used up whole by its two corners has no direction left, so the
+ * untrimmed piece gives it.
+ */
+function arcAcross(
+  before: { trimmed: Piece; original: Piece },
+  next: Piece,
+  corner: Corner,
+): Segment {
+  const { trimmed, original } = before;
   const end = trim(next, corner.cut, 0);
-  const u = tangent(trimmed, true)!;
-  const v = tangent(end, false)!;
+  const u = tangent(trimmed, true) ?? tangent(original, true)!;
+  const v = tangent(end, false) ?? tangent(next, false)!;
   return {
     kind: "cubic",
     c1: add(trimmed.segment.to, u, -corner.handle),

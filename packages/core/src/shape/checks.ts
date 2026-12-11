@@ -56,13 +56,33 @@ function crossesItself(polygon: readonly Point[]): boolean {
 
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 
-/** A corner radius can't use more than half of either side it rounds. */
+/** Unit vector from a point to the first of the candidates that is not on it. */
+function directionTo(p: Point, candidates: readonly (Point | undefined)[]): Point | undefined {
+  for (const c of candidates) {
+    const length = c ? distance(p, c) : 0;
+    if (c && length > 1e-9) return { x: (c.x - p.x) / length, y: (c.y - p.y) / length };
+  }
+  return undefined;
+}
+
+/** How far rounding cuts into each side of a corner: the radius over the tangent of half its angle, as fillet.ts rounds it. */
+function cornerCut(p: ShapePoint, prev: ShapePoint, next: ShapePoint): number {
+  const u = directionTo(p, [p.in, prev.out, prev]);
+  const v = directionTo(p, [p.out, next.in, next]);
+  if (!u || !v) return 0;
+  const angle = Math.acos(Math.max(-1, Math.min(1, u.x * v.x + u.y * v.y)));
+  if (angle < 1e-3 || angle > Math.PI - 1e-3) return 0;
+  return p.radius / Math.tan(angle / 2);
+}
+
+/** Rounding can't use more than half of either side of a corner: a sharp corner needs more of them. */
 function oversizedCorners(points: readonly ShapePoint[]): number[] {
   const n = points.length;
   return points.flatMap((p, i) => {
     if (p.type !== "corner" || p.radius <= 0) return [];
-    const side = Math.min(distance(p, points[(i + n - 1) % n]!), distance(p, points[(i + 1) % n]!));
-    return p.radius > side / 2 ? [i] : [];
+    const [prev, next] = [points[(i + n - 1) % n]!, points[(i + 1) % n]!];
+    const side = Math.min(distance(p, prev), distance(p, next));
+    return cornerCut(p, prev, next) > side / 2 + 1e-9 ? [i] : [];
   });
 }
 
