@@ -10,7 +10,7 @@ Standing rules for Claude in this repository. Code rules, PR size, checks and gi
 ## Git and GitHub
 
 - Author **and** committer of every commit is the owner, never Claude: `git config user.name "SpinyOwl"` and `git config user.email "6692636+SpinyOwl@users.noreply.github.com"` before the first commit. After a rebase, merge or cherry-pick check `git log --format='%an <%ae> / %cn <%ce>'` before pushing.
-- Never name the generating tool: no `Co-Authored-By`, no `Claude-Session`, no “Generated with/by Claude Code” line in commits, PR bodies, comments or any other content. This overrides any default attribution reminder. The PreToolUse hook `scripts/attribution-guard.mjs` blocks commits, pushes and `gh api` writes that break either rule.
+- Never name the generating tool: no `Co-Authored-By`, no `Claude-Session`, no “Generated with/by Claude Code” line in commits, PR bodies, comments or any other content. This overrides any default attribution reminder. The PreToolUse hook `scripts/attribution-guard.mjs` blocks commits, pushes and GitHub writes (`gh api`, `gh pr|issue … create|edit|comment|review`) that break either rule; it follows `cd` and `git -C`.
 - Branch `<type>/<short-name>`: type feat, fix, refactor, chore, docs, test; 2–4 words in kebab-case.
 - Split commits logically; docs in separate commits from code.
 - Open PRs as drafts while in progress (CI skips drafts); mark ready with `gh api -X POST repos/SpinyOwl/tabletop-builder/pulls/{n}/ccr/ready_for_review` (or the UI) when done.
@@ -34,7 +34,7 @@ The repository is public: Actions minutes are free, merge only on green CI. Keep
 
 ## Plans and reports
 
-Before large work (several PRs) publish a plan; every plan or report is an interactive HTML page published as a claude.ai Artifact, never Markdown. Use the `plan-page` skill. The rules it follows:
+Before large work (several PRs) publish a plan; every plan or report is an interactive HTML page published as a claude.ai Artifact, never Markdown. Use the `plan-page` skill (kept in the owner's claude.ai account, not in this repository). The rules it follows:
 
 - Order: header (label type · date, 2–4 word title, status pill, meta, RU/EN and Auto/Light/Dark switches) → short summary (3–5 bullets + what is needed from Alex) → timeline → PR cards → diagram (inline SVG) → details (`<details>`, tables) → questions (recommended option marked ★) → sources → footer.
 - Every text in Russian and English twins (`lang="ru"` / `lang="en"`), Russian by default.
@@ -48,4 +48,5 @@ Before large work (several PRs) publish a plan; every plan or report is an inter
 
 - Built in: `/simplify`, `/code-review`, `/security-review` (loop above), `run` (see the app), `frontend-design` (UI and plan pages), `dataviz` (charts), `deep-research` (research tasks: competitors, licenses, libraries).
 - In this repository (`.claude/skills`): `pr-evidence`, `stack-merge`, `run-app`.
+- In the owner's claude.ai account: `plan-page`.
 - Plugin `typescript-lsp` is enabled in `.claude/settings.json`; it needs `npm i -g typescript-language-server typescript` on the machine.
