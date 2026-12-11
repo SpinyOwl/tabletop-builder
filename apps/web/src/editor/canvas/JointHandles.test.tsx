@@ -52,3 +52,16 @@ describe("joint handle tags", () => {
     expect(screen.getByRole("group", { name: "Конец" })).toBeTruthy();
   });
 });
+
+describe("motion badge", () => {
+  it("shows the selected part's test value while the canvas test is on", async () => {
+    await openPart();
+    const badge = () => screen.getByTestId("canvas").querySelector(".motion-badge");
+    expect(badge()).toBeNull();
+    act(() => useEditor.getState().setMotionTest(true));
+    expect(badge()?.textContent).toBe("= 0");
+    const slider = screen.getByRole("slider", { name: "Проверить движение" });
+    fireEvent.change(slider, { target: { value: "4" } });
+    expect(badge()?.textContent).toBe("= 4");
+  });
+});

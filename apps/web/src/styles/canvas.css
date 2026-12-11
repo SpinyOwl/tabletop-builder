@@ -84,6 +84,15 @@
   font-weight: 600;
 }
 
+.canvas .motion-badge {
+  fill: var(--fg-on-accent);
+  stroke: var(--accent);
+  paint-order: stroke;
+  stroke-linejoin: round;
+  font-family: var(--font);
+  font-weight: 700;
+}
+
 .canvas .joint-handle {
   fill: var(--selection);
   stroke: var(--bg-content);

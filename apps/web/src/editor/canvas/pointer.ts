@@ -4,6 +4,7 @@ import {
   type Component,
   type ContentLang,
   type GroupNode,
+  type Joint,
   type Project,
 } from "@ttb/core";
 import { getComponent, globalBounds, sideRoot } from "../commands";
@@ -23,6 +24,7 @@ import {
 import { cellSnapShift } from "../grid/snapToCells";
 import type { PointKey } from "../track/trackPath";
 import { dragPaint, isMapTool, startPaint } from "./paint";
+import { dragMotion, startMotion } from "./motionDrag";
 import { dragTrackPoint, pickSpace, startTrackPoint } from "./trackGestures";
 import { snapMove, snapResize, snapTargets, type AxisTargets, type SnapGuide } from "./snapGuides";
 import { nextBelow, onSelection } from "./stack";
@@ -48,7 +50,9 @@ export type Drag =
   | { kind: "marquee"; start: Pt; current: Pt; additive: boolean }
   | { kind: "pan"; startScreen: Pt; pan: Pt }
   | { kind: "paint"; gridId: string; last: string }
-  | { kind: "trackPoint"; id: string; seg: number; key: PointKey };
+  | { kind: "trackPoint"; id: string; seg: number; key: PointKey }
+  /** Test turn or slide of a part: `value` is unsnapped, from the pointer at `from`. */
+  | { kind: "motion"; joint: Joint; from: Pt; value: number };
 
 type MoveDrag = Extract<Drag, { kind: "move" }>;
 
@@ -91,7 +95,7 @@ const DEFAULT_SIZE = { w: 20, h: 12, textH: 8 };
 const SNAP_PX = 6;
 
 /** Chain of node ids from the hit element up to the side root (deepest first). */
-function hitChain(target: EventTarget | null): string[] {
+export function hitChain(target: EventTarget | null): string[] {
   const chain: string[] = [];
   let el = target instanceof Element ? target.closest("[data-node-id]") : null;
   while (el) {
@@ -205,7 +209,7 @@ export function pointerDown(ctx: PointerContext, e: PointerInput): void {
     ctx.setDrag({ kind: "pan", startScreen: { x: e.clientX, y: e.clientY }, pan });
     return;
   }
-  if (e.button !== 0 || startTrackPoint(ctx, e)) return;
+  if (e.button !== 0 || startTrackPoint(ctx, e) || startMotion(ctx, e)) return;
   const handle = e.target instanceof Element ? e.target.getAttribute("data-handle") : null;
   if (handle && ctx.editor.selection.length === 1) startResize(ctx, handle as Handle, e.p);
   else if (handle) return;
@@ -320,6 +324,9 @@ export function pointerMove(ctx: PointerContext, e: PointerInput): void {
       break;
     case "trackPoint":
       dragTrackPoint(ctx, drag, e);
+      break;
+    case "motion":
+      dragMotion(ctx, drag, e);
       break;
     case "create":
     case "marquee":

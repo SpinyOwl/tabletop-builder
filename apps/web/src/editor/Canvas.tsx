@@ -16,6 +16,7 @@ import { CellTip } from "./canvas/CellTip";
 import { LabelEdit, type LabelTarget } from "./canvas/LabelEdit";
 import { isMapTool } from "./canvas/paint";
 import { SelectedJointHandles } from "./canvas/JointHandles";
+import { MotionBadge } from "./canvas/MotionBadge";
 import { ExplodedParts } from "./canvas/ExplodedParts";
 import { SnapLines } from "./canvas/SnapLines";
 import { TrackHandles } from "./canvas/TrackHandles";
@@ -172,6 +173,7 @@ export function Canvas(props: Props) {
             <CellTip root={root} at={hover} px={px} />
             <TrackHandles root={root} selection={selection} px={px} />
             <SelectedJointHandles {...{ component, side, selection, px }} hidden={!!drag} />
+            <MotionBadge component={component} px={px} />
             {(drag?.kind === "move" || drag?.kind === "resize") && (
               <SnapLines guides={drag.guides} component={component} px={px} />
             )}
