@@ -53,4 +53,4 @@ Work bigger than one PR goes out as a [GitHub stack](https://docs.github.com/en/
 - Create: open the PRs bottom-up (each based on the branch below), then link them with `POST /repos/{owner}/{repo}/stacks` and the PR numbers from bottom to top (`gh stack link <pr>...` where the GitHub CLI's GraphQL works).
 - Change a lower PR: commit on its branch, then rebase every branch above onto it, bottom-up, and push each once.
 - Merge the whole stack at once by merging the top PR, merge commit method (`PUT /repos/{owner}/{repo}/pulls/{top}/merge-async` with `merge_method=merge`, or `gh stack merge <top-pr>`). Merging only the bottom PR makes GitHub rebase every PR above it, and each rebase runs CI again.
-- Step by step for Claude: [.claude/skills/stack-merge](.claude/skills/stack-merge/SKILL.md).
+- Step by step for AI agents: [.agents/skills/stack-merge](.agents/skills/stack-merge/SKILL.md).
