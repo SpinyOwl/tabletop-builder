@@ -2,6 +2,7 @@ import { cellAt, cellKey, findNode, type Cell, type GridNode, type Project } fro
 import { brushValueOf, fillArea, gridAt, paintCell, type GridHit } from "../grid/brush";
 import { toNodeSpace } from "./nodeSpace";
 import { OFF } from "../grid/terrains";
+import { linkedTable, paintLinkedCell } from "../grid/linkedCells";
 import type { Tool } from "../editorStore";
 import { withRoot, type Drag, type PointerContext, type PointerInput } from "./pointer";
 
@@ -27,7 +28,10 @@ function paintCells(ctx: PointerContext, gridId: string, cells: Cell[]): void {
     const grid = findNode(withRoot(ctx, d), gridId) as GridNode | undefined;
     const brush = brushOf(ctx, d);
     if (!grid || brush === undefined) return;
-    for (const cell of cells) paintCell(grid, cell, brush);
+    const table = linkedTable(d, grid);
+    for (const cell of cells)
+      if (table) paintLinkedCell(d, table, grid, cell, brush);
+      else paintCell(grid, cell, brush);
   });
 }
 

@@ -4,6 +4,7 @@ import {
   cellLabel,
   cellPath,
   gridCells,
+  withTableCells,
   type Cell,
   type GridNode,
   type Terrain,
@@ -77,7 +78,14 @@ export function visibleCells(node: GridNode): Cell[] {
 
 const present = (e: SvgEl | null): e is SvgEl => !!e;
 
-export function renderGrid(node: GridNode, s: RenderState): SvgEl {
+/** The grid with its linked table's cells filled in. */
+function shownGrid(node: GridNode, s: RenderState): GridNode {
+  const table = node.cellsTable === undefined ? undefined : s.ctx.tables.get(node.cellsTable);
+  return withTableCells(node, table, [...s.ctx.terrains.values()]);
+}
+
+export function renderGrid(grid: GridNode, s: RenderState): SvgEl {
+  const node = shownGrid(grid, s);
   const attrs = paintAttrs({ stroke: INK, strokeWidth: 0.25, ...node.style }, s.paint);
   const cells = visibleCells(node);
   const shapes = cells.map((c) => cellShape(node, c, s));

@@ -2,6 +2,7 @@ import type { Component, ComponentKind } from "../model/component";
 import { createComponent, createGroup, createNode } from "../model/factory";
 import type { Node } from "../model/node";
 import { ACCENT, INK, PAPER, T, background, text } from "./presetNodes";
+import { STANDEE_PRESET } from "./standee";
 import { TOKEN_PRESETS } from "./tokens";
 
 /** Component presets offered when adding a component. */
@@ -240,6 +241,7 @@ export const COMPONENT_PRESETS: readonly ComponentPreset[] = [
       ),
   },
   ...TOKEN_PRESETS,
+  STANDEE_PRESET,
   {
     id: "character",
     kind: "character",
