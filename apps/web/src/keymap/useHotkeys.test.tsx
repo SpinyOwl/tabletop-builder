@@ -52,3 +52,17 @@ describe("useHotkeys", () => {
     expect(palette).not.toHaveBeenCalled();
   });
 });
+
+describe("a handler that declines", () => {
+  it("leaves the key press to others", () => {
+    renderHook(() => useHotkeys({ "app.palette": () => false }));
+    const event = new KeyboardEvent("keydown", {
+      key: "k",
+      code: "KeyK",
+      ctrlKey: true,
+      cancelable: true,
+    });
+    window.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(false);
+  });
+});
