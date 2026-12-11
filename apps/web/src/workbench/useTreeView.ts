@@ -1,16 +1,27 @@
 import { useMemo } from "react";
-import { buildResourceTree, componentType, type Project } from "@ttb/core";
-import type { RowLook } from "./ResourceRow";
-import { useTokenSetIds } from "./useMenuAdds";
+import { buildResourceTree, templateTraits, type Project } from "@ttb/core";
+import type { RowLook, TemplateLook } from "./ResourceRow";
 
-/** What rows need from the project to pick icons and notes. */
+/** Sizes in the tree to a tenth of a millimetre: 21.65 → 21.7. */
+const tenth = (mm: number) => Math.round(mm * 10) / 10;
+
+/** What rows need from the project to pick icons, badges and sizes. */
 function useRowLook(project: Project): RowLook {
-  const tokenSets = useTokenSetIds(project);
-  const componentTypes = useMemo(
-    () => new Map(project.components.map((c) => [c.id, componentType(c)])),
+  const templates = useMemo(
+    () =>
+      new Map(
+        project.components.map((c): [string, TemplateLook] => [
+          c.id,
+          { traits: templateTraits(c), width: tenth(c.width), height: tenth(c.height) },
+        ]),
+      ),
     [project.components],
   );
-  return useMemo(() => ({ tokenSets, componentTypes }), [tokenSets, componentTypes]);
+  const deckTemplates = useMemo(
+    () => new Map(project.decks.map((d) => [d.id, d.template])),
+    [project.decks],
+  );
+  return useMemo(() => ({ templates, deckTemplates }), [templates, deckTemplates]);
 }
 
 /** The tree's rows and their look. */

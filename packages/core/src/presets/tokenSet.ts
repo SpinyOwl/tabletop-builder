@@ -53,8 +53,3 @@ export function addTokenSet(
   project.decks.push(deck);
   return deck;
 }
-
-/** True when the deck's template is a token: the tree and deck view show it as a token set. */
-export function isTokenSet(project: Project, deck: Deck): boolean {
-  return project.components.find((c) => c.id === deck.template)?.kind === "token";
-}

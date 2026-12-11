@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { addColumn } from "../data/tableEdits";
 import { addStarterDeck, createProject } from "../model/factory";
 import { expandDeck } from "../data/deck";
-import { addTokenSet, isTokenSet } from "./tokenSet";
+import { addTokenSet } from "./tokenSet";
 
 function project() {
   const p = createProject("Tokens", "blank");
@@ -44,12 +43,5 @@ describe("addTokenSet", () => {
   it("does nothing for a missing table", () => {
     const { p } = project();
     expect(addTokenSet(p, "nope", "Set")).toBeUndefined();
-  });
-
-  it("tells token sets from card decks", () => {
-    const { p, table, starter } = project();
-    addColumn(table, "Extra", "text");
-    expect(isTokenSet(p, starter)).toBe(false);
-    expect(isTokenSet(p, addTokenSet(p, table.id, "Set")!)).toBe(true);
   });
 });

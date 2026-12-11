@@ -167,7 +167,7 @@ describe("resource tree actions", () => {
 });
 
 describe("token sets in the tree", () => {
-  it("makes a token set from a table's menu and marks it with the token icon", async () => {
+  it("makes a token set from a table's menu and marks it with its tokens' outline", async () => {
     const { menuFor, saved, project, tree } = await openTree();
     const table = project.tables[0]!;
     const tables = within(tree).getByRole("treeitem", { name: /^Таблицы/ });
@@ -182,45 +182,51 @@ describe("token sets in the tree", () => {
     expect(deck).toMatchObject({ name: `Жетоны: ${table.name}`, table: table.id });
     expect(p.components.find((c) => c.id === deck.template)?.kind).toBe("token");
     const row = within(tree).getAllByRole("treeitem", { name: deck.name })[0]!;
-    expect(row.querySelector(".lucide-circle-dot")).toBeTruthy();
+    expect(row.querySelector(".lucide-circle")).toBeTruthy();
   });
 });
 
-describe("component types in the tree", () => {
-  it("shows each component's type as its icon, tooltip and a quiet note", async () => {
+describe("templates in the tree", () => {
+  it("shows a template's outline as its icon, feature badges and size", async () => {
     const { componentRow } = await openTree((p) => {
       p.components.push(
-        createComponent("character", { name: "Hero" }),
-        createComponent("board", { name: "Map" }),
-        createComponent("token", { name: "Coin" }),
+        createComponent("token", { name: "Coin", shape: { kind: "ellipse" } }),
+        createComponent("card", { name: "Wide", width: 88, height: 63 }),
         createComponent("token", {
           name: "Figure",
+          width: 25,
+          height: 126,
           face: createGroup([createNode({ type: "dieline", d: "M0 0H9", kind: "fold" })]),
         }),
       );
     });
-    const kinds = [
-      ["Deck template", "Карта", "rectangle-vertical"],
-      ["Hero", "Персонаж", "square-user"],
-      ["Map", "Поле", "layout-grid"],
-      ["Coin", "Жетон", "circle-dot"],
-      ["Figure", "Фигурка", "person-standing"],
+    const rows = [
+      ["Deck template", "rectangle-vertical", "63×88", []],
+      ["Coin", "circle", "25×25", []],
+      ["Wide", "rectangle-horizontal", "88×63", []],
+      ["Figure", "rectangle-vertical", "25×126", ["fold"]],
     ] as const;
-    for (const [name, kind, icon] of kinds) {
+    for (const [name, icon, size, badges] of rows) {
       const row = componentRow(name);
-      expect(row.querySelector(`.lucide-${icon}`)).toBeTruthy();
-      expect(row.querySelector(".tree-icon")?.getAttribute("title")).toBe(kind);
-      expect(row.querySelector(".tree-type")?.textContent).toBe(kind);
+      expect(row.querySelector(`.tree-icon .lucide-${icon}`)).toBeTruthy();
+      expect(row.querySelector(".tree-size")?.textContent).toBe(size);
+      const shown = [...row.querySelectorAll<HTMLElement>(".tree-badge")].map(
+        (b) => b.dataset.feature,
+      );
+      expect(shown).toEqual(badges);
     }
+    expect(componentRow("Figure").querySelector(".tree-icon")?.getAttribute("title")).toBe(
+      "25 × 126 мм · сгиб",
+    );
   });
 
-  it("names a deck's template by its role, not its type", async () => {
+  it("names a deck's template by its role, without badges or size", async () => {
     const { tree, project } = await openTree();
     fireEvent.click(
       within(tree).getByRole("treeitem", { name: project.decks[0]!.name }).firstChild!,
     );
     const link = within(tree).getAllByRole("treeitem", { name: /^Deck template/ })[0]!;
     expect(link.querySelector(".tree-role")?.textContent).toBe("шаблон");
-    expect(link.querySelector(".tree-type")).toBeNull();
+    expect(link.querySelector(".tree-size")).toBeNull();
   });
 });

@@ -243,19 +243,32 @@
 
 .tree-count,
 .tree-role,
-.tree-type {
+.tree-size {
   color: var(--fg-faint);
   font: var(--text-xs);
   font-variant-numeric: tabular-nums;
 }
 
-/* The type note goes first when the tree is narrow; the icon and tooltip still tell it. */
-.tree-type {
+.tree-badges {
+  display: inline-flex;
+  flex: none;
+  gap: 3px;
+  align-items: center;
+  color: var(--fg-faint);
+}
+
+.tree-badge {
+  display: grid;
+  place-items: center;
+}
+
+/* The size goes first when the tree is narrow; the tooltip still tells it. */
+.tree-size {
   flex: none;
 }
 
 @container side (max-width: 220px) {
-  .tree-type {
+  .tree-size {
     display: none;
   }
 }

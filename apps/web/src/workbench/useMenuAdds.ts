@@ -1,6 +1,5 @@
-import { useMemo } from "react";
 import { useNavigate } from "react-router";
-import { isTokenSet, type Project, type ResourceRef } from "@ttb/core";
+import type { Project, ResourceRef } from "@ttb/core";
 import { editorPath } from "./tabs";
 import { useTabs } from "./tabsStore";
 import type { useResourceActions } from "./useResourceActions";
@@ -25,12 +24,4 @@ export function useMenuAdds(project: Project, actions: Actions) {
     openAdded(id === undefined ? undefined : { kind: "deck", id });
   };
   return { addVariant, addTokenSet };
-}
-
-/** Ids of the decks whose template is a token, for the token icon. */
-export function useTokenSetIds(project: Project): ReadonlySet<string> {
-  return useMemo(
-    () => new Set(project.decks.filter((d) => isTokenSet(project, d)).map((d) => d.id)),
-    [project],
-  );
 }
