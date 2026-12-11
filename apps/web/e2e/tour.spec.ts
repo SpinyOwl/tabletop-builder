@@ -52,7 +52,7 @@ test("the ? in the view bar tours the open screen", async ({ page }) => {
   await page
     .getByRole("tree", { name: "Проект" })
     .getByText("Заклинания", { exact: true })
-    .first()
+    .last()
     .click();
   await page.getByRole("button", { name: "Обзор этого экрана" }).click();
   for (const title of ["Панель колоды", "Карты", "Настройки колоды"]) {

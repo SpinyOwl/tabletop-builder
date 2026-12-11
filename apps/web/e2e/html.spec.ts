@@ -22,7 +22,7 @@ test("an HTML card is edited as code and prints to a vector PDF", async ({ page 
   await page.goto("/");
   await page.getByRole("button", { name: /Открыть демо/ }).click();
   const sidebar = page.getByRole("complementary", { name: "Проект" });
-  await sidebar.getByRole("button", { name: "Добавить" }).click();
+  await sidebar.getByRole("button", { name: "Добавить", exact: true }).click();
   await sidebar.getByRole("menuitem", { name: "HTML-карта" }).click();
   await expect(page).toHaveURL(/\/m\/mk_/);
   const editor = page.getByTestId("monaco");
@@ -42,7 +42,6 @@ test("an HTML card is edited as code and prints to a vector PDF", async ({ page 
   await expect(preview).toContainText("Тег удалён:script");
 
   const tree = page.getByRole("tree", { name: "Проект" });
-  await tree.getByText("Профили печати").click();
   await tree.getByText("A4", { exact: true }).click();
   await page.getByLabel("Что печатать").selectOption({ label: "HTML-карта" });
   const download = page.waitForEvent("download");
@@ -62,7 +61,7 @@ test("the HTML samples preset draws its decks with the HTML engine @webkit", asy
   await page.getByRole("button", { name: /HTML-шаблоны/ }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Создать" }).click();
   const tree = page.getByRole("tree", { name: "Проект" });
-  await tree.getByText("Заклинания", { exact: true }).first().click();
+  await tree.getByText("Заклинания", { exact: true }).last().click();
   await expect(page.getByText("6 карт из 3 строк")).toBeVisible();
   // Glyphs drawn by Takumi arrive as <use> references inside the card faces.
   await expect(page.locator(".deck-card svg use").first()).toBeAttached({ timeout: 15_000 });
@@ -72,7 +71,7 @@ test("a click on the markup preview shows the clicked tag in the code", async ({
   await page.goto("/");
   await page.getByRole("button", { name: /Открыть демо/ }).click();
   const sidebar = page.getByRole("complementary", { name: "Проект" });
-  await sidebar.getByRole("button", { name: "Добавить" }).click();
+  await sidebar.getByRole("button", { name: "Добавить", exact: true }).click();
   await sidebar.getByRole("menuitem", { name: "HTML-карта" }).click();
   const editor = page.getByTestId("monaco");
   await expect(editor.locator(".view-lines")).toContainText('class="card"');
@@ -86,7 +85,7 @@ test("markup problems are underlined in the code with their messages", async ({ 
   await page.goto("/");
   await page.getByRole("button", { name: /Открыть демо/ }).click();
   const sidebar = page.getByRole("complementary", { name: "Проект" });
-  await sidebar.getByRole("button", { name: "Добавить" }).click();
+  await sidebar.getByRole("button", { name: "Добавить", exact: true }).click();
   await sidebar.getByRole("menuitem", { name: "HTML-карта" }).click();
   const editor = page.getByTestId("monaco");
   await expect(editor.locator(".view-lines")).toContainText('class="card"');
@@ -113,7 +112,6 @@ test("an HTML deck prints to a PDF with Takumi glyph outlines @webkit", async ({
   await page.getByRole("button", { name: /HTML-шаблоны/ }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Создать" }).click();
   const tree = page.getByRole("tree", { name: "Проект" });
-  await tree.getByText("Профили печати").click();
   await tree.getByText("A4", { exact: true }).click();
   const count = await page.getByText(/\d+ стр\., \d+ детал/).textContent();
   const pages = Number(/(\d+) стр\./.exec(count ?? "")?.[1]);
