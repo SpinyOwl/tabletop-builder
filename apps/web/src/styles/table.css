@@ -279,3 +279,59 @@
   border-color: var(--warn);
   background: var(--warn-soft);
 }
+
+/* Icon button with a count, e.g. the trash. */
+.icon-btn:has(.badge) {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.badge {
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--bg-sunken);
+  color: var(--fg-muted);
+  font: var(--w-medium) var(--text-xs);
+  line-height: 16px;
+  text-align: center;
+}
+
+/* Table tool bar: search and the decks that use the table. */
+.tg-search {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  flex: 0 1 200px;
+  min-width: 90px;
+  color: var(--fg-muted);
+}
+
+.tg-search input {
+  width: 100%;
+  min-width: 0;
+}
+
+.tg-used {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-width: 0;
+  color: var(--fg-muted);
+  font: var(--text-sm);
+  white-space: nowrap;
+}
+
+.tg-used a {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.tg-used a:hover {
+  text-decoration: underline;
+}

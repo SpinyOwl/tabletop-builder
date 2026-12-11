@@ -1,29 +1,27 @@
 import { useState } from "react";
-import { Languages } from "lucide-react";
 import { applyTranslationCsv, translationCsv, type Project, type Table } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
 import { usePlatform } from "../platform/context";
 import { Toast } from "../ui/Toast";
-import { MenuButton } from "../ui/MenuButton";
+import type { MenuEntry } from "../ui/MenuButton";
 import { useTableUpdate } from "./useTableUpdate";
-
-interface Props {
-  project: Project;
-  table: Table;
-  /** Language a translator fills in: the shown one. */
-  target: string;
-}
 
 const csvBytes = (text: string) => new TextEncoder().encode(text);
 
-/** Hands the table's texts to a translator as CSV for one language, and reads them back. */
-export function TranslationMenu({ project, table, target }: Props) {
+/**
+ * «Data» menu entries that hand the table's texts to a translator as CSV for
+ * the shown language, and read them back. None for the default language.
+ */
+export function useTranslationEntries(project: Project, table: Table, target: string) {
   const { t } = useI18n();
   const platform = usePlatform();
   const [note, setNote] = useState<string | null>(null);
   const edit = useTableUpdate(table.id);
   const source = project.defaultLocale;
-  if (target === source || !table.columns.some((c) => c.translatable)) return null;
+  const after = note && <Toast message={note} onDone={() => setNote(null)} />;
+  if (target === source || !table.columns.some((c) => c.translatable)) {
+    return { items: [] as MenuEntry[], after };
+  }
   const code = target.toUpperCase();
 
   const exportCsv = () =>
@@ -42,15 +40,9 @@ export function TranslationMenu({ project, table, target }: Props) {
       t("table.translationImported", { written: result.written, unknown: result.unknownRows }),
     );
   };
-  return (
-    <MenuButton
-      icon={Languages}
-      label={t("table.translation", { code })}
-      items={[
-        { label: t("table.exportTranslation", { code }), run: exportCsv },
-        { label: t("table.importTranslation", { code }), run: importCsv },
-      ]}
-      after={note && <Toast message={note} onDone={() => setNote(null)} />}
-    />
-  );
+  const items: MenuEntry[] = [
+    { label: t("table.exportTranslation", { code }), run: exportCsv },
+    { label: t("table.importTranslation", { code }), run: importCsv },
+  ];
+  return { items, after };
 }

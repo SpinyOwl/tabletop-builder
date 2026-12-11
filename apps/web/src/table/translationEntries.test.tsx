@@ -34,10 +34,10 @@ describe("translation CSV in the table tab", () => {
     let exported = "";
     platform.files.saveAs = async (_name, data) => void (exported = new TextDecoder().decode(data));
     renderApp(`/p/${project.id}/t/${table.id}`, platform);
-    expect(screen.queryByRole("button", { name: /Перевод/ })).toBeNull();
+    expect(screen.queryByRole("menuitem", { name: /перевод/i })).toBeNull();
     fireEvent.click(await screen.findByRole("button", { name: "RU" }));
-    fireEvent.click(screen.getByRole("button", { name: "Перевод RU" }));
-    fireEvent.click(screen.getByRole("menuitem", { name: /Выгрузить/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Данные" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: /для перевода/ }));
     await waitFor(() => expect(exported).toContain("Name@en,Name@ru"));
 
     const row = table.rows[0]!.id;
@@ -48,8 +48,8 @@ describe("translation CSV in the table tab", () => {
         data: new TextEncoder().encode(`#id,Name@ru\n${row},Огненный шар`),
       },
     ];
-    fireEvent.click(screen.getByRole("button", { name: "Перевод RU" }));
-    fireEvent.click(screen.getByRole("menuitem", { name: /Загрузить/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Данные" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: /Загрузить перевод/ }));
     expect(await screen.findByText(/ячеек 1/)).toBeTruthy();
     await waitFor(async () =>
       expect((await saved()).tables[0]!.rows[0]!.cells[table.columns[0]!.id]).toEqual({

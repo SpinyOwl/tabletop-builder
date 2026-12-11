@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Plus, Trash } from "lucide-react";
+import { Plus, Search, Trash } from "lucide-react";
 import { useI18n } from "../i18n/useI18n";
 import { Icon } from "../ui/Icon";
 
@@ -11,15 +11,18 @@ interface Props {
   /** Absent for a table whose columns are fixed (the translations table). */
   onAddColumn?: (() => void) | undefined;
   onDeleteRows(): void;
-  /** Language tools after the edit buttons. */
+  query: string;
+  onQuery(query: string): void;
+  /** Language tools after the search field. */
   languages: ReactNode;
   /** Right-hand tools, e.g. the trash. */
   end: ReactNode;
 }
 
-/** Tool bar above the grid: add rows and columns, delete picked rows, trash. */
+/** Tool bar above the grid: add rows and columns, delete picked rows, search, language, data, trash. */
 export function TableToolbar(props: Props) {
   const { editable, selectedRows, onAddRow, onAddColumn, onDeleteRows, languages, end } = props;
+  const { query, onQuery } = props;
   const { t } = useI18n();
   return (
     <div className="etool" role="toolbar" aria-label={t("table.tools")} data-tour="table-tools">
@@ -40,9 +43,19 @@ export function TableToolbar(props: Props) {
       {editable && selectedRows > 0 && (
         <button type="button" className="btn small" onClick={onDeleteRows}>
           <Icon of={Trash} size={14} />
-          {t("table.deleteRows", { count: selectedRows })}
+          <span className="tb-label">{t("table.deleteRows", { count: selectedRows })}</span>
         </button>
       )}
+      <label className="tg-search">
+        <Icon of={Search} size={14} />
+        <input
+          type="search"
+          value={query}
+          placeholder={t("table.find")}
+          aria-label={t("table.find")}
+          onChange={(e) => onQuery(e.target.value)}
+        />
+      </label>
       {languages}
       <span className="grow" />
       {end}

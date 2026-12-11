@@ -33,7 +33,7 @@ async function openTable() {
 }
 
 async function link(url: string) {
-  fireEvent.click(await screen.findByRole("button", { name: "CSV" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Данные" }));
   fireEvent.click(screen.getByRole("menuitem", { name: "Связать с Google Sheet…" }));
   fireEvent.change(screen.getByLabelText("Ссылка на лист"), { target: { value: url } });
   fireEvent.click(screen.getByRole("button", { name: "Связать" }));
@@ -54,7 +54,8 @@ describe("Google Sheet source", () => {
     expect(screen.getByText(/Google Sheet · обновлено/)).toBeTruthy();
 
     serve("Name,Cost\nBolt,5");
-    fireEvent.click(screen.getByRole("button", { name: "Обновить из Google Sheet" }));
+    fireEvent.click(screen.getByRole("button", { name: "Данные" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Обновить из Google Sheet" }));
     await waitFor(async () => expect((await saved()).rows).toHaveLength(1));
   });
 
