@@ -77,6 +77,32 @@
   text-align: right;
 }
 
+.tg-same-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: none;
+  border: 1px dashed var(--border);
+  color: var(--fg-muted);
+}
+
+.tg td.tg-same {
+  color: var(--fg-muted);
+  font-style: italic;
+}
+
+/* "Same for all languages" strip under the tool bar, with a fix. */
+.tg-hint {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-1) var(--sp-3);
+  background: var(--accent-soft);
+  border-bottom: 1px solid var(--border);
+  font: var(--text-sm);
+}
+
 .tg td.tg-missing {
   background: var(--warn-soft);
 }

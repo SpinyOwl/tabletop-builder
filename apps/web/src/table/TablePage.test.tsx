@@ -45,8 +45,31 @@ describe("table page", () => {
       table.rows[0]!.cells[table.columns[0]!.id] = { ru: "Огненный шар" };
     });
     const grid = await screen.findByRole("grid");
-    expect(within(grid).getByText("en · ru")).toBeTruthy();
+    expect(within(grid).getByText("EN RU")).toBeTruthy();
     expect(grid.querySelectorAll(".tg-missing")).toHaveLength(1);
+  });
+
+  it("hides RU/EN while no column is translatable", async () => {
+    await openTable((project) => (project.locales = ["en", "ru"]));
+    await screen.findByRole("grid");
+    expect(screen.queryByRole("group", { name: "Язык просмотра" })).toBeNull();
+  });
+
+  it("explains a column that shows one text in every language and fixes it", async () => {
+    const { saved } = await openTable((project) => {
+      project.locales = ["en", "ru"];
+      project.tables[0]!.columns[2]!.translatable = true;
+    });
+    const grid = await screen.findByRole("grid");
+    fireEvent.click(screen.getByRole("button", { name: "RU" }));
+    const hint = await screen.findByRole("status");
+    expect(hint.textContent).toContain("«Name»");
+    expect(within(grid).getAllByText("одна для всех")).toHaveLength(1);
+    expect(grid.querySelectorAll(".tg-same")).toHaveLength(3);
+    fireEvent.click(within(hint).getByRole("button", { name: "Сделать переводимой" }));
+    await waitFor(async () => expect((await saved()).columns[0]!.translatable).toBe(true));
+    expect(screen.queryByRole("status")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "EN" })); // the shown language is app-wide
   });
 
   it("picks the row named in ?row=", async () => {
