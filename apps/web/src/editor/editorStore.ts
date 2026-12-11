@@ -39,6 +39,8 @@ export interface EditorState {
   activeSpace: ActiveSpace | null;
   /** Test positions of the component's joints, by joint id (not saved). */
   jointValues: Record<string, number>;
+  /** Dragging a selected part on the canvas moves it by its joint instead of moving its layers. */
+  motionTest: boolean;
   /** Draws the base faded so parts under it show. */
   showHiddenParts: boolean;
   /** Face drawn as the printed base with the separate parts laid out under it. */
@@ -58,6 +60,7 @@ export interface EditorState {
   setActiveCell(cell: ActiveCell | null): void;
   setActiveSpace(space: ActiveSpace | null): void;
   setJointValue(id: string, value: number): void;
+  setMotionTest(v: boolean): void;
   setShowHiddenParts(v: boolean): void;
   setExploded(v: boolean): void;
   reset(): void;
@@ -82,6 +85,7 @@ const initial = {
   activeCell: null as ActiveCell | null,
   activeSpace: null as ActiveSpace | null,
   jointValues: {} as Record<string, number>,
+  motionTest: false,
   showHiddenParts: true,
   exploded: false,
 };
@@ -114,6 +118,7 @@ export const useEditor = create<EditorState>()((set) => ({
   setActiveCell: (activeCell) => set({ activeCell }),
   setActiveSpace: (activeSpace) => set({ activeSpace }),
   setJointValue: (id, value) => set((s) => ({ jointValues: { ...s.jointValues, [id]: value } })),
+  setMotionTest: (motionTest) => set({ motionTest }),
   setShowHiddenParts: (showHiddenParts) => set({ showHiddenParts }),
   setExploded: (exploded) => set({ exploded }),
   reset: () => set({ ...initial }),

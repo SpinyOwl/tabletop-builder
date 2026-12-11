@@ -28,7 +28,7 @@ describe("joint section", () => {
   it("edits a dial: fastener, stops and the test slider", async () => {
     await openPart();
     expect((screen.getByLabelText("Тип") as HTMLSelectElement).value).toBe("rotate");
-    expect(screen.getByLabelText("Шагов")).toBeTruthy();
+    expect(screen.getByRole("spinbutton", { name: "Шагов" })).toBeTruthy();
 
     fireEvent.change(screen.getByLabelText("Крепление"), { target: { value: "none" } });
     expect(screen.queryByLabelText("Отверстие Ø")).toBeNull();

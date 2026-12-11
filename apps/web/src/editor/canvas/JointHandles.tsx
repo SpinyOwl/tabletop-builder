@@ -1,8 +1,10 @@
 import { useRef, type PointerEvent as RPointerEvent } from "react";
-import { isWholePart, partBounds, updateJoint, type Component, type Part } from "@ttb/core";
+import { partBounds, updateJoint, type Component, type Part } from "@ttb/core";
 import { useI18n } from "../../i18n/useI18n";
 import { useProjectStore } from "../../state/context";
 import { getComponent } from "../commands";
+import type { Side } from "../editorStore";
+import { selectedPart } from "../parts/useJointEdit";
 import {
   dialTicks,
   dragHandle,
@@ -14,6 +16,9 @@ import {
 } from "./jointHandles";
 
 const HANDLE_PX = 9;
+/** Handle tags: text size, and their gap below the handle, in screen pixels. */
+const TAG_PX = 10;
+const TAG_GAP_PX = 6;
 
 interface Props {
   component: Component;
@@ -31,14 +36,13 @@ export function SelectedJointHandles({
   hidden,
 }: {
   component: Component;
-  side: string;
+  side: Side;
   selection: string[];
   px: number;
   /** Hidden while another canvas gesture runs. */
   hidden: boolean;
 }) {
-  if (hidden || side !== "face") return null;
-  const part = component.parts.find((p) => isWholePart(p, selection));
+  const part = hidden ? undefined : selectedPart(component, side, selection);
   return part ? <JointHandles component={component} part={part} px={px} /> : null;
 }
 
@@ -98,6 +102,19 @@ export function JointHandles({ component, part, px }: Props) {
           pointerEvents="none"
         />
       )}
+      {handles.map((h) => (
+        <text
+          key={`tag-${h.key}`}
+          className="joint-tag"
+          x={h.at.x}
+          y={h.at.y + (HANDLE_PX / 2 + TAG_GAP_PX + TAG_PX) * px}
+          fontSize={TAG_PX * px}
+          textAnchor="middle"
+          pointerEvents="none"
+        >
+          {t(`joint.tag.${h.key}`)}
+        </text>
+      ))}
       {handles.map((h) => (
         <circle
           key={h.key}
