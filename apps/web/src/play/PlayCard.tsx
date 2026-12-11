@@ -37,11 +37,16 @@ export function PlayCard({ component, ctx, values, onChange, active, onActive }:
   const drag = useRef<Drag | null>(null);
   const svg = useMemo(
     () =>
-      renderComponentSvg(component, "face", {
-        ...ctx,
-        target: "digital",
-        mechanics: { kind: "assembled", values },
-      }),
+      renderComponentSvg(
+        component,
+        "face",
+        {
+          ...ctx,
+          target: "digital",
+          mechanics: { kind: "assembled", values },
+        },
+        { bleed: false },
+      ),
     [component, ctx, values],
   );
 

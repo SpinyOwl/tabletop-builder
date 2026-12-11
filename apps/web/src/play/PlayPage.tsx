@@ -1,5 +1,5 @@
 import { useCallback, useState, type KeyboardEvent } from "react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router";
+import { useNavigate, useParams, useSearchParams } from "react-router";
 import { ChevronLeft, ChevronRight, Minus, Plus, RotateCcw } from "lucide-react";
 import type { Joint, Project } from "@ttb/core";
 import { useRenderContext } from "../editor/useRenderContext";
@@ -86,9 +86,6 @@ function PlayTable({ project, played }: { project: Project; played: Played }) {
   return (
     <div className="play" tabIndex={0} onKeyDown={keys} aria-label={t("play.title")}>
       <header className="play-head">
-        <Link className="btn small" to={`/p/${project.id}/c/${component.id}`}>
-          {t("play.back")}
-        </Link>
         {rows.length > 1 && (
           <button
             type="button"

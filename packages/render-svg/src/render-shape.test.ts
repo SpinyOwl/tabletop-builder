@@ -33,3 +33,14 @@ describe("component shape", () => {
     );
   });
 });
+
+describe("trimmed corners", () => {
+  const rounded = createComponent("card", { radius: 3 });
+  const svg = (bleed: boolean) =>
+    toSvgString(renderComponentSvg(rounded, "face", createContext(), { bleed }));
+
+  it("rounds a trimmed card to its radius and keeps the bleed box square", () => {
+    expect(svg(false)).toMatch(/<clipPath[^>]*><rect[^>]*rx="3"/);
+    expect(svg(true)).not.toContain('rx="3"');
+  });
+});
