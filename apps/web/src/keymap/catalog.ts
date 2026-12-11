@@ -5,11 +5,12 @@ import type { ChordText } from "./chord";
  * Where a shortcut works. A scope is active together with its parents, so a
  * key can't mean two things in a scope and one of its parents.
  */
-export type HotkeyScope = "global" | "workbench" | "editor";
+export type HotkeyScope = "global" | "workbench" | "tree" | "editor";
 
 const SCOPE_PARENT: Record<HotkeyScope, HotkeyScope | undefined> = {
   global: undefined,
   workbench: "global",
+  tree: "workbench",
   editor: "workbench",
 };
 
@@ -49,6 +50,23 @@ export const HOTKEYS = [
     label: "editor.redo",
     keys: ["CmdOrCtrl+Shift+Z", "CmdOrCtrl+Y"],
   },
+  {
+    id: "tabs.close",
+    scope: "workbench",
+    label: "workbench.closeTab",
+    keys: ["CmdOrCtrl+W", "Alt+W"],
+  },
+  { id: "tabs.next", scope: "workbench", label: "keys.nextTab", keys: ["Ctrl+Tab"] },
+  { id: "tabs.previous", scope: "workbench", label: "keys.previousTab", keys: ["Ctrl+Shift+Tab"] },
+  { id: "panels.explorer", scope: "workbench", label: "menu.explorer", keys: ["CmdOrCtrl+B"] },
+  {
+    id: "panels.properties",
+    scope: "workbench",
+    label: "workbench.properties",
+    keys: ["CmdOrCtrl+Alt+B"],
+  },
+  { id: "tree.rename", scope: "tree", label: "tree.rename", keys: ["F2"] },
+  { id: "tree.remove", scope: "tree", label: "common.delete", keys: ["Delete"] },
   { id: "editor.tool.select", scope: "editor", label: "tool.select", keys: ["V"] },
   { id: "editor.tool.hand", scope: "editor", label: "tool.hand", keys: ["H"] },
   { id: "editor.tool.rect", scope: "editor", label: "tool.rect", keys: ["R"] },

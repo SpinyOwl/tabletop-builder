@@ -8,6 +8,8 @@ import {
   type TreeNode,
 } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
+import { useKeymap } from "../keymap/keymapStore";
+import { pressedAction } from "../keymap/useHotkeys";
 import { RESOURCE_TABS, resourceTabAt } from "../resources/resourceTabs";
 import { Icon } from "../ui/Icon";
 import { Toast } from "../ui/Toast";
@@ -119,8 +121,12 @@ export function ResourceTree({ project }: { project: Project }) {
 
   const onRowKey = (e: KeyboardEvent, node: TreeNode) => {
     const commands = commandsFor(node);
-    const command =
-      e.key === "F2" ? commands.rename : e.key === "Delete" ? commands.remove : undefined;
+    const action = pressedAction(
+      e.nativeEvent,
+      ["tree.rename", "tree.remove"],
+      useKeymap.getState().overrides,
+    );
+    const command = action === "tree.rename" ? commands.rename : action && commands.remove;
     if (!command) return;
     e.preventDefault();
     command();

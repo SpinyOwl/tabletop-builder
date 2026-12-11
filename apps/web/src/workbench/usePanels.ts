@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
+import { useHotkeys } from "../keymap/useHotkeys";
 import { useMediaQuery } from "./useMediaQuery";
 import { useStoredFlag } from "./useStoredFlag";
 
@@ -46,7 +47,7 @@ function usePanel(key: string, query: string, closesOn = ""): PanelState {
 }
 
 /**
- * The project tree and the properties panel; Ctrl+B and Ctrl+Alt+B show or hide them.
+ * The project tree and the properties panel; Ctrl+B and Ctrl+Alt+B (or the chosen keys) show or hide them.
  * The tree's drawer closes once a resource opens, i.e. when `location` changes.
  */
 export function usePanels(location: string) {
@@ -55,16 +56,7 @@ export function usePanels(location: string) {
 
   const toggleExplorer = explorer.toggle;
   const toggleProperties = properties.toggle;
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "b" || e.shiftKey) return;
-      e.preventDefault();
-      if (e.altKey) toggleProperties();
-      else toggleExplorer();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [toggleExplorer, toggleProperties]);
+  useHotkeys({ "panels.explorer": toggleExplorer, "panels.properties": toggleProperties });
 
   return { explorer, properties };
 }
