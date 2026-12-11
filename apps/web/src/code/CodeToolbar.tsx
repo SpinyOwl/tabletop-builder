@@ -23,7 +23,7 @@ function Toggle({
       onClick={() => onToggle(!on)}
     >
       <Icon of={icon} size={14} />
-      <span className="tb-label">{label}</span>
+      <span className="tb-label-late">{label}</span>
     </button>
   );
 }
