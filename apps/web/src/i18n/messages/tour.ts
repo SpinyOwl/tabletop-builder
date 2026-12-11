@@ -64,7 +64,7 @@ export const tourMessages = defineMessages(
       "В нём есть всё, что умеет приложение: колоды, жетоны, доски, движущиеся части. Пройдёмся по главному — это пара минут.",
     "tour.tree.title": "Дерево проекта",
     "tour.tree.text":
-      "Здесь всё, из чего состоит игра: колоды, шаблоны, таблицы, доски и профили печати. «+» добавляет новое, правый клик открывает действия.",
+      "Здесь всё, из чего состоит игра, в четырёх разделах: шаблоны (карты, жетоны, доски), данные (таблицы, картинки), сборка (колоды) и печать. «+» у раздела добавляет новое, правый клик открывает действия.",
     "tour.canvas.title": "Редактор шаблона",
     "tour.canvas.text":
       "Это шаблон карты на коврике с миллиметровой сеткой. Край карты — линия реза, штриховка за ним — вылет под обрез.",
@@ -163,7 +163,7 @@ export const tourMessages = defineMessages(
       "It has everything the app can do: decks, tokens, boards, moving parts. Let's walk through the essentials — it takes a couple of minutes.",
     "tour.tree.title": "Project tree",
     "tour.tree.text":
-      "Everything your game is made of: decks, templates, tables, boards and print profiles. “+” adds something new, right click opens actions.",
+      "Everything your game is made of, in four sections: templates (cards, tokens, boards), data (tables, images), build (decks) and print. A section’s “+” adds something new, right click opens actions.",
     "tour.canvas.title": "Template editor",
     "tour.canvas.text":
       "A card template on a cutting mat with a millimetre grid. The card edge is the cut line, the hatching beyond it is the bleed.",

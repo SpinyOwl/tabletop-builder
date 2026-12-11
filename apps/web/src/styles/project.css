@@ -90,3 +90,9 @@
   right: var(--sp-2);
   bottom: var(--sp-3);
 }
+
+/* Tables and print profiles have no face to preview: a plain icon instead. */
+.ov-thumb svg.lucide {
+  color: var(--fg-faint);
+  box-shadow: none;
+}

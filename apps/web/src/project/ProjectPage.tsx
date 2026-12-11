@@ -7,6 +7,7 @@ import { useOpenProject } from "../state/useOpenProject";
 import { useI18n } from "../i18n/useI18n";
 import { exportProjectFile } from "../state/files";
 import { TemplatesPanel, DecksPanel } from "./panels";
+import { PrintProfilesPanel, TablesPanel } from "./sectionPanels";
 import { Download } from "lucide-react";
 import { Icon } from "../ui/Icon";
 
@@ -27,12 +28,15 @@ export function ProjectPage() {
   return <ProjectOverview project={project} />;
 }
 
+/** The project in four sections, as in the tree: templates, data, build, print. */
 function ProjectOverview({ project }: { project: Project }) {
   return (
     <div className="page wide overview">
       <ProjectHeader project={project} />
-      <DecksPanel project={project} />
       <TemplatesPanel project={project} />
+      <TablesPanel project={project} />
+      <DecksPanel project={project} />
+      <PrintProfilesPanel project={project} />
     </div>
   );
 }

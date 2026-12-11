@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { useStore } from "zustand";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, type LucideIcon } from "lucide-react";
 import { templateTraits, type Template, type Project } from "@ttb/core";
 import type { I18n } from "../i18n/context";
 import { useI18n } from "../i18n/useI18n";
@@ -24,7 +24,7 @@ interface SectionProps {
 }
 
 /** One group of the overview: heading with an add button, then a grid of cards. */
-function OverviewSection({ title, addLabel, onAdd, empty, children, after }: SectionProps) {
+export function OverviewSection({ title, addLabel, onAdd, empty, children, after }: SectionProps) {
   return (
     <section className="ov-section" aria-label={title}>
       <header className="ov-head">
@@ -46,21 +46,25 @@ function OverviewSection({ title, addLabel, onAdd, empty, children, after }: Sec
 
 interface CardProps {
   project: Project;
-  template: Template | undefined;
+  /** Shown as the preview; without one the card shows `icon`. */
+  template?: Template | undefined;
+  icon?: LucideIcon;
   href: string;
   name: string;
   meta: string;
   action?: ReactNode;
 }
 
-/** Preview of a template's face with its name and a short description. */
-function OverviewCard({ project, template, href, name, meta, action }: CardProps) {
+/** Preview of a template's face (or an icon) with its name and a short description. */
+export function OverviewCard({ project, template, icon, href, name, meta, action }: CardProps) {
   return (
     <li className="ov-card">
       <Link to={href} className="ov-link">
         <span className="thumb ov-thumb" aria-hidden>
-          {template && (
+          {template ? (
             <TemplatePreview project={project} template={template} idPrefix={`ov${href}`} />
+          ) : (
+            icon && <Icon of={icon} size={32} />
           )}
         </span>
         <span className="ov-info">
@@ -86,7 +90,7 @@ export function DecksPanel({ project }: { project: Project }) {
   const byId = new Map(project.templates.map((c) => [c.id, c]));
   return (
     <OverviewSection
-      title={t("project.decks")}
+      title={t("tree.section.build")}
       addLabel={t("project.addDeck")}
       onAdd={addDeck}
       empty={t("project.noDecks")}
@@ -127,7 +131,7 @@ export function TemplatesPanel({ project }: { project: Project }) {
 
   return (
     <OverviewSection
-      title={t("project.templates")}
+      title={t("tree.section.templates")}
       addLabel={t("project.addTemplate")}
       onAdd={() => setAdding(true)}
       empty={t("project.noTemplates")}

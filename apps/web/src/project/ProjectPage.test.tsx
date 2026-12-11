@@ -31,8 +31,26 @@ describe("project page", () => {
     const { container } = renderApp(`/p/${project.id}`, platform);
     await screen.findByDisplayValue("Spells");
     expect(view().queryByRole("link", { name: /К проектам/ })).toBeNull();
-    expect(view().getByRole("region", { name: "Колоды" })).toBeTruthy();
-    await waitFor(() => expect(container.querySelectorAll(".ov-thumb svg")).toHaveLength(2));
+    expect(view().getByRole("region", { name: "Сборка" })).toBeTruthy();
+    await waitFor(() =>
+      expect(container.querySelectorAll(".ov-thumb svg:not(.lucide)")).toHaveLength(2),
+    );
+  });
+
+  it("splits the overview into the tree's four sections", async () => {
+    const platform = createMemoryPlatform();
+    const project = createProject("Spells", "deck");
+    await platform.projects.save(project);
+    renderApp(`/p/${project.id}`, platform);
+    await screen.findByDisplayValue("Spells");
+    const titles = view()
+      .getAllByRole("region")
+      .map((r) => r.getAttribute("aria-label"));
+    expect(titles).toEqual(["Шаблоны", "Данные", "Сборка", "Печать"]);
+    const data = view().getByRole("region", { name: "Данные" });
+    expect(within(data).getByRole("link").textContent).toMatch(/строк: \d+ · колонок: \d+/);
+    const print = view().getByRole("region", { name: "Печать" });
+    expect(within(print).getByRole("link").textContent).toContain("A4 · книжная");
   });
 
   it("shows a not-found message for an unknown project", async () => {
@@ -53,7 +71,7 @@ describe("project page", () => {
     await openSaved();
     expect(screen.getByText("Колод нет.")).toBeTruthy();
     fireEvent.click(view().getByRole("button", { name: "Колода" }));
-    const decks = view().getByRole("region", { name: "Колоды" });
+    const decks = view().getByRole("region", { name: "Сборка" });
     const link = await within(decks).findByRole("link", { name: /Колода 1/ });
     expect(link.getAttribute("href")).toMatch(/\/d\//);
     expect(within(link).getByText(/строк: \d+ · шаблон/)).toBeTruthy();
