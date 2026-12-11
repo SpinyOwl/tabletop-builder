@@ -6,7 +6,7 @@ import { DeckSchema, IconSchema, KeywordSchema, TableSchema, VariableSchema } fr
 import { PrintProfileSchema } from "./print";
 import { TerrainSchema } from "./terrain";
 
-export const CURRENT_SCHEMA_VERSION = 6;
+export const CURRENT_SCHEMA_VERSION = 7;
 
 /** Fixed top-level groups of the project tree, in display order. */
 export const RESOURCE_CATEGORIES = [

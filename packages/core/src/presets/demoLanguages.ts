@@ -1,13 +1,11 @@
-import type { Table } from "../model/data";
-import { newId } from "../model/factory";
+import type { Table, Variable } from "../model/data";
 import type { Project } from "../model/project";
-import { ensureTranslationTable } from "../data/translations";
-import { DEMO_TEXT, type DemoText } from "./demoText";
+import { DEMO_TEXT } from "./demoText";
 import { type ContentLang, HERO_TEXT, STARTER_TEXT } from "./presetText";
 
 const LANGS: readonly ContentLang[] = ["ru", "en"];
 
-/** Texts the demo's cards show through {{t:key}}: key → text, per language. */
+/** Fixed captions the demo's cards show through text variables: name → text, per language. */
 const PHRASES = (lang: ContentLang) => ({
   title: DEMO_TEXT[lang].back.title,
   quest: DEMO_TEXT[lang].quests.kind,
@@ -21,8 +19,8 @@ const PHRASES = (lang: ContentLang) => ({
 
 export type DemoPhrase = keyof ReturnType<typeof PHRASES>;
 
-/** A {{t:key}} placeholder for one of the demo's phrases. */
-export const phrase = (key: DemoPhrase) => `{{t:${key}}}`;
+/** The {{name}} placeholder of one of the demo's captions. */
+export const phrase = (key: DemoPhrase) => `{{${key}}}`;
 
 /** One column's text in every language, row by row in table order. */
 type ColumnTexts = (lang: ContentLang) => readonly string[];
@@ -59,23 +57,19 @@ function translateColumn(table: Table, name: string, texts: ColumnTexts): void {
   });
 }
 
-/** The {{t:key}} table, one row per phrase with its text in each language. */
-function addPhrases(project: Project, text: DemoText): void {
-  const table = ensureTranslationTable(project, text.translations);
-  const [key, phraseColumn] = table.columns;
+/** One text variable per caption, with its text in each language. */
+function addPhrases(project: Project): void {
   const byLang = LANGS.map((l) => [l, PHRASES(l)] as const);
-  table.rows = (Object.keys(PHRASES("en")) as DemoPhrase[]).map((k) => ({
-    id: newId("r"),
-    cells: {
-      [key!.id]: k,
-      [phraseColumn!.id]: Object.fromEntries(byLang.map(([l, p]) => [l, p[k]])),
-    },
-  }));
+  for (const key of Object.keys(PHRASES("en")) as DemoPhrase[]) {
+    const value = Object.fromEntries(byLang.map(([l, p]) => [l, p[key]]));
+    const variable: Variable = { type: "text", value, folder: undefined };
+    project.variables[key] = variable;
+  }
 }
 
 /**
  * Makes the demo bilingual: Russian and English with `lang` as the default,
- * card texts in translatable columns and fixed captions in a {{t:key}} table.
+ * card texts in translatable columns and fixed captions in text variables.
  * Switching the language then shows every card translated. Mutates the project.
  */
 export function addDemoTranslations(project: Project, lang: ContentLang): void {
@@ -85,5 +79,5 @@ export function addDemoTranslations(project: Project, lang: ContentLang): void {
     const table = project.tables.find((t) => t.name === tableName);
     if (table) translateColumn(table, column, texts);
   }
-  addPhrases(project, DEMO_TEXT[lang]);
+  addPhrases(project);
 }

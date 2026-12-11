@@ -19,11 +19,13 @@ function nodesOf(component: Component): Node[] {
 
 const allNodes = (project: Project) => project.components.flatMap(nodesOf);
 
-/** {{Field}} names a text layer reads from its row; $-system fields and {{t:…}} excluded. */
-function fieldsOf(component: Component): string[] {
+/** {{Field}} names a text layer reads from its row; $-system fields and variables excluded. */
+function fieldsOf(component: Component, project: Project): string[] {
   return nodesOf(component).flatMap((n) =>
     n.type === "text"
-      ? [...richTextToMarkup(n.content).matchAll(/\{\{([^}$:]+)\}\}/g)].map((m) => m[1]!)
+      ? [...richTextToMarkup(n.content).matchAll(/\{\{([^}$:]+)\}\}/g)]
+          .map((m) => m[1]!)
+          .filter((name) => !(name in project.variables))
       : [],
   );
 }
@@ -76,24 +78,27 @@ describe.each(["en", "ru"] as const)("demo project (%s)", (lang) => {
     expect(labels).toEqual(expect.arrayContaining(Object.values(text.places)));
   });
 
-  it("is bilingual: translated columns and a {{t:key}} table for fixed captions", () => {
+  it("is bilingual: translated columns and text variables for fixed captions", () => {
     expect(project.locales).toEqual(lang === "ru" ? ["ru", "en"] : ["en", "ru"]);
     expect(project.defaultLocale).toBe(lang);
     const translated = project.tables.flatMap(translatedCells);
     expect(translated.length).toBeGreaterThan(20);
     for (const cell of translated)
       expect(cell).toEqual({ ru: expect.any(String), en: expect.any(String) });
-    const table = project.tables.find((t) => t.id === project.translationTable)!;
-    expect(table.name).toBe(text.translations);
-    const keys = table.rows.map((r) => r.cells[table.key!]);
+    const captions = Object.entries(project.variables).filter(
+      ([, v]) => v.type === "text" && typeof v.value === "object",
+    );
+    for (const [, v] of captions)
+      expect(v.value).toEqual({ ru: expect.any(String), en: expect.any(String) });
     const markup = [
       ...project.components
         .flatMap(nodesOf)
         .flatMap((n) => (n.type === "text" ? [richTextToMarkup(n.content)] : [])),
       ...project.markups.map((m) => m.html),
     ].join("\n");
-    const used = [...markup.matchAll(/\{\{t:(\w+)\}\}/g)].map((m) => m[1]);
-    expect(new Set(used)).toEqual(new Set(keys));
+    expect(markup).not.toContain("{{t:");
+    for (const name of ["title", "quest", "reward", "xp", "health", "mana", "speed", "hint"])
+      expect(markup).toContain(`{{${name}}}`);
   });
 
   it("binds every deck's template to columns of its own table", () => {
@@ -101,7 +106,7 @@ describe.each(["en", "ru"] as const)("demo project (%s)", (lang) => {
       const template = project.components.find((c) => c.id === deck.template)!;
       const table = project.tables.find((t) => t.id === deck.table)!;
       const columns = table.columns.map((c) => c.name);
-      for (const field of fieldsOf(template)) expect(columns).toContain(field);
+      for (const field of fieldsOf(template, project)) expect(columns).toContain(field);
     }
   });
 });
