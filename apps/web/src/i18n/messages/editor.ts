@@ -102,6 +102,7 @@ export const editorMessages = defineMessages(
     "editor.fill": "Заливка",
     "editor.font": "Шрифт",
     "font.project": "Шрифты проекта",
+    "font.upload": "Загрузить шрифт…",
     "font.builtin": "Встроенные",
     "font.system": "Системные ({count})",
     "font.systemHint":
@@ -238,6 +239,7 @@ export const editorMessages = defineMessages(
     "editor.fill": "Fill",
     "editor.font": "Font",
     "font.project": "Project fonts",
+    "font.upload": "Upload font…",
     "font.builtin": "Built-in",
     "font.system": "System ({count})",
     "font.systemHint":

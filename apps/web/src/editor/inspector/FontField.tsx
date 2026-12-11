@@ -6,6 +6,7 @@ import { useProjectStore } from "../../state/context";
 import { Row } from "../fields";
 import { FONTS } from "../fonts";
 import { Hint } from "../../ui/Hint";
+import { UPLOAD_OPTION, useUploads } from "../../resources/useUploads";
 
 /**
  * Installed families, where export can read their files (desktop). Listed on
@@ -36,6 +37,11 @@ export function FontField({ value, onChange }: Props) {
   const { t } = useI18n();
   const project = useStore(useProjectStore(), (s) => s.project);
   const system = useSystemFonts();
+  const { uploadFonts } = useUploads();
+  const pick = (choice: string) => {
+    if (choice !== UPLOAD_OPTION) return onChange(choice);
+    void uploadFonts().then(([family]) => family && onChange(family));
+  };
   const { load } = system;
   const uploaded = useMemo(
     () => [...new Set(project?.fonts.map((f) => f.family))].sort(),
@@ -67,12 +73,13 @@ export function FontField({ value, onChange }: Props) {
           value={value}
           onFocus={load}
           onPointerDown={load}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={(e) => pick(e.target.value)}
         >
           {!known.has(value) && !isSystem && <option value={value}>{value}</option>}
           {group(t("font.project"), uploaded)}
           {group(t("font.builtin"), FONTS)}
           {group(t("font.system", { count: systemOnly.length }), systemOnly)}
+          <option value={UPLOAD_OPTION}>{t("font.upload")}</option>
         </select>
       </Row>
       {isSystem && <Hint text={t("font.systemHint")} />}
