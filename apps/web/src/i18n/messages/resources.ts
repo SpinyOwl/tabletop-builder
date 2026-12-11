@@ -21,6 +21,7 @@ export const resourcesMessages = defineMessages(
     "res.builtinIcons": "Встроенный набор",
     "res.code": "Код",
     "res.uploadIcons": "Загрузить SVG/PNG",
+    "res.noIcons": "Своих значков пока нет. Загрузите SVG или PNG кнопкой на панели сверху.",
     "res.keywords": "Ключевые слова",
     "res.keywordsHint":
       "Термины правил, оформленные одинаково на всех картах. В тексте: {{keyword:Имя}}.",
@@ -51,6 +52,7 @@ export const resourcesMessages = defineMessages(
     "res.builtinIcons": "Built-in set",
     "res.code": "Code",
     "res.uploadIcons": "Upload SVG/PNG",
+    "res.noIcons": "No icons of your own yet. Upload SVG or PNG with the button in the bar above.",
     "res.keywords": "Keywords",
     "res.keywordsHint": "Rules terms styled the same on every card. In text: {{keyword:Name}}.",
     "res.bold": "Bold",

@@ -21,13 +21,14 @@ async function openEditor(prepare?: (p: Project) => void) {
   prepare?.(project);
   await platform.projects.save(project);
   renderApp(`/p/${project.id}/c/${project.components[0]!.id}`, platform);
-  await screen.findByRole("tree", { name: "Слои" });
+  await screen.findByRole("tree", { name: "Элементы" });
   const savedFace = async () =>
     sideRoot(((await platform.projects.load(project.id)) as Project).components[0]!, "face")!;
   return { savedFace };
 }
 
-const layers = () => within(screen.getByRole("tree", { name: "Слои" })).getAllByRole("treeitem");
+const layers = () =>
+  within(screen.getByRole("tree", { name: "Элементы" })).getAllByRole("treeitem");
 
 describe("node inspector", () => {
   it("opens for every node type", async () => {
