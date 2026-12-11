@@ -25,8 +25,13 @@ export function addRow(table: Table, cells: Row["cells"] = {}, at = table.rows.l
   return row;
 }
 
-/** Adds a column with a name not used in the table yet, e.g. "Column 2". */
-export function addColumn(table: Table, name: string, type: ColumnType = "text"): Column {
+/** Adds a column at `at` (at the end by default) with a name not used in the table yet, e.g. "Column 2". */
+export function addColumn(
+  table: Table,
+  name: string,
+  type: ColumnType = "text",
+  at = table.columns.length,
+): Column {
   const taken = new Set(table.columns.map((c) => c.name));
   const column: Column = {
     id: newId("col"),
@@ -34,7 +39,7 @@ export function addColumn(table: Table, name: string, type: ColumnType = "text")
     type,
     translatable: false,
   };
-  table.columns.push(column);
+  table.columns.splice(at, 0, column);
   return column;
 }
 
