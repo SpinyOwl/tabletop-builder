@@ -1,7 +1,8 @@
 import { useCallback, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
-import { FileArchive, FolderOpen, Info, Plus } from "lucide-react";
+import { FileArchive, FolderOpen, Info, Keyboard, Plus } from "lucide-react";
 import { useI18n } from "../i18n/useI18n";
+import { useHotkeys } from "../keymap/useHotkeys";
 import { useFolderActions } from "../library/useFolderActions";
 import { usePlatform } from "../platform/context";
 import { pickAndImport } from "../state/files";
@@ -12,7 +13,7 @@ import { useRegisterCommands, type AppCommand } from "./commands";
 
 const noop = () => undefined;
 
-/** Menu commands available everywhere: projects in the File menu, About in Help. */
+/** Menu commands available everywhere: projects in the File menu, hotkeys and About in Help. */
 export function AppCommands() {
   const { t } = useI18n();
   const platform = usePlatform();
@@ -71,6 +72,14 @@ export function AppCommands() {
         run: () => openRecent(entry),
       })),
       {
+        id: "help.hotkeys",
+        menu: "help",
+        label: t("keys.title"),
+        icon: Keyboard,
+        hotkey: "app.hotkeys",
+        run: () => navigate("/keys"),
+      },
+      {
         id: "help.about",
         menu: "help",
         label: t("menu.about"),
@@ -82,6 +91,7 @@ export function AppCommands() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [t, platform, folders, navigate, openFolder, openRecent, pathname]);
   useRegisterCommands("app", commands);
+  useHotkeys({ "app.hotkeys": () => void navigate("/keys") });
 
   return (
     <>

@@ -4,7 +4,7 @@ import type { ExportCard, Page } from "@ttb/export";
 import type { RenderContext } from "@ttb/render-svg";
 import { useI18n } from "../i18n/useI18n";
 import { Icon } from "../ui/Icon";
-import { useWindowKeys } from "../ui/useWindowKeys";
+import { useHotkeys } from "../keymap/useHotkeys";
 import { PageArt } from "./PageArt";
 import { pageLabel } from "./pageText";
 import { usePan } from "./usePan";
@@ -33,14 +33,13 @@ export function SheetViewer(props: Props) {
     const next = index + step;
     if (next >= 0 && next < pages.length) onIndex(next);
   };
-  useWindowKeys({
-    ArrowLeft: () => go(-1),
-    ArrowRight: () => go(1),
-    "+": zoomIn,
-    "=": zoomIn,
-    "-": zoomOut,
-    "0": fit,
-    Escape: onClose,
+  useHotkeys({
+    "viewer.previous": () => go(-1),
+    "viewer.next": () => go(1),
+    "viewer.zoomIn": zoomIn,
+    "viewer.zoomOut": zoomOut,
+    "viewer.fit": fit,
+    "viewer.close": onClose,
   });
   const onWheel = (e: WheelEvent) => {
     if (!e.ctrlKey && !e.metaKey) return;

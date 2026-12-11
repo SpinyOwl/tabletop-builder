@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import type { Component } from "@ttb/core";
 import { useI18n } from "../../i18n/useI18n";
+import { useHotkeyHint } from "../../keymap/useHotkeyLabel";
 import { useProjectStore } from "../../state/context";
 import { Icon } from "../../ui/Icon";
 import { useStoredFlag } from "../../workbench/useStoredFlag";
@@ -30,6 +31,7 @@ export function PartsPanel({ componentId }: { componentId: string }) {
   const { t } = useI18n();
   const { selection, side } = useEditor();
   const canMake = side === "face" && selection.length > 0;
+  const makeHint = useHotkeyHint(t("parts.makeHint"), "editor.makePart");
   const showHidden = useEditor((s) => s.showHiddenParts);
   const exploded = useEditor((s) => s.exploded);
   // Without parts the panel folds to its header and leaves the room to the layers.
@@ -83,7 +85,7 @@ export function PartsPanel({ componentId }: { componentId: string }) {
         <button
           type="button"
           className="icon-btn"
-          title={t("parts.makeHint")}
+          title={makeHint}
           disabled={!canMake}
           onClick={make}
         >
