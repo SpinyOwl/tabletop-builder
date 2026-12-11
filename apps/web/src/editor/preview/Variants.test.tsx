@@ -32,7 +32,7 @@ describe("template variants", () => {
     const variant = shownVariant.id;
     await screen.findByRole("heading", { name: "Компонент" });
     act(() => useEditor.getState().select([title.id]));
-    expect(screen.getByText("Слой как в базе.")).toBeTruthy();
+    expect(screen.getByText("Элемент как в базе.")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("X"), {
       target: { value: String(title.transform.x + 4) },
     });
@@ -52,8 +52,8 @@ describe("template variants", () => {
 
   it("adds a layer only to the variant and marks it in the layer list", async () => {
     const { variant, base, load } = await setup((_, id) => `c/${id}`);
-    const tree = await screen.findByRole("tree", { name: "Слои" });
-    const header = screen.getByRole("button", { name: "Слои" }).closest(".layers-head")!;
+    const tree = await screen.findByRole("tree", { name: "Элементы" });
+    const header = screen.getByRole("button", { name: "Элементы" }).closest(".layers-head")!;
     fireEvent.click(within(header as HTMLElement).getByTitle("Вставить"));
     fireEvent.click(screen.getByRole("menuitem", { name: /Шестерня/ }));
     await waitFor(async () => {
@@ -66,7 +66,7 @@ describe("template variants", () => {
 
   it("deletes a base layer in the variant and restores it", async () => {
     const { variant, title, load } = await setup((_, id) => `c/${id}`);
-    await screen.findByRole("tree", { name: "Слои" });
+    await screen.findByRole("tree", { name: "Элементы" });
     act(() => useEditor.getState().select([title.id]));
     fireEvent.keyDown(window, { key: "Delete" });
     await waitFor(async () =>

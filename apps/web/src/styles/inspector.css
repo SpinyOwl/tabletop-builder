@@ -397,3 +397,26 @@
   gap: var(--sp-2);
   margin-top: var(--sp-2);
 }
+
+/* A read-only value in the properties panel; links wrap rather than run past the panel. */
+.f-value {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--sp-3);
+  min-width: 0;
+  padding: 3px 0;
+  overflow-wrap: anywhere;
+}
+
+/* A link to another resource's tab: "Spells ↗". */
+.usage-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.usage-link:hover {
+  text-decoration: underline;
+}

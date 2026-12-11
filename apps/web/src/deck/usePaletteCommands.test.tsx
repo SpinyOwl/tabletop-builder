@@ -39,7 +39,7 @@ describe("deck commands in the palette", () => {
     await openDeck();
     const input = runCommand("открыть карту");
     expect(input.getAttribute("placeholder")).toBe("Имя карты…");
-    expect(screen.getByText("Карты")).toBeTruthy();
+    expect(within(screen.getByRole("dialog")).getByText("Карты")).toBeTruthy();
     fireEvent.change(input, { target: { value: "heal" } });
     const found = within(screen.getByRole("dialog")).getByRole("option", { selected: true });
     expect(found.textContent).toContain("карта 3");

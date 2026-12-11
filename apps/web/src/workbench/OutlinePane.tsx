@@ -6,7 +6,7 @@ import { useStoredSize, type SizeLimits } from "./useStoredSize";
 const LIMITS: SizeLimits = { initial: 260, min: 96, max: 900 };
 
 /**
- * The structure of the open tab (a component's layers and parts) under the
+ * The structure of the open tab (a template's layers and parts) under the
  * project tree. It stays in place on every tab, as an IDE's outline does:
  * a tab only fills it, and with nothing to fill it says so.
  */
