@@ -59,7 +59,14 @@ function PrintProfileView({ project, profile }: { project: Project; profile: Pri
         </select>
         <LocaleSwitch locales={project.locales} value={locale} onChange={setLocale} />
         <span className="grow" />
-        <span className="muted tb-count">{printCount(t, language, pages, cards.length)}</span>
+        <span className="muted tb-count">
+          {printCount(
+            t,
+            language,
+            pages,
+            cards.map((c) => c.component.kind),
+          )}
+        </span>
         <ExportBar project={project} profile={profile} target={target} problems={problems} />
         <span className="size-icon" title={t("print.sheetSize")} aria-hidden>
           <Icon of={ZoomIn} size={14} />

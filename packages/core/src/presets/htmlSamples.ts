@@ -65,7 +65,7 @@ const HERO_MARKUP = `${LINK}
 </div>
 `;
 
-/** A round token cut at the trim (the bleed stays square), its value from a deck row. */
+/** A round token, its value from a deck row; the blue bleed shows past the cut circle. */
 const TOKEN_MARKUP = `<style>
   .bleed { height: 100%; padding: var(--bleed); background: #34588c; }
   .token {
@@ -169,6 +169,8 @@ export function addHtmlSamples(project: Project): void {
   };
   addHtmlCard(project, "Hero", { kind: "character", html: HERO_MARKUP });
   const token = addHtmlCard(project, "Token", { kind: "token", html: TOKEN_MARKUP });
+  // Round, so its print sheet packs in offset rows and cuts along the circle.
+  token.component.shape = { kind: "ellipse" };
   const values = [1, 2, 3, 5].map((v) => [v, 2]);
   addDeck(
     project,

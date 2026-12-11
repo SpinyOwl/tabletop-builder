@@ -14,6 +14,7 @@ describe("HTML samples preset", () => {
       ["Token", "token"],
     ]);
     expect(project.markups.map((m) => m.name)).toEqual(["Spell card", "Hero", "Token"]);
+    expect(project.components[2]!.shape).toEqual({ kind: "ellipse" });
     expect(project.stylesheets.map((s) => s.name)).toEqual(["base"]);
     const sizes = project.decks.map((d) => [d.name, expandDeck(project, d, req).cards.length]);
     expect(sizes).toEqual([
