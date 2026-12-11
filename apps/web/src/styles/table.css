@@ -81,6 +81,16 @@
   background: var(--warn-soft);
 }
 
+/* A picked row keeps the "no translation" tint on top of the selection colour. */
+.tg tr.tg-sel td.tg-missing {
+  background: linear-gradient(var(--warn-soft), var(--warn-soft)) var(--bg-selected);
+}
+
+/* Number headers sit over their right-aligned values. */
+.tg th.tg-number .tg-head {
+  justify-content: flex-end;
+}
+
 .tg-scroll:focus-visible {
   outline: none;
 }
@@ -135,6 +145,7 @@
 
 .tg tbody .tg-num {
   cursor: pointer;
+  user-select: none;
 }
 
 .tg-trash {
