@@ -21,6 +21,7 @@ import { useExportCommand } from "./useExportCommand";
 import { usePalette } from "./usePalette";
 import { usePanels, type PanelState } from "./usePanels";
 import { useStoredFlag } from "./useStoredFlag";
+import { useSourceCommand } from "./useSourceCommand";
 import { useWorkbenchCommands } from "./useWorkbenchCommands";
 import { ViewBar } from "./ViewBar";
 
@@ -62,6 +63,7 @@ function WorkbenchLayout({ project }: { project: Project }) {
   const openExport = useExportCommand(project);
   const palette = usePalette(project);
   useLocaleHotkeys(project);
+  useSourceCommand(project);
   useWorkbenchCommands(project, {
     openExport,
     showPalette: palette.show,

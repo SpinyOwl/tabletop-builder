@@ -36,7 +36,7 @@
   display: flex;
 }
 
-/* Tool bar docked above the canvas: tool groups, Insert, then the side switch. */
+/* Tool bar docked above the canvas: tool groups, then Play and the side switch. */
 .etool {
   flex: none;
   height: 40px;
@@ -82,6 +82,12 @@
   color: var(--fg);
 }
 
+.seg button[aria-disabled="true"],
+.menu-item[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: default;
+}
+
 .seg button[aria-pressed="true"] {
   background: var(--bg-content);
   color: var(--fg);
@@ -90,6 +96,77 @@
 
 .seg .tool {
   padding: 0;
+}
+
+/* Captioned tool groups with a rule between them. */
+/* Caption and buttons share the bar's 40 px, the same height on every tab. */
+.tgroup {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+}
+
+.tgroup .seg {
+  padding: 1px;
+}
+
+.tgroup .seg button {
+  height: 24px;
+}
+
+.tgroup-label {
+  padding-left: 2px;
+  font-size: 10px;
+  line-height: 11px;
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+
+.tools .tgroup {
+  padding-right: var(--sp-2);
+  border-right: 1px solid var(--border);
+}
+
+.tb-more .tgroup {
+  padding-right: 0;
+  border-right: 0;
+}
+
+/* Tool groups take the free width; Play and the side switch keep their place. */
+.etool > .tools {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.etool-end {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+/* Bar buttons are icons; in «⋯» the groups stack as named lists. */
+.tb-name {
+  display: none;
+}
+
+.tb-more .tgroup .seg {
+  flex-direction: column;
+  align-items: stretch;
+  background: none;
+}
+
+.tb-more .tgroup .seg button {
+  height: var(--ctl-sm);
+  display: flex;
+  justify-content: flex-start;
+  gap: var(--sp-2);
+}
+
+.tb-more .tb-name {
+  display: inline;
 }
 
 /* The editor's part of the workbench status bar. */

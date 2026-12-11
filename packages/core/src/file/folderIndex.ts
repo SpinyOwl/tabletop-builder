@@ -67,7 +67,11 @@ function describe(files: ProjectFiles, path: string): ProjectFileEntry {
  * names and layout as writeProjectFolder (docs/file-format.md).
  */
 export function projectFileIndex(project: Project): ProjectFileEntry[] {
-  const files = writeProjectFolder(project, new Map(), { name: "", version: "" });
+  return folderFileIndex(writeProjectFolder(project, new Map(), { name: "", version: "" }));
+}
+
+/** What each file of a folder written by writeProjectFolder holds. */
+export function folderFileIndex(files: ProjectFiles): ProjectFileEntry[] {
   const assets = (readJson(files, ASSET_LIST_FILE) as AssetEntry[]).map((a): ProjectFileEntry => ({
     path: `${ASSET_DIR}/${a.file}`,
     ref: { kind: "asset", id: a.id },
