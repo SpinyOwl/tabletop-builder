@@ -43,16 +43,33 @@ function addKeywords(project: Project): void {
   project.keywords.push(...keywords);
 }
 
+/** Returns the text between `open` and `close` with its bounds in `text`, or undefined. */
+function between(text: string, open: string, close: string, from = 0) {
+  const start = text.indexOf(open, from);
+  const end = start < 0 ? -1 : text.indexOf(close, start + open.length);
+  if (end < 0) return undefined;
+  return { start, end: end + close.length, inner: text.slice(start + open.length, end) };
+}
+
+/** Sets the `background` of the `.coin` rule to the accent variable. */
+function accentCoin(css: string): string {
+  const rule = between(css, ".coin {", "}");
+  const decl = rule && between(css, "background: ", ";", css.indexOf(".coin {"));
+  if (!rule || !decl || decl.end > rule.end) return css;
+  return `${css.slice(0, decl.start)}background: var(--accent);${css.slice(decl.end)}`;
+}
+
 /** Moves the quest card's <style> into a stylesheet it links, and gives it the display font and accent colour. */
 function addQuestStylesheet(project: Project, text: DemoText): void {
   const markup = project.markups.find((m) => m.name === text.quests.kind);
-  const style = markup?.html.match(/<style>([\s\S]*?)<\/style>\n?/);
+  const style = markup && between(markup.html, "<style>", "</style>");
   if (!markup || !style) return;
-  const css = style[1]!
-    .replace(/font-family: "Noto Serif"/, `font-family: "${DEMO_FONT}"`)
-    .replace(/(\.coin \{[^}]*background: )[^;]+;/, "$1var(--accent);");
+  const css = accentCoin(
+    style.inner.replace('font-family: "Noto Serif"', `font-family: "${DEMO_FONT}"`),
+  );
   project.stylesheets.push({ id: newId("css"), name: "quest", css, folder: undefined });
-  markup.html = markup.html.replace(style[0], `<link rel="stylesheet" href="styles/quest.css">\n`);
+  const rest = markup.html.slice(style.end).replace(/^\n/, "");
+  markup.html = `${markup.html.slice(0, style.start)}<link rel="stylesheet" href="styles/quest.css">\n${rest}`;
   for (const c of project.components)
     if (c.face.children.some((n) => n.type === "html" && n.markup === markup.id))
       for (const n of c.face.children) if (n.type === "html") n.vars["--accent"] = "{{accent}}";
