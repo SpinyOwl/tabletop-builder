@@ -48,10 +48,10 @@ describe("canvas tool bar", () => {
     act(() => useEditor.getState().setTool("brush"));
     const palette = within(bar());
     expect(palette.getByText("Карта")).toBeTruthy();
-    expect(palette.getByRole("button", { name: /Луг/ }).getAttribute("aria-pressed")).toBe("true");
-    fireEvent.click(palette.getByRole("button", { name: /Лес/ }));
+    expect(palette.getByRole("button", { name: /^Луг/ }).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(palette.getByRole("button", { name: /^Лес/ }));
     expect(useEditor.getState().brush).toBe("forest");
-    expect(palette.getByRole("button", { name: /Лес/ }).textContent).toContain("2");
+    expect(palette.getByRole("button", { name: /^Лес/ }).textContent).toContain("2");
   });
 
   it("offers the standard set on an empty palette and picks its first terrain", async () => {
@@ -71,6 +71,36 @@ describe("canvas tool bar", () => {
     fireEvent.click(within(bar()).getByRole("button", { name: "Заливка области (Shift)" }));
     expect(useEditor.getState()).toMatchObject({ brushSize: 3, brushMode: "fill" });
     expect([1, 2, 3].map((n) => footprint("square", n as 1 | 2 | 3))).toEqual([1, 9, 25]);
+  });
+
+  it("edits the terrain in a popover opened by a double click and closed by Esc", async () => {
+    const { saved } = await openMap([{ id: "forest", name: "Лес", fill: "#86b06f" }]);
+    act(() => useEditor.getState().setTool("brush"));
+    fireEvent.doubleClick(within(bar()).getByRole("button", { name: /^Лес/ }));
+    const popover = within(screen.getByRole("dialog", { name: "Местность проекта" }));
+    fireEvent.change(popover.getByLabelText("Название местности"), { target: { value: "Чаща" } });
+    await waitFor(async () => expect((await saved()).terrains[0]!.name).toBe("Чаща"));
+    fireEvent.keyDown(popover.getByLabelText("Название местности"), { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(useEditor.getState().tool).toBe("brush");
+  });
+
+  it("opens a new terrain from + and deletes it from the popover", async () => {
+    const { saved } = await openMap([{ id: "forest", name: "Лес", fill: "#86b06f" }]);
+    act(() => useEditor.getState().setTool("brush"));
+    fireEvent.click(within(bar()).getByRole("button", { name: "Добавить местность" }));
+    await waitFor(async () => expect((await saved()).terrains).toHaveLength(2));
+    const popover = within(screen.getByRole("dialog", { name: "Местность проекта" }));
+    expect(popover.getByLabelText<HTMLInputElement>("Название местности").value).toBe(
+      "Новая местность",
+    );
+    fireEvent.click(popover.getByRole("button", { name: "Удалить местность" }));
+    await waitFor(async () => expect((await saved()).terrains).toHaveLength(1));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.click(within(bar()).getByRole("button", { name: /^Лес/ }));
+    fireEvent.click(within(bar()).getByRole("button", { name: /Изменить «Лес»/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Готово" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("folds to its toggle and hints the other map tools", async () => {
