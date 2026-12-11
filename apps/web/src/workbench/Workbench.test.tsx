@@ -103,8 +103,14 @@ describe("workbench", () => {
     const { sidebar } = await openWorkbench();
     const properties = screen.getByRole("complementary", { name: "Свойства" });
     expect(properties.querySelector(".wb-slot")?.childElementCount).toBe(0);
+    // Before any editor opens, both frame panels are there and say they're empty.
+    expect(properties.querySelector(".wb-slot")?.getAttribute("data-empty")).toBe(
+      "У этой вкладки нет свойств",
+    );
+    const structure = within(sidebar).getByRole("region", { name: "Структура" });
+    expect(within(structure).getByText("У этой вкладки нет структуры")).toBeTruthy();
     fireEvent.click(within(sidebar).getAllByRole("treeitem", { name: "Deck template" }).at(-1)!);
-    expect(await within(sidebar).findByRole("tree", { name: "Слои" })).toBeTruthy();
+    expect(await within(structure).findByRole("tree", { name: "Слои" })).toBeTruthy();
     expect(within(properties).getByRole("heading", { name: /Компонент|Карта/ })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Отменить" })).toHaveProperty("disabled", true);
   });

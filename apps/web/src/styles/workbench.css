@@ -56,7 +56,6 @@
   border-right: 1px solid var(--line);
 }
 
-.wb-side.right:has(.wb-slot:empty),
 .wb-side.closed {
   display: none;
 }
@@ -82,7 +81,7 @@
   right: 0;
 }
 
-/* Shows or hides the properties panel; only where the open tab has one. */
+/* Shows or hides the properties panel; in the same place on every tab. */
 .wb-properties-toggle {
   position: absolute;
   top: calc((var(--tabs) - var(--ctl-sm)) / 2);
@@ -90,8 +89,18 @@
   z-index: 1;
 }
 
-.wb-body:has(.wb-side.right .wb-slot:empty) .wb-properties-toggle {
-  display: none;
+/* A tab with nothing to show in a frame panel leaves a note there; the panel stays. */
+.wb-slot:empty::before {
+  content: attr(data-empty);
+}
+
+.wb-slot:empty::before,
+.wb-empty-note {
+  display: block;
+  margin: 0;
+  padding: var(--sp-2) 14px;
+  color: var(--fg-muted);
+  font: var(--text-sm);
 }
 
 .wb-side.right {
@@ -264,6 +273,8 @@
   display: flex;
   flex: none;
   height: var(--tabs);
+  /* Room for the properties panel button, which sits over the strip's right end. */
+  padding-right: 40px;
   overflow-x: auto;
   background: var(--bg-panel);
   border-bottom: 1px solid var(--border);
@@ -322,8 +333,18 @@
   flex-direction: column;
 }
 
-.wb-outline:not(:empty) {
-  border-top: 1px solid var(--line);
+/* The tree scrolls under its own header, above the structure pane. */
+.wb-tree-pane {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.wb-tree-pane .wb-section-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface);
 }
 
 .tree-menu,
@@ -457,8 +478,4 @@
   height: 6px;
   border-radius: 50%;
   background: var(--warn);
-}
-
-.wb-body:not(:has(.wb-side.right .wb-slot:empty)) .wb-tabs {
-  padding-right: 40px;
 }

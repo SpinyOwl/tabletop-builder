@@ -29,12 +29,44 @@
   border-radius: 10px;
 }
 
-/* The outline takes at most half of the sidebar and scrolls on its own. */
-.wb-outline:not(:empty) {
-  flex: 0 1 45%;
-  min-height: 120px;
+/* The structure under the tree: its own height, set by the splitter above it. */
+.wb-outline-pane {
+  position: relative;
+  flex: none;
+  height: var(--outline-height);
+  max-height: 70%;
   display: flex;
   flex-direction: column;
+  border-top: 1px solid var(--line);
+}
+
+.wb-outline {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.wb-outline:empty,
+.wb-outline-pane:has(.wb-outline:not(:empty)) .wb-outline-empty {
+  display: none;
+}
+
+.wb-resize-h {
+  position: absolute;
+  top: -3px;
+  left: 0;
+  right: 0;
+  height: 6px;
+  z-index: 1;
+  cursor: row-resize;
+  touch-action: none;
+}
+
+.wb-resize-h:hover,
+.wb-resize-h:focus-visible {
+  background: var(--accent-soft);
+  outline: none;
 }
 
 .layers {
@@ -73,10 +105,9 @@
   color: var(--fg-muted);
 }
 
-/* Collapsed, the outline shrinks to its header and gives the room back to the tree. */
-.wb-outline:has(.layers.collapsed) {
-  flex: none;
-  min-height: 0;
+/* Collapsed, the structure shrinks to its headers and gives the room back to the tree. */
+.wb-outline-pane:has(.layers.collapsed) {
+  height: auto;
 }
 
 .layers-list {
