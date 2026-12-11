@@ -2,6 +2,7 @@ import { useMemo, useRef, useState, type PointerEvent as RPointerEvent } from "r
 import { findNode, type Component, type GroupNode, type Project } from "@ttb/core";
 import { renderSide, type RenderContext } from "@ttb/render-svg";
 import { useStore } from "zustand";
+import { useI18n } from "../i18n/useI18n";
 import { useProjectStore } from "../state/context";
 import { getComponent, globalBounds, sideRoot } from "./commands";
 import { useMechanicsContext } from "./parts/useMechanicsContext";
@@ -58,6 +59,7 @@ export function Canvas(props: Props) {
   const project = useStore(store, (s) => s.project)!;
   const component = shown ?? getComponent(project, componentId)!;
   const editor = useEditor();
+  const { locale } = useI18n();
   const { side, zoom, pan, selection, showGuides, setSide } = editor;
   const wrap = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
@@ -81,7 +83,7 @@ export function Canvas(props: Props) {
   const update = props.update ?? store.getState().update;
   const ctx: PointerContext = {
     ...{ root, component, componentId, editor, spaceHeld, drag, setDrag, onPlaceImage },
-    ...{ begin, commit, update },
+    ...{ begin, commit, update, lang: locale },
   };
   /** Pointer in canvas mm, before moving into the edited side's coordinates. */
   const canvasPoint = (e: RPointerEvent<SVGSVGElement>) => {

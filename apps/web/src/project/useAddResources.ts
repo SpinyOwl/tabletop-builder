@@ -4,6 +4,7 @@ import {
   addHtmlCard,
   addStarterDeck,
   buildBoard,
+  localizeComponent,
   addTextResource,
   createComponent,
   ensureTranslationTable,
@@ -20,18 +21,18 @@ import type { ComponentChoice } from "./NewComponentDialog";
 export function useAddResources(projectId: string) {
   const update = useStore(useProjectStore(), (s) => s.update);
   const navigate = useNavigate();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const platform = usePlatform();
 
   const addDeck = () =>
-    update((d) => void addStarterDeck(d, `${t("preset.deck")} ${d.decks.length + 1}`));
+    update((d) => void addStarterDeck(d, `${t("preset.deck")} ${d.decks.length + 1}`, locale));
 
   const addComponent = (choice: ComponentChoice) => {
     const component =
       "preset" in choice
-        ? findComponentPreset(choice.preset)!.build()
+        ? localizeComponent(findComponentPreset(choice.preset)!.build(), locale)
         : "board" in choice
-          ? buildBoard(choice.board)
+          ? localizeComponent(buildBoard(choice.board), locale)
           : createComponent(choice.blank, { name: t(`kind.${choice.blank}`), ...choice.init });
     update((d) => void d.components.push(component));
     void navigate(`/p/${projectId}/c/${component.id}`);
@@ -62,7 +63,7 @@ export function useAddResources(projectId: string) {
   /** Adds a markup and a card drawn by it, and opens the markup. */
   const addHtml = () => {
     let id = "";
-    update((d) => void (id = addHtmlCard(d, t("tree.newHtmlCard")).markup.id));
+    update((d) => void (id = addHtmlCard(d, t("tree.newHtmlCard"), { lang: locale }).markup.id));
     void navigate(`/p/${projectId}/m/${id}`);
   };
 

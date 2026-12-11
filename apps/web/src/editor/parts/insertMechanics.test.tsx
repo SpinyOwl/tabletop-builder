@@ -43,7 +43,7 @@ describe("insert moving parts", () => {
     fireEvent.click(within(tree).getAllByRole("treeitem").at(-1)!);
     insert("Окно");
     act(() => useEditor.getState().setView(4, { x: 0, y: 0 }));
-    expect(within(tree).getByText("Window")).toBeTruthy();
+    expect(within(tree).getByText("Окно")).toBeTruthy();
     expect(screen.getByTestId("canvas").querySelector("mask")).not.toBeNull();
   });
 

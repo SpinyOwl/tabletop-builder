@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import {
   createNode,
   dialPreset,
+  localizeNodes,
   parseRichText,
   sliderPreset,
   windowPreset,
@@ -153,7 +154,7 @@ interface InsertMenuProps {
 
 /** Pop-up list of ready-made nodes; closes after a pick, on Escape or a click outside. */
 export function InsertMenu({ onInsert, compact = false }: InsertMenuProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const close = () => setOpen(false);
@@ -161,7 +162,7 @@ export function InsertMenu({ onInsert, compact = false }: InsertMenuProps) {
   const label = t("editor.insert");
   const onFace = useEditor((s) => s.side === "face");
   const pick = (nodes: Node[], rig?: Rig) => {
-    onInsert(nodes, rig);
+    onInsert(localizeNodes(nodes, locale), rig);
     close();
   };
   return (

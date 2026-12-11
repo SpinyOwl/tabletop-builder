@@ -6,7 +6,7 @@ async function openTemplate(page: Page) {
   await expect(page).toHaveURL(/\/p\/p_/);
   await page
     .getByRole("region", { name: "Рабочая область" })
-    .getByRole("link", { name: /^Deck template/ })
+    .getByRole("link", { name: /^Шаблон «Колода»/ })
     .click();
   await expect(page.getByTestId("canvas")).toBeVisible();
 }
@@ -27,7 +27,7 @@ test("draw a rectangle, edit it in the inspector, undo and redo @webkit", async 
   await page.mouse.move(cx + 40, cy + 30, { steps: 5 });
   await page.mouse.up();
   await expect(layers.getByRole("treeitem")).toHaveCount(6);
-  await expect(layers.getByRole("treeitem", { selected: true })).toContainText("Rectangle");
+  await expect(layers.getByRole("treeitem", { selected: true })).toContainText("Прямоугольник");
 
   await page.getByLabel("Название", { exact: true }).fill("Badge");
   await page.getByLabel("Название", { exact: true }).blur();
@@ -52,7 +52,7 @@ test("draw a rectangle, edit it in the inspector, undo and redo @webkit", async 
 
 test("drag moves a layer with snapping", async ({ page }) => {
   await openTemplate(page);
-  await page.getByRole("tree", { name: "Слои" }).getByRole("treeitem", { name: /Cost/ }).click();
+  await page.getByRole("tree", { name: "Слои" }).getByRole("treeitem", { name: /Цена/ }).click();
   const x = page.getByLabel("X", { exact: true });
   const before = Number(await x.inputValue());
   const handle = page.locator("[data-node-id] ellipse").first();
@@ -78,30 +78,30 @@ test("a layer picked in the panel drags even when covered by another layer", asy
   await page.mouse.down();
   await page.mouse.move(mid.x + 30, mid.y + 30, { steps: 4 });
   await page.mouse.up();
-  await expect(layers.getByRole("treeitem", { selected: true })).toContainText("Rectangle");
+  await expect(layers.getByRole("treeitem", { selected: true })).toContainText("Прямоугольник");
 
   // A plain click inside the selection still picks the layer drawn on top.
-  await layers.getByRole("treeitem", { name: /Cost/ }).click();
+  await layers.getByRole("treeitem", { name: /Цена/ }).click();
   await page.mouse.click(mid.x, mid.y);
-  await expect(layers.getByRole("treeitem", { selected: true })).toContainText("Rectangle");
+  await expect(layers.getByRole("treeitem", { selected: true })).toContainText("Прямоугольник");
 
-  await layers.getByRole("treeitem", { name: /Cost/ }).click();
+  await layers.getByRole("treeitem", { name: /Цена/ }).click();
   const x = page.getByLabel("X", { exact: true });
   const before = Number(await x.inputValue());
   await page.mouse.move(mid.x, mid.y);
   await page.mouse.down();
   await page.mouse.move(mid.x + 50, mid.y, { steps: 6 });
   await page.mouse.up();
-  await expect(layers.getByRole("treeitem", { selected: true })).toContainText("Cost");
+  await expect(layers.getByRole("treeitem", { selected: true })).toContainText("Цена");
   expect(Number(await x.inputValue())).toBeGreaterThan(before);
 
   // Ctrl-click goes one layer down the stack under the pointer.
   await page.mouse.click(mid.x - 20, mid.y - 20);
-  await expect(layers.getByRole("treeitem", { selected: true })).toContainText("Rectangle");
+  await expect(layers.getByRole("treeitem", { selected: true })).toContainText("Прямоугольник");
   await page.keyboard.down("Control");
   await page.mouse.click(mid.x - 20, mid.y - 20);
   await page.keyboard.up("Control");
-  await expect(layers.getByRole("treeitem", { selected: true })).not.toContainText("Rectangle");
+  await expect(layers.getByRole("treeitem", { selected: true })).not.toContainText("Прямоугольник");
 });
 
 test("a component opens in the editor and the back side can be added @webkit", async ({ page }) => {
@@ -111,7 +111,7 @@ test("a component opens in the editor and the back side can be added @webkit", a
   await page.getByRole("button", { name: /Открыть демо/ }).click();
   await page
     .getByRole("region", { name: "Рабочая область" })
-    .getByRole("link", { name: /^Deck template/ })
+    .getByRole("link", { name: /^Шаблон «Колода»/ })
     .click();
   await expect(page.getByTestId("canvas")).toBeVisible();
   await page.getByRole("button", { name: "Рубашка" }).click();
@@ -131,7 +131,7 @@ test("on a 1024 px window the properties slide over the canvas and stay inside i
   await page.getByRole("button", { name: "Проект", exact: true }).click();
   await page
     .getByRole("tree", { name: "Проект" })
-    .getByText("Deck template", { exact: true })
+    .getByText("Шаблон «Колода»", { exact: true })
     .click();
   await expect(page.getByRole("tree", { name: "Проект" })).toBeHidden();
   await page.getByRole("button", { name: "Свойства", exact: true }).click();

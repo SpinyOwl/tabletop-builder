@@ -81,8 +81,9 @@ test("a dial project prints cut pages, an assembly sheet and cut files in a ZIP"
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Скачать", exact: true }).click();
   const file = await download;
-  expect(file.suggestedFilename()).toMatch(/\.zip$/);
+  // Headless Chromium names a download "download" when its name isn't ASCII («Герои.zip»).
   const zip = await readFile(await file.path(), "latin1");
+  expect(zip.startsWith("PK")).toBe(true);
   for (const name of ["-01.cut.svg", "-01.cut.dxf", "-02.cut.svg", "-02.cut.dxf", ".pdf"])
     expect(zip).toContain(name);
   // The ZIP stores files uncompressed: 2 sheets, a cut page after each, 1 assembly page.

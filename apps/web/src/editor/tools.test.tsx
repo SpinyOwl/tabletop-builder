@@ -76,7 +76,7 @@ describe("editor tools", () => {
     await waitFor(async () => expect(await layerCount()).toBe(initial + 2));
     const arc = (await layers()).find((n) => n.type === "path")!;
     const label = (await layers()).find((n) => n.type === "text" && n.onPath === arc.id);
-    expect(label?.name).toBe("Text on arc");
+    expect(label?.name).toBe("Текст по дуге");
   });
 
   it("runs selection and history shortcuts", async () => {
