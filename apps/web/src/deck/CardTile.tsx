@@ -18,9 +18,8 @@ interface Props extends FaceProps {
   /** Takes Tab focus: the selected tile, else the first one. */
   tabStop: boolean;
   onSelect(index: number): void;
+  /** The ⤢ button or a double click: the card in the large viewer. */
   onOpen(index: number): void;
-  /** Double click: edit the template with this card. */
-  onEdit(index: number): void;
   /** Right click: the card's menu at that point. */
   onMenu(index: number, at: { x: number; y: number }): void;
   side: DeckSide;
@@ -121,7 +120,7 @@ export function CardTile(props: Props) {
       aria-label={copies > 1 ? `${caption} ×${copies}` : caption}
       aria-selected={selected}
       onClick={() => props.onSelect(card.index)}
-      onDoubleClick={() => props.onEdit(card.index)}
+      onDoubleClick={() => props.onOpen(card.index)}
       onContextMenu={(e) => {
         e.preventDefault();
         props.onSelect(card.index);

@@ -62,7 +62,7 @@ async function saveCardPng(
 
 /**
  * What can be done with a deck card, as one list for the context menu, the
- * card sidebar and the keys (E edits the template with this card).
+ * card sidebar and the keys (F2 edits the template with this card).
  */
 export function useDeckCardActions(context: CardContext): (card: DeckCard) => CardAction[] {
   const { t } = useI18n();
@@ -109,7 +109,7 @@ export function useDeckCardActions(context: CardContext): (card: DeckCard) => Ca
           },
         ]
       : []),
-    { id: "edit", label: t("deck.editTemplate"), hint: "E", run: () => edit(card, false) },
+    { id: "edit", label: t("deck.editTemplate"), hint: "F2", run: () => edit(card, false) },
     { id: "editCard", label: t("deck.editCardOnly"), run: () => edit(card, true) },
     ...(table
       ? [

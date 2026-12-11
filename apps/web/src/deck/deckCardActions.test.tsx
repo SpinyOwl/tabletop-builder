@@ -34,9 +34,18 @@ describe("previewIndex", () => {
 });
 
 describe("deck card actions", () => {
-  it("edits the template with the double-clicked card", async () => {
-    const { project, deck, router } = await openDeck();
+  it("opens the double-clicked card large and stays in the deck", async () => {
+    const { deck, router } = await openDeck();
     fireEvent.doubleClick(tile("Heal ×3"));
+    expect(screen.getByRole("dialog", { name: "Heal" })).toBeTruthy();
+    expect(router.state.location.pathname).toMatch(`/d/${deck.id}`);
+  });
+
+  it("edits the template with the focused card on F2", async () => {
+    const { project, deck, router } = await openDeck();
+    const heal = tile("Heal ×3");
+    heal.focus();
+    fireEvent.keyDown(heal, { key: "F2" });
     const component = project.components[0]!;
     await waitFor(() => expect(router.state.location.pathname).toMatch(`/c/${component.id}`));
     expect(usePreviewRows.getState().picks[component.id]).toEqual({ deck: deck.id, index: 3 });
@@ -75,12 +84,19 @@ describe("deck card actions", () => {
     expect(router.state.location.search).toBe(`?row=${table.rows[0]!.id}`);
   });
 
-  it("edits with E from the focused card", async () => {
+  it("shows F2 next to the template edit in the card's menu", async () => {
+    await openDeck();
+    fireEvent.contextMenu(tile("Ice wall"), { clientX: 40, clientY: 50 });
+    const edit = screen.getByRole("menuitem", { name: /Править шаблон с этой картой/ });
+    expect(edit.textContent).toMatch("F2");
+  });
+
+  it("no longer edits on E", async () => {
     const { router } = await openDeck();
     const ice = tile("Ice wall");
     ice.focus();
     fireEvent.keyDown(ice, { key: "e" });
-    await waitFor(() => expect(router.state.location.pathname).toMatch("/c/"));
+    expect(router.state.location.pathname).not.toMatch("/c/");
   });
 
   it("duplicates the card's row right below it", async () => {
