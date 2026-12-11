@@ -1,10 +1,13 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { addHtmlCard, createProject, type Project } from "@ttb/core";
 import { createMemoryPlatform } from "@ttb/platform";
 import { renderApp } from "../test/renderApp";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
 
 async function open(path: (p: Project, markupId: string) => string) {
   const platform = createMemoryPlatform();
@@ -39,6 +42,24 @@ describe("code page", () => {
     const preview = await screen.findByRole("region", { name: "Предпросмотр" });
     expect(preview.textContent).toContain("Spell");
     expect(preview.querySelector("svg .guide-safe")).toBeTruthy();
+  });
+
+  it("hides the preview and stops wrapping lines from its tool bar, and remembers it", async () => {
+    await open((_, id) => `m/${id}`);
+    const bar = await screen.findByRole("toolbar", { name: "Код" });
+    const input = await screen.findByLabelText("Исходный код: Spell");
+    expect(input.className).not.toContain("nowrap");
+    fireEvent.click(within(bar).getByRole("button", { name: "Перенос строк" }));
+    expect(input.className).toContain("nowrap");
+    fireEvent.click(within(bar).getByRole("button", { name: "Предпросмотр" }));
+    expect(screen.queryByRole("region", { name: "Предпросмотр" })).toBeNull();
+    expect(localStorage.getItem("ttb:view.code.preview")).toBe("closed");
+  });
+
+  it("offers no preview switch for a stylesheet", async () => {
+    await open(() => "s/s1");
+    const bar = await screen.findByRole("toolbar", { name: "Код" });
+    expect(within(bar).queryByRole("button", { name: "Предпросмотр" })).toBeNull();
   });
 
   it("says when no card draws the markup", async () => {

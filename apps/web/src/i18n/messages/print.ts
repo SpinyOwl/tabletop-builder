@@ -26,7 +26,7 @@ export const printMessages = defineMessages(
     "print.cutFiles": "Файлы реза для плоттера (.svg, .dxf)",
     "print.cutPage": "Страница реза после каждого листа",
     "print.cutHint":
-      "Контур, окна, отверстия осей и слои «линия реза». На превью линии видны, пока включён любой пункт.",
+      "Контур, окна, отверстия осей и элементы «линия реза». На превью линии видны, пока включён любой пункт.",
     "print.flip": "Переворот листа",
     "print.flipLong": "По длинному краю",
     "print.flipShort": "По короткому краю",
@@ -147,7 +147,7 @@ export const printMessages = defineMessages(
     "print.cutFiles": "Cut files for a plotter (.svg, .dxf)",
     "print.cutPage": "Cut page after each sheet",
     "print.cutHint":
-      "Outline, windows, pivot holes and dieline layers. The preview shows the lines while either option is on.",
+      "Outline, windows, pivot holes and dieline elements. The preview shows the lines while either option is on.",
     "print.flip": "Sheet flip",
     "print.flipLong": "Long edge",
     "print.flipShort": "Short edge",

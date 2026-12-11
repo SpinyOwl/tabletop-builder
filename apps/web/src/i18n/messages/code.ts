@@ -18,6 +18,8 @@ export const codeMessages = defineMessages(
     "code.markupNotFound": "Разметка не найдена.",
     "code.stylesheetNotFound": "Стили не найдены.",
     "code.source": "Исходный код: {name}",
+    "code.tools": "Код",
+    "code.wrap": "Перенос строк",
   },
   {
     "code.preview": "Preview",
@@ -36,5 +38,7 @@ export const codeMessages = defineMessages(
     "code.markupNotFound": "Markup not found.",
     "code.stylesheetNotFound": "Styles not found.",
     "code.source": "Source code: {name}",
+    "code.tools": "Code",
+    "code.wrap": "Wrap lines",
   },
 );

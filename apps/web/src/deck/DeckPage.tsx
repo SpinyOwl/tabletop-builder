@@ -49,6 +49,7 @@ import { DeckToolbar } from "./DeckToolbar";
 import { CardSizeSlider } from "./CardSizeSlider";
 import { useCtrlWheel } from "./useCtrlWheel";
 import { useDeckSelection } from "./useDeckSelection";
+import { DeckStructure } from "./DeckStructure";
 import { useDeckView } from "./useDeckView";
 import { usePaletteCommands } from "./usePaletteCommands";
 import { useRowCopies } from "./useRowCopies";
@@ -145,6 +146,7 @@ function DeckView({ project, deck }: { project: Project; deck: Deck }) {
         actionsOf={commands.actionsOf}
       />
       <TileMenu commands={commands} />
+      <DeckStructure tiles={tiles} captionOf={captionOf} isChosen={isChosen} onSelect={select} />
       <Slot name="properties">
         {chosen && table && (
           <CardInspector

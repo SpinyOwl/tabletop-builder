@@ -15,7 +15,7 @@ test("draw a rectangle, edit it in the inspector, undo and redo @webkit", async 
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(String(e)));
   await openTemplate(page);
-  const layers = page.getByRole("tree", { name: "Слои" });
+  const layers = page.getByRole("tree", { name: "Элементы" });
   await expect(layers.getByRole("treeitem")).toHaveCount(5);
 
   await page.getByRole("button", { name: "Прямоугольник" }).click();
@@ -46,13 +46,16 @@ test("draw a rectangle, edit it in the inspector, undo and redo @webkit", async 
 
   await expect(page.getByText("Сохранено")).toBeVisible();
   await page.reload();
-  await expect(page.getByRole("tree", { name: "Слои" }).getByRole("treeitem")).toHaveCount(6);
+  await expect(page.getByRole("tree", { name: "Элементы" }).getByRole("treeitem")).toHaveCount(6);
   expect(errors).toEqual([]);
 });
 
 test("drag moves a layer with snapping", async ({ page }) => {
   await openTemplate(page);
-  await page.getByRole("tree", { name: "Слои" }).getByRole("treeitem", { name: /Цена/ }).click();
+  await page
+    .getByRole("tree", { name: "Элементы" })
+    .getByRole("treeitem", { name: /Цена/ })
+    .click();
   const x = page.getByLabel("X", { exact: true });
   const before = Number(await x.inputValue());
   const handle = page.locator("[data-node-id] ellipse").first();
@@ -68,7 +71,7 @@ test("drag moves a layer with snapping", async ({ page }) => {
 
 test("a layer picked in the panel drags even when covered by another layer", async ({ page }) => {
   await openTemplate(page);
-  const layers = page.getByRole("tree", { name: "Слои" });
+  const layers = page.getByRole("tree", { name: "Элементы" });
   const cost = page.locator("[data-node-id] ellipse").first();
   const c = (await cost.boundingBox())!;
   const mid = { x: c.x + c.width / 2, y: c.y + c.height / 2 };

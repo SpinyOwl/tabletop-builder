@@ -61,7 +61,14 @@ async function frameBoxes(page: Page) {
     properties: await box("Свойства", "complementary"),
     toggle: await page.getByRole("button", { name: "Свойства", exact: true }).boundingBox(),
     treeHead: await treeHeadTop(page),
+    toolBar: await toolBarBox(page),
   };
+}
+
+/** Where the open tab's own tool bar sits: every tab has one, in the same place. */
+async function toolBarBox(page: Page) {
+  const box = await page.locator(".wb-view .etool").first().boundingBox();
+  return box && { x: box.x, y: box.y, height: box.height };
 }
 
 test("the frame's panels stay in place on every kind of tab", async ({ page }) => {
@@ -85,4 +92,35 @@ test("the frame's panels stay in place on every kind of tab", async ({ page }) =
     await expect(page).toHaveURL(url);
     expect(await frameBoxes(page), `frame on ${url}`).toEqual(frame);
   }
+});
+
+/** Controls of the open tab's tool bar that reach past its right edge. */
+async function clippedTools(page: Page): Promise<number> {
+  return page
+    .locator(".wb-view .etool")
+    .first()
+    .evaluate((bar) => {
+      const edge = bar.getBoundingClientRect().right + 1;
+      return [...bar.querySelectorAll<HTMLElement>("button, select, input")].filter(
+        (el) => el.offsetParent && el.getBoundingClientRect().right > edge,
+      ).length;
+    });
+}
+
+test("tool bars move what doesn't fit into «Ещё» instead of clipping it", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  await page.getByRole("button", { name: /Открыть демо/ }).click();
+  const tree = page.getByRole("tree", { name: "Проект" });
+  const item = (name: string) => tree.getByRole("treeitem", { name, exact: true });
+  for (const name of ["Таблицы 6", "Заклинания"]) await item(name).last().click();
+  await expect(page).toHaveURL(/\/t\/t_/);
+  expect(await clippedTools(page)).toBe(0);
+  await page.getByRole("button", { name: "Ещё", exact: true }).click();
+  const more = page.getByRole("group", { name: "Ещё" });
+  await expect(more.getByRole("button", { name: "Данные" })).toBeVisible();
+
+  await page.setViewportSize({ width: 1920, height: 800 });
+  await expect(page.getByRole("button", { name: "Ещё", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Данные" })).toBeVisible();
 });
