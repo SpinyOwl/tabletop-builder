@@ -20,7 +20,7 @@ function project() {
     trash: [],
   });
   p.variables = { game: { type: "text", value: "Ashes" } };
-  p.keywords.push({ name: "Haste", style: { bold: true } });
+  p.keywords.push({ name: "Haste", names: {}, style: { bold: true } });
   p.icons.push({ code: "fire", asset: "a1" });
   addHtmlCard(p, "Spell");
   addHtmlCard(p, "Spell 2");

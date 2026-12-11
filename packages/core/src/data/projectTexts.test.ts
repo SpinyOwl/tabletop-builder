@@ -29,7 +29,7 @@ function project(): Project {
     title: { type: "text", value: "Wizards" },
     size: { type: "number", value: 3 },
   };
-  p.keywords = [{ name: "Burn", style: { bold: true }, reminder: { ru: "Горит" } }];
+  p.keywords = [{ name: "Burn", names: {}, style: { bold: true }, reminder: { ru: "Горит" } }];
   return p;
 }
 

@@ -58,6 +58,7 @@ describe("resources page", () => {
       expect((await saved()).keywords).toEqual([
         {
           name: "Haste",
+          names: {},
           style: { bold: true, italic: true, color: "#aa0000" },
           reminder: { en: "Acts first" },
         },

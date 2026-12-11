@@ -19,7 +19,7 @@ describe("resource actions", () => {
     const { project, template } = deckProject();
     project.variables = { a: { type: "text", value: 1 }, b: { type: "text", value: 2 } };
     project.icons.push({ code: "fire", asset: "a1" });
-    project.keywords.push({ name: "Haste", style: { bold: true } });
+    project.keywords.push({ name: "Haste", names: {}, style: { bold: true } });
     renameResource(project, { kind: "component", id: template }, "Front");
     renameResource(project, { kind: "variable", id: "a" }, "z");
     renameResource(project, { kind: "icon", id: "fire" }, "flame");

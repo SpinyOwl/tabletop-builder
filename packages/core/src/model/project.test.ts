@@ -109,6 +109,12 @@ describe("migrate", () => {
     ).toBeUndefined();
   });
 
+  it("reads v5 keywords with no names in other languages", () => {
+    const { schemaVersion: _, ...v5 } = createProject("Old");
+    v5.keywords = [{ name: "Haste", style: { bold: true } } as never];
+    expect(parseProject({ ...v5, schemaVersion: 5 }).keywords[0]!.names).toEqual({});
+  });
+
   it("has a migration for every version below current", () => {
     for (let v = 1; v < CURRENT_SCHEMA_VERSION; v++) expect(MIGRATIONS[v]).toBeTypeOf("function");
   });

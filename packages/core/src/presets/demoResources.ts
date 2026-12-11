@@ -35,6 +35,7 @@ function addKeywords(project: Project): void {
   const keywords: Keyword[] = LANGS.flatMap((l) =>
     DEMO_TEXT[l].extras.keywords.map(([name, reminder]) => ({
       name,
+      names: {},
       style: { bold: true, color: "#2f5d3a" },
       reminder: { [l]: reminder },
       folder: undefined,

@@ -39,7 +39,9 @@ export function KeywordsSection({ project }: { project: Project }) {
         submitLabel={t("res.addKeyword")}
         accepts={isNew}
         onAdd={(name) =>
-          update((d) => void d.keywords.push({ name: name.trim(), style: { bold: true } }))
+          update(
+            (d) => void d.keywords.push({ name: name.trim(), names: {}, style: { bold: true } }),
+          )
         }
       />
     </ResourceTabLayout>
