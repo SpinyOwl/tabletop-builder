@@ -49,7 +49,7 @@ export const tourMessages = defineMessages(
       "Список карт в том же порядке и с тем же поиском, что и сетка. Клик выбирает карту.",
     "tour.table.outline.title": "Колонки",
     "tour.table.outline.text":
-      "Колонки таблицы с их типами. Клик показывает колонку и открывает её меню.",
+      "Колонки таблицы с их типами. Клик показывает колонку в таблице.",
     "tour.table.properties.title": "Свойства таблицы",
     "tour.table.properties.text":
       "Название, число строк и колонок, переводимые колонки и колоды, которые берут из неё данные.",
@@ -181,7 +181,7 @@ export const tourMessages = defineMessages(
     "tour.deck.outline.text": "The cards in the grid's order and search. A click picks a card.",
     "tour.table.outline.title": "Columns",
     "tour.table.outline.text":
-      "The table's columns with their types. A click shows the column and opens its menu.",
+      "The table's columns with their types. A click shows the column in the grid.",
     "tour.table.properties.title": "Table properties",
     "tour.table.properties.text":
       "Name, rows and columns, translatable columns and the decks that read the table.",
