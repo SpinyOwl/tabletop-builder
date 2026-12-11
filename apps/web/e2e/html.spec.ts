@@ -115,7 +115,7 @@ test("an HTML deck prints to a PDF with Takumi glyph outlines @webkit", async ({
   const tree = page.getByRole("tree", { name: "Проект" });
   await tree.getByText("Профили печати").click();
   await tree.getByText("A4", { exact: true }).click();
-  const count = await page.getByText(/\d+ стр\., \d+ карт/).textContent();
+  const count = await page.getByText(/\d+ стр\., \d+ детал/).textContent();
   const pages = Number(/(\d+) стр\./.exec(count ?? "")?.[1]);
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Скачать", exact: true }).click();
