@@ -38,6 +38,8 @@ const at = (x: number, y: number, keys: { shiftKey?: boolean; altKey?: boolean }
   detail: 1,
   shiftKey: false,
   altKey: false,
+  ctrlKey: false,
+  metaKey: false,
   target: null,
   ...keys,
 });

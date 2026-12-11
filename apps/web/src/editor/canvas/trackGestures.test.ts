@@ -46,7 +46,17 @@ const el = (attrs: Record<string, string>) => {
 };
 const at = (x: number, y: number, target: Element | null = null) => ({
   p: { x, y },
-  ...{ clientX: 0, clientY: 0, button: 0, detail: 1, shiftKey: false, altKey: false, target },
+  ...{
+    clientX: 0,
+    clientY: 0,
+    button: 0,
+    detail: 1,
+    shiftKey: false,
+    altKey: false,
+    ctrlKey: false,
+    metaKey: false,
+    target,
+  },
 });
 
 beforeEach(() => useEditor.getState().reset());

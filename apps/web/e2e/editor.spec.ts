@@ -66,6 +66,44 @@ test("drag moves a layer with snapping", async ({ page }) => {
   expect((after * 2) % 1).toBe(0); // 0.5 mm snap
 });
 
+test("a layer picked in the panel drags even when covered by another layer", async ({ page }) => {
+  await openTemplate(page);
+  const layers = page.getByRole("tree", { name: "Слои" });
+  const cost = page.locator("[data-node-id] ellipse").first();
+  const c = (await cost.boundingBox())!;
+  const mid = { x: c.x + c.width / 2, y: c.y + c.height / 2 };
+  // Cover the Cost badge with a new rectangle drawn on top of it.
+  await page.getByRole("button", { name: "Прямоугольник" }).click();
+  await page.mouse.move(mid.x - 30, mid.y - 30);
+  await page.mouse.down();
+  await page.mouse.move(mid.x + 30, mid.y + 30, { steps: 4 });
+  await page.mouse.up();
+  await expect(layers.getByRole("treeitem", { selected: true })).toContainText("Rectangle");
+
+  // A plain click inside the selection still picks the layer drawn on top.
+  await layers.getByRole("treeitem", { name: /Cost/ }).click();
+  await page.mouse.click(mid.x, mid.y);
+  await expect(layers.getByRole("treeitem", { selected: true })).toContainText("Rectangle");
+
+  await layers.getByRole("treeitem", { name: /Cost/ }).click();
+  const x = page.getByLabel("X", { exact: true });
+  const before = Number(await x.inputValue());
+  await page.mouse.move(mid.x, mid.y);
+  await page.mouse.down();
+  await page.mouse.move(mid.x + 50, mid.y, { steps: 6 });
+  await page.mouse.up();
+  await expect(layers.getByRole("treeitem", { selected: true })).toContainText("Cost");
+  expect(Number(await x.inputValue())).toBeGreaterThan(before);
+
+  // Ctrl-click goes one layer down the stack under the pointer.
+  await page.mouse.click(mid.x - 20, mid.y - 20);
+  await expect(layers.getByRole("treeitem", { selected: true })).toContainText("Rectangle");
+  await page.keyboard.down("Control");
+  await page.mouse.click(mid.x - 20, mid.y - 20);
+  await page.keyboard.up("Control");
+  await expect(layers.getByRole("treeitem", { selected: true })).not.toContainText("Rectangle");
+});
+
 test("a component opens in the editor and the back side can be added @webkit", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(String(e)));

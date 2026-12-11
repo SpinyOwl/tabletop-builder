@@ -77,7 +77,7 @@ export const editorMessages = defineMessages(
     "editor.component": "Компонент",
     "editor.custom": "Свой размер",
     "editor.hintSelect":
-      "Выдели слой на холсте или в списке слоёв, чтобы править его. Двойной клик выбирает вложенный слой.",
+      "Выдели слой на холсте или в списке слоёв, чтобы править его. Двойной клик выбирает вложенный слой, Ctrl+клик — слой под ним.",
     "editor.radius": "Скругление",
     "editor.shape": "Форма",
     "shape.rect": "Прямоугольник",
@@ -211,7 +211,7 @@ export const editorMessages = defineMessages(
     "editor.component": "Component",
     "editor.custom": "Custom",
     "editor.hintSelect":
-      "Select a layer on the canvas or in the layer list to edit it. Double-click picks a nested layer.",
+      "Select a layer on the canvas or in the layer list to edit it. Double-click picks a nested layer, Ctrl+click the layer below.",
     "editor.radius": "Radius",
     "editor.shape": "Shape",
     "shape.rect": "Rectangle",
