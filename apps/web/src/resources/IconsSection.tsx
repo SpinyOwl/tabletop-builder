@@ -1,12 +1,12 @@
 import { BUILTIN_ICONS, type Icon, type Project } from "@ttb/core";
-import { Upload, X } from "lucide-react";
+import { ImageUp, Upload, X } from "lucide-react";
 import { useI18n } from "../i18n/useI18n";
 import { usePlatform } from "../platform/context";
 import { useProjectStore } from "../state/context";
 import { pickImages } from "../editor/images";
 import { useAssetHrefs } from "../editor/useAssetHrefs";
 import { Icon as UiIcon } from "../ui/Icon";
-import { ResourceTabLayout } from "./ResourceTabLayout";
+import { ResourceEmpty, ResourceTabLayout } from "./ResourceTabLayout";
 import { cleanIconCode, iconCodeFor } from "./iconCodes";
 
 const PREVIEW = 32;
@@ -30,17 +30,18 @@ export function IconsSection({ project }: { project: Project }) {
       title={t("res.icons")}
       hint={t("res.iconsHint")}
       count={project.icons.length}
+      tools={
+        <button type="button" className="btn small" onClick={upload}>
+          <UiIcon of={Upload} size={14} />
+          {t("res.uploadIcons")}
+        </button>
+      }
     >
+      {project.icons.length === 0 && <ResourceEmpty icon={ImageUp} text={t("res.noIcons")} />}
       <ul className="icon-grid">
         {project.icons.map((icon, i) => (
           <ProjectIcon key={icon.code} project={project} icon={icon} index={i} />
         ))}
-        <li className="upload-tile">
-          <button type="button" onClick={upload}>
-            <UiIcon of={Upload} size={20} />
-            {t("res.uploadIcons")}
-          </button>
-        </li>
       </ul>
       <h2 className="label">{t("res.builtinIcons")}</h2>
       <ul className="icon-grid">
