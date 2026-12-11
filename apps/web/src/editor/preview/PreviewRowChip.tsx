@@ -63,6 +63,7 @@ export function PreviewRowChip({ project, preview }: { project: Project; preview
         </>
       )}
       <LocaleSwitch
+        labelled
         locales={project.locales}
         value={preview.locale}
         onChange={preview.chooseLocale}

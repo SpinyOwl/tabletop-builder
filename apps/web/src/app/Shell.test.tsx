@@ -12,7 +12,7 @@ describe("shell", () => {
   it("shows the library page with the settings menus and the build in the footer", async () => {
     renderApp();
     expect(screen.getByRole("heading", { level: 1, name: "Проекты" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Язык" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Язык интерфейса" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Тема" })).toBeTruthy();
     const footer = await screen.findByRole("contentinfo");
     expect(footer.textContent).toMatch(/Версия 0\.0\.0/);
