@@ -9,7 +9,7 @@ const named = (name: string) => standee().face.children.find((n) => n.name === n
 describe("standee preset", () => {
   it("is one flat token: two base tabs and two figure sides", () => {
     const c = standee();
-    expect([c.kind, c.width, c.height]).toEqual(["token", 25, 126]);
+    expect([c.width, c.height]).toEqual([25, 126]);
     expect(c.back).toBeUndefined();
   });
 

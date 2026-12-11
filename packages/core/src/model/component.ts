@@ -2,8 +2,11 @@ import { z } from "zod";
 import { IdSchema, MmSchema, PointSchema, FolderIdSchema } from "./common";
 import { NodeSchema, type GroupNode, type Node } from "./node";
 
-export const ComponentKindSchema = z.enum(["card", "character", "board", "token", "sheet", "box"]);
-export type ComponentKind = z.infer<typeof ComponentKindSchema>;
+/**
+ * Where a new component starts: its default size, corner and name. Not
+ * stored — once made, a component is what its shape, size and content say.
+ */
+export type ComponentKind = "card" | "character" | "board" | "token" | "sheet" | "box";
 
 /** Outline the component is cut along; the trim box is width × height. */
 export const ShapeSchema = z.discriminatedUnion("kind", [
@@ -78,7 +81,6 @@ export const ComponentSchema = z.object({
   folder: FolderIdSchema,
   id: IdSchema,
   name: z.string(),
-  kind: ComponentKindSchema,
   width: MmSchema.positive(),
   height: MmSchema.positive(),
   radius: MmSchema.nonnegative().default(0),

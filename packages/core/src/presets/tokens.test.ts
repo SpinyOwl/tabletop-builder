@@ -20,7 +20,7 @@ describe("token presets", () => {
 
   it("cuts round tokens along a circle of the given diameter", () => {
     const c = built("token-round-32");
-    expect([c.kind, c.width, c.height, c.shape]).toEqual(["token", 32, 32, { kind: "ellipse" }]);
+    expect([c.width, c.height, c.shape]).toEqual([32, 32, { kind: "ellipse" }]);
   });
 
   it("makes the hex token 30 mm tall across its points", () => {

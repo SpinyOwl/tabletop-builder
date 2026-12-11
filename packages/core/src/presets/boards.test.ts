@@ -10,7 +10,7 @@ const build = (kind: Parameters<typeof buildBoard>[0]["kind"], width = 457, heig
 describe("board presets", () => {
   it("fits a centred hex map inside the margins", () => {
     const board = build("hexMap");
-    expect(board).toMatchObject({ kind: "board", width: 457, height: 457 });
+    expect(board).toMatchObject({ width: 457, height: 457 });
     const grid = board.face.children[1] as GridNode;
     const size = gridSize(grid);
     expect(grid).toMatchObject({ kind: "hex", cell: 25, cols: 16, labels: "colrow" });

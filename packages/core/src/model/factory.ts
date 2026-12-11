@@ -56,10 +56,8 @@ export const KIND_DEFAULT_SIZE: Record<ComponentKind, { width: number; height: n
   box: { width: 200, height: 150 },
 };
 
-export function createComponent(
-  kind: ComponentKind,
-  init: Partial<Omit<Component, "kind">> = {},
-): Component {
+/** A new component starting from `kind`'s size, corner and name; the kind itself isn't kept. */
+export function createComponent(kind: ComponentKind, init: Partial<Component> = {}): Component {
   const size = KIND_DEFAULT_SIZE[kind];
   return {
     id: newId("c"),
@@ -75,7 +73,6 @@ export function createComponent(
     parts: [],
     joints: [],
     ...init,
-    kind,
   };
 }
 

@@ -14,7 +14,7 @@ describe("createProject", () => {
   it("builds a deck preset: template × table", () => {
     const p = createProject("Spells", "deck");
     const deck = p.decks[0]!;
-    expect(p.components.find((c) => c.id === deck.template)?.kind).toBe("card");
+    expect(p.components.find((c) => c.id === deck.template)?.width).toBe(63);
     expect(p.tables.find((t) => t.id === deck.table)?.rows).toHaveLength(3);
     expect(parseProject(JSON.parse(JSON.stringify(p)))).toEqual(p);
   });
@@ -113,6 +113,17 @@ describe("migrate", () => {
     const { schemaVersion: _, ...v5 } = createProject("Old");
     v5.keywords = [{ name: "Haste", style: { bold: true } } as never];
     expect(parseProject({ ...v5, schemaVersion: 5 }).keywords[0]!.names).toEqual({});
+  });
+
+  it("drops the kind of v7 components", () => {
+    const { schemaVersion: _, ...v7 } = createProject("Old", "deck");
+    const doc = JSON.parse(JSON.stringify(v7)) as { components: Record<string, unknown>[] };
+    doc.components[0]!.kind = "card";
+    const project = parseProject({ ...doc, schemaVersion: 7 });
+    expect(project.components[0]).not.toHaveProperty("kind");
+    expect(MIGRATIONS[7]!({ components: [{ id: "c", kind: "token" }] })).toEqual({
+      components: [{ id: "c" }],
+    });
   });
 
   it("has a migration for every version below current", () => {

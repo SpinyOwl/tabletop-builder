@@ -21,7 +21,21 @@ export const MIGRATIONS: Record<number, Migration> = {
   5: (doc) => doc,
   /** v7: {{t:key}} captions become text variables; the translation table goes. */
   6: captionsToVariables,
+  /** v8: components lose `kind`; shape, size and content say what they are. */
+  7: dropComponentKind,
 };
+
+function dropComponentKind(doc: Record<string, unknown>): Record<string, unknown> {
+  const components = Array.isArray(doc.components) ? doc.components : [];
+  return {
+    ...doc,
+    components: components.map((c: unknown) => {
+      if (!isObject(c)) return c;
+      const { kind: _kind, ...rest } = c;
+      return rest;
+    }),
+  };
+}
 
 type Json = Record<string, unknown>;
 

@@ -180,7 +180,7 @@ describe("token sets in the tree", () => {
     const p = await saved();
     const deck = p.decks[1]!;
     expect(deck).toMatchObject({ name: `Жетоны: ${table.name}`, table: table.id });
-    expect(p.components.find((c) => c.id === deck.template)?.kind).toBe("token");
+    expect(p.components.find((c) => c.id === deck.template)?.shape).toEqual({ kind: "ellipse" });
     const row = within(tree).getAllByRole("treeitem", { name: deck.name })[0]!;
     expect(row.querySelector(".lucide-circle")).toBeTruthy();
   });

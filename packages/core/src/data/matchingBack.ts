@@ -24,7 +24,7 @@ export function addMatchingBack(
   if (!owner) return undefined;
   const face = resolveComponent(project, owner);
   const taken = new Set(project.components.map((c) => c.name));
-  const back = createComponent(face.kind, {
+  const back = createComponent("card", {
     name: taken.has(name) ? nextNumberedName(name, taken) : name,
     folder: owner.folder,
     width: face.width,

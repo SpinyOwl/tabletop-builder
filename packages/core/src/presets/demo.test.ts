@@ -42,9 +42,7 @@ describe.each(["en", "ru"] as const)("demo project (%s)", (lang) => {
     expect(() => ProjectSchema.parse(project)).not.toThrow();
   });
 
-  it("holds every kind of component the editor makes", () => {
-    const kinds = new Set(project.components.map((c) => c.kind));
-    expect([...kinds].sort()).toEqual(["board", "card", "character", "token"]);
+  it("holds every kind of template the editor makes", () => {
     const shapes = new Set(project.components.map((c) => c.shape.kind));
     expect([...shapes].sort()).toEqual(["ellipse", "hex", "path", "rect"]);
     const types = new Set(allNodes(project).map((n) => n.type));

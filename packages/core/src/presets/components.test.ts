@@ -8,7 +8,7 @@ describe("component presets", () => {
     "%s builds a valid component",
     (_, t) => {
       const c = t.build();
-      expect(c.kind).toBe(t.kind);
+      expect("kind" in c).toBe(false);
       expect(ComponentSchema.parse(JSON.parse(JSON.stringify(c)))).toBeTruthy();
       expect(c.face.children.length).toBeGreaterThan(0);
     },

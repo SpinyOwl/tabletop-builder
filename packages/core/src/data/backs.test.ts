@@ -151,7 +151,6 @@ describe("addMatchingBack", () => {
     const back = addMatchingBack(project, "hex", "Hex back")!;
     expect(project.components.indexOf(back)).toBe(project.components.indexOf(hex) + 1);
     expect(back).toMatchObject({
-      kind: "token",
       width: 26,
       height: 30,
       bleed: 2,

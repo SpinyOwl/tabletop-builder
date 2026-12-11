@@ -112,7 +112,8 @@ function dressCardBack(back: Component | undefined, lang: ContentLang, logo: str
 function addPortraits(project: Project, lang: ContentLang, assets: DemoAssets): void {
   const text = DEMO_TEXT[lang];
   const table = project.tables.find((t) => t.name === text.sheets.name);
-  const sheet = project.components.find((c) => c.kind === "character");
+  const deck = table && project.decks.find((d) => d.table === table.id);
+  const sheet = deck && project.components.find((c) => c.id === deck.template);
   if (!table || !sheet) return;
   const column = {
     id: newId("col"),

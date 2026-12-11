@@ -14,11 +14,7 @@ describe("addTokenSet", () => {
     const { p, table } = project();
     const deck = addTokenSet(p, table.id, "Monster tokens")!;
     const template = p.components.find((c) => c.id === deck.template)!;
-    expect([template.kind, template.shape, template.name]).toEqual([
-      "token",
-      { kind: "ellipse" },
-      "Monster tokens",
-    ]);
+    expect([template.shape, template.name]).toEqual([{ kind: "ellipse" }, "Monster tokens"]);
     expect(deck.table).toBe(table.id);
     expect(p.decks).toContain(deck);
   });
