@@ -3,7 +3,8 @@ import type { HotkeyId } from "./catalog";
 import { chordMatches, parseChord } from "./chord";
 import { keysOf, useKeymap, type KeymapOverrides } from "./keymapStore";
 
-export type HotkeyHandlers = Partial<Record<HotkeyId, (e: KeyboardEvent) => void>>;
+/** A handler returns false to let the key press go on, e.g. when it had nothing to act on. */
+export type HotkeyHandlers = Partial<Record<HotkeyId, (e: KeyboardEvent) => unknown>>;
 
 export interface HotkeyOptions {
   /** Off while e.g. nothing it acts on is shown. Default true. */
@@ -58,9 +59,7 @@ export function useHotkeys(handlers: HotkeyHandlers, options: HotkeyOptions = {}
       const ids = Object.keys(latest.current) as HotkeyId[];
       const id = pressedAction(e, ids, useKeymap.getState().overrides);
       const run = id && latest.current[id];
-      if (!run) return;
-      e.preventDefault();
-      run(e);
+      if (run && run(e) !== false) e.preventDefault();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

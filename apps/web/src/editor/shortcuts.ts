@@ -1,5 +1,6 @@
-import { useEffect, useRef } from "react";
 import type { Component } from "@ttb/core";
+import type { HotkeyId } from "../keymap/catalog";
+import { useHotkeys, type HotkeyHandlers } from "../keymap/useHotkeys";
 import type { ProjectStoreHook } from "../state/projectStore";
 import {
   deleteNodes,
@@ -28,7 +29,8 @@ interface ShortcutContext {
   partName: string;
 }
 
-type Action = (ctx: ShortcutContext, e: KeyboardEvent) => void;
+/** Returns false to let the key press go on (e.g. arrows with nothing selected). */
+type Action = (ctx: ShortcutContext, e: KeyboardEvent) => unknown;
 
 const NUDGE_BIG_MM = 5;
 
@@ -39,6 +41,12 @@ function editComponent(ctx: ShortcutContext, fn: (c: Component) => void) {
 function current(ctx: ShortcutContext): Component {
   return getComponent(ctx.project.project!, ctx.componentId)!;
 }
+
+/** Runs `action` only while something is selected. */
+const onSelection =
+  (action: Action): Action =>
+  (ctx, e) =>
+    ctx.editor.selection.length ? action(ctx, e) : false;
 
 const duplicate: Action = (ctx) => {
   const { side, selection, select } = ctx.editor;
@@ -74,78 +82,48 @@ const fit: Action = (ctx) => {
   if (size) fitView(current(ctx), ctx.editor.sideView, size, ctx.editor.setView);
 };
 
-/** Ctrl/Cmd + key. */
-const MOD_ACTIONS: Record<string, Action> = {
-  z: (ctx, e) => (e.shiftKey ? ctx.project.redo() : ctx.project.undo()),
-  y: (ctx) => ctx.project.redo(),
-  d: duplicate,
-  g: group,
-  a: selectAll,
-  "0": fit,
-};
-
-/** Ctrl/Cmd + Shift + key (Ctrl+P stays the app's Export). */
-const MOD_SHIFT_ACTIONS: Record<string, Action> = {
-  p: makePart,
-};
-
 const remove: Action = (ctx) => {
   const { side, selection, select } = ctx.editor;
   editComponent(ctx, (c) => deleteNodes(c, side, selection));
   select([]);
 };
 
-const ARROWS: Record<string, [number, number]> = {
-  ArrowLeft: [-1, 0],
-  ArrowRight: [1, 0],
-  ArrowUp: [0, -1],
-  ArrowDown: [0, 1],
+const nudge =
+  (ux: number, uy: number): Action =>
+  (ctx, e) => {
+    const { side, selection, snap } = ctx.editor;
+    const step = e.shiftKey ? NUDGE_BIG_MM : snap || 0.5;
+    editComponent(ctx, (c) => moveNodes(c, side, selection, ux * step, uy * step));
+  };
+
+/** Esc also reaches dialogs and menus above the canvas. */
+const deselect: Action = (ctx) => {
+  ctx.editor.select([]);
+  ctx.editor.setTool("select");
+  return false;
 };
 
-const nudge: Action = (ctx, e) => {
-  const { side, selection, snap } = ctx.editor;
-  const [ux, uy] = ARROWS[e.key]!;
-  const step = e.shiftKey ? NUDGE_BIG_MM : snap || 0.5;
-  editComponent(ctx, (c) => moveNodes(c, side, selection, ux * step, uy * step));
-};
-
-/** Keys that act on the current selection; ignored when nothing is selected. */
-const SELECTION_ACTIONS: Record<string, Action> = {
-  Delete: remove,
-  Backspace: remove,
-  ...Object.fromEntries(Object.keys(ARROWS).map((k) => [k, nudge])),
-};
-
-const PLAIN_ACTIONS: Record<string, Action> = {
-  Escape: (ctx) => {
-    ctx.editor.select([]);
-    ctx.editor.setTool("select");
-  },
+const ACTIONS: Partial<Record<HotkeyId, Action>> = {
+  "app.undo": (ctx) => ctx.project.undo(),
+  "app.redo": (ctx) => ctx.project.redo(),
+  "editor.duplicate": duplicate,
+  "editor.group": group,
+  "editor.makePart": makePart,
+  "editor.selectAll": selectAll,
+  "editor.fit": fit,
+  "editor.delete": onSelection(remove),
+  "editor.nudgeLeft": onSelection(nudge(-1, 0)),
+  "editor.nudgeRight": onSelection(nudge(1, 0)),
+  "editor.nudgeUp": onSelection(nudge(0, -1)),
+  "editor.nudgeDown": onSelection(nudge(0, 1)),
+  "editor.deselect": deselect,
   ...Object.fromEntries(
-    TOOLS.map(({ tool, key }): [string, Action] => [
-      key,
+    TOOLS.map(({ tool, hotkey }): [HotkeyId, Action] => [
+      hotkey,
       (ctx) => (tool === "image" ? ctx.placeImage() : ctx.editor.setTool(tool)),
     ]),
   ),
 };
-
-function findAction(ctx: ShortcutContext, e: KeyboardEvent): Action | undefined {
-  if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() in MOD_SHIFT_ACTIONS) {
-    return MOD_SHIFT_ACTIONS[e.key.toLowerCase()];
-  }
-  if (e.ctrlKey || e.metaKey) return MOD_ACTIONS[e.key.toLowerCase()];
-  if (e.altKey) return undefined;
-  if (e.key in SELECTION_ACTIONS) {
-    return ctx.editor.selection.length ? SELECTION_ACTIONS[e.key] : undefined;
-  }
-  return PLAIN_ACTIONS[e.key] ?? PLAIN_ACTIONS[e.key.toLowerCase()];
-}
-
-function isEditingText(target: EventTarget | null): boolean {
-  return (
-    target instanceof HTMLElement && !!target.closest("input, textarea, select, [contenteditable]")
-  );
-}
 
 /** Editor keyboard shortcuts, active while the editor is mounted. */
 export function useEditorShortcuts(
@@ -155,32 +133,18 @@ export function useEditorShortcuts(
   edit: (recipe: Recipe) => void,
   partName: string,
 ) {
-  const placeImageRef = useRef(placeImage);
-  const partNameRef = useRef(partName);
-  const editRef = useRef(edit);
-  useEffect(() => {
-    placeImageRef.current = placeImage;
-    editRef.current = edit;
-    partNameRef.current = partName;
+  // useHotkeys calls the handlers of the latest render, so they see the latest arguments.
+  const context = (): ShortcutContext => ({
+    editor: useEditor.getState(),
+    project: store.getState(),
+    componentId,
+    placeImage,
+    edit,
+    store: store.getState(),
+    partName,
   });
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (isEditingText(e.target)) return;
-      const ctx: ShortcutContext = {
-        editor: useEditor.getState(),
-        project: store.getState(),
-        componentId,
-        placeImage: () => placeImageRef.current(),
-        edit: (recipe) => editRef.current(recipe),
-        store: store.getState(),
-        partName: partNameRef.current,
-      };
-      const action = findAction(ctx, e);
-      if (!action) return;
-      if (e.key !== "Escape") e.preventDefault();
-      action(ctx, e);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [store, componentId]);
+  const handlers = Object.fromEntries(
+    Object.entries(ACTIONS).map(([id, action]) => [id, (e: KeyboardEvent) => action(context(), e)]),
+  ) as HotkeyHandlers;
+  useHotkeys(handlers, { inTextFields: "none" });
 }

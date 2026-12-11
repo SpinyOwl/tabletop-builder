@@ -5,11 +5,12 @@ import type { ChordText } from "./chord";
  * Where a shortcut works. A scope is active together with its parents, so a
  * key can't mean two things in a scope and one of its parents.
  */
-export type HotkeyScope = "global" | "workbench";
+export type HotkeyScope = "global" | "workbench" | "editor";
 
 const SCOPE_PARENT: Record<HotkeyScope, HotkeyScope | undefined> = {
   global: undefined,
   workbench: "global",
+  editor: "workbench",
 };
 
 function lineage(scope: HotkeyScope): HotkeyScope[] {
@@ -36,6 +37,57 @@ export interface HotkeyAction {
 export const HOTKEYS = [
   { id: "app.palette", scope: "global", label: "palette.title", keys: ["CmdOrCtrl+K"] },
   { id: "app.export", scope: "workbench", label: "print.export", keys: ["CmdOrCtrl+P"] },
+  { id: "app.undo", scope: "workbench", label: "editor.undo", keys: ["CmdOrCtrl+Z"] },
+  {
+    id: "app.redo",
+    scope: "workbench",
+    label: "editor.redo",
+    keys: ["CmdOrCtrl+Shift+Z", "CmdOrCtrl+Y"],
+  },
+  { id: "editor.tool.select", scope: "editor", label: "tool.select", keys: ["V"] },
+  { id: "editor.tool.hand", scope: "editor", label: "tool.hand", keys: ["H"] },
+  { id: "editor.tool.rect", scope: "editor", label: "tool.rect", keys: ["R"] },
+  { id: "editor.tool.ellipse", scope: "editor", label: "tool.ellipse", keys: ["E"] },
+  { id: "editor.tool.text", scope: "editor", label: "tool.text", keys: ["T"] },
+  { id: "editor.tool.image", scope: "editor", label: "tool.image", keys: ["I"] },
+  { id: "editor.tool.brush", scope: "editor", label: "tool.brush", keys: ["B"] },
+  { id: "editor.tool.cellEraser", scope: "editor", label: "tool.cellEraser", keys: ["X"] },
+  { id: "editor.tool.cellLabel", scope: "editor", label: "tool.cellLabel", keys: ["L"] },
+  { id: "editor.duplicate", scope: "editor", label: "keys.duplicate", keys: ["CmdOrCtrl+D"] },
+  { id: "editor.group", scope: "editor", label: "keys.group", keys: ["CmdOrCtrl+G"] },
+  { id: "editor.makePart", scope: "editor", label: "parts.make", keys: ["CmdOrCtrl+Shift+P"] },
+  { id: "editor.selectAll", scope: "editor", label: "menu.selectAll", keys: ["CmdOrCtrl+A"] },
+  { id: "editor.fit", scope: "editor", label: "editor.fit", keys: ["CmdOrCtrl+0"] },
+  { id: "editor.delete", scope: "editor", label: "common.delete", keys: ["Delete", "Backspace"] },
+  { id: "editor.deselect", scope: "editor", label: "keys.deselect", keys: ["Escape"], fixed: true },
+  {
+    id: "editor.nudgeLeft",
+    scope: "editor",
+    label: "keys.nudgeLeft",
+    keys: ["ArrowLeft", "Shift+ArrowLeft"],
+    fixed: true,
+  },
+  {
+    id: "editor.nudgeRight",
+    scope: "editor",
+    label: "keys.nudgeRight",
+    keys: ["ArrowRight", "Shift+ArrowRight"],
+    fixed: true,
+  },
+  {
+    id: "editor.nudgeUp",
+    scope: "editor",
+    label: "keys.nudgeUp",
+    keys: ["ArrowUp", "Shift+ArrowUp"],
+    fixed: true,
+  },
+  {
+    id: "editor.nudgeDown",
+    scope: "editor",
+    label: "keys.nudgeDown",
+    keys: ["ArrowDown", "Shift+ArrowDown"],
+    fixed: true,
+  },
 ] as const satisfies readonly HotkeyAction[];
 
 export type HotkeyId = (typeof HOTKEYS)[number]["id"];
