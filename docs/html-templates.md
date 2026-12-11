@@ -7,7 +7,7 @@ A card can be written as HTML and CSS instead of being built on the canvas. Both
 - **New project → «HTML-шаблоны»**: a spell deck (table + markup + shared stylesheet), a character card filled from project variables and a deck of round tokens. A good place to copy from.
 - **Project tree → «Добавить» → «HTML-карта»**: a markup with a starter template and a 63 × 88 mm card drawn by it.
 - **«Разметка HTML» / «Стили CSS»**: an empty markup or stylesheet.
-- **Canvas → «Вставить» → «HTML-блок»**: an HTML block inside a visual card. Pick its markup in the inspector.
+- **Canvas → «HTML-блок» on the tool bar** (or «+» in the layers panel): an HTML block inside a visual card. Pick its markup in the inspector.
 
 ## Where things live
 
