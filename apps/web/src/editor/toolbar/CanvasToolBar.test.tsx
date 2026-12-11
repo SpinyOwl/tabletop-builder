@@ -13,6 +13,7 @@ beforeAll(stubLayoutApis);
 afterEach(() => {
   cleanup();
   useEditor.getState().reset();
+  localStorage.clear();
 });
 
 async function openMap(terrains: Project["terrains"]) {
@@ -156,5 +157,52 @@ describe("canvas tool bar", () => {
       expect(grid).toMatchObject({ cells: { "1,0": { terrain: "forest", label: "Замок" } } });
     });
     expect(screen.queryByRole("textbox", { name: /Клетка/ })).toBeNull();
+  });
+});
+
+async function openPart() {
+  const platform = createMemoryPlatform();
+  const project = createProject("Heroes", "deck");
+  await platform.projects.save(project);
+  renderApp(`/p/${project.id}/c/${project.components[0]!.id}`, platform);
+  const tree = await screen.findByRole("tree", { name: "Слои" });
+  fireEvent.click(within(tree).getAllByRole("treeitem")[0]!);
+  fireEvent.click(screen.getByRole("button", { name: "Сделать частью" }));
+  const joint = async () =>
+    ((await platform.projects.load(project.id)) as Project).components[0]!.joints[0]!;
+  return { joint };
+}
+
+describe("motion bar", () => {
+  it("names the selected part and toggles the canvas test", async () => {
+    await openPart();
+    expect(within(bar()).getByText("Часть · поворот")).toBeTruthy();
+    const test = within(bar()).getByRole("button", { name: "Проверить" });
+    fireEvent.click(test);
+    expect(useEditor.getState().motionTest).toBe(true);
+    expect(test.getAttribute("aria-pressed")).toBe("true");
+    act(() => useEditor.getState().select([]));
+    expect(screen.queryByRole("toolbar", { name: "Панель инструмента" })).toBeNull();
+  });
+
+  it("saves steps, stops and the current position as the start", async () => {
+    const { joint } = await openPart();
+    fireEvent.click(
+      within(within(bar()).getByRole("group", { name: "Шагов" })).getByRole("button", {
+        name: "Больше",
+      }),
+    );
+    await waitFor(async () => expect((await joint()).steps).toBe(13));
+    fireEvent.click(within(bar()).getByRole("button", { name: "Упоры" }));
+    await waitFor(async () => expect(await joint()).toMatchObject({ min: 0, max: 180 }));
+
+    const id = (await joint()).id;
+    act(() => useEditor.getState().setJointValue(id, 4));
+    expect(within(bar()).getByText("Сейчас 4")).toBeTruthy();
+    fireEvent.click(within(bar()).getByRole("button", { name: "Старт = текущий" }));
+    await waitFor(async () => expect((await joint()).start).toBe(4));
+    act(() => useEditor.getState().setJointValue(id, 1));
+    fireEvent.click(within(bar()).getByRole("button", { name: "Вернуть к старту" }));
+    expect(useEditor.getState().jointValues[id]).toBe(4);
   });
 });

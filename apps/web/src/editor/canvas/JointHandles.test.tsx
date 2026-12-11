@@ -39,3 +39,16 @@ describe("joint handles on the canvas", () => {
     expect(handles()).toEqual([]);
   });
 });
+
+const tags = () =>
+  [...screen.getByTestId("canvas").querySelectorAll(".joint-tag")].map((t) => t.textContent);
+
+describe("joint handle tags", () => {
+  it("names the pivot and the slide ends", async () => {
+    await openPart();
+    expect(tags()).toEqual(["ось"]);
+    fireEvent.change(screen.getByLabelText("Тип"), { target: { value: "slide" } });
+    expect(tags()).toEqual(["начало", "конец"]);
+    expect(screen.getByRole("group", { name: "Конец" })).toBeTruthy();
+  });
+});

@@ -4,8 +4,6 @@ import {
   findNode,
   maxValue,
   setJointType,
-  startValue,
-  updateJoint,
   windowNodes,
   type Component,
   type Fastener,
@@ -15,27 +13,28 @@ import {
   type SlideJoint,
 } from "@ttb/core";
 import { useI18n } from "../../i18n/useI18n";
-import { useProjectStore } from "../../state/context";
-import { getComponent } from "../commands";
 import { useEditor } from "../editorStore";
 import { CheckField, NumberField, Section, SelectField, TextField } from "../fields";
 import { parseStart } from "../parts/partActions";
+import {
+  hasStops,
+  jointOf,
+  shownValue,
+  stepsPatch,
+  stopsPatch,
+  useJointEdit,
+  useTestValue,
+  type JointPatch,
+} from "../parts/useJointEdit";
 import { Hint } from "../../ui/Hint";
 
 type Motion = Joint["type"] | "none";
-type Patch = Record<string, unknown>;
-
-/** Stops a fresh dial gets when stops are switched on: a half turn. */
-const DEFAULT_STOPS = { min: 0, max: 180 };
 
 /** Motion of the selected part: type, its geometry, start value and a test slider. */
 export function JointSection({ component, part }: { component: Component; part: Part }) {
-  const store = useProjectStore();
   const { t } = useI18n();
-  const joint = component.joints.find((j) => j.part === part.id);
-  const edit = (fn: (c: Component) => void) =>
-    store.getState().update((d) => fn(getComponent(d, component.id)!));
-  const patch = (p: Patch) => edit((c) => updateJoint(c, part.id, p));
+  const joint = jointOf(component, part.id);
+  const { edit, patch } = useJointEdit(component, part.id);
   const setMotion = (m: Motion) =>
     edit((c) => (m === "none" ? clearJoint(c, part.id) : setJointType(c, part.id, m)));
   const motions = (["rotate", "slide", "none"] as const).map((value) => ({
@@ -70,26 +69,29 @@ function PointFields({
   onChange(p: { x: number; y: number }): void;
 }) {
   return (
-    <div className="f-pair" aria-label={label}>
-      <NumberField
-        label={`${label} X`}
-        short="X"
-        unit="mm"
-        value={point.x}
-        onChange={(x) => onChange({ ...point, x })}
-      />
-      <NumberField
-        label={`${label} Y`}
-        short="Y"
-        unit="mm"
-        value={point.y}
-        onChange={(y) => onChange({ ...point, y })}
-      />
+    <div className="f-row" role="group" aria-label={label}>
+      <span className="f-label">{label}</span>
+      <div className="f-pair">
+        <NumberField
+          label={`${label} X`}
+          short="X"
+          unit="mm"
+          value={point.x}
+          onChange={(x) => onChange({ ...point, x })}
+        />
+        <NumberField
+          label={`${label} Y`}
+          short="Y"
+          unit="mm"
+          value={point.y}
+          onChange={(y) => onChange({ ...point, y })}
+        />
+      </div>
     </div>
   );
 }
 
-function StepsField({ joint, patch }: { joint: Joint; patch(p: Patch): void }) {
+function StepsField({ joint, patch }: { joint: Joint; patch(p: JointPatch): void }) {
   const { t } = useI18n();
   return (
     <NumberField
@@ -98,14 +100,14 @@ function StepsField({ joint, patch }: { joint: Joint; patch(p: Patch): void }) {
       step={1}
       min={1}
       placeholder={t("joint.smooth")}
-      onChange={(steps) => patch({ steps: Math.max(1, Math.round(steps)) })}
+      onChange={(steps) => patch(stepsPatch(steps))}
     />
   );
 }
 
-function RotateFields({ joint, patch }: { joint: RotateJoint; patch(p: Patch): void }) {
+function RotateFields({ joint, patch }: { joint: RotateJoint; patch(p: JointPatch): void }) {
   const { t } = useI18n();
-  const hasStops = joint.min !== undefined || joint.max !== undefined;
+  const stops = hasStops(joint);
   return (
     <>
       <PointFields
@@ -116,10 +118,10 @@ function RotateFields({ joint, patch }: { joint: RotateJoint; patch(p: Patch): v
       <StepsField joint={joint} patch={patch} />
       <CheckField
         label={t("joint.stops")}
-        checked={hasStops}
-        onChange={(on) => patch(on ? DEFAULT_STOPS : { min: undefined, max: undefined })}
+        checked={stops}
+        onChange={(on) => patch(stopsPatch(on))}
       />
-      {hasStops && (
+      {stops && (
         <div className="f-pair">
           <NumberField
             label={t("joint.min")}
@@ -177,7 +179,7 @@ function FastenerFields({
   );
 }
 
-function SlideFields({ joint, patch }: { joint: SlideJoint; patch(p: Patch): void }) {
+function SlideFields({ joint, patch }: { joint: SlideJoint; patch(p: JointPatch): void }) {
   const { t } = useI18n();
   return (
     <>
@@ -192,7 +194,7 @@ function SlideFields({ joint, patch }: { joint: SlideJoint; patch(p: Patch): voi
   );
 }
 
-function StartField({ joint, patch }: { joint: Joint; patch(p: Patch): void }) {
+function StartField({ joint, patch }: { joint: Joint; patch(p: JointPatch): void }) {
   const { t } = useI18n();
   return (
     <TextField
@@ -210,22 +212,25 @@ function testRange(joint: Joint): number {
 
 function MotionTest({ joint }: { joint: Joint }) {
   const { t } = useI18n();
-  const value = useEditor((s) => s.jointValues[joint.id]) ?? startValue(joint) ?? 0;
+  const value = useTestValue(joint);
   const max = testRange(joint);
   return (
-    <label className="f-row">
-      <span className="f-label">{t("joint.test")}</span>
-      <input
-        type="range"
-        min={0}
-        max={max}
-        step={joint.steps ? 1 : max / 100}
-        value={value}
-        aria-label={t("joint.test")}
-        onChange={(e) => useEditor.getState().setJointValue(joint.id, Number(e.target.value))}
-      />
-      <span className="muted small">{Math.round(value * 100) / 100}</span>
-    </label>
+    <>
+      <label className="f-row">
+        <span className="f-label">{t("joint.test")}</span>
+        <input
+          type="range"
+          min={0}
+          max={max}
+          step={joint.steps ? 1 : max / 100}
+          value={value}
+          aria-label={t("joint.test")}
+          onChange={(e) => useEditor.getState().setJointValue(joint.id, Number(e.target.value))}
+        />
+        <span className="muted small">{shownValue(value)}</span>
+      </label>
+      <Hint text={t("joint.dragHint")} />
+    </>
   );
 }
 

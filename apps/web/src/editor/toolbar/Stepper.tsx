@@ -4,7 +4,8 @@ import { Icon } from "../../ui/Icon";
 
 interface Props {
   label: string;
-  value: number;
+  /** Shown as "–" when unset; + then starts at `min`. */
+  value: number | undefined;
   onChange(v: number): void;
   min?: number;
   disabled?: boolean;
@@ -18,8 +19,8 @@ export function Stepper({ label, value, onChange, min = 0, disabled = false }: P
       type="button"
       className="icon-btn"
       aria-label={t(delta < 0 ? "toolbar.less" : "toolbar.more")}
-      disabled={disabled || value + delta < min}
-      onClick={() => onChange(value + delta)}
+      disabled={disabled || (delta < 0 && (value === undefined || value <= min))}
+      onClick={() => onChange(value === undefined ? min : Math.max(min, value + delta))}
     >
       <Icon of={delta < 0 ? Minus : Plus} size={12} />
     </button>
@@ -28,7 +29,7 @@ export function Stepper({ label, value, onChange, min = 0, disabled = false }: P
     <span className="stepper" role="group" aria-label={label}>
       <span className="cb-text">{label}</span>
       {button(-1)}
-      <output>{value}</output>
+      <output aria-live="polite">{value ?? "–"}</output>
       {button(1)}
     </span>
   );

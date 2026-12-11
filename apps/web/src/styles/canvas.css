@@ -76,6 +76,14 @@
   stroke: var(--selection);
 }
 
+.canvas .joint-tag {
+  fill: var(--selection);
+  stroke: var(--bg-content);
+  paint-order: stroke;
+  font-family: var(--font);
+  font-weight: 600;
+}
+
 .canvas .joint-handle {
   fill: var(--selection);
   stroke: var(--bg-content);
@@ -273,4 +281,13 @@
   background: var(--bg-content);
   color: var(--fg);
   font: var(--text-sm);
+}
+
+.canvas-bar .cb-chip {
+  color: var(--fg);
+}
+
+.canvas-bar .btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
 }

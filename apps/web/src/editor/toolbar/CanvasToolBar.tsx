@@ -9,8 +9,10 @@ import { isMapTool } from "../canvas/paint";
 import { sideRoot } from "../commands";
 import { useEditor } from "../editorStore";
 import { hasGrid } from "../grid/brush";
+import { useSelectedJoint } from "../parts/useJointEdit";
 import { selectedTrack } from "../track/trackPath";
 import { MapBar } from "./MapBar";
+import { MotionBar } from "./MotionBar";
 import { TrackBar } from "./TrackBar";
 
 interface Props {
@@ -24,10 +26,12 @@ interface Props {
 function useBarContent({ component, cursor, update }: Props): ReactNode {
   const { tool, side, selection } = useEditor();
   const track = selectedTrack(sideRoot(component, side), selection);
+  const motion = useSelectedJoint(component);
   if (isMapTool(tool) && hasGrid(component))
     return <MapBar component={component} cursor={cursor} />;
   if (tool === "select" && track)
     return <TrackBar node={track} component={component} update={update} />;
+  if (motion) return <MotionBar component={component} {...motion} />;
   return null;
 }
 
