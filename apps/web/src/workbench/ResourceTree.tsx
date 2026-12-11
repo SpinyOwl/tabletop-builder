@@ -10,7 +10,7 @@ import {
 import { useI18n } from "../i18n/useI18n";
 import { useKeymap } from "../keymap/keymapStore";
 import { pressedAction } from "../keymap/useHotkeys";
-import { RESOURCE_TABS, resourceTabAt } from "../resources/resourceTabs";
+import { resourceTabAt } from "../resources/resourceTabs";
 import { Toast } from "../ui/Toast";
 import { Tree } from "../ui/Tree";
 import { TreeHeader } from "./TreeHeader";
@@ -20,20 +20,16 @@ import { useMenuAdds } from "./useMenuAdds";
 import { ResourceRow } from "./ResourceRow";
 import { useTreeView } from "./useTreeView";
 import { categoriesByKey, useTreeDrag } from "./useTreeDrag";
-import { editorPath, resourceAt } from "./tabs";
+import { categoryTabPath, editorPath, resourceAt } from "./tabs";
 import { useTabs } from "./tabsStore";
 import { useStoredSet } from "./useStoredSet";
 import { useSectionAdds } from "./useSectionAdds";
+import { useOpenSource } from "./useSourceCommand";
 
 const OPEN_BY_DEFAULT = TREE_SECTIONS.map(({ section }) => `section:${section}`);
 const DUPLICABLE = new Set(["template", "deck", "table", "asset", "printProfile"]);
 
 /** Tab path of a category edited as a whole on a resource tab. */
-function categoryTabPath(category: string | undefined): string | undefined {
-  const tab = RESOURCE_TABS.find((name) => name === category);
-  return tab && `resources/${tab}`;
-}
-
 /** Tree key of what the work area shows: a resource, or a resource tab's category. */
 function activeKeyOf(pathname: string): string | undefined {
   const path = pathname.replace(/^\/p\/[^/]+\/?/, "");
@@ -68,6 +64,7 @@ export function ResourceTree({ project }: { project: Project }) {
   const [menu, setMenu] = useState<Menu | null>(null);
   const [renaming, setRenaming] = useState<string | undefined>();
   const actions = useResourceActions(project);
+  const openSource = useOpenSource(project);
   const { addVariant, addTokenSet } = useMenuAdds(project, actions);
   const categories = useMemo(() => categoriesByKey(nodes), [nodes]);
   const dragProps = useTreeDrag(categories, (dragged, target) => {
@@ -108,33 +105,24 @@ export function ResourceTree({ project }: { project: Project }) {
     };
   };
 
-  const resourceCommands = (node: TreeNode, ref: ResourceRef): MenuCommands => ({
-    open: editorPath(ref) === undefined ? undefined : () => open(node),
-    rename: () => setRenaming(node.key),
-    duplicate: DUPLICABLE.has(ref.kind) ? () => actions.duplicate(ref) : undefined,
-    variant: ref.kind === "template" ? () => addVariant(ref.id, node.label) : undefined,
-    tokenSet: ref.kind === "table" ? () => addTokenSet(ref.id, node.label) : undefined,
-    usages: () => findUsages(project, ref),
-    copyReference: () => actions.copyReference(ref),
-    remove: () => actions.remove(ref, node.label),
-    show: (target) => {
-      const found = findNode(nodes, target);
-      if (found) open(found);
-    },
-    labelOf: (target) => findNode(nodes, target)?.label ?? target.id,
-  });
-
-  const onRowKey = (e: KeyboardEvent, node: TreeNode) => {
-    const commands = commandsFor(node);
-    const action = pressedAction(
-      e.nativeEvent,
-      ["tree.rename", "tree.remove"],
-      useKeymap.getState().overrides,
-    );
-    const command = action === "tree.rename" ? commands.rename : action && commands.remove;
-    if (!command) return;
-    e.preventDefault();
-    command();
+  const resourceCommands = (node: TreeNode, ref: ResourceRef): MenuCommands => {
+    const hasEditor = editorPath(ref) !== undefined;
+    return {
+      open: hasEditor ? () => open(node) : undefined,
+      source: hasEditor ? () => openSource(ref) : undefined,
+      rename: () => setRenaming(node.key),
+      duplicate: DUPLICABLE.has(ref.kind) ? () => actions.duplicate(ref) : undefined,
+      variant: ref.kind === "template" ? () => addVariant(ref.id, node.label) : undefined,
+      tokenSet: ref.kind === "table" ? () => addTokenSet(ref.id, node.label) : undefined,
+      usages: () => findUsages(project, ref),
+      copyReference: () => actions.copyReference(ref),
+      remove: () => actions.remove(ref, node.label),
+      show: (target) => {
+        const found = findNode(nodes, target);
+        if (found) open(found);
+      },
+      labelOf: (target) => findNode(nodes, target)?.label ?? target.id,
+    };
   };
 
   const finishRename = (node: TreeNode, name: string | undefined) => {
@@ -155,7 +143,7 @@ export function ResourceTree({ project }: { project: Project }) {
         activeKey={activeKeyOf(pathname)}
         onOpen={(node) => open(node)}
         onPin={(node) => open(node, true)}
-        onRowKey={onRowKey}
+        onRowKey={(e, node) => runRowKey(e, commandsFor(node))}
         onMenu={(node, at) => setMenu({ node, at })}
         rowProps={dragProps}
         renderRow={(node) =>
@@ -184,6 +172,19 @@ export function ResourceTree({ project }: { project: Project }) {
       )}
     </>
   );
+}
+
+/** F2 and Delete (or the chosen keys) on a row run its rename and delete commands. */
+function runRowKey(e: KeyboardEvent, commands: MenuCommands) {
+  const action = pressedAction(
+    e.nativeEvent,
+    ["tree.rename", "tree.remove"],
+    useKeymap.getState().overrides,
+  );
+  const command = action === "tree.rename" ? commands.rename : action && commands.remove;
+  if (!command) return;
+  e.preventDefault();
+  command();
 }
 
 /** Inline name editor: Enter or leaving saves, Escape cancels. */

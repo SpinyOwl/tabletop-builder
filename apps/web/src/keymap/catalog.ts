@@ -78,6 +78,7 @@ export const HOTKEYS = [
     label: "workbench.properties",
     keys: ["CmdOrCtrl+Alt+B"],
   },
+  { id: "source.toggle", scope: "workbench", label: "source.toggle", keys: ["CmdOrCtrl+U"] },
   { id: "tree.rename", scope: "tree", label: "tree.rename", keys: ["F2"] },
   { id: "tree.remove", scope: "tree", label: "common.delete", keys: ["Delete"] },
   { id: "editor.play", scope: "editor", label: "play.open", keys: ["F5"] },

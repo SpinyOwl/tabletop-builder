@@ -1,30 +1,30 @@
-import { useMemo } from "react";
-import { useLocation, useNavigate } from "react-router";
-import { projectFileIndex, type Project } from "@ttb/core";
+import { useLocation } from "react-router";
+import { useMemo, useState } from "react";
+import type { Project, ProjectFileEntry } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
-import { RESOURCE_TABS } from "../resources/resourceTabs";
 import { Hint } from "../ui/Hint";
 import { Icon } from "../ui/Icon";
 import { Tree } from "../ui/Tree";
 import { fileIcon, fileNodes, type FileNode } from "./fileNodes";
-import { activePath, editorPath } from "./tabs";
-import { useTabs } from "./tabsStore";
+import { editorPathOfFile, savedFolder, sourcePathOf } from "./sourceFiles";
+import { activePath } from "./tabs";
+import { TreeMenu } from "./TreeMenu";
+import { useOpenTab } from "./tabsStore";
 import { useStoredSet } from "./useStoredSet";
 import { FOLDER_ICON } from "./treeIcons";
 
-/** Work-area path a file opens: its resource's editor, its category's tab or the overview. */
+/** Work-area path a click opens: the file's editor, else the file as text. */
 function pathOf(node: FileNode): string | undefined {
   const entry = node.entry;
-  if (!entry) return undefined;
-  if (entry.ref) return editorPath(entry.ref);
-  const tab = RESOURCE_TABS.find((name) => name === entry.category);
-  if (tab) return `resources/${tab}`;
-  return entry.path === "project.json" ? "" : undefined;
+  return entry && (editorPathOfFile(entry) ?? sourcePathOf(entry));
 }
+
+const isShownAt = (entry: ProjectFileEntry, path: string) =>
+  (path !== "" && editorPathOfFile(entry) === path) || sourcePathOf(entry) === path;
 
 function findKey(nodes: readonly FileNode[], path: string): string | undefined {
   for (const node of nodes) {
-    if (node.entry && pathOf(node) === path && path !== "") return node.key;
+    if (node.entry && isShownAt(node.entry, path)) return node.key;
     const inner = findKey(node.children, path);
     if (inner) return inner;
   }
@@ -34,10 +34,11 @@ function findKey(nodes: readonly FileNode[], path: string): string | undefined {
 /** The project as the folder it is saved to: the same files and names as on disk. */
 export function FilesTree({ project }: { project: Project }) {
   const { t } = useI18n();
-  const navigate = useNavigate();
   const { pathname } = useLocation();
-  const nodes = useMemo(() => fileNodes(projectFileIndex(project)), [project]);
+  const nodes = useMemo(() => fileNodes(savedFolder(project).index), [project]);
   const [expanded, setExpanded] = useStoredSet(`files.${project.id}`, []);
+  const [menu, setMenu] = useState<{ entry: ProjectFileEntry; at: { x: number; y: number } }>();
+  const showPath = useOpenTab(project.id);
 
   const open = (node: FileNode, pin = false) => {
     const path = pathOf(node);
@@ -45,8 +46,16 @@ export function FilesTree({ project }: { project: Project }) {
       if (node.children.length > 0) setExpanded(node.key, !expanded.has(node.key));
       return;
     }
-    if (path) useTabs.getState().open(path, pin);
-    void navigate(`/p/${project.id}/${path}`);
+    showPath(path, pin);
+  };
+
+  const commandsFor = (entry: ProjectFileEntry) => {
+    const editor = editorPathOfFile(entry);
+    const source = sourcePathOf(entry);
+    return {
+      open: editor === undefined ? undefined : () => showPath(editor),
+      source: source === undefined ? undefined : () => showPath(source),
+    };
   };
 
   return (
@@ -63,6 +72,7 @@ export function FilesTree({ project }: { project: Project }) {
         activeKey={findKey(nodes, activePath(pathname, project.id))}
         onOpen={(node) => open(node)}
         onPin={(node) => open(node, true)}
+        onMenu={(node, at) => node.entry && setMenu({ entry: node.entry, at })}
         renderRow={(node) => (
           <>
             <span className="tree-icon">
@@ -74,6 +84,14 @@ export function FilesTree({ project }: { project: Project }) {
           </>
         )}
       />
+      {menu && (
+        <TreeMenu
+          node={{ label: menu.entry.path }}
+          at={menu.at}
+          commands={commandsFor(menu.entry)}
+          onClose={() => setMenu(undefined)}
+        />
+      )}
     </>
   );
 }

@@ -59,4 +59,43 @@ describe("file as text", () => {
       table.columns[0]!.name,
     );
   });
+  it("opens a file from the Files view as read-only text and goes back to its editor", async () => {
+    const { sidebar, router, project } = await openWorkbench();
+    const views = screen.getByRole("navigation", { name: "Виды" });
+    fireEvent.click(within(views).getByRole("button", { name: "Файлы" }));
+    const files = within(sidebar).getByRole("tree", { name: "Файлы" });
+    fireEvent.contextMenu(within(files).getByRole("treeitem", { name: "project.json" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Открыть как текст" }));
+    expect(router.state.location.pathname).toBe(`/p/${project.id}/src/file/project.json`);
+    const text = await sourceOf("project.json");
+    expect(text.readOnly).toBe(true);
+    expect(JSON.parse(text.value)).toMatchObject({ name: "Spells", id: project.id });
+    expect(screen.getByRole("tab", { name: /^project\.json/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Открыть в редакторе" }));
+    expect(router.state.location.pathname).toBe(`/p/${project.id}/`);
+  });
+
+  it("opens a resource's file from the project tree", async () => {
+    const { sidebar, router, project } = await openWorkbench();
+    const template = project.templates[0]!;
+    const tree = within(sidebar).getByRole("tree", { name: "Проект" });
+    fireEvent.contextMenu(within(tree).getAllByRole("treeitem", { name: template.name }).at(-1)!);
+    fireEvent.click(screen.getByRole("menuitem", { name: "Открыть как текст" }));
+    expect(router.state.location.pathname).toBe(`/p/${project.id}/src/c/${template.id}.json`);
+    expect(screen.getByRole("tab", { name: new RegExp(`^${template.name}\\.json`) })).toBeTruthy();
+  });
+
+  it("switches the active tab between its editor and its file with Ctrl+U", async () => {
+    const { router, project } = await openWorkbench();
+    const template = project.templates[0]!;
+    await router.navigate(`/p/${project.id}/c/${template.id}`);
+    await screen.findByRole("tree", { name: "Элементы" });
+    fireEvent.keyDown(window, { key: "u", ctrlKey: true });
+    expect(router.state.location.pathname).toBe(`/p/${project.id}/src/c/${template.id}.json`);
+    expect(JSON.parse((await sourceOf(`templates/${template.name}.json`)).value).id).toBe(
+      template.id,
+    );
+    fireEvent.keyDown(window, { key: "u", ctrlKey: true });
+    expect(router.state.location.pathname).toBe(`/p/${project.id}/c/${template.id}`);
+  });
 });
