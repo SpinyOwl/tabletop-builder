@@ -93,15 +93,7 @@ export function ToolbarOverflow({
             <Icon of={Ellipsis} size={16} />
           </button>
           {open && (
-            <div
-              className="tb-more"
-              role="group"
-              aria-label={t("toolbar.overflow")}
-              onClick={(e) => {
-                // Items that act at once (not toggles or pickers) opt in to close the menu.
-                if ((e.target as Element).closest("[data-closes-menu]")) setOpen(false);
-              }}
-            >
+            <div className="tb-more" role="group" aria-label={t("toolbar.overflow")}>
               {hidden.map((item, i) => (
                 <div key={i} className="tb-more-item">
                   {item}

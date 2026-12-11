@@ -11,7 +11,6 @@ import { addNodes, getTemplate } from "./commands";
 import { useEditor } from "./editorStore";
 import { hasGrid } from "./grid/brush";
 import type { Rig } from "./insertables";
-import { InsertTools } from "./InsertTools";
 import { PlayButton } from "./parts/PlayButton";
 import { Inspector } from "./Inspector";
 import { LayersPanel } from "./LayersPanel";
@@ -105,10 +104,12 @@ function Editor({ templateId }: { templateId: string }) {
       </Slot>
       <section className="stage">
         <div className="etool">
-          <ToolPalette onPlaceImage={() => void placeImage()} mapTools={hasGrid(template)} />
-          <InsertTools onInsert={insert} />
-          {/* Play and the side switch keep their place; ready-made elements give way first. */}
-          <div className="tb-item">
+          <ToolPalette
+            onPlaceImage={() => void placeImage()}
+            onInsert={insert}
+            mapTools={hasGrid(template)}
+          />
+          <div className="etool-end">
             <PlayButton projectId={project.id} template={stored} rowId={preview.card?.row.id} />
             <SideSwitch template={template} />
           </div>

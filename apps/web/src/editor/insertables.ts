@@ -75,13 +75,13 @@ function staticItem(look: InsertableLook, nodes: () => Node[]): Insertable {
   return { ...look, make: () => ({ nodes: nodes() }) };
 }
 
-/** Static ready-made elements: they print as drawn. */
-export const STATIC_INSERTS: Insertable[] = [
-  staticItem(
+/** Static ready-made elements, by name: they print as drawn. */
+export const INSERTS = {
+  textOnArc: staticItem(
     { label: "node.textOnArc", icon: Spline, hotkey: "editor.insert.textOnArc" },
     textOnArc,
   ),
-  staticItem(
+  repeat: staticItem(
     { label: "node.repeat", icon: NODE_ICONS.repeat, hotkey: "editor.insert.repeat" },
     () => [
       createNode({
@@ -94,37 +94,48 @@ export const STATIC_INSERTS: Insertable[] = [
       }),
     ],
   ),
-  staticItem({ label: "node.grid", icon: NODE_ICONS.grid, hotkey: "editor.insert.grid" }, () => [
-    createNode({
-      type: "grid",
-      name: "Grid",
-      kind: "hex",
-      cols: 4,
-      rows: 4,
-      cell: 10,
-      style: { stroke: "#34588c" },
-      transform: AT,
-    }),
-  ]),
-  staticItem({ label: "node.track", icon: NODE_ICONS.track, hotkey: "editor.insert.track" }, () => [
-    createNode({ type: "track", name: "Track", w: 60, h: 60, size: 10, transform: AT }),
-  ]),
-  staticItem({ label: "node.gear", icon: NODE_ICONS.gear, hotkey: "editor.insert.gear" }, () => [
-    createNode({
-      type: "gear",
-      name: "Gear",
-      teeth: 12,
-      outerR: 15,
-      innerR: 12,
-      style: { fill: "#93b2e2", stroke: "#34588c" },
-      transform: AT,
-    }),
-  ]),
+  grid: staticItem(
+    { label: "node.grid", icon: NODE_ICONS.grid, hotkey: "editor.insert.grid" },
+    () => [
+      createNode({
+        type: "grid",
+        name: "Grid",
+        kind: "hex",
+        cols: 4,
+        rows: 4,
+        cell: 10,
+        style: { stroke: "#34588c" },
+        transform: AT,
+      }),
+    ],
+  ),
+  track: staticItem(
+    { label: "node.track", icon: NODE_ICONS.track, hotkey: "editor.insert.track" },
+    () => [createNode({ type: "track", name: "Track", w: 60, h: 60, size: 10, transform: AT })],
+  ),
+  gear: staticItem(
+    { label: "node.gear", icon: NODE_ICONS.gear, hotkey: "editor.insert.gear" },
+    () => [
+      createNode({
+        type: "gear",
+        name: "Gear",
+        teeth: 12,
+        outerR: 15,
+        innerR: 12,
+        style: { fill: "#93b2e2", stroke: "#34588c" },
+        transform: AT,
+      }),
+    ],
+  ),
   // The inspector picks the markup that fills it.
-  staticItem({ label: "node.html", icon: NODE_ICONS.html, hotkey: "editor.insert.html" }, () => [
-    createNode({ type: "html", name: "HTML", w: 40, h: 25, transform: AT }),
-  ]),
-];
+  html: staticItem(
+    { label: "node.html", icon: NODE_ICONS.html, hotkey: "editor.insert.html" },
+    () => [createNode({ type: "html", name: "HTML", w: 40, h: 25, transform: AT })],
+  ),
+} satisfies Record<string, Insertable>;
+
+/** Static ready-made elements in the order menus list them. */
+export const STATIC_INSERTS: Insertable[] = Object.values(INSERTS);
 
 function interaction(look: InsertableLook, preset: (at: typeof AT) => MechanicsPreset): Insertable {
   return {

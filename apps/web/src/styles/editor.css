@@ -36,16 +36,16 @@
   display: flex;
 }
 
-/* Tool bar docked above the canvas: tool groups, ready-made elements, then Play and the side switch. */
+/* Tool bar docked above the canvas: tool groups, then Play and the side switch. */
 .etool {
   flex: none;
-  height: 40px;
+  min-height: 40px;
   /* Tool bars drop button labels when their own width runs short (see .tb-label). */
   container: toolbar / inline-size;
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-  padding: 0 var(--sp-2);
+  padding: var(--sp-1) var(--sp-2);
   background: var(--bg-content);
   border-bottom: 1px solid var(--border);
 }
@@ -82,7 +82,8 @@
   color: var(--fg);
 }
 
-.seg button[aria-disabled="true"] {
+.seg button[aria-disabled="true"],
+.menu-item[aria-disabled="true"] {
   opacity: 0.4;
   cursor: default;
 }
@@ -95,6 +96,67 @@
 
 .seg .tool {
   padding: 0;
+}
+
+/* Captioned tool groups with a rule between them. */
+.tgroup {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.tgroup-label {
+  padding-left: 2px;
+  font: var(--text-xs);
+  line-height: 1;
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+
+.tools .tgroup {
+  padding-right: var(--sp-2);
+  border-right: 1px solid var(--border);
+}
+
+.tb-more .tgroup {
+  padding-right: 0;
+  border-right: 0;
+}
+
+/* Tool groups take the free width; Play and the side switch keep their place. */
+.etool > .tools {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.etool-end {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+/* Bar buttons are icons; in «⋯» the groups stack as named lists. */
+.tb-name {
+  display: none;
+}
+
+.tb-more .tgroup .seg {
+  flex-direction: column;
+  align-items: stretch;
+  background: none;
+}
+
+.tb-more .tgroup button {
+  display: flex;
+  justify-content: flex-start;
+  gap: var(--sp-2);
+}
+
+.tb-more .tb-name {
+  display: inline;
 }
 
 /* The editor's part of the workbench status bar. */
@@ -331,18 +393,10 @@
   box-shadow: var(--shadow-2);
 }
 
-/*
- * In the menu, buttons show their labels again; .tb-name marks a label that
- * the bar never shows (an icon-only button), named only in «⋯».
- */
+/* In the menu, buttons show their labels again. */
 .tb-more .tb-label,
-.tb-more .tb-label-late,
-.tb-more .tb-name {
+.tb-more .tb-label-late {
   display: contents;
-}
-
-.tb-name {
-  display: none;
 }
 
 .tb-size {
@@ -353,19 +407,6 @@
 
 .tb-item:empty {
   display: none;
-}
-
-/* Ready-made elements moved into «⋯» stack as a named list. */
-.tb-more .insert-seg {
-  flex-direction: column;
-  align-items: stretch;
-  background: none;
-}
-
-.tb-more .insert-seg button {
-  display: flex;
-  justify-content: flex-start;
-  gap: var(--sp-2);
 }
 
 .tb-more .deck-vsep {

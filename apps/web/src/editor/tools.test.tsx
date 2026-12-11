@@ -37,30 +37,34 @@ describe("editor tools", () => {
     await openEditor();
     expect(screen.queryByRole("button", { name: "Кисть местности" })).toBeNull();
     insertFromToolbar("Сетка");
-    fireEvent.click(screen.getByRole("button", { name: "Ластик клеток" }));
+    insertFromToolbar("Ластик клеток");
     expect(useEditor.getState().tool).toBe("cellEraser");
     key("b");
     expect(useEditor.getState().tool).toBe("brush");
   });
 
-  it("docks the tool groups, ready-made elements, interactions and the side switch in one bar", async () => {
+  it("shows every way to add an element in captioned groups", async () => {
     await openEditor();
-    const bar = screen.getByRole("toolbar", { name: "Инструменты" }).parentElement!;
-    expect(bar.className).toBe("etool");
-    expect(bar.querySelectorAll(".tools > .seg")).toHaveLength(2);
-    expect(within(bar).getByRole("group", { name: "Сторона" })).toBeTruthy();
-    const ready = within(within(bar).getByRole("group", { name: "Готовые элементы" }));
-    expect(ready.getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual([
-      "Текст по дуге",
-      "Повтор",
-      "Сетка",
-      "Дорожка",
-      "Шестерня",
-      "HTML-блок",
+    const bar = screen.getByRole("toolbar", { name: "Инструменты" });
+    expect(bar.parentElement!.className).toBe("etool");
+    const groups = within(bar).getAllByRole("group");
+    expect(groups.map((g) => g.getAttribute("aria-label"))).toEqual([
+      "Холст",
+      "Фигуры",
+      "Надписи",
+      "Медиа",
+      "Раскладка",
+      "Взаимодействия",
     ]);
-    const parts = within(within(bar).getByRole("group", { name: "Взаимодействия" }));
-    expect(parts.getAllByRole("button")).toHaveLength(3);
-    expect(within(bar).queryByRole("button", { name: /Вставить/ })).toBeNull();
+    const names = (group: string) =>
+      within(within(bar).getByRole("group", { name: group }))
+        .getAllByRole("button")
+        .map((b) => b.getAttribute("aria-label"));
+    expect(names("Фигуры")).toEqual(["Прямоугольник", "Эллипс", "Шестерня"]);
+    expect(names("Надписи")).toEqual(["Текст", "Текст по дуге"]);
+    expect(names("Раскладка")).toEqual(["Сетка", "Дорожка", "Повтор"]);
+    expect(names("Взаимодействия")).toEqual(["Диск", "Ползунок", "Окно"]);
+    expect(within(bar.parentElement!).getByRole("group", { name: "Сторона" })).toBeTruthy();
   });
 
   it("picks tools from the palette and by key", async () => {
