@@ -8,6 +8,7 @@ import { useOpenProject } from "../state/useOpenProject";
 import { Icon } from "../ui/Icon";
 import { CommandPalette } from "./CommandPalette";
 import { FolderWatch } from "./FolderWatch";
+import { OutlinePane } from "./OutlinePane";
 import { ProblemsPanel } from "./ProblemsPanel";
 import { useProblems } from "./problemText";
 import { ResourceTree } from "./ResourceTree";
@@ -79,8 +80,10 @@ function WorkbenchLayout({ project }: { project: Project }) {
               label={t("workbench.explorer")}
               drawer={explorer.drawer}
             >
-              <ResourceTree project={project} />
-              <div className="wb-slot wb-outline" ref={setOutline} data-tour="outline" />
+              <div className="wb-tree-pane">
+                <ResourceTree project={project} />
+              </div>
+              <OutlinePane slotRef={setOutline} />
             </Sidebar>
           )}
           <section className="wb-centre" aria-label={t("workbench.view")}>
@@ -100,7 +103,7 @@ function WorkbenchLayout({ project }: { project: Project }) {
             drawer={propertiesPanel.drawer}
             closed={!propertiesPanel.open}
           >
-            <div className="wb-slot" ref={setProperties} />
+            <div className="wb-slot" ref={setProperties} data-empty={t("workbench.noProperties")} />
           </Sidebar>
         </div>
         {palette.open && <CommandPalette items={palette.items} onClose={palette.close} />}
@@ -115,7 +118,7 @@ function WorkbenchLayout({ project }: { project: Project }) {
   );
 }
 
-/** Shows or hides the properties panel; hidden by CSS while the open tab has no properties. */
+/** Shows or hides the properties panel; always in the same place, whatever tab is open. */
 function PropertiesToggle({ panel }: { panel: PanelState }) {
   const { t } = useI18n();
   const label = `${t("workbench.properties")} (Ctrl+Alt+B)`;
