@@ -26,6 +26,7 @@ import { StatusBar } from "./StatusBar";
 import { ToolPalette } from "./ToolPalette";
 import { CanvasToolBar } from "./toolbar/CanvasToolBar";
 import { usePlaceImage } from "./usePlaceImage";
+import { ToolbarOverflow } from "../ui/ToolbarOverflow";
 import { useRenderContext } from "./useRenderContext";
 
 export function EditorPage() {
@@ -106,9 +107,10 @@ function Editor({ componentId }: { componentId: string }) {
         <div className="etool">
           <ToolPalette onPlaceImage={() => void placeImage()} mapTools={hasGrid(component)} />
           <InsertMenu onInsert={insert} />
-          <span className="grow" />
-          <PlayButton projectId={project.id} component={stored} rowId={preview.card?.row.id} />
-          <SideSwitch component={component} />
+          <ToolbarOverflow align="end">
+            <PlayButton projectId={project.id} component={stored} rowId={preview.card?.row.id} />
+            <SideSwitch component={component} />
+          </ToolbarOverflow>
         </div>
         <div className="stage-body">
           <Canvas
