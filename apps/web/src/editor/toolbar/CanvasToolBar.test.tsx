@@ -32,7 +32,7 @@ async function openMap(terrains: Project["terrains"]) {
   sideRoot(project.components[0]!, "face")!.children.push(grid);
   await platform.projects.save(project);
   renderApp(`/p/${project.id}/c/${project.components[0]!.id}`, platform);
-  await screen.findByRole("tree", { name: "Слои" });
+  await screen.findByRole("tree", { name: "Элементы" });
   const saved = async () => (await platform.projects.load(project.id)) as Project;
   return { saved, gridId: grid.id };
 }
@@ -165,9 +165,9 @@ async function openPart() {
   const project = createProject("Heroes", "deck");
   await platform.projects.save(project);
   renderApp(`/p/${project.id}/c/${project.components[0]!.id}`, platform);
-  const tree = await screen.findByRole("tree", { name: "Слои" });
+  const tree = await screen.findByRole("tree", { name: "Элементы" });
   fireEvent.click(within(tree).getAllByRole("treeitem")[0]!);
-  fireEvent.click(screen.getByRole("button", { name: "Сделать частью" }));
+  fireEvent.click(screen.getByRole("button", { name: "Добавить взаимодействие" }));
   const joint = async () =>
     ((await platform.projects.load(project.id)) as Project).components[0]!.joints[0]!;
   return { joint };

@@ -19,9 +19,9 @@ async function openPart() {
   const project = createProject("Heroes", "deck");
   await platform.projects.save(project);
   renderApp(`/p/${project.id}/c/${project.components[0]!.id}`, platform);
-  const tree = await screen.findByRole("tree", { name: "Слои" });
+  const tree = await screen.findByRole("tree", { name: "Элементы" });
   fireEvent.click(within(tree).getAllByRole("treeitem")[0]!);
-  fireEvent.click(screen.getByRole("button", { name: "Сделать частью" }));
+  fireEvent.click(screen.getByRole("button", { name: "Добавить взаимодействие" }));
 }
 
 describe("joint section", () => {
@@ -50,7 +50,7 @@ describe("joint section", () => {
     expect(screen.queryByLabelText("Крепление")).toBeNull();
     fireEvent.change(screen.getByLabelText("Тип"), { target: { value: "none" } });
     expect(screen.queryByRole("slider", { name: "Проверить движение" })).toBeNull();
-    const parts = screen.getByRole("list", { name: "Части" });
+    const parts = screen.getByRole("list", { name: "Взаимодействия" });
     expect(within(parts).getByText("без движения")).toBeTruthy();
   });
 
