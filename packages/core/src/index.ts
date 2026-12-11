@@ -9,6 +9,8 @@ export { offsetPath, pathPolygons } from "./path/offset";
 export * from "./shape/convert";
 export { customShapePath } from "./shape/customPath";
 export * from "./shape/edit";
+export * from "./shape/pointsEdit";
+export * from "./shape/primitives";
 export * from "./model";
 export * from "./file";
 export * from "./locale";
