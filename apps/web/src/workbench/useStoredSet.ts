@@ -22,11 +22,14 @@ export function useStoredSet(
     setItems(next);
     writeSetting(key, JSON.stringify([...next]));
   };
-  const toggle = (item: string, present: boolean) => {
-    const next = new Set(items);
-    if (present) next.add(item);
-    else next.delete(item);
-    save(next);
-  };
+  /** Works from the latest set, so several calls in one event all apply. */
+  const toggle = (item: string, present: boolean) =>
+    setItems((items) => {
+      const next = new Set(items);
+      if (present) next.add(item);
+      else next.delete(item);
+      writeSetting(key, JSON.stringify([...next]));
+      return next;
+    });
   return [items, toggle, () => save(new Set())];
 }

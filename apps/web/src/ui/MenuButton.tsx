@@ -14,6 +14,8 @@ export interface MenuEntry {
   separated?: boolean;
   /** Keyboard shortcut shown dimmed on the right. */
   hint?: string;
+  /** An on/off option: shown as a checkbox entry with a tick when on. */
+  checked?: boolean;
 }
 
 interface Props {

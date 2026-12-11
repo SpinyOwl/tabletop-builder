@@ -1,4 +1,6 @@
 import { useEffect, useRef, type KeyboardEvent } from "react";
+import { Check } from "lucide-react";
+import { Icon } from "./Icon";
 import type { MenuEntry } from "./MenuButton";
 import { useDismiss } from "./useDismiss";
 
@@ -9,7 +11,8 @@ export function MenuItems({ items, onPick }: { items: readonly MenuEntry[]; onPi
     <button
       key={`${i}:${item.label}`}
       type="button"
-      role="menuitem"
+      role={item.checked === undefined ? "menuitem" : "menuitemcheckbox"}
+      aria-checked={item.checked}
       className={item.danger ? "menu-item danger" : "menu-item"}
       title={item.title}
       onClick={() => {
@@ -19,13 +22,20 @@ export function MenuItems({ items, onPick }: { items: readonly MenuEntry[]; onPi
     >
       {item.label}
       {item.hint && <kbd className="menu-hint">{item.hint}</kbd>}
+      {item.checked && (
+        <span className="menu-check">
+          <Icon of={Check} size={14} />
+        </span>
+      )}
     </button>,
   ]);
 }
 
+const ENTRIES_SELECTOR = '[role="menuitem"], [role="menuitemcheckbox"]';
+
 /** ↑ ↓ Home End move focus between the menu's entries. */
 function moveFocus(e: KeyboardEvent<HTMLElement>) {
-  const entries = [...e.currentTarget.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+  const entries = [...e.currentTarget.querySelectorAll<HTMLElement>(ENTRIES_SELECTOR)];
   const at = entries.indexOf(document.activeElement as HTMLElement);
   const next = {
     ArrowDown: (at + 1) % entries.length,
@@ -50,7 +60,7 @@ interface Props {
 export function PopupMenu({ at, label, items, onClose }: Props) {
   const root = useRef<HTMLDivElement>(null);
   useDismiss(root, true, onClose);
-  useEffect(() => root.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus(), []);
+  useEffect(() => root.current?.querySelector<HTMLElement>(ENTRIES_SELECTOR)?.focus(), []);
   return (
     <div
       ref={root}
