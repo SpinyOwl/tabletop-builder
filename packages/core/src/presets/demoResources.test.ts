@@ -116,4 +116,16 @@ describe.each(["en", "ru"] as const)("demo resources (%s)", (lang) => {
     );
     expect(portrait).toBeDefined();
   });
+
+  it("names every layer in the project's language", () => {
+    const names = project.templates.flatMap((c) =>
+      [c.face, ...(c.back ? [c.back] : [])].flatMap((side) => {
+        const all: string[] = [];
+        walk(side, (n) => void (n.name && all.push(n.name)));
+        return all;
+      }),
+    );
+    const english = names.filter((name) => /^[A-Za-z ]+$/.test(name) && name !== "HTML");
+    expect(english).toEqual(lang === "ru" ? [] : english);
+  });
 });

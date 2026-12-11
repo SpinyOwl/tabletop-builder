@@ -85,7 +85,7 @@ function dressCardBack(back: Template | undefined, lang: ContentLang, logo: stri
   back.face.children.push(
     createNode({
       type: "image",
-      name: "Logo",
+      name: localName("Logo", lang),
       transform: T(19.5, 12),
       w: 24,
       h: 24,
@@ -94,7 +94,7 @@ function dressCardBack(back: Template | undefined, lang: ContentLang, logo: stri
     }),
     createNode({
       type: "text",
-      name: "Edition",
+      name: localName("Edition", lang),
       transform: T(6, 70),
       box: { w: 51, h: 6, fit: "shrink" },
       content: parseRichText("{{edition}} · 1–{{players}}"),
