@@ -1,4 +1,4 @@
-import type { Binding, HtmlNode, RunStyle, Table, Terrain } from "@ttb/core";
+import type { Binding, HtmlNode, Keyword, Table, Terrain } from "@ttb/core";
 import type { SvgEl } from "./el";
 import type { MechanicsMode } from "./mechanics";
 
@@ -53,7 +53,10 @@ export interface RenderContext {
   assetHref(id: string): string | undefined;
   /** Icon code → asset id. */
   icons: ReadonlyMap<string, string>;
-  keywords: ReadonlyMap<string, RunStyle>;
+  /** Keyword by its name in any language (see projectMaps). */
+  keywords: ReadonlyMap<string, Keyword>;
+  /** Language of the card being drawn: keywords show their name in it. */
+  locale?: string | undefined;
   /** Terrain id → terrain, for map grids. */
   terrains: ReadonlyMap<string, Terrain>;
   /** Table id → table, for grids whose cells live in a table. */

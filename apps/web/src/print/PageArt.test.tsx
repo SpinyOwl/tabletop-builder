@@ -21,7 +21,7 @@ function firstPage(shape: ExportCard["component"]["shape"]) {
   const component = { ...createComponent("token", { width: 25, height: 25 }), shape };
   const cards: ExportCard[] = Array.from({ length: 3 }, () => ({
     component,
-    scope: {} as ExportCard["scope"],
+    scope: { req: { locale: "en", fallback: "en" } } as ExportCard["scope"],
     name: "t",
   }));
   const { sheets } = imposeSheets(

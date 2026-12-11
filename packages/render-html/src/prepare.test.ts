@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Asset, Binding, Stylesheet } from "@ttb/core";
+import { KeywordSchema, type Asset, type Binding, type Stylesheet } from "@ttb/core";
 import type { MarkupContext, MarkupSources } from "./context";
 import { BASE_CSS, prepareMarkup } from "./prepare";
 
@@ -28,7 +28,7 @@ function context(overrides: Partial<MarkupContext> = {}): MarkupContext {
     translate: (key) => (key === "type.spell" ? "Spell" : undefined),
     evaluate: (b: Binding) => (b.kind === "expr" ? (fields[b.expr] ?? b.expr) : undefined),
     icons: new Map([["fire", "a-fire"]]),
-    keywords: new Map([["Haste", { italic: true }]]),
+    keywords: new Map([["Haste", KeywordSchema.parse({ name: "Haste", style: { italic: true } })]]),
     assetHref: (id) => `data:image/png;base64,${id}`,
     ...overrides,
   };

@@ -1,4 +1,10 @@
-import { BUILTIN_ICON_MAP, parseRichText, type RichText, type RunStyle } from "@ttb/core";
+import {
+  BUILTIN_ICON_MAP,
+  keywordLabel,
+  parseRichText,
+  type RichText,
+  type RunStyle,
+} from "@ttb/core";
 import type { MarkupContext } from "./context";
 
 const PLACEHOLDER = /\{\{([^{}]+)\}\}/g;
@@ -65,8 +71,9 @@ const isIcon = (code: string, ctx: MarkupContext) =>
   ctx.icons.has(code) || BUILTIN_ICON_MAP.has(code);
 
 function keywordHtml(name: string, ctx: MarkupContext): string {
-  const style = ctx.keywords.get(name) ?? { bold: true };
-  return `<span class="ttb-keyword">${styledText(name, style)}</span>`;
+  const keyword = ctx.keywords.get(name);
+  const text = keyword ? keywordLabel(keyword, ctx.locale) : name;
+  return `<span class="ttb-keyword">${styledText(text, keyword?.style ?? { bold: true })}</span>`;
 }
 
 /**

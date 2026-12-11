@@ -20,6 +20,7 @@ function assetId(project: Project, ref: string): string | undefined {
 export function cardContext(base: RenderContext, scope: CardScope): RenderContext {
   return {
     ...base,
+    locale: scope.req.locale,
     resolveField: (name) => fieldText(cardField(scope, name)),
     translate: (key) => fieldText(translate(scope.project, key, scope.req)),
     evaluate: (binding) =>

@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { createNode, parseRichText, type TextNode } from "@ttb/core";
+import { createNode, KeywordSchema, parseRichText, type TextNode } from "@ttb/core";
 import { createContext, resolveTemplate, type TextMeasurer } from "./context";
 import { layoutText } from "./text";
+
+const haste = KeywordSchema.parse({
+  name: "Haste",
+  names: { ru: "Спешка" },
+  style: { bold: true, color: "#c00" },
+});
 
 /** Every character is 0.5 × size wide: easy arithmetic. */
 const mono: TextMeasurer = (text, font) => text.length * 0.5 * font.size;
@@ -63,7 +69,7 @@ describe("layoutText", () => {
   it("styles keywords", () => {
     const c = createContext({
       measure: mono,
-      keywords: new Map([["Haste", { bold: true, color: "#c00" }]]),
+      keywords: new Map([["Haste", haste]]),
     });
     const l = layoutText(textNode("{{keyword:Haste}}", 100, 5), c);
     expect(l.lines[0]![0]).toMatchObject({
@@ -71,6 +77,19 @@ describe("layoutText", () => {
       style: { color: "#c00" },
       keyword: true,
     });
+  });
+
+  it("draws a keyword under its name in the card's language", () => {
+    const c = createContext({
+      measure: mono,
+      keywords: new Map([
+        ["Haste", haste],
+        ["Спешка", haste],
+      ]),
+      locale: "ru",
+    });
+    const l = layoutText(textNode("{{keyword:Haste}}", 100, 5), c);
+    expect(l.lines[0]![0]).toMatchObject({ text: "Спешка", keyword: true });
   });
 
   it("inserts translated phrases and keeps unknown keys visible", () => {

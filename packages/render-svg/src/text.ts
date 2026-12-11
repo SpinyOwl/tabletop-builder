@@ -1,4 +1,10 @@
-import { parseRichText, type RichText, type RunStyle, type TextNode } from "@ttb/core";
+import {
+  keywordLabel,
+  parseRichText,
+  type RichText,
+  type RunStyle,
+  type TextNode,
+} from "@ttb/core";
 import type { FontSpec, RenderContext } from "./context";
 
 /** A positioned piece of a laid-out text box. */
@@ -50,6 +56,11 @@ export function atomize(runs: RichText, ctx: RenderContext, depth = 0): Atom[] {
         );
     }
   };
+  const pushKeyword = (name: string) => {
+    const keyword = ctx.keywords.get(name);
+    const text = keyword ? keywordLabel(keyword, ctx.locale) : name;
+    pushText(text, keyword?.style ?? { bold: true }, true);
+  };
   /** Field values may hold markup (":fire:", "**2**"), parsed one level deep. */
   const pushValue = (value: string | undefined, placeholder: string) => {
     if (value === undefined) pushText(placeholder, {});
@@ -68,7 +79,7 @@ export function atomize(runs: RichText, ctx: RenderContext, depth = 0): Atom[] {
         atoms.push({ kind: "icon", code: run.code });
         break;
       case "keyword":
-        pushText(run.name, ctx.keywords.get(run.name) ?? { bold: true }, true);
+        pushKeyword(run.name);
         break;
       case "field":
         pushValue(ctx.resolveField(run.name), `{{${run.name}}}`);

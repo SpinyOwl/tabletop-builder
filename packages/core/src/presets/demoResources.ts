@@ -30,17 +30,18 @@ function addVariables(project: Project): void {
   project.variables = { ...project.variables, ...variables };
 }
 
-/** Each keyword under its name in every language, its reminder in that language. */
+/** Each keyword once: its name in the default language, the other language as a second name. */
 function addKeywords(project: Project): void {
-  const keywords: Keyword[] = LANGS.flatMap((l) =>
-    DEMO_TEXT[l].extras.keywords.map(([name, reminder]) => ({
-      name,
-      names: {},
-      style: { bold: true, color: "#2f5d3a" },
-      reminder: { [l]: reminder },
-      folder: undefined,
-    })),
-  );
+  const own = LANGS.find((l) => l === project.defaultLocale) ?? "en";
+  const keywords: Keyword[] = DEMO_TEXT[own].extras.keywords.map(([name], i) => ({
+    name,
+    names: Object.fromEntries(
+      LANGS.filter((l) => l !== own).map((l) => [l, DEMO_TEXT[l].extras.keywords[i]![0]]),
+    ),
+    style: { bold: true, color: "#2f5d3a" },
+    reminder: Object.fromEntries(LANGS.map((l) => [l, DEMO_TEXT[l].extras.keywords[i]![1]])),
+    folder: undefined,
+  }));
   project.keywords.push(...keywords);
 }
 
