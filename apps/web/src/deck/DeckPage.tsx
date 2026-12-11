@@ -113,7 +113,6 @@ function DeckView({ project, deck }: { project: Project; deck: Deck }) {
               tabStop={tabStop?.card === card}
               onSelect={select}
               onOpen={viewer.open}
-              onEdit={(index) => commands.run(index, "edit")}
               onMenu={commands.openMenu}
               rowCopies={rowCopies}
               problems={flagged.get(card.row.id)}
@@ -280,10 +279,7 @@ interface CardMenu {
 const KEY_ACTIONS: Record<string, CardActionId> = {
   Enter: "open",
   " ": "open",
-  e: "edit",
-  E: "edit",
-  у: "edit",
-  У: "edit",
+  F2: "edit",
   "+": "copyMore",
   "=": "copyMore",
   "-": "copyLess",
@@ -291,7 +287,7 @@ const KEY_ACTIONS: Record<string, CardActionId> = {
 };
 
 /**
- * Keys on a focused tile: Enter or Space open it large, E edits it, + − Del
+ * Keys on a focused tile: Enter or Space open it large, F2 edits it, + − Del
  * change its copies, the menu key opens its menu.
  */
 function tileKeyAction(e: KeyboardEvent<HTMLElement>): CardActionId | "menu" | undefined {
@@ -300,7 +296,7 @@ function tileKeyAction(e: KeyboardEvent<HTMLElement>): CardActionId | "menu" | u
   return KEY_ACTIONS[e.key];
 }
 
-/** Runs card actions by deck index: from a double click, the keys or the context menu. */
+/** Runs card actions by deck index: from the keys or the context menu. */
 function useTileCommands(context: CardContext, onKeyDown: (e: KeyboardEvent<HTMLElement>) => void) {
   const actionsOf = useDeckCardActions(context);
   const { cards } = context;
