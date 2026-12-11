@@ -10,7 +10,7 @@ import { Canvas } from "./Canvas";
 import { addNodes, getTemplate } from "./commands";
 import { useEditor } from "./editorStore";
 import { hasGrid } from "./grid/brush";
-import { InsertMenu, type Rig } from "./InsertMenu";
+import type { Rig } from "./insertables";
 import { PlayButton } from "./parts/PlayButton";
 import { Inspector } from "./Inspector";
 import { LayersPanel } from "./LayersPanel";
@@ -26,7 +26,6 @@ import { StatusBar } from "./StatusBar";
 import { ToolPalette } from "./ToolPalette";
 import { CanvasToolBar } from "./toolbar/CanvasToolBar";
 import { usePlaceImage } from "./usePlaceImage";
-import { ToolbarOverflow } from "../ui/ToolbarOverflow";
 import { useRenderContext } from "./useRenderContext";
 import { ShapeMode } from "./shape/ShapeMode";
 import { useShapeEditor } from "./shape/shapeStore";
@@ -126,12 +125,15 @@ function Editor({ templateId }: { templateId: string }) {
       </Slot>
       <section className="stage">
         <div className="etool">
-          <ToolPalette onPlaceImage={() => void placeImage()} mapTools={hasGrid(template)} />
-          <InsertMenu onInsert={insert} />
-          <ToolbarOverflow align="end">
+          <ToolPalette
+            onPlaceImage={() => void placeImage()}
+            onInsert={insert}
+            mapTools={hasGrid(template)}
+          />
+          <div className="etool-end">
             <PlayButton projectId={project.id} template={stored} rowId={preview.card?.row.id} />
             <SideSwitch template={template} />
-          </ToolbarOverflow>
+          </div>
         </div>
         <div className="stage-body">
           <Canvas
