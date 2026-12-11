@@ -26,6 +26,8 @@ import { useTableUpdate } from "./useTableUpdate";
 
 export interface TableActions {
   setCell(rowId: string, columnId: string, value: Scalar): void;
+  /** Empties the given cells in one step (one undo). */
+  clearCells(cells: readonly { rowId: string; columnId: string }[]): void;
   addRow(): void;
   /** Adds a column at `at`, at the end by default. */
   addColumn(column: NewColumn, at?: number): void;
@@ -55,6 +57,12 @@ export function useTableActions(project: Project, table: Table, locale: string):
   return {
     setCell: (rowId, columnId, value) =>
       edit((tb) => setCell(tb, rowId, columnId, value, languageOf(tb)(columnId))),
+    clearCells: (cells) =>
+      edit((tb) =>
+        cells.forEach(({ rowId, columnId }) =>
+          setCell(tb, rowId, columnId, null, languageOf(tb)(columnId)),
+        ),
+      ),
     addRow: () => edit((tb) => void addRow(tb)),
     addColumn: ({ name, type, translatable }, at) =>
       edit((tb) => void (addColumn(tb, name, type, at).translatable = translatable)),
@@ -92,6 +100,7 @@ export function readOnly(actions: TableActions): TableActions {
   return {
     ...actions,
     setCell: ignore,
+    clearCells: ignore,
     addRow: ignore,
     addColumn: ignore,
     deleteRows: ignore,

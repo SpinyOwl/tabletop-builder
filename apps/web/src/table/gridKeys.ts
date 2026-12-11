@@ -47,3 +47,39 @@ export function parseCellInput(text: string, column: Column): Scalar {
 export function editText(value: Scalar | undefined): string {
   return value === null || value === undefined ? "" : String(value);
 }
+
+/** A block of cells between two corners, both included. */
+export interface CellRange {
+  top: number;
+  left: number;
+  bottom: number;
+  right: number;
+}
+
+export function rangeOf(anchor: Cursor, cursor: Cursor): CellRange {
+  return {
+    top: Math.min(anchor.row, cursor.row),
+    left: Math.min(anchor.col, cursor.col),
+    bottom: Math.max(anchor.row, cursor.row),
+    right: Math.max(anchor.col, cursor.col),
+  };
+}
+
+export function inRange(range: CellRange | null, row: number, col: number): boolean {
+  return (
+    !!range && row >= range.top && row <= range.bottom && col >= range.left && col <= range.right
+  );
+}
+
+/** More than the one cell under the cursor. */
+export function isBlock(range: CellRange): boolean {
+  return range.bottom > range.top || range.right > range.left;
+}
+
+/** Every cell of the range as [row, col], row by row. */
+export function rangeCells(range: CellRange): [number, number][] {
+  const cells: [number, number][] = [];
+  for (let row = range.top; row <= range.bottom; row++)
+    for (let col = range.left; col <= range.right; col++) cells.push([row, col]);
+  return cells;
+}

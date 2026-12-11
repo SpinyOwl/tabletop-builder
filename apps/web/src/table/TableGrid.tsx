@@ -30,6 +30,18 @@ interface Props {
   focusRow?: string | null | undefined;
 }
 
+/** Column widths of the fixed table layout, row numbers first. */
+function GridColumns({ ids, widths }: { ids: string[]; widths: number[] }) {
+  return (
+    <colgroup>
+      <col style={{ width: NUMBER_COLUMN_WIDTH }} />
+      {ids.map((id, i) => (
+        <col key={id} style={{ width: widths[i] }} />
+      ))}
+    </colgroup>
+  );
+}
+
 /** The rows of a table as an editable spreadsheet grid; only visible rows are rendered. */
 export function TableGrid(props: Props) {
   const { table, rows, req, locales, same, label, actions, selected, onPickRow } = props;
@@ -52,7 +64,7 @@ export function TableGrid(props: Props) {
     virtual.scrollToIndex(row);
     scroller.current?.focus();
   };
-  const { cursor, editing, onKeyDown, onPaste, pick } = useGridKeys({
+  const { cursor, range, editing, onKeyDown, onPaste, onCopy, pick } = useGridKeys({
     table,
     rows,
     req,
@@ -75,7 +87,15 @@ export function TableGrid(props: Props) {
   const span = table.columns.length + 1;
 
   return (
-    <div className="tg-scroll" ref={scroller} tabIndex={0} onKeyDown={onKeyDown} onPaste={onPaste}>
+    <div
+      className="tg-scroll"
+      ref={scroller}
+      tabIndex={0}
+      onKeyDown={onKeyDown}
+      onPaste={onPaste}
+      onCopy={(e) => onCopy(e)}
+      onCut={(e) => onCopy(e, true)}
+    >
       <table
         ref={grid}
         className={view.frozen ? "tg tg-frozen" : "tg"}
@@ -84,12 +104,7 @@ export function TableGrid(props: Props) {
         aria-rowcount={rows.length + 1}
         style={{ width: total }}
       >
-        <colgroup>
-          <col style={{ width: NUMBER_COLUMN_WIDTH }} />
-          {table.columns.map((column, i) => (
-            <col key={column.id} style={{ width: widths[i] }} />
-          ))}
-        </colgroup>
+        <GridColumns ids={table.columns.map((c) => c.id)} widths={widths} />
         <thead>
           <tr>
             <th scope="col" className="tg-num">
@@ -129,6 +144,7 @@ export function TableGrid(props: Props) {
               req={req}
               same={same}
               cursor={cursor}
+              range={range}
               editing={editing}
               selected={selected.includes(rows[item.index]!.id)}
               onPick={pick}

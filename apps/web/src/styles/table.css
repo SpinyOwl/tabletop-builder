@@ -462,3 +462,12 @@
 .tg-frozen tr.tg-sel td:nth-child(2) {
   background: var(--bg-selected);
 }
+
+/* A picked block of cells; the cursor cell keeps its own outline. */
+.tg td.tg-in-range {
+  background: var(--accent-soft);
+}
+
+.tg tbody td {
+  user-select: none;
+}

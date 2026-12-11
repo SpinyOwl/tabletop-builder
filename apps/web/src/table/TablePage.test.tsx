@@ -191,7 +191,7 @@ describe("table page editing", () => {
   it("edits cells with the keyboard and undoes", async () => {
     const { saved } = await openTable();
     const grid = await screen.findByRole("grid");
-    fireEvent.click(within(grid).getByText("Fireball"));
+    fireEvent.mouseDown(within(grid).getByText("Fireball"));
     fireEvent.keyDown(grid, { key: "ArrowRight" });
     fireEvent.keyDown(grid, { key: "7" });
     const input = within(grid).getByRole("textbox");
@@ -257,7 +257,7 @@ describe("table page editing", () => {
   it("pastes a block and fills down", async () => {
     const { saved } = await openTable();
     const grid = await screen.findByRole("grid");
-    fireEvent.click(within(grid).getByText("Heal"));
+    fireEvent.mouseDown(within(grid).getByText("Heal"));
     fireEvent.paste(grid, { clipboardData: { getData: () => "Bolt\t9\nNova\t8" } });
     await waitFor(async () =>
       expect((await saved()).rows.map((r) => Object.values(r.cells)[0])).toEqual([

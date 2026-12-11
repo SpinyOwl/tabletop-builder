@@ -5,8 +5,17 @@ import { useKeymap } from "../keymap/keymapStore";
 import { pressedAction } from "../keymap/useHotkeys";
 import { ownValue } from "./cellText";
 import type { Editing } from "./GridParts";
-import { editText, moveCursor, parseCellInput, type Cursor } from "./gridKeys";
+import {
+  editText,
+  isBlock,
+  moveCursor,
+  parseCellInput,
+  rangeOf,
+  type CellRange,
+  type Cursor,
+} from "./gridKeys";
 import { parseTsv } from "./paste";
+import { rangeIds, rangeText } from "./rangeClipboard";
 import type { TableActions } from "./useTableActions";
 
 interface Options {
@@ -38,12 +47,17 @@ const gridAction = (e: KeyboardEvent) =>
 /** Cursor, in-place editing and spreadsheet keys of the table grid. */
 export function useGridKeys({ table, rows: shown, req, actions, selected, reveal }: Options) {
   const [cursor, setCursor] = useState<Cursor | null>(null);
+  /** The other corner of the picked block of cells; the cursor is one corner. */
+  const [anchor, setAnchor] = useState<Cursor | null>(null);
   const [draft, setDraft] = useState<string | null>(null);
+  const range: CellRange | null = cursor ? rangeOf(anchor ?? cursor, cursor) : null;
   const rows = shown.length;
   const cols = table.columns.length;
   const at = (c: Cursor) => ({ row: shown[c.row], column: table.columns[c.col] });
 
-  const go = (next: Cursor) => {
+  const go = (next: Cursor, extend = false) => {
+    if (!extend) setAnchor(next);
+    else if (!anchor) setAnchor(cursor);
     setCursor(next);
     reveal(next.row);
   };
@@ -93,12 +107,12 @@ export function useGridKeys({ table, rows: shown, req, actions, selected, reveal
     const next = e.key === "Enter" ? undefined : moveCursor(c, e.key, e.shiftKey, rows, cols);
     if (next) {
       e.preventDefault();
-      go(next);
+      go(next, e.shiftKey && e.key.startsWith("Arrow"));
     } else if (e.key === "Enter" || action === "table.edit") {
       e.preventDefault();
       startEdit(c);
     } else if (action === "table.clear") {
-      write(c, null);
+      actions.clearCells(rangeIds(range ?? rangeOf(c, c), shown, table.columns));
     } else if (isTyping(e)) {
       e.preventDefault();
       startEdit(c, e.key);
@@ -119,21 +133,33 @@ export function useGridKeys({ table, rows: shown, req, actions, selected, reveal
 
   const onPaste = (e: ClipboardEvent) => {
     const text = e.clipboardData.getData("text/plain");
-    const row = cursor && shown[cursor.row];
-    if (!cursor || !row || draft !== null || !text) return;
+    const row = range && shown[range.top];
+    if (!range || !row || draft !== null || !text) return;
     e.preventDefault();
     actions.paste(
-      { rowId: row.id, col: cursor.col },
+      { rowId: row.id, col: range.left },
       parseTsv(text),
       shown.map((r) => r.id),
     );
   };
 
-  const pick = (c: Cursor, edit: boolean) => {
+  /** Ctrl+C / Ctrl+X: the picked cells as tab-separated text; cutting also empties them. */
+  const onCopy = (e: ClipboardEvent, cut = false) => {
+    if (!range || draft !== null) return;
+    e.preventDefault();
+    e.clipboardData.setData("text/plain", rangeText(range, shown, table.columns, req));
+    if (cut) actions.clearCells(rangeIds(range, shown, table.columns));
+  };
+
+  /** A click picks a cell; with Shift, or while dragging, it stretches the block to it. */
+  const pick = (c: Cursor, edit: boolean, extend = false) => {
+    if (extend) setAnchor((a) => a ?? cursor ?? c);
+    else setAnchor(c);
     setCursor(c);
     setDraft(null);
     if (edit) startEdit(c);
   };
 
-  return { cursor, editing, onKeyDown, onPaste, pick };
+  const block = range && isBlock(range) ? range : null;
+  return { cursor, range: block, editing, onKeyDown, onPaste, onCopy, pick };
 }
