@@ -10,6 +10,8 @@ import {
   sharedBackMismatch,
 } from "./backs";
 import { addVariant, resolveComponent } from "./variants";
+import { addMatchingBack } from "./matchingBack";
+import { backDiagnostics } from "../locale/diagnostics";
 
 function setup() {
   const project = createProject("p");
@@ -106,14 +108,17 @@ describe("backCandidates", () => {
   });
 });
 
-describe("sharedBackMismatch", () => {
-  it("names why the chosen shared back does not fit", () => {
+describe("shared back problems", () => {
+  it("reports a component whose shared back does not fit", () => {
     const { project, add, face } = setup();
     add(createComponent("card", { id: "wide", width: 88, height: 63 }));
     face.sharedBack = "wide";
     expect(sharedBackMismatch(project, face)).toBe("size");
+    expect(backDiagnostics(project)).toEqual([
+      { kind: "badBack", component: "face", back: "wide", reason: "size" },
+    ]);
     face.sharedBack = "back";
-    expect(sharedBackMismatch(project, face)).toBeUndefined();
+    expect(backDiagnostics(project)).toEqual([]);
   });
 });
 
@@ -124,5 +129,35 @@ describe("isFoldingLayout", () => {
       true,
     );
     expect(isFoldingLayout(createComponent("token"))).toBe(false);
+  });
+});
+
+describe("addMatchingBack", () => {
+  it("adds a fitting back right after the component and links it", () => {
+    const { project, add } = setup();
+    const hex = add(
+      createComponent("token", {
+        id: "hex",
+        width: 26,
+        height: 30,
+        shape: { kind: "hex", orientation: "flat" },
+        bleed: 2,
+      }),
+    );
+    hex.back = createGroup([], "Back");
+    const back = addMatchingBack(project, "hex", "Hex back")!;
+    expect(project.components.indexOf(back)).toBe(project.components.indexOf(hex) + 1);
+    expect(back).toMatchObject({
+      kind: "token",
+      width: 26,
+      height: 30,
+      bleed: 2,
+      name: "Hex back",
+    });
+    expect(hex.sharedBack).toBe(back.id);
+    expect(hex.back).toBeUndefined();
+    expect(backMismatch(project, hex, back)).toBeUndefined();
+    expect(addMatchingBack(project, "hex", "Hex back")!.name).toBe("Hex back 2");
+    expect(addMatchingBack(project, "missing", "x")).toBeUndefined();
   });
 });
