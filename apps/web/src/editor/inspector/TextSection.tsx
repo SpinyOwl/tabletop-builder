@@ -73,6 +73,15 @@ export function TextSection({ node, set }: { node: Extract<Node, { type: "text" 
           value={ts.lineHeight}
           onChange={(v) => v > 0 && set("textStyle.lineHeight", v)}
         />
+        <NumberField
+          label={t("editor.letterSpacing")}
+          unit="mm"
+          step={0.05}
+          value={ts.letterSpacing}
+          onChange={(v) => set("textStyle.letterSpacing", v)}
+        />
+      </div>
+      <div className="f-pair">
         <SelectField
           label={t("editor.overflow")}
           value={node.box.fit}

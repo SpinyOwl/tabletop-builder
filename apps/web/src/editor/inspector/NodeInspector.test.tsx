@@ -109,4 +109,33 @@ describe("node inspector", () => {
       expect(node?.type === "html" && node.vars).toEqual({ "--accent": "" });
     });
   });
+
+  it("makes a layer next to a repeat its content", async () => {
+    const { savedFace } = await openEditor();
+    insertFromToolbar("Повтор");
+    const [repeatId] = useEditor.getState().selection;
+    const content = screen.getByLabelText<HTMLSelectElement>("Что повторять");
+    const frame = [...content.options].find((o) => o.text === "Frame")!;
+    fireEvent.change(content, { target: { value: frame.value } });
+    await waitFor(async () => {
+      const face = await savedFace();
+      const repeat = findNode(face, repeatId!);
+      expect(repeat?.type === "repeat" && repeat.child.name).toBe("Frame");
+      expect(face.children.some((n) => n.name === "Frame")).toBe(false);
+    });
+  });
+
+  it("sets the tracking of a text layer", async () => {
+    const { savedFace } = await openEditor();
+    fireEvent.click(layers().find((l) => l.textContent?.includes("Name"))!);
+    const [id] = useEditor.getState().selection;
+    const tracking = screen.getByLabelText("Трекинг");
+    fireEvent.focus(tracking);
+    fireEvent.change(tracking, { target: { value: "0.3" } });
+    fireEvent.blur(tracking);
+    await waitFor(async () => {
+      const node = findNode(await savedFace(), id!);
+      expect(node?.type === "text" && node.textStyle.letterSpacing).toBe(0.3);
+    });
+  });
 });
