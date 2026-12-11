@@ -1,4 +1,4 @@
-import type { Binding, HtmlNode, RunStyle } from "@ttb/core";
+import type { Binding, HtmlNode, RunStyle, Terrain } from "@ttb/core";
 import type { SvgEl } from "./el";
 import type { MechanicsMode } from "./mechanics";
 
@@ -54,6 +54,8 @@ export interface RenderContext {
   /** Icon code → asset id. */
   icons: ReadonlyMap<string, string>;
   keywords: ReadonlyMap<string, RunStyle>;
+  /** Terrain id → terrain, for map grids. */
+  terrains: ReadonlyMap<string, Terrain>;
   measure: TextMeasurer;
   /** Exports draw text as curves so files need no fonts; absent in the editor. */
   outline?: TextOutliner | undefined;
@@ -77,6 +79,7 @@ export function createContext(partial: Partial<RenderContext> = {}): RenderConte
     assetHref: () => undefined,
     icons: new Map(),
     keywords: new Map(),
+    terrains: new Map(),
     measure: approximateMeasure,
     idPrefix: "",
     ...partial,

@@ -29,7 +29,7 @@ const AT = { x: 5, y: 5, rotate: 0, scaleX: 1, scaleY: 1 };
 
 /** Ready-made special nodes offered in the Insert menu. */
 const INSERTABLE: {
-  label: "node.gear" | "node.grid" | "node.repeat" | "node.textOnArc" | "node.html";
+  label: "node.gear" | "node.grid" | "node.track" | "node.repeat" | "node.textOnArc" | "node.html";
   icon: LucideIcon;
   make(): Node[];
 }[] = [
@@ -62,6 +62,13 @@ const INSERTABLE: {
         style: { stroke: "#34588c" },
         transform: AT,
       }),
+    ],
+  },
+  {
+    label: "node.track",
+    icon: NODE_ICONS.track,
+    make: () => [
+      createNode({ type: "track", name: "Track", w: 60, h: 60, size: 10, transform: AT }),
     ],
   },
   {

@@ -5,6 +5,7 @@ export * from "./node";
 export * from "./component";
 export * from "./data";
 export * from "./print";
+export * from "./terrain";
 export * from "./markup";
 export * from "./project";
 export * from "./migrations";

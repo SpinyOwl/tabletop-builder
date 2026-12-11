@@ -51,7 +51,7 @@ One renderer, `packages/render-svg`, turns a component face into SVG whose user 
 
 ## Print export
 
-`packages/export` turns a print profile into pages without touching the DOM. `planExport(project, target, profile, date)` lists the cards of a deck, a component or the whole project (every deck, then components no deck draws) for each export language, each with its render scope, back (`cardBack` from core: the deck's back component, else the card's back side) and a unique file name from `fileNamePattern` (`{{Name}}`, `{{$locale}}`, `{{$index:03}}`). `imposeSheets` lays the cards out: a centred grid of trim + bleed cells, `gap` apart inside the margins, one card size per run of sheets. With duplex on, `printPages` follows each front sheet with its back sheet, mirrored across the flip edge (long edge on portrait paper flips sideways) and moved by the calibration offset. `pageSvg` draws a page as SVG in mm, each card clipped to its cell, with crop marks on the margins; the preview, PDF and PNG all use it. `ttsSheets` (10 × 7, last cell for the hidden card, ≤ 4096 px) and `atlasLayout`/`atlasJson` (one grid image, TexturePacker JSON hash) size the digital exports.
+`packages/export` turns a print profile into pages without touching the DOM. `planExport(project, target, profile, date)` lists the cards of a deck, a component or the whole project (every deck, then components no deck draws) for each export language, each with its render scope, back (`cardBack` from core: the deck's back component, else the card's back side) and a unique file name from `fileNamePattern` (`{{Name}}`, `{{$locale}}`, `{{$index:03}}`). `imposeSheets` lays the cards out: a centred grid of trim + bleed cells, `gap` apart inside the margins, one card size per run of sheets. Round and hex tokens pack tighter (`packSheet` in `packing.ts`): offset lines like a honeycomb, circles in whichever direction holds more, `gap` kept between bleed outlines; such sheets are marked `packed` and get no straight crop marks. The profile's `packing: "grid"` turns this off. With duplex on, `printPages` follows each front sheet with its back sheet, mirrored across the flip edge (long edge on portrait paper flips sideways) and moved by the calibration offset. `pageSvg` draws a page as SVG in mm, each card clipped to its cell, with crop marks on the margins; the preview, PDF and PNG all use it. `ttsSheets` (10 × 7, last cell for the hidden card, ≤ 4096 px) and `atlasLayout`/`atlasJson` (one grid image, TexturePacker JSON hash) size the digital exports.
 
 Exports draw text as curves, so files need no fonts: `RenderContext.outline` gets `libraryOutliner(FontLibrary)`, built on fontkit. `fontQueries` lists the faces the text needs; the web app (`apps/web/src/export`) loads them from the bundled Fontsource subsets (Noto Sans, Serif, Mono; latin and cyrillic) and the project's uploaded fonts, with Noto Sans as the glyph fallback. Families neither bundled nor uploaded are asked from the platform (`FontProvider.loadSystemFont`, desktop only), so on desktop text in an installed font such as Georgia also becomes curves; the export and HTML-engine callers pass the platform as `FontSources` (`assets` + `fonts`). The text inspector's font field (`editor/inspector/FontField.tsx`) groups the project's uploaded families, the built-in ones and, where export can read their files, the installed families (listed on first use), with a note under a chosen system font. Text no file covers stays `<text>` and is reported. The PDF writer (svg2pdf.js) can't draw SVG filters, so `flatPageSvg` draws each card through `flatCardArt`: top-level layers whose subtree has effects (every layer in the black-and-white variant) become PNG images at the profile DPI via a platform `Rasterizer` (the browser canvas on the web), the rest stays vector. Images go into exports as data: URLs (`assetDataUrls`). Digital exports are lists of files: `cardImageFiles` (a PNG per card face, no bleed), `ttsFiles` (sheets plus the back), `atlasFiles` (image plus JSON); the web app draws each image to PNG on a canvas (`writeFiles`), and `bundleFiles` hands one file over as is or several as a ZIP, with a folder per language. `runExport` (`apps/web/src/export`) ties it together: plan, fonts, images, then per language a PDF (`printPdf`: sheets through `flatPageSvg`, written by jsPDF + svg2pdf.js, loaded on demand) or PNG files, and one download. The bundle check budgets the first load and on-demand chunks separately; `@ttb/export` is marked side-effect free so fontkit stays out of the first load. `calibrationSheet` draws the duplex test page: crosses on the front, rulers on the back where the crosses should land (flip and current offset applied); the ruler value under each front line is added to the offset.
 
@@ -81,11 +81,86 @@ Exports draw text as curves, so files need no fonts: `RenderContext.outline` get
 ## Storage
 
 - Web: IndexedDB database `tabletop-builder` with stores `projects`, `summaries` and `folders` (directory handles by `FolderRef.id`, since version 2). Asset bytes (keyed by SHA-256, shared between projects) live as files in the Origin Private File System, folder `assets/` (`packages/platform/src/web/opfsAssets.ts`). Assets saved by older versions in the IndexedDB `assets` store are moved there in the background at start-up and on first read; browsers without a writable OPFS keep using that store.
-- Exchange: `.ttb` file, see [file-format.md](file-format.md).
-- **Planned:** the project becomes a folder of files (one JSON per resource) and `.ttb` a zip of exactly that folder ([ADR 0006](adr/0006-file-based-project.md)).
+- Project folder: one JSON per resource, named by resource name; `.ttb` is a zip of exactly that folder ([ADR 0006](adr/0006-file-based-project.md), [file-format.md](file-format.md)).
 
 ## Roadmap stages
 
-0 scaffold → 1 model, storage, `Platform` → 2 canvas editor (+ templates, icons, variables, IDE workbench) → 3 data tables and decks → 4 print and PDF → 5 Tauri desktop (+ CLI `ttb build`, CMYK) → 6 moving parts (+ cut-line file) → 7 boards and tokens → 8 boxes and deck sandbox.
+0 scaffold → 1 model, storage, `Platform` → 2 canvas editor (+ templates, icons, variables, IDE workbench) → 3 data tables and decks → 4 print and PDF → 5 Tauri desktop (+ CLI `ttb build`, CMYK) → 6 moving parts (+ cut-line file) → 7 boards and tokens → 8 boxes and deck sandbox. Stages 0–4 are done; stage 5 is done without the CLI, CMYK and auto-update (postponed); stages 6 and 7 are mostly merged (cut lines, grids and tracks are in review).
 
 The model already holds fields for later stages (moving parts, print profiles, effects, export flags) so documents need no breaking change when the UI arrives.
+
+## Components and status
+
+Every package, module and screen the plan needs, with the stage that brings it. Screen codes S1–S13 come from the UI/UX plan. Status: ✅ done, 🟡 partly done, ⏳ planned, ⏸ postponed.
+
+| Layer    | Component              | Role                                                                       | Stage | Status                                     |
+| -------- | ---------------------- | -------------------------------------------------------------------------- | ----- | ------------------------------------------ |
+| apps     | `apps/web`             | React app; works offline (PWA)                                             | 0     | ✅                                         |
+| apps     | `apps/desktop`         | Tauri 2 app: folder projects, native menu, system fonts, release workflow  | 0 / 5 | ✅ unsigned, no auto-update                |
+| apps     | `apps/cli`             | `ttb build project --pdf` without UI, for CI and scripts                   | 5     | ⏸                                          |
+| web      | `library`              | S1 project library                                                         | 2     | ✅                                         |
+| web      | `project`, `workbench` | S2 overview; tree, tabs, problems, palette                                 | 2     | ✅                                         |
+| web      | `editor`               | S3 canvas, layers, inspector, data bindings, card edits, variants, parts   | 2–6   | ✅                                         |
+| web      | `code`, `html`         | HTML/CSS templates: markup and style tabs (Monaco), live preview           | 2     | ✅                                         |
+| web      | `resources`            | S10 variables, icons, keywords                                             | 2     | ✅                                         |
+| web      | `table`                | S4 tables: CSV, XLSX, Google Sheet                                         | 3     | ✅                                         |
+| web      | `translations`         | S13 every project text, source → target, whole-project CSV                 | 3     | ✅                                         |
+| web      | `deck`                 | S5 all cards of a deck, card viewer, deal a hand                           | 3     | ✅                                         |
+| web      | `print`, `export`      | S8 print profile, PDF, PNG, TTS, atlas, big boards on several pages        | 4 / 7 | 🟡 cut lines in review                     |
+| web      | `play`                 | S6 Play mode: turn dials, move sliders                                     | 6     | ✅                                         |
+| web      | board editor           | S7 hex and square grids, terrain, tracks                                   | 7     | 🟡 tokens and tiling done; grids in review |
+| web      | `box`, `sandbox`       | S12 box from a dieline; S11 shuffle, draw, discard                         | 8     | ⏳                                         |
+| packages | `render-svg`           | component → SVG                                                            | 2     | ✅                                         |
+| packages | `render-html`          | HTML/CSS template → SVG via Takumi                                         | 2     | ✅                                         |
+| packages | `export`               | imposition, duplex, PDF, TTS, atlas, parts apart, tiling; cut lines, CMYK  | 4–7   | 🟡 cut lines in review, CMYK ⏸             |
+| packages | `platform`             | web (IndexedDB + OPFS), memory, Tauri                                      | 1 / 5 | ✅                                         |
+| core     | `model`, `file`        | schemas, migrations, project folder, `.ttb`, CSV, XLSX                     | 1     | ✅                                         |
+| core     | `tree`, `presets`      | project tree, folders, references; presets and sizes                       | 2     | ✅                                         |
+| core     | `data`, `locale`       | bindings, structural patches, decks, expressions; languages, project texts | 3     | ✅                                         |
+| core     | `mechanics`, `outline` | parts and joints, limits, start values; component shapes                   | 6 / 7 | ✅                                         |
+| core     | dielines               | box dielines                                                               | 8     | ⏳                                         |
+
+## Use cases
+
+Actors and what they do with the app. Stage in brackets; ⏳ = planned or in review, ⏸ = postponed.
+
+```mermaid
+flowchart LR
+  designer([Designer])
+  translator([Translator])
+  sheet([Google Sheet])
+  cli([CI / script])
+  printer([Home printer])
+  shop([Print shop])
+  plotter([Cutting plotter])
+  tester([Playtester])
+  vtt([TTS / Screentop])
+  subgraph app [Tabletop Builder]
+    uc1(Draw a card template, visual or HTML/CSS · 2)
+    uc2(Fill a table, import CSV / XLSX · 3)
+    uc3(Bind layers to data · 3)
+    uc4(Build a deck, edit one card or a variant · 3)
+    uc5(Translate every text · 3)
+    uc6(Refresh from a Google Sheet · 3)
+    uc7(Keep the project in a folder / git · 1 / 5)
+    pe1(Check problems and download a print PDF · 4)
+    pe2(Calibrate duplex · 4)
+    pe3(Export PNG, TTS sheets, atlas · 4)
+    pe4(ttb build · 5 ⏸)
+    pe5(CMYK PDF/X · 5 ⏸)
+    pe6(Cut-line file · 6 ⏳)
+    pl1(Play mode: turn dials · 6)
+    pl2(Tokens, big boards on pages · 7)
+    pl4(Grids and tracks · 7 ⏳)
+    pl3(Boxes, deck sandbox · 8 ⏳)
+  end
+  designer --- uc1 & uc2 & uc3 & uc4 & uc7 & pe1 & pe3 & pl2 & pl4
+  translator --- uc5
+  sheet --- uc6
+  cli --- pe4
+  printer --- pe1 & pe2
+  shop --- pe5
+  plotter --- pe6
+  tester --- pl1 & pl3
+  vtt --- pe3
+```

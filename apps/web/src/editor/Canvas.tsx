@@ -10,9 +10,12 @@ import { toReact } from "./toReact";
 import { normBox, sizeOf, type Box, type Pt } from "./canvas/geometry";
 import { useElementSize, useSpaceHeld, useWheelNavigation } from "./canvas/hooks";
 import { Guides, SelectionLayer } from "./canvas/Overlays";
+import { CellTip } from "./canvas/CellTip";
+import { isMapTool } from "./canvas/paint";
 import { SelectedJointHandles } from "./canvas/JointHandles";
 import { ExplodedParts } from "./canvas/ExplodedParts";
 import { SnapLines } from "./canvas/SnapLines";
+import { TrackHandles } from "./canvas/TrackHandles";
 import { MatDefs } from "./canvas/Mat";
 import { Pasteboard } from "./canvas/Pasteboard";
 import { AtFrame, OtherSide, OtherSidesOverlay, Paper } from "./canvas/SideFrames";
@@ -61,6 +64,7 @@ export function Canvas(props: Props) {
   const size = useElementSize(wrap);
   const spaceHeld = useSpaceHeld();
   const [drag, setDrag] = useState<Drag | null>(null);
+  const [hover, setHover] = useState<Pt | null>(null);
   useWheelNavigation(svg, zoom > 0);
 
   const { frames, active, others } = useSideLayout(component, size);
@@ -120,10 +124,14 @@ export function Canvas(props: Props) {
           onPointerMove={(e) => {
             const i = input(e);
             onCursor(i.p);
+            setHover(isMapTool(editor.tool) ? i.p : null);
             pointerMove(ctx, i);
           }}
           onPointerUp={() => pointerUp(ctx)}
-          onPointerLeave={() => onCursor(null)}
+          onPointerLeave={() => {
+            onCursor(null);
+            setHover(null);
+          }}
           data-testid="canvas"
         >
           <defs>
@@ -143,6 +151,8 @@ export function Canvas(props: Props) {
             <ExplodedParts component={component} renderCtx={renderCtx} px={px} />
             {showGuides && <Guides component={component} px={px} />}
             <SelectionLayer boxes={boxes} handles={handles} marquee={marquee} px={px} />
+            <CellTip root={root} at={hover} px={px} />
+            <TrackHandles root={root} selection={selection} px={px} />
             <SelectedJointHandles {...{ component, side, selection, px }} hidden={!!drag} />
             {(drag?.kind === "move" || drag?.kind === "resize") && (
               <SnapLines guides={drag.guides} component={component} px={px} />

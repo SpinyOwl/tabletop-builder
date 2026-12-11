@@ -2,7 +2,9 @@ import type { Node } from "@ttb/core";
 import { h, type SvgEl } from "./el";
 import { renderRepeat } from "./render-repeat";
 import { renderText } from "./render-text";
-import { gearPath, hexCenter, hexPath } from "./shapes";
+import { renderGrid } from "./render-grid";
+import { renderTrack } from "./render-track";
+import { gearPath } from "./shapes";
 import { paintAttrs, paintColor, type RenderState } from "./state";
 
 type NodeOf<T extends Node["type"]> = Extract<Node, { type: T }>;
@@ -41,45 +43,6 @@ function renderHtml(node: NodeOf<"html">, s: RenderState): SvgEl | null {
   });
 }
 
-function cellCenter(node: NodeOf<"grid">, col: number, row: number) {
-  if (node.kind === "hex") return hexCenter(col, row, node.cell);
-  return { x: col * node.cell + node.cell / 2, y: row * node.cell + node.cell / 2 };
-}
-
-function cellShape(node: NodeOf<"grid">, col: number, row: number): SvgEl {
-  if (node.kind === "hex") {
-    const c = cellCenter(node, col, row);
-    return h("path", { d: hexPath(c.x, c.y, node.cell) });
-  }
-  return h("rect", { x: col * node.cell, y: row * node.cell, width: node.cell, height: node.cell });
-}
-
-function cellLabel(node: NodeOf<"grid">, col: number, row: number): SvgEl {
-  const c = cellCenter(node, col, row);
-  const label = `${String(col + 1).padStart(2, "0")}${String(row + 1).padStart(2, "0")}`;
-  return h(
-    "text",
-    { x: c.x, y: c.y + node.cell * 0.08, "text-anchor": "middle", "font-size": node.cell * 0.22 },
-    label,
-  );
-}
-
-function renderGrid(node: NodeOf<"grid">, s: RenderState): SvgEl {
-  const attrs = paintAttrs({ stroke: "#1b1b1f", strokeWidth: 0.25, ...node.style }, s.paint);
-  const cells: SvgEl[] = [];
-  const labels: SvgEl[] = [];
-  for (let row = 0; row < node.rows; row++) {
-    for (let col = 0; col < node.cols; col++) {
-      cells.push(cellShape(node, col, row));
-      if (node.numbering) labels.push(cellLabel(node, col, row));
-    }
-  }
-  const labelGroup = labels.length
-    ? h("g", { fill: attrs.stroke ?? "#1b1b1f", "font-family": "Noto Sans" }, ...labels)
-    : null;
-  return h("g", {}, h("g", attrs, ...cells), labelGroup);
-}
-
 /** Number of copies: a bound count from data wins over the fixed one. */
 function renderDieline(node: NodeOf<"dieline">): SvgEl {
   return h("path", {
@@ -110,6 +73,7 @@ export const NODE_RENDERERS: { [T in Exclude<Node["type"], "group">]: Renderer<T
   gear: (n, s) =>
     h("path", { d: gearPath(n.teeth, n.outerR, n.innerR), ...paintAttrs(n.style, s.paint) }),
   grid: renderGrid,
+  track: renderTrack,
   repeat: renderRepeat,
   dieline: renderDieline,
 };

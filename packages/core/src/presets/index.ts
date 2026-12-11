@@ -1,6 +1,7 @@
 export * from "./sizes";
 export * from "./icons";
 export * from "./components";
+export * from "./boards";
 export * from "./tokens";
 export * from "./tokenSet";
 export * from "./htmlCard";

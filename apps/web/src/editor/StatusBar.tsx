@@ -1,10 +1,13 @@
-import type { Component } from "@ttb/core";
-import { Grid3x3, Minus, Plus, Ruler } from "lucide-react";
+import type { Component, Terrain } from "@ttb/core";
+import { Grid3x3, Hexagon, Minus, Plus, Ruler } from "lucide-react";
 import { MenuButton } from "../app/MenuButton";
 import { BoardPrintHint } from "./BoardPrintHint";
 import { useI18n } from "../i18n/useI18n";
+import { sideRoot } from "./commands";
 import { Icon } from "../ui/Icon";
 import { useEditor } from "./editorStore";
+import { gridAt, hasGrid } from "./grid/brush";
+import { cellReadout } from "./grid/readout";
 import { formatMm, formatSizeMm } from "./units";
 import { fitView, viewportSize, zoomAtCentre } from "./view";
 
@@ -16,6 +19,8 @@ const PX_PER_MM = 3.78;
 interface Props {
   component: Component;
   cursor: { x: number; y: number } | null;
+  /** The project's terrain palette, to name the map cell under the cursor. */
+  terrains: readonly Terrain[];
 }
 
 function ZoomControls({ component }: { component: Component }) {
@@ -71,7 +76,35 @@ function SnapStepMenu() {
   );
 }
 
-export function StatusBar({ component, cursor }: Props) {
+/** The map cell under the pointer: coordinate, terrain and name. */
+function CellReadout({ component, cursor, terrains }: Props) {
+  const { t } = useI18n();
+  const side = useEditor((s) => s.side);
+  const root = sideRoot(component, side);
+  const hit = root && cursor ? gridAt(root, cursor) : undefined;
+  if (!hit) return null;
+  return <span className="sb-text">{cellReadout(hit, terrains, t("terrain.off"))}</span>;
+}
+
+function SnapToCellsToggle() {
+  const { t } = useI18n();
+  const { snapToCells, setSnapToCells } = useEditor();
+  return (
+    <button
+      type="button"
+      className="sb-btn"
+      aria-pressed={snapToCells}
+      title={t("cell.snapHint")}
+      onClick={() => setSnapToCells(!snapToCells)}
+    >
+      <Icon of={Hexagon} size={14} />
+      {t("cell.snap")}
+    </button>
+  );
+}
+
+export function StatusBar(props: Props) {
+  const { component, cursor } = props;
   const { t } = useI18n();
   const { showGuides, setShowGuides } = useEditor();
   return (
@@ -83,7 +116,9 @@ export function StatusBar({ component, cursor }: Props) {
       <span className="sb-text">
         {cursor ? formatMm(`${cursor.x.toFixed(1)}, ${cursor.y.toFixed(1)}`, t) : ""}
       </span>
+      <CellReadout {...props} />
       <span className="grow" />
+      {hasGrid(component) && <SnapToCellsToggle />}
       <SnapStepMenu />
       <button
         type="button"

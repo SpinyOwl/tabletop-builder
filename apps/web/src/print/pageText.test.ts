@@ -54,4 +54,10 @@ describe("printCount", () => {
     expect(printCount(t, "ru", pagesFor([board, board], true), 2)).toBe("2 стр., 2 поля");
     expect(printCount(t, "ru", pagesFor([card]), 1)).toBe("1 стр., 1 карт");
   });
+
+  it("counts round and hex tokens on packed sheets", () => {
+    const token = { width: 25, height: 25, shape: { kind: "ellipse" as const } };
+    expect(printCount(t, "ru", pagesFor(Array(61).fill(token)), 61)).toBe("2 стр., 61 жетон");
+    expect(printCount(t, "ru", pagesFor([card, token, token]), 3)).toBe("2 стр., 1 карт, 2 жетона");
+  });
 });

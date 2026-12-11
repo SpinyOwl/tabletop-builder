@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { projectVariable, translate, type Project, type Resolved } from "@ttb/core";
-import { createContext } from "@ttb/render-svg";
+import { createContext, projectMaps } from "@ttb/render-svg";
 import { useHtmlBlocks } from "../html/useHtmlBlocks";
 import { canvasMeasure } from "./measure";
 import { useAssetHrefs } from "./useAssetHrefs";
@@ -35,21 +35,17 @@ export function useRenderContext(project: Project, idPrefix = "e") {
   const assetHref = useAssetHrefs(project);
   const fontsLoaded = useFontsLoaded();
   const { htmlBlock, generation } = useHtmlBlocks(project);
-  const icons = useMemo(
-    () => new Map(project.icons.map((i) => [i.code, i.asset])),
-    [project.icons],
-  );
-  const keywords = useMemo(
-    () => new Map(project.keywords.map((k) => [k.name, k.style])),
-    [project.keywords],
+  const maps = useMemo(
+    () =>
+      projectMaps({ icons: project.icons, keywords: project.keywords, terrains: project.terrains }),
+    [project.icons, project.keywords, project.terrains],
   );
   return useMemo(
     () =>
       createContext({
         target: "editor",
         assetHref,
-        icons,
-        keywords,
+        ...maps,
         measure: canvasMeasure,
         idPrefix: `${idPrefix}${fontsLoaded}_`,
         htmlBlock,
@@ -60,8 +56,7 @@ export function useRenderContext(project: Project, idPrefix = "e") {
     // ask for the new blocks, and again (`generation`) once they are drawn.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
-      icons,
-      keywords,
+      maps,
       fontsLoaded,
       idPrefix,
       project.assets,
