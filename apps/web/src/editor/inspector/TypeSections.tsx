@@ -3,9 +3,7 @@ import { useI18n } from "../../i18n/useI18n";
 import { NumberField, Section, SelectField, TextField } from "../fields";
 import { isBoxNode } from "../canvas/geometry";
 import { EffectsSection } from "./EffectsSection";
-import { CellSection } from "./CellSection";
-import { GridSection } from "./GridSection";
-import { TerrainSection } from "./TerrainSection";
+import { MapSections } from "./MapSections";
 import { SpaceSection } from "./SpaceSection";
 import { TrackSection } from "./TrackSection";
 import { HtmlSection } from "./HtmlSection";
@@ -172,13 +170,7 @@ export function TypeSections({ node, set }: { node: Node; set: Setter }) {
     case "gear":
       return <GearSection node={node} set={set} />;
     case "grid":
-      return (
-        <>
-          <GridSection node={node} set={set} />
-          <CellSection node={node} set={set} />
-          <TerrainSection node={node} />
-        </>
-      );
+      return <MapSections node={node} set={set} />;
     case "track":
       return (
         <>

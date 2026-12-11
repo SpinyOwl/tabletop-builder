@@ -72,4 +72,25 @@ describe("grid inspector", () => {
       expect((await savedGrid()).cells["2,1"]).toEqual({ label: "Замок", off: true }),
     );
   });
+
+  it("moves the map into a linked table and writes cell names there", async () => {
+    const { saved, savedGrid } = await openMap();
+    fireEvent.click(screen.getByRole("button", { name: "Добавить стандартный набор" }));
+    await waitFor(async () => expect((await saved()).terrains).toHaveLength(6));
+    fireEvent.click(screen.getByRole("button", { name: "Перенести карту в новую таблицу" }));
+    await screen.findByRole("button", { name: "Открыть таблицу" });
+    const rows = async () => (await saved()).tables.at(-1)!.rows.map((r) => Object.values(r.cells));
+    await waitFor(async () =>
+      expect(await rows()).toEqual([
+        ["0101", "Лес", ""],
+        ["0201", "Лес", ""],
+      ]),
+    );
+    expect((await savedGrid()).cellsTable).toBe((await saved()).tables.at(-1)!.id);
+    const gridId = useEditor.getState().selection[0]!;
+    act(() => useEditor.getState().setActiveCell({ gridId, col: 2, row: 1 }));
+    fireEvent.change(await screen.findByLabelText("Метка"), { target: { value: "Замок" } });
+    await waitFor(async () => expect((await rows()).at(-1)).toEqual(["0302", "Замок"]));
+    expect((await savedGrid()).cells["2,1"]).toBeUndefined();
+  });
 });
