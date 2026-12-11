@@ -10,6 +10,7 @@ import { exportProjectFile } from "../state/files";
 import { ComponentsPanel, DecksPanel } from "./panels";
 import { Download } from "lucide-react";
 import { Icon } from "../ui/Icon";
+import { TabView } from "../workbench/TabView";
 
 export function ProjectPage() {
   const { projectId = "" } = useParams();
@@ -29,18 +30,34 @@ export function ProjectPage() {
 }
 
 function ProjectOverview({ project }: { project: Project }) {
+  const platform = usePlatform();
+  const { t } = useI18n();
   return (
-    <div className="page wide overview">
-      <ProjectHeader project={project} />
-      <DecksPanel project={project} />
-      <ComponentsPanel project={project} />
+    <TabView
+      label={t("project.tools")}
+      scroll
+      end={
+        <button
+          type="button"
+          className="btn small"
+          onClick={() => exportProjectFile(platform, project)}
+        >
+          <Icon of={Download} size={14} />
+          {t("library.export")}
+        </button>
+      }
+    >
+      <div className="page wide overview">
+        <ProjectHeader project={project} />
+        <DecksPanel project={project} />
+        <ComponentsPanel project={project} />
+      </div>
       <ProjectProperties project={project} />
-    </div>
+    </TabView>
   );
 }
 
 function ProjectHeader({ project }: { project: Project }) {
-  const platform = usePlatform();
   const store = useProjectStore();
   const update = useStore(store, (s) => s.update);
   const { t } = useI18n();
@@ -53,12 +70,6 @@ function ProjectHeader({ project }: { project: Project }) {
           value={project.name}
           onChange={(e) => update((d) => void (d.name = e.target.value))}
         />
-      </div>
-      <div className="toolbar">
-        <button type="button" className="btn" onClick={() => exportProjectFile(platform, project)}>
-          <Icon of={Download} size={14} />
-          {t("library.export")}
-        </button>
       </div>
     </section>
   );

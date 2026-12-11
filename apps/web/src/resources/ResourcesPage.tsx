@@ -30,9 +30,9 @@ export function ResourcesPage() {
   if (!project) return <div className="page muted">{t("common.loading")}</div>;
   const Section = SECTIONS[section];
   return (
-    <div className="page">
+    <>
       <Section project={project} />
       <ProjectProperties project={project} />
-    </div>
+    </>
   );
 }
