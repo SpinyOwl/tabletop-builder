@@ -29,7 +29,6 @@ import { useOpenSource } from "./useSourceCommand";
 const OPEN_BY_DEFAULT = TREE_SECTIONS.map(({ section }) => `section:${section}`);
 const DUPLICABLE = new Set(["template", "deck", "table", "asset", "printProfile"]);
 
-/** Tab path of a category edited as a whole on a resource tab. */
 /** Tree key of what the work area shows: a resource, or a resource tab's category. */
 function activeKeyOf(pathname: string): string | undefined {
   const path = pathname.replace(/^\/p\/[^/]+\/?/, "");

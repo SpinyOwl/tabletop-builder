@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useLocation } from "react-router";
 import { FileCode } from "lucide-react";
 import type { Project, ResourceRef } from "@ttb/core";
@@ -27,10 +27,21 @@ export function useSourceCommand(project: Project) {
   const { t } = useI18n();
   const openPath = useOpenTab(project.id);
   const active = activePath(useLocation().pathname, project.id);
+  // A switch shows its tab only once the new page renders; a second press
+  // before that must start from the tab being opened, not the one on screen.
+  const pending = useRef<{ from: string; to: string }>(undefined);
+  useEffect(() => {
+    pending.current = undefined;
+  }, [active]);
   // Found on use: it writes the project's files, too much for every edit.
   const toggle = useCallback(() => {
-    const target = counterpartPath(project, active);
-    if (target !== undefined) openPath(target);
+    const shown = pending.current?.from === active ? pending.current.to : active;
+    const target = counterpartPath(project, shown);
+    // Nothing to switch to: let the key press go on.
+    if (target === undefined) return false;
+    pending.current = { from: active, to: target };
+    openPath(target);
+    return true;
   }, [openPath, project, active]);
   useHotkeys({ "source.toggle": toggle });
 

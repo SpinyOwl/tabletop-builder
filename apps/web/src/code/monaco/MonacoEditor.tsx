@@ -9,6 +9,11 @@ import { applyTheme, currentTheme, watchTheme } from "./theme";
 
 registerCompletions(monaco);
 registerJson(monaco);
+// Monaco's cursor undo takes Ctrl+U, which switches a tab to its file text (source.toggle).
+monaco.editor.addKeybindingRule({
+  keybinding: monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyU,
+  command: "-cursorUndo",
+});
 
 const MARKER_OWNER = "ttb";
 const NO_MARKERS: readonly CodeMarker[] = [];

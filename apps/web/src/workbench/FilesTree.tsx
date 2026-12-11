@@ -72,7 +72,10 @@ export function FilesTree({ project }: { project: Project }) {
         activeKey={findKey(nodes, activePath(pathname, project.id))}
         onOpen={(node) => open(node)}
         onPin={(node) => open(node, true)}
-        onMenu={(node, at) => node.entry && setMenu({ entry: node.entry, at })}
+        onMenu={(node, at) => {
+          // Assets open nowhere: no menu rather than an empty one.
+          if (node.entry && pathOf(node) !== undefined) setMenu({ entry: node.entry, at });
+        }}
         renderRow={(node) => (
           <>
             <span className="tree-icon">
