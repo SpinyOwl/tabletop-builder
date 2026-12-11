@@ -1,3 +1,4 @@
+import type { CustomShape } from "../model/shape";
 import type { Template } from "../model/template";
 import type { Project } from "../model/project";
 import { findTemplatePreset } from "./templates";
@@ -5,15 +6,31 @@ import type { DemoText } from "./demoText";
 import { localTable } from "./htmlSamples";
 import { type ContentLang, localizeTemplate, rewriteTexts } from "./presetText";
 import { addTokenSet } from "./tokenSet";
-import { pathToCustomShape } from "../shape/convert";
 
 /** A shield outline 22 × 25 mm, and the ring drawn 2 mm inside it. */
 const SHIELD = {
   width: 22,
   height: 25,
-  outline: "M11 0L22 3.75V11.25C22 18.1 17.2 23.1 11 25C4.8 23.1 0 18.1 0 11.25V3.75Z",
   ring: "M11 2.2L20 5.2V11.3C20 17 16.2 21.2 11 22.9C5.8 21.2 2 17 2 11.3V5.2Z",
 };
+
+const corner = (x: number, y: number) => ({ x, y, type: "corner" as const, radius: 0 });
+
+/** The shield's right half, mirrored left to right: editing one side shapes both. */
+const shieldShape = (): CustomShape => ({
+  kind: "custom",
+  mirror: "x",
+  contours: [
+    {
+      points: [
+        corner(11, 0),
+        corner(22, 3.75),
+        { ...corner(22, 11.25), out: { x: 22, y: 18.1 } },
+        { ...corner(11, 25), in: { x: 17.2, y: 23.1 } },
+      ],
+    },
+  ],
+});
 
 /** A token preset under its own name, its {{Name}} label replaced by that name. */
 function namedToken(presetId: string, name: string, lang: ContentLang): Template {
@@ -29,7 +46,7 @@ function shieldToken(name: string, lang: ContentLang): Template {
   const [dw, dh] = [SHIELD.width - token.width, SHIELD.height - token.height];
   token.width = SHIELD.width;
   token.height = SHIELD.height;
-  token.shape = pathToCustomShape(SHIELD.outline)!;
+  token.shape = shieldShape();
   for (const node of token.face.children) {
     if (node.type === "path") node.d = SHIELD.ring;
     if (node.type === "rect") Object.assign(node, { w: node.w + dw, h: node.h + dh });

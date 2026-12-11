@@ -20,6 +20,7 @@ function ShapeModeButton() {
       type="button"
       aria-pressed={active}
       title={t("shape.modeHint")}
+      data-tour="shape-mode"
       onClick={() => setActive(true)}
     >
       {t("shape.mode")}

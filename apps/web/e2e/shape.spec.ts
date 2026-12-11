@@ -13,7 +13,7 @@ test("the Shape mode drags a point of the shield and the size follows; undo rest
   await page.getByRole("button", { name: "Форма", exact: true }).click();
   await expect(page.getByTestId("shape-canvas")).toBeVisible();
   const points = page.getByRole("tree", { name: "Элементы формы" });
-  await expect(points.getByRole("treeitem")).toHaveCount(7);
+  await expect(points.getByRole("treeitem")).toHaveCount(5);
   const width = page.getByRole("spinbutton", { name: "Ширина" });
   await expect(width).toHaveValue("22");
 
