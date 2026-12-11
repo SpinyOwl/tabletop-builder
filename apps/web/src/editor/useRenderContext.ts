@@ -35,10 +35,10 @@ export function useRenderContext(project: Project, idPrefix = "e") {
   const assetHref = useAssetHrefs(project);
   const fontsLoaded = useFontsLoaded();
   const { htmlBlock, generation } = useHtmlBlocks(project);
+  const { icons, keywords, terrains, tables } = project;
   const maps = useMemo(
-    () =>
-      projectMaps({ icons: project.icons, keywords: project.keywords, terrains: project.terrains }),
-    [project.icons, project.keywords, project.terrains],
+    () => projectMaps({ icons, keywords, terrains, tables }),
+    [icons, keywords, terrains, tables],
   );
   return useMemo(
     () =>
