@@ -25,7 +25,10 @@ function rectPath(get: Attr): string {
 }
 
 function polygonPath(points: string): string {
-  const values = points.trim().split(/[\s,]+/).map(Number);
+  const values = points
+    .trim()
+    .split(/[\s,]+/)
+    .map(Number);
   if (values.length < 6 || values.some((v) => !Number.isFinite(v))) return "";
   const pairs = [];
   for (let i = 0; i + 1 < values.length; i += 2) pairs.push(`${values[i]} ${values[i + 1]}`);

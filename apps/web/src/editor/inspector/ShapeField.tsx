@@ -23,7 +23,7 @@ export function ShapeField({ shape, onChange }: { shape: Shape; onChange(shape: 
   const keys = Object.keys(CHOICES) as Exclude<ShapeChoice, "custom">[];
   const options = [
     ...keys.map((value) => ({ value: value as ShapeChoice, label: t(`shape.${value}`) })),
-    ...(current === "custom" ? [{ value: "custom" as const, label: t("shape.path") }] : []),
+    ...(current === "custom" ? [{ value: "custom" as const, label: t("shape.custom") }] : []),
   ];
   return (
     <SelectField

@@ -104,3 +104,19 @@ test("the Shape mode unites contours and mirrors the outline", async ({ page }) 
   await page.keyboard.press("Control+z");
   await expect(canvas.locator(".shape-axis line")).toHaveCount(0);
 });
+
+test("a figure on the face becomes the template's shape", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Открыть демо/ }).click();
+  await page.getByRole("treeitem", { name: /^Щит/ }).dblclick();
+  await page
+    .getByRole("tree", { name: "Элементы" })
+    .getByRole("treeitem", { name: "Кольцо" })
+    .click();
+  await page.getByRole("button", { name: "Сделать формой шаблона" }).click();
+  await expect(page.getByTestId("shape-canvas")).toBeVisible();
+  // The ring lies 2 mm inside the 22 mm shield.
+  await expect(page.getByRole("spinbutton", { name: "Ширина" })).toHaveValue("18");
+  await page.keyboard.press("Control+z");
+  await expect(page.getByRole("spinbutton", { name: "Ширина" })).toHaveValue("22");
+});

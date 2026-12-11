@@ -17,6 +17,7 @@ import { getTemplate } from "../commands";
 import { NumberField, Section, SelectField } from "../fields";
 import { draftShape } from "./editableShape";
 import { changeMirror } from "./shapeOps";
+import { ShapeSourcesSection } from "./ShapeSourcesSection";
 import { useShapeEditor } from "./shapeStore";
 
 const TYPES: ShapePointType[] = ["corner", "smooth", "symmetric"];
@@ -176,6 +177,7 @@ export function ShapeProperties({ template, shape }: { template: Template; shape
   return (
     <div className="inspector">
       <ShapeSection template={template} update={update} />
+      <ShapeSourcesSection template={template} />
       {selection.length === 1 && (
         <PointSection template={template} shape={shape} at={selection[0]!} update={update} />
       )}

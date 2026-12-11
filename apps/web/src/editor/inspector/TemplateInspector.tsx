@@ -5,6 +5,7 @@ import { getTemplate } from "../commands";
 import { NumberField, Section, SelectField, TextField } from "../fields";
 import { BackSection } from "./BackSection";
 import { ShapeField } from "./ShapeField";
+import { useShapeEditor } from "../shape/shapeStore";
 import { Hint } from "../../ui/Hint";
 
 export function TemplateInspector({ template }: { template: Template }) {
@@ -56,6 +57,13 @@ export function TemplateInspector({ template }: { template: Template }) {
           shape={template.shape}
           onChange={(shape) => set((c) => void (c.shape = shape))}
         />
+        <button
+          type="button"
+          className="btn"
+          onClick={() => useShapeEditor.getState().setActive(true)}
+        >
+          {t("shape.edit")}
+        </button>
         {template.shape.kind === "rect" && (
           <NumberField
             label={t("editor.radius")}
