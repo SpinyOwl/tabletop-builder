@@ -20,6 +20,12 @@ export const codeMessages = defineMessages(
     "code.source": "Исходный код: {name}",
     "code.tools": "Код",
     "code.wrap": "Перенос строк",
+    "source.tools": "Файл",
+    "source.files": "Файлы ресурса",
+    "source.openEditor": "Открыть в редакторе",
+    "source.readOnly": "Только чтение",
+    "source.readOnlyHint": "Так файл записан в папку проекта. Меняйте его в редакторе.",
+    "source.notFound": "Файла больше нет в проекте.",
   },
   {
     "code.preview": "Preview",
@@ -40,5 +46,12 @@ export const codeMessages = defineMessages(
     "code.source": "Source code: {name}",
     "code.tools": "Code",
     "code.wrap": "Wrap lines",
+    "source.tools": "File",
+    "source.files": "Files of the resource",
+    "source.openEditor": "Open in editor",
+    "source.readOnly": "Read only",
+    "source.readOnlyHint":
+      "This is how the file is saved to the project folder. Change it in the editor.",
+    "source.notFound": "The file is no longer in the project.",
   },
 );

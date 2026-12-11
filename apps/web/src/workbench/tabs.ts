@@ -1,6 +1,6 @@
 import type { Project, ResourceRef } from "@ttb/core";
 import type { MessageKey } from "../i18n/messages";
-import { resourceTabAt, resourceTabPath } from "../resources/resourceTabs";
+import { RESOURCE_TABS, resourceTabAt, resourceTabPath } from "../resources/resourceTabs";
 
 /** An open editor: its path inside the project ("" is the overview, "c/<id>", "resources/icons"). */
 export interface Tab {
@@ -85,6 +85,28 @@ export function isPlayTab(path: string): boolean {
   return PLAY_PATH.test(path);
 }
 
+/**
+ * Source tabs show a project file as text, the way it is saved to disk:
+ * "src/c/<id>.json" for a resource's file, "src/file/<path>" for the others.
+ */
+export const SOURCE_PREFIX = "src/";
+export const OTHER_FILE = `${SOURCE_PREFIX}file/`;
+
+/** True for a tab that shows a file's text. */
+export function isSourcePath(path: string): boolean {
+  return path.startsWith(SOURCE_PREFIX);
+}
+
+/** File name a source tab shows, without writing the project's files. */
+function sourceTitle(project: Project, path: string): string | undefined {
+  if (path.startsWith(OTHER_FILE)) return path.slice(path.lastIndexOf("/") + 1);
+  const file = /^(.+)\.(\w+)$/.exec(path.slice(SOURCE_PREFIX.length));
+  if (!file) return undefined;
+  const ref = resourceAt(file[1]!);
+  const name = ref && editedList(project, ref.kind).find((x) => x.id === ref.id)?.name;
+  return name && `${name}.${file[2]}`;
+}
+
 /** Title of the editor at a project path, or undefined when it no longer exists. */
 export function tabTitle(project: Project, path: string, t: Translate): string | undefined {
   if (path === "") return t("workbench.overview");
@@ -94,10 +116,17 @@ export function tabTitle(project: Project, path: string, t: Translate): string |
     return template && `${t("play.title")} · ${template.name}`;
   }
   if (path === TRANSLATIONS_TAB) return t("translations.title");
+  if (isSourcePath(path)) return sourceTitle(project, path);
   const resources = resourceTabAt(path);
   if (resources) return t(`tree.${resources}`);
   const ref = resourceAt(path);
   return ref && editedList(project, ref.kind).find((x) => x.id === ref.id)?.name;
+}
+
+/** Tab path of a project-wide category's tab (variables, icons, keywords), if it has one. */
+export function categoryTabPath(category: string | undefined): string | undefined {
+  const tab = RESOURCE_TABS.find((name) => name === category);
+  return tab && `resources/${tab}`;
 }
 
 /** Tab path of the editor for a resource, for the kinds that have one. */
