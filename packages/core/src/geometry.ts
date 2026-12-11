@@ -1,3 +1,4 @@
+import { gridSize } from "./grid/geometry";
 import type { Node } from "./model/node";
 
 export interface Rect {
@@ -14,13 +15,14 @@ export function nodeSize(node: Node): { w: number; h: number } {
     case "ellipse":
     case "image":
     case "html":
+    case "track":
       return { w: node.w, h: node.h };
     case "text":
       return { w: node.box.w, h: node.box.h };
     case "gear":
       return { w: node.outerR * 2, h: node.outerR * 2 };
     case "grid":
-      return gridSize(node.kind, node.cols, node.rows, node.cell);
+      return gridSize(node);
     case "repeat":
       return repeatSize(node);
     case "group": {
@@ -44,13 +46,6 @@ function repeatSize(node: Extract<Node, { type: "repeat" }>): { w: number; h: nu
     return { w: 2 * r + c.w, h: 2 * r + c.h };
   }
   return { w: c.x + n * c.w + (n - 1) * node.spacing, h: c.y + c.h };
-}
-
-/** Width and height of a square or pointy-top hex grid; `cell` is the cell width. */
-export function gridSize(kind: "square" | "hex", cols: number, rows: number, cell: number) {
-  if (kind === "square") return { w: cols * cell, h: rows * cell };
-  const r = cell / Math.sqrt(3);
-  return { w: cols * cell + (rows > 1 ? cell / 2 : 0), h: r * 2 + (rows - 1) * r * 1.5 };
 }
 
 /** Rough bounds of path data: max of absolute coordinates (good enough for selection). */

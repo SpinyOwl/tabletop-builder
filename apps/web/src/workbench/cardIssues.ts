@@ -2,6 +2,7 @@ import { expandDeck, findNode, type Deck, type Project } from "@ttb/core";
 import {
   cardContext,
   createContext,
+  projectMaps,
   renderComponentSvg,
   renderIssues,
   type RenderContext,
@@ -24,8 +25,7 @@ function issueContext(project: Project): RenderContext {
   return createContext({
     target: "editor",
     measure: canvasMeasure,
-    icons: new Map(project.icons.map((i) => [i.code, i.asset])),
-    keywords: new Map(project.keywords.map((k) => [k.name, k.style])),
+    ...projectMaps(project),
     assetHref: (id) => (assets.has(id) ? id : undefined),
     idPrefix: "q",
   });

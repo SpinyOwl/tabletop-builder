@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { createPrintProfile, createProject, type Component } from "@ttb/core";
+import { createNode, createPrintProfile, createProject, type Component } from "@ttb/core";
 import { createMemoryPlatform } from "@ttb/platform";
 import { I18nProvider } from "../i18n/I18nProvider";
 import { ProjectStoreContext } from "../state/context";
@@ -13,25 +13,40 @@ afterEach(() => {
   useEditor.getState().reset();
 });
 
-function renderBar(size?: Partial<Component>) {
+function renderBar(prepare?: (c: Component) => void) {
   const project = createProject("P", "deck");
   project.printProfiles = [createPrintProfile({ name: "A4" })];
-  const component = { ...project.components[0]!, ...size };
+  const component = project.components[0]!;
+  prepare?.(component);
   const store = createProjectStore(createMemoryPlatform());
   store.getState().open(project);
   render(
     <I18nProvider>
       <ProjectStoreContext value={store}>
-        <StatusBar component={component} cursor={{ x: 1.25, y: 2 }} />
+        <StatusBar component={component} cursor={{ x: 1.25, y: 2 }} terrains={TERRAINS} />
       </ProjectStoreContext>
     </I18nProvider>,
   );
   return component;
 }
 
+const TERRAINS = [{ id: "forest", name: "Лес", fill: "#86b06f" }];
+
 describe("editor status bar", () => {
+  it("names the map cell under the cursor and toggles snapping to cells", () => {
+    renderBar((c) => {
+      const cells = { "0,0": { terrain: "forest" } };
+      c.face.children.push(
+        createNode({ type: "grid", kind: "square", cols: 2, rows: 2, cell: 10, cells }),
+      );
+    });
+    expect(screen.getByText("0101 · Лес")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "К клеткам" }));
+    expect(useEditor.getState().snapToCells).toBe(true);
+  });
+
   it("says how a board larger than the paper prints", () => {
-    renderBar({ width: 500, height: 500 });
+    renderBar((c) => Object.assign(c, { width: 500, height: 500 }));
     expect(screen.getByText("Печать «A4»: на 6 листах")).toBeTruthy();
   });
 

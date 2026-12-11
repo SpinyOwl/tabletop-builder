@@ -33,6 +33,16 @@ const key = (k: string, init: KeyboardEventInit = {}) =>
   fireEvent.keyDown(window, { key: k, ...init });
 
 describe("editor tools", () => {
+  it("offers the map brush and cell eraser once the component has a grid", async () => {
+    await openEditor();
+    expect(screen.queryByRole("button", { name: "Кисть местности" })).toBeNull();
+    insertFromToolbar("Сетка");
+    fireEvent.click(screen.getByRole("button", { name: "Ластик клеток" }));
+    expect(useEditor.getState().tool).toBe("cellEraser");
+    key("b");
+    expect(useEditor.getState().tool).toBe("brush");
+  });
+
   it("docks the tool groups, Insert and the side switch in one bar", async () => {
     await openEditor();
     const bar = screen.getByRole("toolbar", { name: "Инструменты" }).parentElement!;

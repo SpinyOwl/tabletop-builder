@@ -12,7 +12,64 @@ export const MIGRATIONS: Record<number, Migration> = {
   1: (doc) => ({ ...doc, folders: [] }),
   /** v3: HTML markups and stylesheets. */
   2: (doc) => ({ markups: [], stylesheets: [], ...doc }),
+  /** v4: map grids — `numbering` becomes `labels`; terrains. */
+  3: (doc) => ({ terrains: [], ...gridLabelsV4(doc) }),
 };
+
+type Json = Record<string, unknown>;
+
+const isObject = (v: unknown): v is Json => typeof v === "object" && v !== null;
+
+/** Grid `numbering: boolean` (≤ v3) → `labels: "colrow" | "none"`, in a node or a node patch. */
+function numberingToLabels(props: Json): Json {
+  if (!("numbering" in props)) return props;
+  const { numbering, ...rest } = props;
+  return { ...rest, labels: numbering ? "colrow" : "none" };
+}
+
+function migrateNode(node: unknown): unknown {
+  if (!isObject(node)) return node;
+  const out = node.type === "grid" ? numberingToLabels(node) : { ...node };
+  if (Array.isArray(out.children)) out.children = out.children.map(migrateNode);
+  if (out.child) out.child = migrateNode(out.child);
+  return out;
+}
+
+/** Applies `numberingToLabels` to every patch of a `{ id: { prop: value } }` record. */
+function migratePatches(patches: unknown): unknown {
+  if (!isObject(patches)) return patches;
+  return Object.fromEntries(
+    Object.entries(patches).map(([id, p]) => [id, isObject(p) ? numberingToLabels(p) : p]),
+  );
+}
+
+function gridLabelsV4(doc: Json): Json {
+  const components = Array.isArray(doc.components) ? doc.components : [];
+  const decks = Array.isArray(doc.decks) ? doc.decks : [];
+  return {
+    ...doc,
+    components: components.map((c: unknown) =>
+      isObject(c)
+        ? {
+            ...c,
+            face: migrateNode(c.face),
+            ...(c.back ? { back: migrateNode(c.back) } : {}),
+            ...(c.patches ? { patches: migratePatches(c.patches) } : {}),
+          }
+        : c,
+    ),
+    decks: decks.map((d: unknown) =>
+      isObject(d) && isObject(d.overrides)
+        ? {
+            ...d,
+            overrides: Object.fromEntries(
+              Object.entries(d.overrides).map(([row, p]) => [row, migratePatches(p)]),
+            ),
+          }
+        : d,
+    ),
+  };
+}
 
 export class ProjectVersionError extends Error {
   constructor(readonly version: number) {

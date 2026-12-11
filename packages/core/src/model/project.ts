@@ -4,8 +4,9 @@ import { IdSchema, LocaleSchema, FolderIdSchema } from "./common";
 import { MarkupSchema, StylesheetSchema } from "./markup";
 import { DeckSchema, IconSchema, KeywordSchema, TableSchema, VariableSchema } from "./data";
 import { PrintProfileSchema } from "./print";
+import { TerrainSchema } from "./terrain";
 
-export const CURRENT_SCHEMA_VERSION = 3;
+export const CURRENT_SCHEMA_VERSION = 4;
 
 /** Fixed top-level groups of the project tree, in display order. */
 export const RESOURCE_CATEGORIES = [
@@ -77,6 +78,8 @@ export const ProjectSchema = z.object({
   variables: z.record(z.string(), VariableSchema).default({}),
   icons: z.array(IconSchema).default([]),
   keywords: z.array(KeywordSchema).default([]),
+  /** Map terrains painted onto grid cells. */
+  terrains: z.array(TerrainSchema).default([]),
   assets: z.array(AssetSchema).default([]),
   fonts: z.array(FontSchema).default([]),
   printProfiles: z.array(PrintProfileSchema).default([]),

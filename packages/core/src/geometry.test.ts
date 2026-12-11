@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createGroup, createNode } from "./model/factory";
-import { gridSize, nodeBounds, nodeSize, snap } from "./geometry";
+import { nodeBounds, nodeSize, snap } from "./geometry";
+import { gridSize } from "./grid/geometry";
 
 const T = (x: number, y: number, rotate = 0) => ({ x, y, rotate, scaleX: 1, scaleY: 1 });
 
@@ -43,7 +44,7 @@ describe("geometry", () => {
   });
 
   it("hex grid size", () => {
-    const s = gridSize("hex", 2, 2, Math.sqrt(3));
+    const s = gridSize({ kind: "hex", cols: 2, rows: 2, cell: Math.sqrt(3) });
     expect(s.w).toBeCloseTo(2 * Math.sqrt(3) + Math.sqrt(3) / 2);
     expect(s.h).toBeCloseTo(3.5);
   });

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { BindingsSchema, type Bindings } from "./binding";
 import { ColorSchema, IdSchema, MmSchema, type Id } from "./common";
+import type { CellLabelFormat } from "../grid/labels";
 import { RichTextSchema, type RichText } from "./richtext";
 
 export const TransformSchema = z.object({
@@ -130,14 +131,60 @@ export interface GearNode extends NodeBase {
   innerR: number;
   style: Style;
 }
+/** What a grid cell holds beyond the grid's own look; keyed "col,row" in `GridNode.cells`. */
+export const GridCellSchema = z.object({
+  /** Terrain id (see Project.terrains). */
+  terrain: IdSchema.optional(),
+  /** The cell is cut out of the map (irregular map edges). */
+  off: z.boolean().optional(),
+  /** Name printed in the cell ("Castle"). */
+  label: z.string().optional(),
+});
+export type GridCell = z.infer<typeof GridCellSchema>;
+
 export interface GridNode extends NodeBase {
   type: "grid";
   kind: "square" | "hex";
   cols: number;
   rows: number;
+  /** Square side, or the distance between a hex's opposite flat sides. */
   cell: number;
+  /** Hexes only: pointy = vertices up and down, rows offset; flat = columns offset. */
+  orientation: "pointy" | "flat";
+  /** Which rows (pointy) or columns (flat) are pushed half a cell along. */
+  offset: "odd" | "even";
+  /** Hexes only: the whole cols × rows block, or the largest hexagon inside it. */
+  shape: "rect" | "hexagon";
+  labels: CellLabelFormat;
+  cells: Record<string, GridCell>;
   style: Style;
-  numbering: boolean;
+}
+/** A run of numbered spaces (score track, race track) laid along a path. */
+export interface TrackNode extends NodeBase {
+  type: "track";
+  w: number;
+  h: number;
+  /** edge: around the box; snake: rows back and forth; custom: along `d`. */
+  path: "edge" | "snake" | "custom";
+  /** Custom path in the node's own mm (SVG path data). */
+  d: string;
+  /** Spaces on a snake or custom path; an edge track fits as many as its size allows. */
+  count: number;
+  shape: "square" | "circle" | "hex";
+  /** Space size across, mm. */
+  size: number;
+  /** Number printed on the first space, and the step between spaces. */
+  start: number;
+  step: number;
+  /** Every Nth space is drawn in `highlight`; 0 = none. */
+  highlightEvery: number;
+  /** Numbers turn with the path instead of staying upright. */
+  rotateLabels: boolean;
+  /** Own text per space instead of its number; empty entries keep the number. */
+  labels: string[];
+  fill: string;
+  highlight: string;
+  style: Style;
 }
 export interface RepeatNode extends NodeBase {
   type: "repeat";
@@ -177,6 +224,7 @@ export type Node =
   | ImageNode
   | GearNode
   | GridNode
+  | TrackNode
   | RepeatNode
   | HtmlNode
   | DielineNode;
@@ -233,8 +281,31 @@ export const NodeSchema: z.ZodType<Node> = z.lazy(() =>
       cols: z.number().int().positive(),
       rows: z.number().int().positive(),
       cell: MmSchema.positive(),
+      orientation: z.enum(["pointy", "flat"]).default("pointy"),
+      offset: z.enum(["odd", "even"]).default("odd"),
+      shape: z.enum(["rect", "hexagon"]).default("rect"),
+      labels: z.enum(["none", "colrow", "a1", "axial"]).default("none"),
+      cells: z.record(z.string().regex(/^\d+,\d+$/), GridCellSchema).default({}),
       style,
-      numbering: z.boolean().default(false),
+    }),
+    z.object({
+      ...base,
+      type: z.literal("track"),
+      w: MmSchema.positive(),
+      h: MmSchema.positive(),
+      path: z.enum(["edge", "snake", "custom"]).default("edge"),
+      d: z.string().default(""),
+      count: z.number().int().positive().default(30),
+      shape: z.enum(["square", "circle", "hex"]).default("square"),
+      size: MmSchema.positive().default(20),
+      start: z.number().default(0),
+      step: z.number().default(1),
+      highlightEvery: z.number().int().nonnegative().default(5),
+      rotateLabels: z.boolean().default(true),
+      labels: z.array(z.string()).default([]),
+      fill: ColorSchema.default("#fffdf8"),
+      highlight: ColorSchema.default("#c9a227"),
+      style,
     }),
     z.object({
       ...base,

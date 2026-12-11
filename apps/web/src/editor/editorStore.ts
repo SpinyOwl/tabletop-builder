@@ -1,7 +1,13 @@
 import { create } from "zustand";
+import type { ActiveCell } from "./grid/brush";
 
-export type Tool = "select" | "rect" | "ellipse" | "text" | "image" | "hand";
+export type Tool =
+  "select" | "rect" | "ellipse" | "text" | "image" | "hand" | "brush" | "cellEraser" | "cellLabel";
 export type Side = "face" | "back";
+export interface ActiveSpace {
+  trackId: string;
+  index: number;
+}
 /** Which sides the canvas shows; in "both" the edited one is `side`. */
 export type SideView = Side | "both";
 
@@ -16,6 +22,14 @@ export interface EditorState {
   pan: { x: number; y: number };
   snap: number;
   showGuides: boolean;
+  /** Terrain id the map brush paints with, "off" to remove cells, "" for the first terrain. */
+  brush: string;
+  /** Moved nodes land on the centre of the map cell beneath them. */
+  snapToCells: boolean;
+  /** The map cell edited in the inspector, picked with the label tool. */
+  activeCell: ActiveCell | null;
+  /** The track space edited in the inspector, picked by clicking a selected track. */
+  activeSpace: ActiveSpace | null;
   /** Test positions of the component's joints, by joint id (not saved). */
   jointValues: Record<string, number>;
   /** Draws the base faded so parts under it show. */
@@ -30,6 +44,10 @@ export interface EditorState {
   setView(zoom: number, pan: { x: number; y: number }): void;
   setSnap(step: number): void;
   setShowGuides(v: boolean): void;
+  setBrush(brush: string): void;
+  setSnapToCells(v: boolean): void;
+  setActiveCell(cell: ActiveCell | null): void;
+  setActiveSpace(space: ActiveSpace | null): void;
   setJointValue(id: string, value: number): void;
   setShowHiddenParts(v: boolean): void;
   setExploded(v: boolean): void;
@@ -48,6 +66,10 @@ const initial = {
   pan: { x: 0, y: 0 },
   snap: 0.5,
   showGuides: true,
+  brush: "",
+  snapToCells: false,
+  activeCell: null as ActiveCell | null,
+  activeSpace: null as ActiveSpace | null,
   jointValues: {} as Record<string, number>,
   showHiddenParts: true,
   exploded: false,
@@ -74,6 +96,10 @@ export const useEditor = create<EditorState>()((set) => ({
   setView: (zoom, pan) => set({ zoom: Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom)), pan }),
   setSnap: (snap) => set({ snap }),
   setShowGuides: (showGuides) => set({ showGuides }),
+  setBrush: (brush) => set({ brush }),
+  setSnapToCells: (snapToCells) => set({ snapToCells }),
+  setActiveCell: (activeCell) => set({ activeCell }),
+  setActiveSpace: (activeSpace) => set({ activeSpace }),
   setJointValue: (id, value) => set((s) => ({ jointValues: { ...s.jointValues, [id]: value } })),
   setShowHiddenParts: (showHiddenParts) => set({ showHiddenParts }),
   setExploded: (exploded) => set({ exploded }),

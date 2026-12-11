@@ -47,21 +47,26 @@ export function Guides({ component, px }: { component: Component; px: number }) 
   );
 }
 
+/** A small filled tag on the canvas, centred on x with its top at y; sized in screen pixels. */
+export function CanvasTag({ text, x, y, px }: { text: string; x: number; y: number; px: number }) {
+  const w = (text.length * LABEL_PX.charWidth + 12) * px;
+  const h = LABEL_PX.height * px;
+  return (
+    <g className="size-label" pointerEvents="none">
+      <rect x={x - w / 2} y={y} width={w} height={h} rx={3 * px} />
+      <text x={x} y={y + h / 2} fontSize={LABEL_PX.font * px} dominantBaseline="central">
+        {text}
+      </text>
+    </g>
+  );
+}
+
 /** "W × H mm" tag under a single selection, so size reads without the inspector. */
 function SizeLabel({ box, px }: { box: Box; px: number }) {
   const { t } = useI18n();
   const text = formatSizeMm(+box.w.toFixed(1), +box.h.toFixed(1), t);
-  const w = (text.length * LABEL_PX.charWidth + 12) * px;
-  const h = LABEL_PX.height * px;
-  const x = box.x + box.w / 2 - w / 2;
-  const y = box.y + box.h + LABEL_PX.gap * px;
   return (
-    <g className="size-label" pointerEvents="none">
-      <rect x={x} y={y} width={w} height={h} rx={3 * px} />
-      <text x={x + w / 2} y={y + h / 2} fontSize={LABEL_PX.font * px} dominantBaseline="central">
-        {text}
-      </text>
-    </g>
+    <CanvasTag text={text} x={box.x + box.w / 2} y={box.y + box.h + LABEL_PX.gap * px} px={px} />
   );
 }
 

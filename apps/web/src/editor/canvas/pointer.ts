@@ -13,6 +13,10 @@ import {
   type Handle,
   type Pt,
 } from "./geometry";
+import { cellSnapShift } from "../grid/snapToCells";
+import type { PointKey } from "../track/trackPath";
+import { dragPaint, isMapTool, startPaint } from "./paint";
+import { dragTrackPoint, pickSpace, startTrackPoint } from "./trackGestures";
 import { snapMove, snapResize, snapTargets, type AxisTargets, type SnapGuide } from "./snapGuides";
 
 /** Smart-snap state of a move or resize: what it can line up with and what it did. */
@@ -32,7 +36,11 @@ export type Drag =
   | ({ kind: "resize"; id: string; handle: Handle; box: Box; origin: Pt; offset: Pt } & SnapState)
   | { kind: "create"; tool: Tool; start: Pt; current: Pt }
   | { kind: "marquee"; start: Pt; current: Pt; additive: boolean }
-  | { kind: "pan"; startScreen: Pt; pan: Pt };
+  | { kind: "pan"; startScreen: Pt; pan: Pt }
+  | { kind: "paint"; gridId: string; last: string }
+  | { kind: "trackPoint"; id: string; seg: number; key: PointKey };
+
+type MoveDrag = Extract<Drag, { kind: "move" }>;
 
 /** Everything the pointer gestures read or change. */
 export interface PointerContext {
@@ -87,7 +95,7 @@ function pickTarget(root: GroupNode, chain: string[], deep: boolean): string | u
   return deep ? inRoot[0] : inRoot[inRoot.length - 1];
 }
 
-function withRoot(ctx: PointerContext, d: Project): GroupNode {
+export function withRoot(ctx: PointerContext, d: Project): GroupNode {
   return sideRoot(getComponent(d, ctx.componentId)!, ctx.editor.side)!;
 }
 
@@ -141,6 +149,7 @@ function startSelect(ctx: PointerContext, e: PointerInput): void {
     editor.toggle(target);
     return;
   }
+  pickSpace(ctx, target, e);
   const ids = editor.selection.includes(target) ? editor.selection : [target];
   if (ids !== editor.selection) editor.select(ids);
   const orig = new Map<string, Pt>();
@@ -160,11 +169,12 @@ export function pointerDown(ctx: PointerContext, e: PointerInput): void {
     ctx.setDrag({ kind: "pan", startScreen: { x: e.clientX, y: e.clientY }, pan });
     return;
   }
-  if (e.button !== 0) return;
+  if (e.button !== 0 || startTrackPoint(ctx, e)) return;
   const handle = e.target instanceof Element ? e.target.getAttribute("data-handle") : null;
   if (handle && ctx.editor.selection.length === 1) startResize(ctx, handle as Handle, e.p);
   else if (handle) return;
   else if (tool === "image") ctx.onPlaceImage(e.p);
+  else if (isMapTool(tool)) startPaint(ctx, e);
   else if (tool !== "select") ctx.setDrag({ kind: "create", tool, start: e.p, current: e.p });
   else startSelect(ctx, e);
 }
@@ -178,11 +188,36 @@ const snappedAxes = (guides: SnapGuide[]) => ({
   y: guides.some((g) => g.axis === "y"),
 });
 
+/** Moves the dragged nodes by exactly (dx, dy) from where the drag began. */
+function moveExactly(ctx: PointerContext, drag: MoveDrag, dx: number, dy: number) {
+  ctx.update((d) => {
+    const r = withRoot(ctx, d);
+    for (const [id, o] of drag.orig) {
+      const n = findNode(r, id);
+      if (!n) continue;
+      n.transform.x = o.x + dx;
+      n.transform.y = o.y + dy;
+    }
+  });
+}
+
+/** With "snap to cells" on, puts the moved box's centre on a map cell; false when none is beneath. */
+function snapToCell(ctx: PointerContext, drag: MoveDrag, moved: Box, delta: Pt): boolean {
+  const shift = ctx.editor.snapToCells
+    ? cellSnapShift(ctx.root, moved, [...drag.orig.keys()])
+    : undefined;
+  if (!shift) return false;
+  ctx.setDrag({ ...drag, moved: true, guides: [] });
+  moveExactly(ctx, drag, delta.x + shift.x, delta.y + shift.y);
+  return true;
+}
+
 function dragMove(ctx: PointerContext, drag: Extract<Drag, { kind: "move" }>, e: PointerInput) {
   const dx = e.p.x - drag.start.x;
   const dy = e.p.y - drag.start.y;
   if (!drag.moved && Math.hypot(dx, dy) * ctx.editor.zoom < DRAG_THRESHOLD_PX) return;
   const moved = drag.box && { ...drag.box, x: drag.box.x + dx, y: drag.box.y + dy };
+  if (moved && !e.altKey && snapToCell(ctx, drag, moved, { x: dx, y: dy })) return;
   const smart =
     moved && !e.altKey ? snapMove(moved, drag.targets, SNAP_PX / ctx.editor.zoom) : undefined;
   const guides = smart?.guides ?? [];
@@ -244,6 +279,12 @@ export function pointerMove(ctx: PointerContext, e: PointerInput): void {
     case "resize":
       dragResize(ctx, drag, e);
       break;
+    case "paint":
+      dragPaint(ctx, drag, e);
+      break;
+    case "trackPoint":
+      dragTrackPoint(ctx, drag, e);
+      break;
     case "create":
     case "marquee":
       ctx.setDrag({ ...drag, current: e.p });
@@ -282,9 +323,12 @@ function finishMarquee(ctx: PointerContext, drag: Extract<Drag, { kind: "marquee
   editor.select(drag.additive ? [...new Set([...editor.selection, ...hits])] : hits);
 }
 
+/** Drags that edit the document as one undo step. */
+const EDITS = new Set<Drag["kind"]>(["move", "resize", "paint", "trackPoint"]);
+
 export function pointerUp(ctx: PointerContext): void {
   const { drag } = ctx;
-  if (drag?.kind === "move" || drag?.kind === "resize") ctx.commit();
+  if (drag && EDITS.has(drag.kind)) ctx.commit();
   if (drag?.kind === "create") finishCreate(ctx, drag);
   if (drag?.kind === "marquee") finishMarquee(ctx, drag);
   ctx.setDrag(null);

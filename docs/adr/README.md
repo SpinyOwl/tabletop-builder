@@ -19,6 +19,7 @@ Statuses: **Accepted** (in force), **Accepted, planned** (decided, not implement
 | [0011](0011-structural-node-patches.md)         | Layers added in variants and card edits live in node patches  | Accepted          |
 | [0012](0012-html-card-templates.md)             | HTML/CSS templates drawn by Takumi into the SVG pipeline      | Accepted          |
 | [0013](0013-moving-parts.md)                    | Moving parts: parts in the face tree, joints counted in steps | Accepted          |
+| [0014](0014-map-grids-and-tracks.md)            | Map cells live in the grid node; tracks are a node type       | Accepted          |
 
 ## Template
 

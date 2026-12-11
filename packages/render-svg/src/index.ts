@@ -1,5 +1,6 @@
 export * from "./el";
 export * from "./context";
+export * from "./projectMaps";
 export * from "./text";
 export * from "./shapes";
 export * from "./render";

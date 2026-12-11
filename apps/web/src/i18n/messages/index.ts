@@ -4,6 +4,7 @@ import { conditionMessages } from "./conditions";
 import { deckMessages } from "./deck";
 import { desktopMessages } from "./desktop";
 import { editorMessages } from "./editor";
+import { gridMessages } from "./grid";
 import { inspectorMessages } from "./inspector";
 import { libraryMessages } from "./library";
 import { mechanicsMessages } from "./mechanics";
@@ -22,6 +23,7 @@ const PARTS = [
   projectMessages,
   editorMessages,
   inspectorMessages,
+  gridMessages,
   resourcesMessages,
   workbenchMessages,
   tableMessages,

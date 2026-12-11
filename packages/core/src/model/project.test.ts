@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createNode, createProject } from "./factory";
 import { MIGRATIONS, migrate, parseProject, ProjectVersionError } from "./migrations";
-import { NodeSchema } from "./node";
+import { NodeSchema, type GridNode } from "./node";
 import { CURRENT_SCHEMA_VERSION } from "./project";
 
 describe("createProject", () => {
@@ -76,6 +76,30 @@ describe("migrate", () => {
     const project = parseProject({ ...v2, schemaVersion: 2 });
     expect(project.markups).toEqual([]);
     expect(project.stylesheets).toEqual([]);
+  });
+
+  it("opens version 3 grids: numbering becomes coordinate labels", () => {
+    const { schemaVersion: _, terrains: __, ...v3 } = createProject("Old", "board");
+    const board = v3.components[0]!;
+    const grid = {
+      id: "g",
+      type: "grid",
+      kind: "hex",
+      cols: 2,
+      rows: 2,
+      cell: 10,
+      numbering: true,
+    };
+    const plain = { ...grid, id: "p", numbering: false };
+    board.face.children = [grid, plain] as never;
+    board.patches = { g: { numbering: false } };
+    const project = parseProject({ ...v3, schemaVersion: 3 });
+    const [g, p] = project.components[0]!.face.children as GridNode[];
+    expect(project.terrains).toEqual([]);
+    expect(g).toMatchObject({ labels: "colrow", orientation: "pointy", cells: {} });
+    expect(g).not.toHaveProperty("numbering");
+    expect(p!.labels).toBe("none");
+    expect(project.components[0]!.patches).toEqual({ g: { labels: "none" } });
   });
 
   it("has a migration for every version below current", () => {
