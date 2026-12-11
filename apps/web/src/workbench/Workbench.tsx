@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Link, Outlet, useParams } from "react-router";
+import { Link, Outlet, useLocation, useParams } from "react-router";
 import type { Project } from "@ttb/core";
-import { TriangleAlert } from "lucide-react";
+import { PanelRight, TriangleAlert } from "lucide-react";
 import { useI18n } from "../i18n/useI18n";
 import { useOpenProject } from "../state/useOpenProject";
 import { Icon } from "../ui/Icon";
@@ -16,6 +16,7 @@ import { TabBar } from "./TabBar";
 import { TitleBarContent } from "./TitleBarContent";
 import { useExportCommand } from "./useExportCommand";
 import { usePalette } from "./usePalette";
+import { usePanels, type PanelState } from "./usePanels";
 import { useStoredFlag } from "./useStoredFlag";
 import { useWorkbenchCommands } from "./useWorkbenchCommands";
 import { ViewBar } from "./ViewBar";
@@ -38,7 +39,6 @@ export function Workbench() {
 }
 
 const PROBLEMS_KEY = "layout.problems";
-const EXPLORER_KEY = "layout.explorer";
 
 function WorkbenchLayout({ project }: { project: Project }) {
   const { t } = useI18n();
@@ -46,14 +46,15 @@ function WorkbenchLayout({ project }: { project: Project }) {
   const [properties, setProperties] = useState<HTMLElement | null>(null);
   const [status, setStatus] = useState<HTMLElement | null>(null);
   const [problemsOpen, toggleProblems, flipProblems] = useStoredFlag(PROBLEMS_KEY, false);
-  const [explorerOpen, toggleExplorer, flipExplorer] = useStoredFlag(EXPLORER_KEY, true);
+  const { explorer, properties: propertiesPanel } = usePanels(useLocation().pathname);
   const hasProblems = useProblems(project).length > 0;
   const openExport = useExportCommand(project);
   const palette = usePalette(project);
   useWorkbenchCommands(project, {
     openExport,
     showPalette: palette.show,
-    toggleExplorer: flipExplorer,
+    toggleExplorer: explorer.toggle,
+    toggleProperties: propertiesPanel.toggle,
     toggleProblems: flipProblems,
   });
   return (
@@ -62,21 +63,27 @@ function WorkbenchLayout({ project }: { project: Project }) {
         <TitleBarContent project={project} onSearch={palette.show} onExport={openExport} />
         <div className="wb-body">
           <ViewBar
-            explorerOpen={explorerOpen}
+            explorerOpen={explorer.open}
             problemsOpen={problemsOpen}
             hasProblems={hasProblems}
-            onExplorer={() => toggleExplorer(!explorerOpen)}
+            onExplorer={explorer.toggle}
             onSearch={palette.show}
             onProblems={() => toggleProblems(!problemsOpen)}
           />
-          {explorerOpen && (
-            <Sidebar id="explorer" side="left" label={t("workbench.explorer")}>
+          {explorer.open && (
+            <Sidebar
+              id="explorer"
+              side="left"
+              label={t("workbench.explorer")}
+              drawer={explorer.drawer}
+            >
               <ResourceTree project={project} />
               <div className="wb-slot wb-outline" ref={setOutline} />
             </Sidebar>
           )}
           <section className="wb-centre" aria-label={t("workbench.view")}>
             <TabBar project={project} />
+            <PropertiesToggle panel={propertiesPanel} />
             <div className="wb-view">
               <Outlet />
             </div>
@@ -84,7 +91,13 @@ function WorkbenchLayout({ project }: { project: Project }) {
               <ProblemsPanel project={project} onClose={() => toggleProblems(false)} />
             )}
           </section>
-          <Sidebar id="properties" side="right" label={t("workbench.properties")}>
+          <Sidebar
+            id="properties"
+            side="right"
+            label={t("workbench.properties")}
+            drawer={propertiesPanel.drawer}
+            closed={!propertiesPanel.open}
+          >
             <div className="wb-slot" ref={setProperties} />
           </Sidebar>
         </div>
@@ -97,6 +110,24 @@ function WorkbenchLayout({ project }: { project: Project }) {
         />
       </div>
     </SlotsContext>
+  );
+}
+
+/** Shows or hides the properties panel; hidden by CSS while the open tab has no properties. */
+function PropertiesToggle({ panel }: { panel: PanelState }) {
+  const { t } = useI18n();
+  const label = `${t("workbench.properties")} (Ctrl+Alt+B)`;
+  return (
+    <button
+      type="button"
+      className="icon-btn wb-properties-toggle"
+      aria-pressed={panel.open}
+      aria-label={t("workbench.properties")}
+      title={label}
+      onClick={panel.toggle}
+    >
+      <Icon of={PanelRight} size={16} />
+    </button>
   );
 }
 

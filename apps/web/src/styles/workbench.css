@@ -9,6 +9,7 @@
 
 .workbench {
   flex: 1;
+  min-width: 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -38,6 +39,7 @@
 }
 
 .wb-body {
+  position: relative;
   flex: 1;
   min-height: 0;
   display: flex;
@@ -54,7 +56,41 @@
   border-right: 1px solid var(--line);
 }
 
-.wb-side.right:has(.wb-slot:empty) {
+.wb-side.right:has(.wb-slot:empty),
+.wb-side.closed {
+  display: none;
+}
+
+/* On a narrow window a side panel slides over the view instead of squeezing it. */
+.wb-side.drawer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: var(--z-overlay);
+  max-width: calc(100% - 64px);
+  box-shadow: var(--shadow-1);
+}
+
+.wb-side.left.drawer {
+  /* Right of the view bar. */
+  left: 40px;
+}
+
+/* Below the tab bar, where its toggle stays reachable. */
+.wb-side.right.drawer {
+  top: var(--tabs);
+  right: 0;
+}
+
+/* Shows or hides the properties panel; only where the open tab has one. */
+.wb-properties-toggle {
+  position: absolute;
+  top: calc((var(--tabs) - var(--ctl-sm)) / 2);
+  right: var(--sp-2);
+  z-index: 1;
+}
+
+.wb-body:has(.wb-side.right .wb-slot:empty) .wb-properties-toggle {
   display: none;
 }
 
@@ -93,6 +129,7 @@
 }
 
 .wb-centre {
+  position: relative;
   flex: 1;
   min-width: 0;
   display: flex;
@@ -401,4 +438,8 @@
   height: 6px;
   border-radius: 50%;
   background: var(--warn);
+}
+
+.wb-body:not(:has(.wb-side.right .wb-slot:empty)) .wb-tabs {
+  padding-right: 40px;
 }

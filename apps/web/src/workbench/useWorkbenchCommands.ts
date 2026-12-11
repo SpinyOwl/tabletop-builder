@@ -5,6 +5,7 @@ import type { Project } from "@ttb/core";
 import {
   FileArchive,
   PanelLeft,
+  PanelRight,
   Printer,
   Redo2,
   Search,
@@ -22,6 +23,7 @@ interface Actions {
   openExport(): void;
   showPalette(): void;
   toggleExplorer(): void;
+  toggleProperties(): void;
   toggleProblems(): void;
 }
 
@@ -43,7 +45,7 @@ export function useWorkbenchCommands(project: Project, actions: Actions) {
   const store = useProjectStore();
   const canUndo = useStore(store, (s) => s.past.length > 0);
   const canRedo = useStore(store, (s) => s.future.length > 0);
-  const { openExport, showPalette, toggleExplorer, toggleProblems } = actions;
+  const { openExport, showPalette, toggleExplorer, toggleProperties, toggleProblems } = actions;
 
   const commands = useMemo((): AppCommand[] => {
     const history = (redo: boolean) => () => {
@@ -112,7 +114,16 @@ export function useWorkbenchCommands(project: Project, actions: Actions) {
         menu: "view",
         label: t("menu.explorer"),
         icon: PanelLeft,
+        shortcut: "CmdOrCtrl+B",
         run: toggleExplorer,
+      },
+      {
+        id: "view.properties",
+        menu: "view",
+        label: t("workbench.properties"),
+        icon: PanelRight,
+        shortcut: "CmdOrCtrl+Alt+B",
+        run: toggleProperties,
       },
       {
         id: "view.problems",
@@ -133,6 +144,7 @@ export function useWorkbenchCommands(project: Project, actions: Actions) {
     openExport,
     showPalette,
     toggleExplorer,
+    toggleProperties,
     toggleProblems,
   ]);
   useRegisterCommands("workbench", commands);

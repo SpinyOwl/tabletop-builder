@@ -10,11 +10,15 @@ interface Props {
   id: string;
   side: "left" | "right";
   label: string;
+  /** Slides over the view instead of taking room beside it. */
+  drawer?: boolean;
+  /** Hidden but kept in the page, so that slots inside keep their content. */
+  closed?: boolean;
   children: ReactNode;
 }
 
 /** A side panel whose inner edge can be dragged or moved with arrow keys. */
-export function Sidebar({ id, side, label, children }: Props) {
+export function Sidebar({ id, side, label, drawer, closed, children }: Props) {
   const { t } = useI18n();
   const [width, setWidth] = useStoredSize(`sidebar.${id}`, LIMITS);
   const towardsCentre = side === "left" ? 1 : -1;
@@ -42,7 +46,13 @@ export function Sidebar({ id, side, label, children }: Props) {
   };
 
   return (
-    <aside className={`wb-side ${side}`} style={{ width }} aria-label={label}>
+    <aside
+      className={["wb-side", side, drawer && "drawer", closed && "closed"]
+        .filter(Boolean)
+        .join(" ")}
+      style={{ width }}
+      aria-label={label}
+    >
       <div className="wb-side-body">{children}</div>
       <div
         className="wb-resize"

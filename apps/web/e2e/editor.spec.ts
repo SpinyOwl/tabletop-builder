@@ -121,3 +121,22 @@ test("a component opens in the editor and the back side can be added @webkit", a
   );
   expect(errors).toEqual([]);
 });
+
+test("on a 1024 px window the properties slide over the canvas and stay inside it", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto("/");
+  await page.getByRole("button", { name: /Открыть демо/ }).click();
+  await page.getByRole("button", { name: "Проект", exact: true }).click();
+  await page
+    .getByRole("tree", { name: "Проект" })
+    .getByText("Deck template", { exact: true })
+    .click();
+  await expect(page.getByRole("tree", { name: "Проект" })).toBeHidden();
+  await page.getByRole("button", { name: "Свойства", exact: true }).click();
+  const panel = page.getByRole("complementary", { name: "Свойства" });
+  await expect(panel).toBeVisible();
+  const box = (await panel.boundingBox())!;
+  expect(box.x + box.width).toBeLessThanOrEqual(1024);
+});
