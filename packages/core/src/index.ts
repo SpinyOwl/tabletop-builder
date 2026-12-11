@@ -6,6 +6,8 @@ export * from "./track/index";
 export * from "./outline";
 export { parsePath, type Segment as PathSegment, type Subpath } from "./path/parse";
 export { offsetPath, pathPolygons } from "./path/offset";
+export * from "./shape/convert";
+export { customShapePath } from "./shape/customPath";
 export * from "./model";
 export * from "./file";
 export * from "./locale";
