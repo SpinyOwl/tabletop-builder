@@ -283,3 +283,7 @@
   border-top: 1px solid var(--border);
   border-bottom: 0;
 }
+
+.data-bar .muted {
+  font: var(--text-sm);
+}
