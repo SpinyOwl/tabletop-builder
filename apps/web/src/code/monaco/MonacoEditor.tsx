@@ -4,9 +4,11 @@ import type { CodeEditorProps } from "../CodeEditor";
 import type { CodeMarker } from "../codeMarkers";
 import { monaco } from "./monaco";
 import { registerCompletions, setCatalog } from "./completions";
+import { registerJson } from "./jsonLanguage";
 import { applyTheme, currentTheme, watchTheme } from "./theme";
 
 registerCompletions(monaco);
+registerJson(monaco);
 
 const MARKER_OWNER = "ttb";
 const NO_MARKERS: readonly CodeMarker[] = [];
@@ -59,9 +61,10 @@ export default function MonacoEditor({
       wordWrap: wrap ? "on" : "off",
       wrappingIndent: "indent",
       fixedOverflowWidgets: true,
+      readOnly: !onChange,
     });
     instance.current = ed;
-    const sub = ed.onDidChangeModelContent(() => changed.current(ed.getValue()));
+    const sub = ed.onDidChangeModelContent(() => changed.current?.(ed.getValue()));
     const unwatch = watchTheme(() => applyTheme(monaco));
     return () => {
       unwatch();
@@ -78,7 +81,9 @@ export default function MonacoEditor({
     if (ed && ed.getValue() !== value) ed.setValue(value);
   }, [value]);
 
-  useEffect(() => setCatalog(catalog), [catalog]);
+  useEffect(() => {
+    if (catalog) setCatalog(catalog);
+  }, [catalog]);
 
   useEffect(() => instance.current?.updateOptions({ wordWrap: wrap ? "on" : "off" }), [wrap]);
 
