@@ -255,15 +255,6 @@
   opacity: 0;
 }
 
-/* The tree pane scrolls and would clip the menu: fixed at its static place, it escapes. */
-.tree-section-add .menu {
-  position: fixed;
-  top: auto;
-  right: auto;
-  margin-top: 4px;
-  transform: translateX(calc(-100% + 20px));
-}
-
 .tree-section-add .icon-btn {
   width: 20px;
   height: 20px;
