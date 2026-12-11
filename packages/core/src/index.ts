@@ -8,6 +8,7 @@ export { parsePath, type Segment as PathSegment, type Subpath } from "./path/par
 export { offsetPath, pathPolygons } from "./path/offset";
 export * from "./shape/convert";
 export { customShapePath } from "./shape/customPath";
+export * from "./shape/edit";
 export * from "./model";
 export * from "./file";
 export * from "./locale";
