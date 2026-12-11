@@ -58,10 +58,15 @@ interface RowProps {
   edit: EditKeyword;
 }
 
+/** Project languages other than the default one, where a keyword may get its own name. */
+function otherLocales(project: Project): string[] {
+  return project.locales.filter((l) => l !== project.defaultLocale);
+}
+
 /** The keyword's name in every other project language; empty = its own name. */
 function KeywordNames({ project, keyword: k, index, edit }: RowProps) {
   const { t, locale: ui } = useI18n();
-  const others = project.locales.filter((l) => l !== project.defaultLocale);
+  const others = otherLocales(project);
   if (others.length === 0) return null;
   const rename = (locale: string, raw: string) =>
     edit(index, (d) => {
@@ -92,8 +97,10 @@ function KeywordRow({ project, keyword: k, index, edit }: RowProps) {
   const { t } = useI18n();
   const update = useStore(useProjectStore(), (s) => s.update);
   const remove = () => update((d) => void d.keywords.splice(index, 1));
+  // Without other languages there is no names column, so the plain row grid fits.
+  const hasNames = otherLocales(project).length > 0;
   return (
-    <li className="res-row res-row-keyword">
+    <li className={hasNames ? "res-row res-row-keyword" : "res-row"}>
       <code>{`{{keyword:${k.name}}}`}</code>
       <div className="toolbar">
         <label className="f-check" title={t("res.bold")}>
