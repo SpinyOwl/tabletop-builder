@@ -23,7 +23,7 @@ In the web app a project kept in a folder still has a working copy in IndexedDB 
 ```text
 My game/
 ├── project.json              # manifest: schemaVersion, generator, id, name, dates, locales, folders, …
-├── components/<name>.json    # one Component each
+├── templates/<name>.json     # one Template each
 ├── decks/<name>.json         # one Deck each
 ├── tables/<name>.json        # Table without rows (columns, key, source, trash)
 ├── tables/<name>.csv         # rows
@@ -48,6 +48,8 @@ Rules:
 - Markups and stylesheets are plain `.html`/`.css` files. Their first line is a comment with the fields other than name and text: `<!-- ttb {"id":"…","folder":"…"} -->` or `/* ttb {"id":"…"} */`. A file without that line (added by hand) is read with a new id.
 - Assets keep their original file names; `assets.json` maps each to its SHA-256 `id`. An asset listed there but absent is reported as `missing`.
 - The assembled document goes through `parseProject`, so migrations and validation work the same as for a single JSON document.
+- Folders written before schema 9 keep templates in `components/`; they are still read (with the old `components` key) and the next save moves them to `templates/`.
+- The Files view in the app (`projectFileIndex` in `packages/core/src/file/folderIndex.ts`) lists these files with the same names, each mapped to the resource it holds.
 - Later: open a project folder straight from a git repository.
 
 ### Table CSV

@@ -11,13 +11,13 @@ A card can be written as HTML and CSS instead of being built on the canvas. Both
 
 ## Where things live
 
-| What       | Project folder                                         | Tab      |
-| ---------- | ------------------------------------------------------ | -------- |
-| Markup     | `markup/<name>.html`                                   | `m/<id>` |
-| Stylesheet | `styles/<name>.css`                                    | `s/<id>` |
-| Block      | `html` node in a component: `w`, `h`, `markup`, `vars` | canvas   |
+| What       | Project folder                                        | Tab      |
+| ---------- | ----------------------------------------------------- | -------- |
+| Markup     | `markup/<name>.html`                                  | `m/<id>` |
+| Stylesheet | `styles/<name>.css`                                   | `s/<id>` |
+| Block      | `html` node in a template: `w`, `h`, `markup`, `vars` | canvas   |
 
-An HTML card is a component whose face is one `html` node over the whole card including bleed. The node passes CSS variables to the markup; HTML cards get `--bleed` and `--safe`, so `padding: calc(var(--bleed) + var(--safe))` keeps text inside the safe area. Add your own in the inspector (`--accent: #c0392b`) and use them as `var(--accent)`.
+An HTML card is a template whose face is one `html` node over the whole card including bleed. The node passes CSS variables to the markup; HTML cards get `--bleed` and `--safe`, so `padding: calc(var(--bleed) + var(--safe))` keeps text inside the safe area. Add your own in the inspector (`--accent: #c0392b`) and use them as `var(--accent)`.
 
 A markup links a shared stylesheet by its file name:
 
