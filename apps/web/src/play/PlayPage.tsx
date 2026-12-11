@@ -4,6 +4,8 @@ import { ChevronLeft, ChevronRight, Minus, Plus, RotateCcw } from "lucide-react"
 import type { Joint, Project } from "@ttb/core";
 import { useRenderContext } from "../editor/useRenderContext";
 import { useI18n } from "../i18n/useI18n";
+import { useKeymap } from "../keymap/keymapStore";
+import { pressedAction } from "../keymap/useHotkeys";
 import { useOpenProject } from "../state/useOpenProject";
 import { Icon } from "../ui/Icon";
 import { PlayCard } from "./PlayCard";
@@ -77,10 +79,11 @@ function PlayTable({ project, played }: { project: Project; played: Played }) {
     if (joint) set(joint.id, stepJoint(joint, values[joint.id] ?? 0, delta));
   };
   const keys = (e: KeyboardEvent) => {
-    const delta = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key];
-    if (delta === undefined) return;
+    const ids = ["play.increase", "play.decrease"] as const;
+    const action = pressedAction(e.nativeEvent, ids, useKeymap.getState().overrides);
+    if (!action) return;
     e.preventDefault();
-    step(active, delta);
+    step(active, action === "play.increase" ? 1 : -1);
   };
 
   return (

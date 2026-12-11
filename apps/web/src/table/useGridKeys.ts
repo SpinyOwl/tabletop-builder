@@ -1,5 +1,8 @@
 import { useState, type ClipboardEvent, type KeyboardEvent } from "react";
 import type { Column, LocaleRequest, Row, Table } from "@ttb/core";
+import type { HotkeyId } from "../keymap/catalog";
+import { useKeymap } from "../keymap/keymapStore";
+import { pressedAction } from "../keymap/useHotkeys";
 import { ownValue } from "./cellText";
 import type { Editing } from "./GridParts";
 import { editText, moveCursor, parseCellInput, type Cursor } from "./gridKeys";
@@ -19,8 +22,18 @@ interface Options {
 }
 
 const isTyping = (e: KeyboardEvent) => e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey;
-const withCtrl = (e: KeyboardEvent, key: string) =>
-  (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === key;
+
+const GRID_KEYS: readonly HotkeyId[] = [
+  "app.undo",
+  "app.redo",
+  "table.clear",
+  "table.fillDown",
+  "table.edit",
+];
+
+/** The table action of a key press, from the keymap. */
+const gridAction = (e: KeyboardEvent) =>
+  pressedAction(e.nativeEvent, GRID_KEYS, useKeymap.getState().overrides);
 
 /** Cursor, in-place editing and spreadsheet keys of the table grid. */
 export function useGridKeys({ table, rows: shown, req, actions, selected, reveal }: Options) {
@@ -76,15 +89,15 @@ export function useGridKeys({ table, rows: shown, req, actions, selected, reveal
       actions.fillDown({ rowId: shown[c.row - 1]!.id, col: c.col }, [shown[c.row]!.id]);
   };
 
-  const onCursorKey = (e: KeyboardEvent, c: Cursor) => {
+  const onCursorKey = (e: KeyboardEvent, c: Cursor, action: HotkeyId | undefined) => {
     const next = e.key === "Enter" ? undefined : moveCursor(c, e.key, e.shiftKey, rows, cols);
     if (next) {
       e.preventDefault();
       go(next);
-    } else if (e.key === "Enter" || e.key === "F2") {
+    } else if (e.key === "Enter" || action === "table.edit") {
       e.preventDefault();
       startEdit(c);
-    } else if (e.key === "Delete" || e.key === "Backspace") {
+    } else if (action === "table.clear") {
       write(c, null);
     } else if (isTyping(e)) {
       e.preventDefault();
@@ -93,15 +106,15 @@ export function useGridKeys({ table, rows: shown, req, actions, selected, reveal
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
-    if (withCtrl(e, "z")) return actions.undo(e.shiftKey);
-    if (withCtrl(e, "y")) return actions.undo(true);
-    if (e.key === "Delete" && selected.length > 0) return actions.deleteRows(selected);
+    const action = gridAction(e);
+    if (action === "app.undo" || action === "app.redo") return actions.undo(action === "app.redo");
+    if (action === "table.clear" && selected.length > 0) return actions.deleteRows(selected);
     if (!cursor) return;
-    if (withCtrl(e, "d")) {
+    if (action === "table.fillDown") {
       e.preventDefault();
       return fillDown(cursor);
     }
-    onCursorKey(e, cursor);
+    onCursorKey(e, cursor, action);
   };
 
   const onPaste = (e: ClipboardEvent) => {
