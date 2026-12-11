@@ -24,8 +24,14 @@ export function useShapeShortcuts(template: Template) {
   useHotkeys(
     {
       ...toolHandlers(),
-      "app.undo": () => store.getState().undo(),
-      "app.redo": () => store.getState().redo(),
+      "app.undo": () => {
+        store.getState().undo();
+        editor.getState().forgetPoints();
+      },
+      "app.redo": () => {
+        store.getState().redo();
+        editor.getState().forgetPoints();
+      },
       "editor.selectAll": () => {
         const refs = editableShape(template).contours.flatMap((c, contour) =>
           c.points.map((_, index) => ({ contour, index })),
@@ -33,13 +39,13 @@ export function useShapeShortcuts(template: Template) {
         editor.getState().select(refs);
       },
       "editor.delete": () => {
-        const { selection, select } = editor.getState();
+        const { selection, forgetPoints } = editor.getState();
         if (selection.length === 0) return false;
         store.getState().update((d) => {
           if (deletePoints(draftShape(d, template.id), selection))
             fitTemplateToShape(getTemplate(d, template.id)!);
         });
-        select([]);
+        forgetPoints();
       },
       "editor.deselect": () => {
         const { pen, selection, select, setPen, setActive } = editor.getState();

@@ -25,11 +25,11 @@ const OPS: { op: BooleanOp; icon: LucideIcon; label: MessageKey }[] = [
 export function ShapeBooleans({ template }: { template: Template }) {
   const { t } = useI18n();
   const store = useProjectStore();
-  const { selection, select } = useShapeEditor();
+  const { selection, forgetPoints } = useShapeEditor();
   const contours = pickedContours(selection);
   const ready = contours.length >= 2;
   const run = async (op: BooleanOp) => {
-    if (await combineContours(store.getState(), template, { op, contours })) select([]);
+    if (await combineContours(store.getState(), template, { op, contours })) forgetPoints();
   };
   return (
     <div className="seg" role="group" aria-label={t("shape.ops")}>

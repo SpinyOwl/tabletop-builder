@@ -35,8 +35,10 @@ describe("shape sources", () => {
   it("copies a preset with its corner radius", () => {
     const { update, current } = setup();
     const source = createTemplate("card", { shape: { kind: "rect" }, radius: 3 });
-    copyShapeFrom(update, "t", source);
+    let steps = 0;
+    copyShapeFrom((recipe) => (steps++, update(recipe)), "t", source);
     expect(current()).toMatchObject({ shape: { kind: "rect" }, radius: 3, width: 30 });
+    expect(steps).toBe(1);
   });
 
   it("reads the closed shapes of an SVG and ignores the rest", () => {
@@ -45,5 +47,8 @@ describe("shape sources", () => {
     expect(svgToShape(svg)?.contours).toHaveLength(2);
     expect(svgToShape("<svg xmlns='http://www.w3.org/2000/svg'><text/></svg>")).toBeUndefined();
     expect(svgToShape("not svg")).toBeUndefined();
+    const clipped = `<svg xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="c">
+      <rect width="99" height="99"/></clipPath></defs><rect width="10" height="5"/></svg>`;
+    expect(svgToShape(clipped)?.contours).toHaveLength(1);
   });
 });

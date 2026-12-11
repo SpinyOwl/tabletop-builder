@@ -23,6 +23,8 @@ export interface ShapeEditorState {
   setUnderlay(underlay: boolean): void;
   setPen(pen: PenState): void;
   setSides(sides: number): void;
+  /** Drops the picked points and the pen's contour: an undo or a rewrite may have renumbered them. */
+  forgetPoints(): void;
   reset(): void;
 }
 
@@ -53,5 +55,6 @@ export const useShapeEditor = create<ShapeEditorState>()((set) => ({
   setUnderlay: (underlay) => set({ underlay }),
   setPen: (pen) => set({ pen }),
   setSides: (sides) => set({ sides }),
+  forgetPoints: () => set({ selection: [], pen: null }),
   reset: () => set({ ...initial }),
 }));

@@ -8,6 +8,7 @@ import {
   startPointsDrag,
   type ShapeDocument,
 } from "./shapeDrag";
+import { addPrimitive, penPlace } from "./shapeTools";
 
 function setup() {
   const template = createTemplate("token", { id: "t", width: 10, height: 10 });
@@ -55,5 +56,32 @@ describe("shape drag", () => {
     const at = { contour: 0, index: 0 };
     dragShape(doc, "t", { kind: "handle", at, side: "out" }, { p: { x: 3, y: -2 }, step: 0 });
     expect(shape().contours[0]!.points[0]!.out).toEqual({ x: 3, y: -2 });
+  });
+
+  it("starts a new pen contour when the one it was drawing is gone", () => {
+    const { doc, shape, steps } = setup();
+    const step = penPlace(doc, "t", { contour: 5 }, { x: 1, y: 1 });
+    expect(step).toEqual({ pen: { start: { x: 1, y: 1 } } });
+    expect(shape().contours).toHaveLength(1);
+    expect(steps).toEqual(["begin", "commit"]);
+  });
+});
+
+describe("new contours under a mirror", () => {
+  it("writes the mirror out before a primitive is added", () => {
+    const { doc, shape } = setup();
+    doc.update((d) => {
+      const s = d.templates[0]!.shape;
+      if (s.kind === "custom") s.mirror = "x";
+    });
+    addPrimitive(doc, "t", {
+      kind: "rect",
+      from: { x: 1, y: 1 },
+      to: { x: 3, y: 3 },
+      square: false,
+      sides: 6,
+    });
+    expect(shape().mirror).toBe("none");
+    expect(shape().contours.at(-1)!.points).toHaveLength(4);
   });
 });

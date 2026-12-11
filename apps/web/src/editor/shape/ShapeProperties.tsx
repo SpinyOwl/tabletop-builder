@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  fitTemplateToShape,
   placePoint,
   resizeTemplate,
   setPointType,
@@ -25,6 +26,14 @@ const TYPES: ShapePointType[] = ["corner", "smooth", "symmetric"];
 const MIRRORS: Mirror[] = ["none", "x", "y", "xy"];
 
 type Update = (recipe: (draft: Project) => void) => void;
+
+/** Edits the template's points, then refits the trim box to the outline, as every shape edit does. */
+function editPoints(update: Update, templateId: string, fn: (shape: CustomShape) => void): void {
+  update((d) => {
+    fn(draftShape(d, templateId));
+    fitTemplateToShape(getTemplate(d, templateId)!);
+  });
+}
 
 /** Size, bleed and safe area of the whole outline. */
 function ShapeSection({ template, update }: { template: Template; update: Update }) {
@@ -76,7 +85,7 @@ function MirrorField({ template }: { template: Template }) {
   const [refused, setRefused] = useState(false);
   const mirror = template.shape.kind === "custom" ? template.shape.mirror : "none";
   const pick = async (next: Mirror) => {
-    useShapeEditor.getState().select([]);
+    useShapeEditor.getState().forgetPoints();
     setRefused(!(await changeMirror(store.getState(), template, next)));
   };
   return (
@@ -101,8 +110,7 @@ function CornersSection(props: { template: Template; shape: CustomShape; refs: P
     .filter((p) => p?.type === "corner");
   if (corners.length === 0) return null;
   const setRadius = (v: number) =>
-    update((d) => {
-      const shape = draftShape(d, props.template.id);
+    editPoints(update, props.template.id, (shape) => {
       for (const r of props.refs) {
         const p = shape.contours[r.contour]?.points[r.index];
         if (p?.type === "corner") p.radius = Math.max(0, v);
@@ -132,7 +140,7 @@ function PointSection(props: {
   const { t } = useI18n();
   const point = shape.contours[at.contour]?.points[at.index];
   if (!point) return null;
-  const edit = (fn: (s: CustomShape) => void) => update((d) => fn(draftShape(d, template.id)));
+  const edit = (fn: (s: CustomShape) => void) => editPoints(update, template.id, fn);
   return (
     <Section title={t("shape.pointSection", { n: at.index + 1 })}>
       <div className="f-pair">

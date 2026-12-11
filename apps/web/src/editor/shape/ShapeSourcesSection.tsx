@@ -20,7 +20,7 @@ export function ShapeSourcesSection({ template }: { template: Template }) {
   const [refused, setRefused] = useState(false);
   const update = store.getState().update;
   const others = templates.filter((x) => x.id !== template.id);
-  const fresh = () => useShapeEditor.getState().select([]);
+  const fresh = () => useShapeEditor.getState().forgetPoints();
 
   const copy = (id: string) => {
     const source = others.find((x) => x.id === id);

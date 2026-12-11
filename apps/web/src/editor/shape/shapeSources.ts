@@ -19,34 +19,41 @@ type Update = (recipe: (draft: Project) => void) => void;
 
 /** Bigger SVG files are not outlines a template could use. */
 const MAX_SVG_BYTES = 2 * 1024 * 1024;
+/** Elements whose shapes are only referenced (clips, masks, symbols), never drawn where they stand. */
+const UNDRAWN_CONTAINERS = "defs, clipPath, mask, symbol, marker, pattern";
 
-/** Sets a template's shape: a custom one becomes the trim box, a preset keeps the size. */
-export function applyShape(
-  update: Update,
-  templateId: string,
-  shape: Shape,
-  size?: { width: number; height: number },
-): void {
-  update((d) => {
-    const template = getTemplate(d, templateId)!;
-    template.shape = structuredClone(shape);
-    if (size) Object.assign(template, size);
-    if (shape.kind === "custom") {
-      template.radius = 0;
-      fitTemplateToShape(template);
-    }
-  });
+interface Size {
+  width: number;
+  height: number;
 }
 
-/** Copies another template's outline (its size too, when the outline is custom). */
+/** Puts a shape on a template in a draft: a custom one becomes the trim box, a preset keeps the size. */
+function putShape(template: Template, shape: Shape, size?: Size): void {
+  template.shape = structuredClone(shape);
+  if (size) Object.assign(template, size);
+  if (shape.kind === "custom") {
+    template.radius = 0;
+    fitTemplateToShape(template);
+  }
+}
+
+/** Sets a template's shape: a custom one becomes the trim box, a preset keeps the size. */
+export function applyShape(update: Update, templateId: string, shape: Shape, size?: Size): void {
+  update((d) => putShape(getTemplate(d, templateId)!, shape, size));
+}
+
+/** Copies another template's outline (its size too, when the outline is custom), as one undo step. */
 export function copyShapeFrom(update: Update, target: string, source: Template): void {
-  const size =
-    source.shape.kind === "custom" ? { width: source.width, height: source.height } : undefined;
+  const isCustom = source.shape.kind === "custom";
   update((d) => {
     const template = getTemplate(d, target)!;
-    if (source.shape.kind !== "custom") template.radius = source.radius;
+    if (!isCustom) template.radius = source.radius;
+    putShape(
+      template,
+      source.shape,
+      isCustom ? { width: source.width, height: source.height } : undefined,
+    );
   });
-  applyShape(update, target, source.shape, size);
 }
 
 /** Groups a node sits in, outermost first, below the side's root. */
@@ -71,9 +78,9 @@ export function shapeFromFigure(update: Update, template: Template, node: Node):
 export function svgToShape(text: string): CustomShape | undefined {
   const doc = new DOMParser().parseFromString(text, "image/svg+xml");
   if (doc.querySelector("parsererror")) return undefined;
-  const paths = [...doc.querySelectorAll(SVG_SHAPE_TAGS.join(","))].map((el) =>
-    svgElementPathData(el.localName, (name) => el.getAttribute(name)),
-  );
+  const paths = [...doc.querySelectorAll(SVG_SHAPE_TAGS.join(","))]
+    .filter((el) => !el.closest(UNDRAWN_CONTAINERS))
+    .map((el) => svgElementPathData(el.localName, (name) => el.getAttribute(name)));
   return pathToCustomShape(paths.filter(Boolean).join(" "));
 }
 
