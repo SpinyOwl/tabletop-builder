@@ -17,7 +17,7 @@ import { useZoom } from "../print/useZoom";
 import { cellView } from "../table/cellText";
 import { Icon } from "../ui/Icon";
 import { MenuButton, type MenuEntry } from "../ui/MenuButton";
-import { useWindowKeys } from "../ui/useWindowKeys";
+import { useHotkeys } from "../keymap/useHotkeys";
 import { CardFace, type DeckScope, type DrawnSide } from "./CardFace";
 import { useCardFlip } from "./useCardFlip";
 import { ViewerStrip } from "./ViewerStrip";
@@ -166,20 +166,15 @@ function useViewerKeys(
   zoom: Zoom,
   onClose: () => void,
 ) {
-  const keys = useMemo(
-    () => ({
-      ArrowLeft: () => go(-1),
-      ArrowRight: () => go(1),
-      " ": flip,
-      "+": zoom.zoomIn,
-      "=": zoom.zoomIn,
-      "-": zoom.zoomOut,
-      "0": zoom.fit,
-      Escape: onClose,
-    }),
-    [go, flip, zoom.zoomIn, zoom.zoomOut, zoom.fit, onClose],
-  );
-  useWindowKeys(keys);
+  useHotkeys({
+    "viewer.previous": () => go(-1),
+    "viewer.next": () => go(1),
+    "viewer.flip": flip,
+    "viewer.zoomIn": zoom.zoomIn,
+    "viewer.zoomOut": zoom.zoomOut,
+    "viewer.fit": zoom.fit,
+    "viewer.close": onClose,
+  });
 }
 
 /**

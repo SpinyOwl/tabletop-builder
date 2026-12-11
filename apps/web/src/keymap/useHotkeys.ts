@@ -11,8 +11,8 @@ export interface HotkeyOptions {
   /** Off while e.g. nothing it acts on is shown. Default true. */
   enabled?: boolean;
   /**
-   * In a text field Ctrl/⌘ shortcuts still work and plain keys type; "none"
-   * leaves every key to the field.
+   * In a text field Ctrl/⌘ shortcuts and Esc still work and plain keys type;
+   * "none" leaves every key to the field.
    */
   inTextFields?: "withModifier" | "none";
 }
@@ -38,7 +38,7 @@ export function pressedAction(
 }
 
 function allowedInTextField(e: KeyboardEvent, mode: HotkeyOptions["inTextFields"]): boolean {
-  return mode !== "none" && (e.ctrlKey || e.metaKey);
+  return mode !== "none" && (e.ctrlKey || e.metaKey || e.key === "Escape");
 }
 
 /**

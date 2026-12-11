@@ -5,13 +5,15 @@ import type { ChordText } from "./chord";
  * Where a shortcut works. A scope is active together with its parents, so a
  * key can't mean two things in a scope and one of its parents.
  */
-export type HotkeyScope = "global" | "workbench" | "tree" | "editor";
+export type HotkeyScope = "global" | "workbench" | "tree" | "editor" | "deck" | "viewer";
 
 const SCOPE_PARENT: Record<HotkeyScope, HotkeyScope | undefined> = {
   global: undefined,
   workbench: "global",
   tree: "workbench",
   editor: "workbench",
+  deck: "workbench",
+  viewer: "workbench",
 };
 
 /** Scopes in the order the hotkeys page lists them. */
@@ -112,6 +114,30 @@ export const HOTKEYS = [
     keys: ["ArrowDown", "Shift+ArrowDown"],
     fixed: true,
   },
+  {
+    id: "deck.open",
+    scope: "deck",
+    label: "deck.openLarge",
+    keys: ["Enter", "Space"],
+    fixed: true,
+  },
+  { id: "deck.edit", scope: "deck", label: "deck.editTemplate", keys: ["F2", "E"] },
+  { id: "deck.copyMore", scope: "deck", label: "deck.copyMore", keys: ["Plus", "="] },
+  { id: "deck.copyLess", scope: "deck", label: "deck.copyLess", keys: ["-"] },
+  { id: "deck.remove", scope: "deck", label: "deck.removeFromDeck", keys: ["Delete"] },
+  {
+    id: "viewer.previous",
+    scope: "viewer",
+    label: "keys.previous",
+    keys: ["ArrowLeft"],
+    fixed: true,
+  },
+  { id: "viewer.next", scope: "viewer", label: "keys.next", keys: ["ArrowRight"], fixed: true },
+  { id: "viewer.flip", scope: "viewer", label: "keys.flip", keys: ["Space"] },
+  { id: "viewer.zoomIn", scope: "viewer", label: "keys.zoomIn", keys: ["Plus", "="] },
+  { id: "viewer.zoomOut", scope: "viewer", label: "keys.zoomOut", keys: ["-"] },
+  { id: "viewer.fit", scope: "viewer", label: "editor.fit", keys: ["0"] },
+  { id: "viewer.close", scope: "viewer", label: "keys.close", keys: ["Escape"], fixed: true },
 ] as const satisfies readonly HotkeyAction[];
 
 export type HotkeyId = (typeof HOTKEYS)[number]["id"];

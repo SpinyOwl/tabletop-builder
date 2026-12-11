@@ -18,6 +18,9 @@ import {
 import { useRenderContext } from "../editor/useRenderContext";
 import type { I18n } from "../i18n/context";
 import { useI18n } from "../i18n/useI18n";
+import type { HotkeyId } from "../keymap/catalog";
+import { useKeymap } from "../keymap/keymapStore";
+import { pressedAction } from "../keymap/useHotkeys";
 import { useOpenProject } from "../state/useOpenProject";
 import { Slot } from "../workbench/slots";
 import type { DeckTile } from "./arrangeDeck";
@@ -276,28 +279,23 @@ interface CardMenu {
   items: CardAction[];
 }
 
-const KEY_ACTIONS: Record<string, CardActionId> = {
-  Enter: "open",
-  " ": "open",
-  F2: "edit",
-  e: "edit",
-  E: "edit",
-  у: "edit",
-  У: "edit",
-  "+": "copyMore",
-  "=": "copyMore",
-  "-": "copyLess",
-  Delete: "remove",
+const TILE_KEYS: Partial<Record<HotkeyId, CardActionId>> = {
+  "deck.open": "open",
+  "deck.edit": "edit",
+  "deck.copyMore": "copyMore",
+  "deck.copyLess": "copyLess",
+  "deck.remove": "remove",
 };
 
 /**
- * Keys on a focused tile: Enter or Space open it large, F2 (or E) edits it, + − Del
+ * Keys on a focused tile (from the keymap): Enter or Space open it large, F2 (or E) edits it, + − Del
  * change its copies, the menu key opens its menu.
  */
 function tileKeyAction(e: KeyboardEvent<HTMLElement>): CardActionId | "menu" | undefined {
-  if (e.ctrlKey || e.metaKey || e.altKey) return undefined;
   if (e.key === "ContextMenu" || (e.shiftKey && e.key === "F10")) return "menu";
-  return KEY_ACTIONS[e.key];
+  const ids = Object.keys(TILE_KEYS) as HotkeyId[];
+  const id = pressedAction(e.nativeEvent, ids, useKeymap.getState().overrides);
+  return id && TILE_KEYS[id];
 }
 
 /** Runs card actions by deck index: from the keys or the context menu. */
