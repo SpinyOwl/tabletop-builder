@@ -64,6 +64,7 @@ export function BodyRow(props: RowProps) {
       <th
         scope="row"
         className="tg-num"
+        onMouseDown={(e) => e.shiftKey && e.preventDefault()}
         onClick={(e) => onPickRow(index, { range: e.shiftKey, toggle: e.ctrlKey || e.metaKey })}
       >
         {number}

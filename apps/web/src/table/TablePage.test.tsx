@@ -114,6 +114,8 @@ describe("table page editing", () => {
     const grid = await screen.findByRole("grid");
     const numbers = within(grid).getAllByRole("rowheader");
     fireEvent.click(numbers[0]!);
+    // Shift+mouse down must not start a page text selection.
+    expect(fireEvent.mouseDown(numbers[1]!, { shiftKey: true })).toBe(false);
     fireEvent.click(numbers[1]!, { shiftKey: true });
     fireEvent.click(screen.getByRole("button", { name: "Удалить строки: 2" }));
     await waitFor(async () => expect((await saved()).trash).toHaveLength(2));
