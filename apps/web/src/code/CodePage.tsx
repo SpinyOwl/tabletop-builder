@@ -50,6 +50,7 @@ function CodeView({ kind, item, project }: CodeViewProps) {
   return (
     <TabView
       label={t("code.tools")}
+      tour="code-tools"
       tools={
         <CodeToolbar flags={{ wrap, setWrap, preview, setPreview }} markup={kind === "markup"} />
       }

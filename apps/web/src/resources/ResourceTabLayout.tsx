@@ -15,7 +15,7 @@ interface Props {
 /** Shared frame of every resource tab: tool bar, title with count, one-line hint, content. */
 export function ResourceTabLayout({ title, hint, count, tools, children }: Props) {
   return (
-    <TabView label={title} tools={tools} scroll>
+    <TabView label={title} tools={tools} scroll tour="page-tools">
       <div className="page">
         <section className="res-tab">
           <header className="res-head">
