@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CustomShape, ShapePoint } from "../model/shape";
+import { createNode, createTemplate } from "../model/factory";
 import { fitTemplateToShape, moveHandle, movePoints, setPointType, snapPoint } from "./edit";
 
 const corner = (x: number, y: number): ShapePoint => ({ x, y, type: "corner", radius: 0 });
@@ -71,5 +72,17 @@ describe("shape editing", () => {
     fitTemplateToShape(template);
     expect(template).toMatchObject({ width: 20, height: 10 });
     expect(s.contours[0]!.points[0]).toMatchObject({ x: 0, y: 0 });
+  });
+
+  it("moves the art with the outline so it stays on the shape", () => {
+    const s = square();
+    s.contours[0]!.points[0]!.x = -2.5;
+    const t = createTemplate("card", { width: 20, height: 10 });
+    t.face.children.push(createNode({ type: "rect", w: 5, h: 5 }));
+    const template = { ...t, shape: s };
+    const shift = fitTemplateToShape(template);
+    expect(shift.x).toBe(2.5);
+    expect(template.width).toBe(22.5);
+    expect(template.face.children[0]!.transform.x).toBe(2.5);
   });
 });

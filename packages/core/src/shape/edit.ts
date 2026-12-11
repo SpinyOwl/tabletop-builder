@@ -1,5 +1,5 @@
 import type { CustomShape, ShapePoint, ShapePointType } from "../model/shape";
-import type { Shape } from "../model/template";
+import type { Template } from "../model/template";
 import type { Point } from "../path/types";
 import { customShapeBounds } from "./convert";
 
@@ -113,15 +113,25 @@ export function setPointType(shape: CustomShape, ref: PointRef, type: ShapePoint
   if (p.out) moveHandle(shape, ref, "out", p.out);
 }
 
+const roundMm = (v: number) => Math.round(v * 1000) / 1000;
+
+/** Moves the art of both sides with the outline, so it stays where it was on the shape. */
+function shiftContent(template: Partial<Pick<Template, "face" | "back">>, shift: Point): void {
+  for (const side of [template.face, template.back])
+    for (const node of side?.children ?? []) {
+      node.transform.x += shift.x;
+      node.transform.y += shift.y;
+    }
+}
+
 /**
  * Shifts a template's custom outline so its bounds start at the trim corner and
- * sizes the box to them. Returns the shift, so a view can follow the outline.
+ * sizes the box to them; the sides' art moves along. Returns the shift, so a
+ * view can follow the outline.
  */
-export function fitTemplateToShape(template: {
-  width: number;
-  height: number;
-  shape: Shape;
-}): Point {
+export function fitTemplateToShape(
+  template: Pick<Template, "width" | "height" | "shape"> & Partial<Pick<Template, "face" | "back">>,
+): Point {
   const shape = template.shape;
   const none = { x: 0, y: 0 };
   if (shape.kind !== "custom") return none;
@@ -135,8 +145,9 @@ export function fitTemplateToShape(template: {
         if (p.in) p.in = add(p.in, shift);
         if (p.out) p.out = add(p.out, shift);
       }
+    shiftContent(template, shift);
   }
-  template.width = b.width;
-  template.height = b.height;
+  template.width = roundMm(b.width);
+  template.height = roundMm(b.height);
   return shift;
 }
