@@ -4,6 +4,7 @@ import type { Column, LocaleRequest, Row, Table } from "@ttb/core";
 import { BodyRow, HeaderCell } from "./GridParts";
 import { useGridKeys } from "./useGridKeys";
 import type { RowPick } from "./useRowSelection";
+import type { TableView } from "./tableView";
 import type { TableActions } from "./useTableActions";
 
 const ROW_HEIGHT = 30;
@@ -20,6 +21,8 @@ interface Props {
   actions: TableActions;
   selected: readonly string[];
   onPickRow(index: number, pick: RowPick): void;
+  /** Sort and filters, marked in the column headers. */
+  view: TableView;
   onColumnMenu(column: Column, anchor: DOMRect): void;
   /** Row to scroll to and pick once, e.g. from the Translations tab (?row=<id>). */
   focusRow?: string | null | undefined;
@@ -28,7 +31,7 @@ interface Props {
 /** The rows of a table as an editable spreadsheet grid; only visible rows are rendered. */
 export function TableGrid(props: Props) {
   const { table, rows, req, locales, same, label, actions, selected, onPickRow } = props;
-  const { onColumnMenu } = props;
+  const { view, onColumnMenu } = props;
   const { focusRow } = props;
   const scroller = useRef<HTMLDivElement>(null);
   // eslint-disable-next-line react-hooks/incompatible-library -- the grid re-renders on scroll by design
@@ -80,6 +83,10 @@ export function TableGrid(props: Props) {
                 locales={locales}
                 same={same.has(column.id)}
                 shown={req.locale}
+                sorted={
+                  view.sort?.column === column.id ? (view.sort.descending ? "down" : "up") : null
+                }
+                filtered={column.id in view.filters}
                 onMenu={(anchor) => onColumnMenu(column, anchor)}
               />
             ))}

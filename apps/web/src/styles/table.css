@@ -403,3 +403,29 @@
 .tg-new-column > button {
   align-self: flex-end;
 }
+
+.tg-view-mark {
+  display: inline-flex;
+  color: var(--accent);
+}
+
+.tg-filter {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: var(--sp-1);
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xs);
+  color: var(--fg-muted);
+}
+
+.tg-filter input {
+  flex: 1;
+  min-width: 0;
+  height: var(--ctl-md);
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--fg);
+}

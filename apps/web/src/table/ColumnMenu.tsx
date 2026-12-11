@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Check } from "lucide-react";
+import { Check, Filter } from "lucide-react";
 import type { Column } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
 import { Icon } from "../ui/Icon";
@@ -13,12 +13,24 @@ export interface ColumnActions {
   remove(): void;
 }
 
+/** The column's place in the tab's sort and filter. */
+export interface ColumnView {
+  /** True = descending, false = ascending, null = not sorted by this column. */
+  descending: boolean | null;
+  filter: string;
+  sort(descending: boolean | null): void;
+  setFilter(text: string): void;
+}
+
 interface Props {
   column: Column;
+  view: ColumnView;
   anchor: DOMRect;
   actions: ColumnActions;
   /** Only renaming: the column's type, languages and presence are fixed (translations table). */
   fixed?: boolean;
+  /** Only sort and filter: the table follows a Google Sheet. */
+  viewOnly?: boolean;
   /** Asks for a new column next to this one. */
   onInsert(side: "left" | "right"): void;
   onClose(): void;
@@ -42,8 +54,29 @@ function RenameField({ column, onDone }: { column: Column; onDone(name?: string)
   );
 }
 
-/** Menu of a column header: rename, insert, type, per-language values, delete (only rename when fixed). */
-export function ColumnMenu({ column, anchor, actions, fixed = false, onInsert, onClose }: Props) {
+function FilterField({ view }: { view: ColumnView }) {
+  const { t } = useI18n();
+  return (
+    <label className="tg-filter">
+      <Icon of={Filter} size={14} />
+      <input
+        type="search"
+        aria-label={t("table.filter")}
+        placeholder={t("table.filter")}
+        value={view.filter}
+        onChange={(e) => view.setFilter(e.target.value)}
+      />
+    </label>
+  );
+}
+
+/**
+ * Menu of a column header: rename, sort, filter, insert, type, per-language
+ * values, delete (only rename, sort and filter when fixed).
+ */
+export function ColumnMenu(props: Props) {
+  const { column, view, anchor, actions, viewOnly = false, onInsert, onClose } = props;
+  const fixed = viewOnly || (props.fixed ?? false);
   const { t } = useI18n();
   const root = useRef<HTMLDivElement>(null);
   const [renaming, setRenaming] = useState(false);
@@ -74,7 +107,7 @@ export function ColumnMenu({ column, anchor, actions, fixed = false, onInsert, o
       aria-label={column.name}
       style={{ left: anchor.left, top: anchor.bottom + 4 }}
     >
-      {renaming ? (
+      {viewOnly ? null : renaming ? (
         <RenameField
           column={column}
           onDone={(name) => {
@@ -93,8 +126,21 @@ export function ColumnMenu({ column, anchor, actions, fixed = false, onInsert, o
           {t("tree.rename")}
         </button>
       )}
+      {!viewOnly && <div className="menu-sep" role="separator" />}
+      {item(
+        t("table.sortUp"),
+        () => view.sort(view.descending === false ? null : false),
+        view.descending === false,
+      )}
+      {item(
+        t("table.sortDown"),
+        () => view.sort(view.descending === true ? null : true),
+        view.descending === true,
+      )}
+      <FilterField view={view} />
       {!fixed && (
         <>
+          <div className="menu-sep" role="separator" />
           {item(t("table.insertLeft"), () => onInsert("left"))}
           {item(t("table.insertRight"), () => onInsert("right"))}
           <div className="menu-sep" role="separator" />

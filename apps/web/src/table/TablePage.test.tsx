@@ -112,6 +112,32 @@ describe("table page", () => {
     expect((await saved()).columns[1]!.type).toBe("number");
     expect((await saved()).columns[2]!.name).toBe("Cost");
   });
+});
+
+describe("table page view", () => {
+  it("sorts and filters the tab without touching the data, then resets", async () => {
+    const { saved } = await openTable();
+    const grid = await screen.findByRole("grid");
+    const names = () =>
+      within(grid)
+        .getAllByRole("row")
+        .slice(1)
+        .map((r) => r.textContent);
+    const before = names();
+    fireEvent.click(screen.getByRole("button", { name: /Cost/ }));
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "Сортировать по убыванию" }));
+    expect(names()).not.toEqual(before);
+    expect(screen.getByText("по «Cost» ↓")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Name/ }));
+    fireEvent.change(screen.getByRole("searchbox", { name: "Фильтр: содержит…" }), {
+      target: { value: "fire" },
+    });
+    expect(names()).toHaveLength(1);
+    expect(screen.getByText("строк: 1 из 3")).toBeTruthy();
+    expect((await saved()).rows).toHaveLength(3);
+    fireEvent.click(screen.getByRole("button", { name: "Сбросить вид" }));
+    expect(names()).toEqual(before);
+  });
 
   it("finds rows by their text and links the decks that use the table", async () => {
     await openTable();

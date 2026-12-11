@@ -1,4 +1,4 @@
-import { Equal } from "lucide-react";
+import { ArrowDown, ArrowUp, Equal, Filter } from "lucide-react";
 import type { Column, LocaleRequest, Row } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
 import { Icon } from "../ui/Icon";
@@ -13,10 +13,16 @@ export function HeaderCell({
   locales,
   same,
   shown,
+  sorted,
+  filtered,
   onMenu,
 }: {
   column: Column;
   locales: string[];
+  /** The tab's rows are ordered by this column: "up" ascending, "down" descending. */
+  sorted: "up" | "down" | null;
+  /** The tab hides rows by a filter on this column. */
+  filtered: boolean;
   /** Shows one value in every language although the shown one isn't the default. */
   same: boolean;
   shown: string;
@@ -46,6 +52,19 @@ export function HeaderCell({
           >
             <Icon of={Equal} size={11} />
             {t("table.sameForAll")}
+          </span>
+        )}
+        {sorted && (
+          <span
+            className="tg-view-mark"
+            title={t(sorted === "up" ? "table.sortUp" : "table.sortDown")}
+          >
+            <Icon of={sorted === "up" ? ArrowUp : ArrowDown} size={12} />
+          </span>
+        )}
+        {filtered && (
+          <span className="tg-view-mark" title={t("table.filter")}>
+            <Icon of={Filter} size={12} />
           </span>
         )}
       </button>
