@@ -5,6 +5,18 @@ async function sidewaysOverflow(page: Page, selector: string): Promise<number> {
   return page.locator(selector).evaluate((el) => el.scrollWidth - el.clientWidth);
 }
 
+/** Source lines Monaco draws beyond its visible width, in px past the edge summed up. */
+async function linesPastEditorEdge(page: Page): Promise<number> {
+  return page.locator(".monaco-editor .editor-scrollable").evaluate((box) => {
+    const edge = box.getBoundingClientRect().right;
+    const lines = [...box.querySelectorAll(".view-line > span")];
+    return lines.reduce(
+      (sum, line) => sum + Math.max(0, line.getBoundingClientRect().right - edge),
+      0,
+    );
+  });
+}
+
 async function treeHeadTop(page: Page): Promise<number> {
   const box = await page
     .getByRole("complementary", { name: "Проект" })
@@ -35,9 +47,7 @@ test("the markup tab fits its panes and the tree stays put between tabs", async 
 
   expect(await sidewaysOverflow(page, ".markup-preview")).toBeLessThanOrEqual(0);
   expect(await sidewaysOverflow(page, "html")).toBeLessThanOrEqual(0);
-  // Long source lines wrap: Monaco shows no sideways scroll bar.
-  await expect(
-    page.locator(".monaco-scrollable-element > .scrollbar.horizontal .slider"),
-  ).toHaveCount(0);
+  // Long source lines wrap: no rendered line runs past the editor's right edge.
+  expect(await linesPastEditorEdge(page)).toBe(0);
   expect(await treeHeadTop(page)).toBe(canvasTop);
 });
