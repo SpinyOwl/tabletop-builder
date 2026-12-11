@@ -49,4 +49,12 @@ describe("editor shortcuts from the keymap", () => {
     act(() => useKeymap.getState().setKeys("editor.tool.hand", []));
     expect(screen.getByRole("button", { name: "Рука" }).title).toBe("Рука");
   });
+
+  it("lets the map keys through without a grid", async () => {
+    await openEditor();
+    act(() => useEditor.getState().setTool("brush"));
+    press({ key: "]", code: "BracketRight" });
+    press({ key: "1", code: "Digit1" });
+    expect(useEditor.getState()).toMatchObject({ brushSize: 1, brush: "" });
+  });
 });

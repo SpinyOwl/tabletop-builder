@@ -239,3 +239,13 @@
   background: var(--bg-content);
   box-shadow: var(--shadow-2);
 }
+
+/* Key cap of the shortcut that picks a swatch. */
+.canvas-bar .terrain-swatch kbd {
+  padding: 0 3px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-xs);
+  color: var(--fg-faint);
+  font: var(--text-xs);
+  font-family: var(--mono);
+}

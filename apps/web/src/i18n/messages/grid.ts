@@ -18,6 +18,8 @@ export const gridMessages = defineMessages(
     "toolbar.size": "Кисть",
     "toolbar.sizeLabel": "Размер кисти",
     "toolbar.sizeCells": "Клеток под кистью: {count}",
+    "toolbar.sizeKeys": "Размер кисти: {smaller} и {bigger}",
+    "toolbar.modeKey": "{name}; клавиша {key}",
     "terrain.title": "Местность",
     "terrain.hint":
       "Щелчок по образцу выбирает кисть. Местность, режим и размер кисти правятся в панели на холсте: двойной щелчок по образцу открывает его правку. Цвета и значки местности хранятся в проекте.",
@@ -86,6 +88,8 @@ export const gridMessages = defineMessages(
     "toolbar.size": "Brush",
     "toolbar.sizeLabel": "Brush size",
     "toolbar.sizeCells": "Cells under the brush: {count}",
+    "toolbar.sizeKeys": "Brush size: {smaller} and {bigger}",
+    "toolbar.modeKey": "{name}; key {key}",
     "terrain.title": "Terrain",
     "terrain.hint":
       "A click on a swatch picks the brush. Terrains, brush mode and size are edited in the canvas bar: a double click on a swatch opens its editor. Terrain colours and icons live in the project.",

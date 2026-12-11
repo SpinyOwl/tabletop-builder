@@ -16,8 +16,9 @@ import { withRoot, type Drag, type PointerContext, type PointerInput } from "./p
 
 export type PaintDrag = Extract<Drag, { kind: "paint" }>;
 
-export const isMapTool = (tool: Tool) =>
-  tool === "brush" || tool === "cellEraser" || tool === "cellLabel";
+/** The tools that paint cells: the brush and the cell eraser. */
+export const isPaintTool = (tool: Tool) => tool === "brush" || tool === "cellEraser";
+export const isMapTool = (tool: Tool) => isPaintTool(tool) || tool === "cellLabel";
 
 /** Label tool: selects the grid and opens the clicked cell in the inspector. */
 function pickCell(ctx: PointerContext, { grid, cell }: GridHit): void {
