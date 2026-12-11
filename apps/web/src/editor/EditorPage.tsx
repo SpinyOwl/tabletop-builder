@@ -16,7 +16,7 @@ import { Inspector } from "./Inspector";
 import { LayersPanel } from "./LayersPanel";
 import { PartsPanel } from "./parts/PartsPanel";
 import { CardStrip } from "./preview/CardStrip";
-import { PreviewRowChip } from "./preview/PreviewRowChip";
+import { PreviewDataBar } from "./preview/PreviewDataBar";
 import { useCardEdits } from "./preview/useCardEdits";
 import { useVariantEdits } from "./preview/useVariantEdits";
 import { usePreviewCard } from "./preview/usePreviewCard";
@@ -108,7 +108,6 @@ function Editor({ componentId }: { componentId: string }) {
           <InsertMenu onInsert={insert} />
           <span className="grow" />
           <PlayButton projectId={project.id} component={stored} rowId={preview.card?.row.id} />
-          <PreviewRowChip project={project} preview={preview} />
           <SideSwitch component={component} />
         </div>
         <div className="stage-body">
@@ -123,6 +122,7 @@ function Editor({ componentId }: { componentId: string }) {
           <MatLegend />
           <CanvasToolBar component={shown ?? component} cursor={cursor} update={edits.update} />
         </div>
+        <PreviewDataBar project={project} preview={preview} />
         <CardStrip preview={preview} />
       </section>
       <Slot name="properties">
