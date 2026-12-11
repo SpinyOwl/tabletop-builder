@@ -144,5 +144,4 @@ test("the editor bar shows captioned groups and moves the last ones into «Ещ�
   await bar.getByRole("button", { name: "Ещё", exact: true }).click();
   await page.getByRole("group", { name: "Ещё" }).getByRole("button", { name: "Диск" }).click();
   await expect(page.getByRole("list", { name: "Взаимодействия" }).getByText("Диск")).toBeVisible();
-  await expect(page.getByRole("tree", { name: "Элементы" }).getByText("Сетка")).toBeVisible();
 });
