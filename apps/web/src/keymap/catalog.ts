@@ -5,7 +5,8 @@ import type { ChordText } from "./chord";
  * Where a shortcut works. A scope is active together with its parents, so a
  * key can't mean two things in a scope and one of its parents.
  */
-export type HotkeyScope = "global" | "workbench" | "tree" | "editor" | "deck" | "viewer";
+export type HotkeyScope =
+  "global" | "workbench" | "tree" | "editor" | "deck" | "viewer" | "table" | "play";
 
 const SCOPE_PARENT: Record<HotkeyScope, HotkeyScope | undefined> = {
   global: undefined,
@@ -14,6 +15,8 @@ const SCOPE_PARENT: Record<HotkeyScope, HotkeyScope | undefined> = {
   editor: "workbench",
   deck: "workbench",
   viewer: "workbench",
+  table: "workbench",
+  play: "workbench",
 };
 
 /** Scopes in the order the hotkeys page lists them. */
@@ -138,6 +141,23 @@ export const HOTKEYS = [
   { id: "viewer.zoomOut", scope: "viewer", label: "keys.zoomOut", keys: ["-"] },
   { id: "viewer.fit", scope: "viewer", label: "editor.fit", keys: ["0"] },
   { id: "viewer.close", scope: "viewer", label: "keys.close", keys: ["Escape"], fixed: true },
+  { id: "table.edit", scope: "table", label: "keys.editCell", keys: ["F2"] },
+  { id: "table.clear", scope: "table", label: "keys.clearCells", keys: ["Delete", "Backspace"] },
+  { id: "table.fillDown", scope: "table", label: "keys.fillDown", keys: ["CmdOrCtrl+D"] },
+  {
+    id: "play.increase",
+    scope: "play",
+    label: "keys.turnForward",
+    keys: ["ArrowUp", "ArrowRight"],
+    fixed: true,
+  },
+  {
+    id: "play.decrease",
+    scope: "play",
+    label: "keys.turnBack",
+    keys: ["ArrowDown", "ArrowLeft"],
+    fixed: true,
+  },
 ] as const satisfies readonly HotkeyAction[];
 
 export type HotkeyId = (typeof HOTKEYS)[number]["id"];
