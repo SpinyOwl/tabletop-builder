@@ -1,5 +1,5 @@
 import { useI18n } from "../i18n/useI18n";
-import { useHotkeyLabel } from "../keymap/useHotkeyLabel";
+import { useHotkeyHint } from "../keymap/useHotkeyLabel";
 import { Icon } from "../ui/Icon";
 import { useEditor } from "./editorStore";
 import { MAP_TOOLS, TOOL_GROUPS, type ToolDef } from "./tools";
@@ -31,13 +31,13 @@ function ToolButton({ def, onPlaceImage }: { def: ToolDef; onPlaceImage(): void 
   const pressed = useEditor((s) => s.tool === def.tool);
   const setTool = useEditor((s) => s.setTool);
   const name = t(`tool.${def.tool}`);
-  const key = useHotkeyLabel(def.hotkey);
+  const hint = useHotkeyHint(name, def.hotkey);
   return (
     <button
       type="button"
       className="tool"
       aria-pressed={pressed}
-      title={key ? `${name} (${key})` : name}
+      title={hint}
       aria-label={name}
       onClick={() => (def.tool === "image" ? onPlaceImage() : setTool(def.tool))}
     >
