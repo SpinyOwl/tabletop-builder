@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Asset, Binding, Stylesheet } from "@ttb/core";
+import { KeywordSchema, type Asset, type Binding, type Stylesheet } from "@ttb/core";
 import type { MarkupContext, MarkupSources } from "./context";
 import { BASE_CSS, prepareMarkup } from "./prepare";
 
@@ -25,10 +25,9 @@ const asset = (id: string, name: string): Asset => ({
 function context(overrides: Partial<MarkupContext> = {}): MarkupContext {
   return {
     resolveField: (name) => fields[name],
-    translate: (key) => (key === "type.spell" ? "Spell" : undefined),
     evaluate: (b: Binding) => (b.kind === "expr" ? (fields[b.expr] ?? b.expr) : undefined),
     icons: new Map([["fire", "a-fire"]]),
-    keywords: new Map([["Haste", { italic: true }]]),
+    keywords: new Map([["Haste", KeywordSchema.parse({ name: "Haste", style: { italic: true } })]]),
     assetHref: (id) => `data:image/png;base64,${id}`,
     ...overrides,
   };
@@ -56,10 +55,9 @@ describe("prepareMarkup", () => {
     expect(out.issues).toEqual([]);
   });
 
-  it("fills fields escaped, translations and keeps unknown placeholders", () => {
-    const out = prepare("<h1>{{Name}}</h1><i>{{t:type.spell}}</i><b>{{Missing}}</b>");
+  it("fills fields escaped and keeps unknown placeholders", () => {
+    const out = prepare("<h1>{{Name}}</h1><b>{{Missing}}</b>");
     expect(out.html).toContain("<h1>Fire &lt;ball&gt;</h1>");
-    expect(out.html).toContain("<i>Spell</i>");
     expect(out.html).toContain("<b>{{Missing}}</b>");
   });
 

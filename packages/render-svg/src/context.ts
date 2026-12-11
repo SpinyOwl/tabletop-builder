@@ -1,4 +1,4 @@
-import type { Binding, HtmlNode, RunStyle, Table, Terrain } from "@ttb/core";
+import type { Binding, HtmlNode, Keyword, Table, Terrain } from "@ttb/core";
 import type { SvgEl } from "./el";
 import type { MechanicsMode } from "./mechanics";
 
@@ -47,13 +47,14 @@ export interface RenderContext {
    * current card. Absent: only text templates are filled, through resolveField.
    */
   evaluate?: ((binding: Binding) => string | undefined) | undefined;
-  /** Phrase for {{t:key}} in the render language; undefined keeps the placeholder. */
-  translate(key: string): string | undefined;
   /** URL (data:, blob:, http:) of an asset by id. */
   assetHref(id: string): string | undefined;
   /** Icon code → asset id. */
   icons: ReadonlyMap<string, string>;
-  keywords: ReadonlyMap<string, RunStyle>;
+  /** Keyword by its name in any language (see projectMaps). */
+  keywords: ReadonlyMap<string, Keyword>;
+  /** Language of the card being drawn: keywords show their name in it. */
+  locale?: string | undefined;
   /** Terrain id → terrain, for map grids. */
   terrains: ReadonlyMap<string, Terrain>;
   /** Table id → table, for grids whose cells live in a table. */
@@ -77,7 +78,6 @@ export function createContext(partial: Partial<RenderContext> = {}): RenderConte
     target: "editor",
     variant: "full",
     resolveField: () => undefined,
-    translate: () => undefined,
     assetHref: () => undefined,
     icons: new Map(),
     keywords: new Map(),

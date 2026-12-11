@@ -32,7 +32,13 @@ describe("code markers", () => {
       "{{Name}} {{ row.Name }} {{project.Edition}} {{$index}} {{$i}} {{t:any}} " +
       "{{keyword:Haste}} {{Nope}} {{row.Edition}} {{keyword:Slow}} {{$when}}";
     const found = unknownFields(source, catalog);
-    expect(found.map((f) => f.name)).toEqual(["Nope", "row.Edition", "keyword:Slow", "$when"]);
-    expect(source.slice(found[0]!.start, found[0]!.end)).toBe("{{Nope}}");
+    expect(found.map((f) => f.name)).toEqual([
+      "t:any",
+      "Nope",
+      "row.Edition",
+      "keyword:Slow",
+      "$when",
+    ]);
+    expect(source.slice(found[1]!.start, found[1]!.end)).toBe("{{Nope}}");
   });
 });

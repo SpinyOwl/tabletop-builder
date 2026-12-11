@@ -20,7 +20,7 @@ function project() {
     trash: [],
   });
   p.variables = { game: { type: "text", value: "Ashes" } };
-  p.keywords.push({ name: "Haste", style: { bold: true } });
+  p.keywords.push({ name: "Haste", names: { ru: "Спешка" }, style: { bold: true } });
   p.icons.push({ code: "fire", asset: "a1" });
   addHtmlCard(p, "Spell");
   addHtmlCard(p, "Spell 2");
@@ -45,7 +45,7 @@ describe("fieldCatalog", () => {
   it("lists variables, system fields, keywords and icons", () => {
     expect(names("variable")).toEqual(["game"]);
     expect(names("system")).toContain("$index");
-    expect(names("keyword")).toEqual(["Haste"]);
+    expect(names("keyword")).toEqual(["Haste", "Спешка"]);
     expect(names("icon")).toEqual(["fire"]);
   });
 

@@ -58,13 +58,4 @@ describe("translation CSV in the table tab", () => {
       }),
     );
   });
-
-  it("creates the translation table from the tree's Add menu", async () => {
-    const { platform, project, saved } = await setup();
-    renderApp(`/p/${project.id}`, platform);
-    fireEvent.click(await screen.findByRole("button", { name: "Добавить" }));
-    fireEvent.click(screen.getByRole("menuitem", { name: "Таблица переводов" }));
-    await waitFor(async () => expect((await saved()).translationTable).toBeDefined());
-    expect(await screen.findByRole("grid", { name: "Переводы" })).toBeTruthy();
-  });
 });

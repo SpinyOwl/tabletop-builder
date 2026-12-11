@@ -9,7 +9,7 @@ Games are published in several languages, and the same text appears on many card
 
 ## Decision
 
-- `Project.locales` lists content languages; `defaultLocale` is the fallback. Translatable table columns hold one value per language; CSV uses `Name@ru` / `Name@en` headers. A translation table serves shared phrases as `{{t:key}}`. Rendering takes a locale and falls back to the default with a warning.
+- `Project.locales` lists content languages; `defaultLocale` is the fallback. Translatable table columns hold one value per language; CSV uses `Name@ru` / `Name@en` headers. Shared captions are text variables with a value per language, used as `{{name}}` (until schema v7 a translation table served them as `{{t:key}}`; the v7 migration turns its rows into variables). Rendering takes a locale and falls back to the default with a warning.
 - Per-language fallback fonts cover scripts a font lacks.
 - `{{x}}` resolves in order: this card's override → row column → project variable. System variables start with `$` (`$index`, `$copy`, `$total`, `$date`, `$locale`). `{{row.x}}` and `{{project.x}}` are explicit. The editor warns on a name clash.
 - Core diagnostics (untranslated text, overflow, missing assets, name clashes) run before export and in the CLI.

@@ -1,3 +1,4 @@
+import { captionsToVariables } from "./captionsToVariables";
 import { CURRENT_SCHEMA_VERSION, ProjectSchema, type Project } from "./project";
 
 /** Upgrades a raw document from version N to N + 1. */
@@ -16,6 +17,10 @@ export const MIGRATIONS: Record<number, Migration> = {
   3: (doc) => ({ terrains: [], ...gridLabelsV4(doc) }),
   /** v5: "choice" columns with a list of values; older documents have none, nothing to change. */
   4: (doc) => doc,
+  /** v6: keyword names in other languages; older keywords have none, nothing to change. */
+  5: (doc) => doc,
+  /** v7: {{t:key}} captions become text variables; the translation table goes. */
+  6: captionsToVariables,
 };
 
 type Json = Record<string, unknown>;

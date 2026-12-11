@@ -33,8 +33,6 @@ interface Props {
   view: ColumnView;
   anchor: DOMRect;
   actions: ColumnActions;
-  /** Only renaming: the column's type, languages and presence are fixed (translations table). */
-  fixed?: boolean;
   /** Only sort and filter: the table follows a Google Sheet. */
   viewOnly?: boolean;
   /** Asks for a new column next to this one. */
@@ -82,7 +80,7 @@ function FilterField({ view }: { view: ColumnView }) {
  */
 export function ColumnMenu(props: Props) {
   const { column, view, anchor, actions, viewOnly = false, onInsert, onClose } = props;
-  const fixed = viewOnly || (props.fixed ?? false);
+  const fixed = viewOnly;
   const { t } = useI18n();
   const root = useRef<HTMLDivElement>(null);
   const [renaming, setRenaming] = useState(false);

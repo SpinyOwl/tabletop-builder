@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { BindingSchema } from "./binding";
-import { ColorSchema, IdSchema, LocalizedSchema, FolderIdSchema } from "./common";
+import { ColorSchema, IdSchema, LocalizedSchema, LocaleSchema, FolderIdSchema } from "./common";
 import { NodePatchSchema } from "./node";
 import { RunStyleSchema } from "./richtext";
 
@@ -103,7 +103,10 @@ export type Icon = z.infer<typeof IconSchema>;
 export const KeywordSchema = z.object({
   /** User folder in the project tree; absent = category root. */
   folder: FolderIdSchema,
+  /** Name in the default language; {{keyword:Name}} and the fallback for other languages. */
   name: z.string().min(1),
+  /** Name in other languages: {{keyword:X}} finds the keyword by any of them. */
+  names: z.record(LocaleSchema, z.string()).default({}),
   style: RunStyleSchema.default({ bold: true }),
   /** Rules reminder shown as a tooltip and optionally printed. */
   reminder: LocalizedSchema.optional(),

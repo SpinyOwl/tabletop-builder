@@ -1,27 +1,15 @@
 import type { Binding } from "../model/binding";
 import type { Scalar } from "../model/common";
-import { translate } from "../locale/localize";
 import { cardField, fieldText, type CardScope } from "./cardFields";
 import { compileExpr, conditionsHold, ExprError } from "./expr/index";
 import { lookupValue } from "./lookup";
 
 const PLACEHOLDER = /\{\{([^{}]+)\}\}/g;
-const TRANSLATION_PREFIX = "t:";
-
-/** One {{…}} of a card: a translation key, else a field; unknown ones stay as written. */
-function placeholderText(scope: CardScope, name: string): string | undefined {
-  if (name.startsWith(TRANSLATION_PREFIX)) {
-    const key = name.slice(TRANSLATION_PREFIX.length).trim();
-    return fieldText(translate(scope.project, key, scope.req));
-  }
-  return fieldText(cardField(scope, name));
-}
-
-/** Fills {{name}} and {{t:key}} placeholders with the card's values. */
+/** Fills {{name}} placeholders with the card's values; unknown ones stay as written. */
 export function fillTemplate(template: string, scope: CardScope): string {
   return template.replace(
     PLACEHOLDER,
-    (match, name: string) => placeholderText(scope, name.trim()) ?? match,
+    (match, name: string) => fieldText(cardField(scope, name.trim())) ?? match,
   );
 }
 

@@ -6,7 +6,7 @@ import { DeckSchema, IconSchema, KeywordSchema, TableSchema, VariableSchema } fr
 import { PrintProfileSchema } from "./print";
 import { TerrainSchema } from "./terrain";
 
-export const CURRENT_SCHEMA_VERSION = 5;
+export const CURRENT_SCHEMA_VERSION = 7;
 
 /** Fixed top-level groups of the project tree, in display order. */
 export const RESOURCE_CATEGORIES = [
@@ -67,8 +67,6 @@ export const ProjectSchema = z.object({
   locales: z.array(LocaleSchema).min(1).default(["en"]),
   /** Language used when a translation is missing. */
   defaultLocale: LocaleSchema.default("en"),
-  /** Translation table: key column + one translatable text column, used as {{t:key}}. */
-  translationTable: IdSchema.optional(),
   /** Font family per language, used when a text's font lacks that script. */
   fallbackFonts: z.record(LocaleSchema, z.string()).default({}),
   components: z.array(ComponentSchema).default([]),

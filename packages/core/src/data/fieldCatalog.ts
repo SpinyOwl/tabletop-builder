@@ -1,6 +1,7 @@
 import type { Project } from "../model/project";
 import { walk } from "../model/tree";
 import { SYSTEM_FIELDS } from "./cardFields";
+import { keywordNames } from "./keywords";
 
 export type FieldKind = "column" | "variable" | "system" | "keyword" | "icon" | "cssVar";
 
@@ -52,7 +53,9 @@ export function fieldCatalog(project: Project): FieldEntry[] {
       detail: "project",
     })),
     ...SYSTEM_FIELDS.map((name) => ({ kind: "system" as const, name, detail: "system" })),
-    ...project.keywords.map((k) => ({ kind: "keyword" as const, name: k.name, detail: "keyword" })),
+    ...project.keywords.flatMap((k) =>
+      keywordNames(k).map((name) => ({ kind: "keyword" as const, name, detail: "keyword" })),
+    ),
     ...project.icons.map((i) => ({ kind: "icon" as const, name: i.code, detail: "icon" })),
     ...cssVars(project),
   ]);

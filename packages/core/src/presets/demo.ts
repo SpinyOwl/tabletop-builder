@@ -13,7 +13,7 @@ import { addVariant } from "../data/variants";
 import { findComponentPreset } from "./components";
 import { addDemoBoards } from "./demoBoards";
 import { addDemoTokens } from "./demoTokens";
-import { addDemoTranslations, phrase } from "./demoTranslations";
+import { addDemoTranslations, phrase } from "./demoLanguages";
 import { DEMO_TEXT, type DemoText } from "./demoText";
 import { addHeroDial } from "./heroDial";
 import { addHtmlCard } from "./htmlCard";
@@ -111,11 +111,11 @@ function questMarkup({ quests }: DemoText): string {
   .coin { width: 3.2mm; height: 3.2mm; border-radius: 50%; background: ${GOLD}; }
 </style>
 <div class="card">
-  <span class="kind">{{t:quest}}</span>
+  <span class="kind">{{quest}}</span>
   <h1 class="title">{{${name}}}</h1>
   <div class="art"></div>
   <p class="text">{{${text}}}</p>
-  <div class="reward">{{t:reward}} <span class="coin" data-repeat="'${reward}'"></span></div>
+  <div class="reward">{{reward}} <span class="coin" data-repeat="'${reward}'"></span></div>
 </div>
 `;
 }
@@ -165,7 +165,7 @@ function addCharacterSheets(project: Project, text: DemoText, lang: ContentLang)
   addXpSlider(sheet, sheets.xp);
   localizeComponent(sheet, lang);
   rewriteTexts(sheet, renameFields(sheets.fields));
-  // Stat captions read from the {{t:key}} table, so they follow the shown language.
+  // Stat captions read text variables, so they follow the shown language.
   const f = sheets.fields;
   const captions = {
     [f.Health]: phrase("health"),

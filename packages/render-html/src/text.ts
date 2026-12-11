@@ -1,9 +1,14 @@
-import { BUILTIN_ICON_MAP, parseRichText, type RichText, type RunStyle } from "@ttb/core";
+import {
+  BUILTIN_ICON_MAP,
+  keywordLabel,
+  parseRichText,
+  type RichText,
+  type RunStyle,
+} from "@ttb/core";
 import type { MarkupContext } from "./context";
 
 const PLACEHOLDER = /\{\{([^{}]+)\}\}/g;
 const TOKEN = /(\{\{[^{}]+\}\}|:[a-z0-9_+-]+:)/gi;
-const TRANSLATION = "t:";
 const KEYWORD = "keyword:";
 
 export function escapeHtml(text: string): string {
@@ -19,9 +24,8 @@ export function cssSafe(value: string): string {
   return value.replace(/[;{}<>\\\n\r]/g, "");
 }
 
-/** Plain value of {{name}} or {{t:key}}; undefined keeps the placeholder. */
+/** Plain value of {{name}}; undefined keeps the placeholder. */
 function placeholderValue(name: string, ctx: MarkupContext): string | undefined {
-  if (name.startsWith(TRANSLATION)) return ctx.translate(name.slice(TRANSLATION.length).trim());
   if (name.startsWith(KEYWORD)) return name.slice(KEYWORD.length).trim();
   return ctx.resolveField(name);
 }
@@ -65,8 +69,9 @@ const isIcon = (code: string, ctx: MarkupContext) =>
   ctx.icons.has(code) || BUILTIN_ICON_MAP.has(code);
 
 function keywordHtml(name: string, ctx: MarkupContext): string {
-  const style = ctx.keywords.get(name) ?? { bold: true };
-  return `<span class="ttb-keyword">${styledText(name, style)}</span>`;
+  const keyword = ctx.keywords.get(name);
+  const text = keyword ? keywordLabel(keyword, ctx.locale) : name;
+  return `<span class="ttb-keyword">${styledText(text, keyword?.style ?? { bold: true })}</span>`;
 }
 
 /**
@@ -89,8 +94,6 @@ export function runsToHtml(runs: RichText, ctx: MarkupContext, depth = 0): strin
           return iconHtml(run.code, ctx) ?? escapeHtml(`:${run.code}:`);
         case "keyword":
           return keywordHtml(run.name, ctx);
-        case "translation":
-          return nested(ctx.translate(run.key), `{{t:${run.key}}}`);
         case "field":
           return nested(ctx.resolveField(run.name), `{{${run.name}}}`);
       }

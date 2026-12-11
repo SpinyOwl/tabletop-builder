@@ -3,6 +3,7 @@ import type { Asset, Project } from "../model/project";
 import { ProjectSchema } from "../model/project";
 import { richTextToMarkup } from "../model/richtext";
 import { walk } from "../model/tree";
+import { findKeyword } from "../data/keywords";
 import type { Node } from "../model/node";
 import { createDemoProject } from "./demo";
 import { DEMO_FILES, demoImages } from "./demoArt";
@@ -69,10 +70,16 @@ describe.each(["en", "ru"] as const)("demo resources (%s)", (lang) => {
       expect(icons).toContain(code);
       expect(texts).toContain(`:${code}:`);
     }
-    const keywords = new Set(project.keywords.map((k) => k.name));
     const used = [...texts.matchAll(/\{\{keyword:([^}]+)\}\}/g)].map((m) => m[1]!);
     expect(used.length).toBeGreaterThan(0);
-    for (const name of used) expect(keywords).toContain(name);
+    for (const name of used) expect(findKeyword(project, name)).toBeDefined();
+  });
+
+  it("defines each keyword once, with its name in both languages", () => {
+    expect(project.keywords).toHaveLength(2);
+    const volley = findKeyword(project, "Volley")!;
+    expect(findKeyword(project, "Залп")).toBe(volley);
+    expect(Object.keys(volley.reminder as object).sort()).toEqual(["en", "ru"]);
   });
 
   it("uses text, number and colour variables and the logo picture", () => {

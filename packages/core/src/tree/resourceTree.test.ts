@@ -50,7 +50,7 @@ describe("buildResourceTree", () => {
     const project = createProject("Refs");
     project.variables.game = { type: "text", value: "Ashes" };
     project.icons.push({ code: "fire", asset: "a1" });
-    project.keywords.push({ name: "Haste", style: { bold: true } });
+    project.keywords.push({ name: "Haste", names: {}, style: { bold: true } });
     const tree = buildResourceTree(project);
     const labels = (category: string) =>
       tree.find((n) => n.category === category)!.children.map((c) => c.label);

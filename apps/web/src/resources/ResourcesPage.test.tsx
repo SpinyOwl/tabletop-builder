@@ -54,10 +54,12 @@ describe("resources page", () => {
     fireEvent.change(screen.getByLabelText("Подсказка Haste en"), {
       target: { value: "Acts first" },
     });
+    fireEvent.change(screen.getByLabelText(/^Имя на .*: Haste$/), { target: { value: " Rush " } });
     await waitFor(async () =>
       expect((await saved()).keywords).toEqual([
         {
           name: "Haste",
+          names: { en: "Rush" },
           style: { bold: true, italic: true, color: "#aa0000" },
           reminder: { en: "Acts first" },
         },

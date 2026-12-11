@@ -28,16 +28,16 @@ describe("parseRichText", () => {
     expect(parseRichText("Cost: 3")).toEqual([{ t: "text", text: "Cost: 3" }]);
   });
 
-  it("parses translation keys", () => {
+  it("reads an old {{t:key}} as a plain field", () => {
     expect(parseRichText("{{t:ui.attack}} {{$index:02}}")).toEqual([
-      { t: "translation", key: "ui.attack" },
+      { t: "field", name: "t:ui.attack" },
       { t: "text", text: " " },
       { t: "field", name: "$index:02" },
     ]);
   });
 
   it("round-trips through markup", () => {
-    const src = "Deal **4** dmg :fire: {{keyword:Haste}} {{t:ui.attack}} {{row.Name}}";
+    const src = "Deal **4** dmg :fire: {{keyword:Haste}} {{project.attack}} {{row.Name}}";
     expect(richTextToMarkup(parseRichText(src))).toBe(src);
   });
 });

@@ -4,7 +4,7 @@ import type { RenderContext } from "@ttb/render-svg";
 /** What markup bindings read on one card: the same lookups as visual text. */
 export type MarkupContext = Pick<
   RenderContext,
-  "resolveField" | "translate" | "evaluate" | "icons" | "keywords" | "assetHref"
+  "resolveField" | "evaluate" | "icons" | "keywords" | "locale" | "assetHref"
 >;
 
 /** Project resources a markup can point at by name. */
