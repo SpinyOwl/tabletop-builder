@@ -14,7 +14,7 @@ function columnOptions(table: Table | undefined, none: string) {
 }
 
 /** Component kinds that come in decks: cards and tokens. */
-const DECK_KINDS = new Set(["card", "token"]);
+const DECK_KINDS = new Set(["card", "character", "token"]);
 
 interface Props {
   project: Project;
