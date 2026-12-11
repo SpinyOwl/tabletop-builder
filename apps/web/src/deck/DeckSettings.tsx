@@ -1,4 +1,11 @@
-import type { Deck, Project, Table } from "@ttb/core";
+import {
+  cardBack,
+  findComponent,
+  resolveComponent,
+  type Deck,
+  type Project,
+  type Table,
+} from "@ttb/core";
 import { Section, SelectField } from "../editor/fields";
 import { useI18n } from "../i18n/useI18n";
 import { useItemUpdate } from "../state/useItemUpdate";
@@ -16,6 +23,19 @@ function columnOptions(table: Table | undefined, none: string) {
 /** Component kinds that come in decks: cards and tokens. */
 const DECK_KINDS = new Set(["card", "token"]);
 
+/** The deck's back comes from its template's "Back" section; shown here read-only. */
+function TemplateBack({ project, templateId }: { project: Project; templateId: string }) {
+  const { t } = useI18n();
+  const template = findComponent(project, templateId);
+  const back = template && cardBack(project, resolveComponent(project, template));
+  const name = !back
+    ? t("deck.noBack")
+    : back.side === "back"
+      ? t("back.own")
+      : back.component.name;
+  return <p className="i-hint">{t("deck.backFrom", { name })}</p>;
+}
+
 interface Props {
   project: Project;
   deck: Deck;
@@ -23,7 +43,7 @@ interface Props {
   collapsed?: boolean;
 }
 
-/** Deck sidebar: template, table, copies and variant columns. */
+/** Deck sidebar: template, table, copies and variant columns; the back is the template's. */
 export function DeckSettings({ project, deck, collapsed = false }: Props) {
   const { t } = useI18n();
   const edit = useItemUpdate("decks", deck.id);
@@ -69,6 +89,7 @@ export function DeckSettings({ project, deck, collapsed = false }: Props) {
           options={columnOptions(table, t("deck.sameTemplate"))}
           onChange={setOptional("templateColumn")}
         />
+        <TemplateBack project={project} templateId={deck.template} />
       </Section>
       <Section title={t("deck.filter")} defaultOpen={!collapsed}>
         <ConditionBuilder

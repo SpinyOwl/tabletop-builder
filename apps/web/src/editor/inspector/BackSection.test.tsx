@@ -43,11 +43,11 @@ describe("component back section", () => {
     expect(option("Coin")).toBeNull();
   });
 
-  it("links a shared back and opens it", async () => {
+  it("links a shared back and opens it from the editor", async () => {
     const { saved } = await openTemplate();
     fireEvent.change(select(), { target: { value: "back" } });
     await waitFor(async () => expect((await saved()).sharedBack).toBe("back"));
-    fireEvent.click(await screen.findByRole("button", { name: "Открыть рубашку" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Рубашка «Green back» ↗" }));
     expect(await screen.findByDisplayValue("Green back")).toBeTruthy();
   });
 
@@ -57,6 +57,13 @@ describe("component back section", () => {
     await waitFor(async () => expect((await saved()).back).toBeTruthy());
     fireEvent.change(select(), { target: { value: "" } });
     await waitFor(async () => expect((await saved()).back).toBeUndefined());
+  });
+
+  it("creates a matching back, links it and opens it", async () => {
+    const { saved } = await openTemplate();
+    fireEvent.click(screen.getByRole("button", { name: "Создать подходящую" }));
+    expect(await screen.findByDisplayValue(/^Рубашка «/)).toBeTruthy();
+    await waitFor(async () => expect((await saved()).sharedBack).toBeTruthy());
   });
 
   it("warns about an unfit back chosen earlier", async () => {

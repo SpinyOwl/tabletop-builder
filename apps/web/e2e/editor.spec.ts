@@ -122,6 +122,25 @@ test("a component opens in the editor and the back side can be added @webkit", a
   expect(errors).toEqual([]);
 });
 
+test("a template's shared back is picked among fitting components and opens in the editor", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Открыть демо/ }).click();
+  await page
+    .getByRole("region", { name: "Рабочая область" })
+    .getByRole("link", { name: /^Шаблон «Заклинания»/ })
+    .click();
+  const picker = page.getByRole("combobox", { name: "Рубашка", exact: true });
+  await expect(picker).toHaveValue(/.+/);
+  await expect(
+    picker.locator("option", { hasText: "Герой — есть подвижные части" }),
+  ).toHaveAttribute("disabled", "");
+  await expect(picker.locator("option", { hasText: "Ресурсы" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Рубашка «Рубашка» ↗" }).click();
+  await expect(page.getByLabel("Название")).toHaveValue("Рубашка");
+});
+
 test("on a 1024 px window the properties slide over the canvas and stay inside it", async ({
   page,
 }) => {

@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router";
 import { useStore } from "zustand";
 import {
+  addMatchingBack,
   backCandidates,
   findComponent,
   isFoldingLayout,
@@ -108,17 +109,27 @@ export function BackSection({ component }: { component: Component }) {
     store.getState().update((d) => chooseBack(getComponent(d, component.id)!, choice));
   const linked = shown.sharedBack && findComponent(project, shown.sharedBack);
   const open = (id: string) => void navigate(`/p/${project.id}/c/${id}`);
+  const create = () => {
+    let id = "";
+    store.getState().update((d) => {
+      id = addMatchingBack(d, component.id, t("back.newName", { name: component.name }))?.id ?? "";
+    });
+    if (id) open(id);
+  };
   return (
     <Section title={t("back.title")}>
       <SelectField label={t("back.choice")} value={value} options={options} onChange={choose} />
       {warning && <p className="note-warn">{warning}</p>}
-      {linked && (
-        <div className="f-actions">
+      <div className="f-actions">
+        {linked && (
           <button type="button" className="btn small" onClick={() => open(linked.id)}>
             {t("back.open")}
           </button>
-        </div>
-      )}
+        )}
+        <button type="button" className="btn small" onClick={create}>
+          {t("back.create")}
+        </button>
+      </div>
       <p className="i-hint">{t("back.hint")}</p>
     </Section>
   );

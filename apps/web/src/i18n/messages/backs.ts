@@ -13,6 +13,9 @@ export const backMessages = defineMessages(
     "back.option": "{name} — {reason}",
     "back.unfit": "Рубашка не подходит: {reason}",
     "back.open": "Открыть рубашку",
+    "back.openNamed": "Рубашка «{name}»",
+    "back.create": "Создать подходящую",
+    "back.newName": "Рубашка «{name}»",
     "back.folding": "У складного макета обе стороны на одном листе, рубашка не нужна.",
     "back.hint":
       "Общая рубашка — компонент того же вида, размера и формы; она печатается на обороте.",
@@ -35,6 +38,9 @@ export const backMessages = defineMessages(
     "back.option": "{name} — {reason}",
     "back.unfit": "The back doesn’t fit: {reason}",
     "back.open": "Open back",
+    "back.openNamed": "Back “{name}”",
+    "back.create": "Create a matching one",
+    "back.newName": "“{name}” back",
     "back.folding": "A folding layout has both sides on one sheet, so it needs no back.",
     "back.hint":
       "A shared back is a component of the same kind, size and outline; it prints on the back.",
