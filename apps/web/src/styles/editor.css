@@ -345,3 +345,39 @@
 .tb-more .deck-vsep {
   display: none;
 }
+
+/* Shape mode: the editable outline over the cutting mat. */
+.shape-canvas .shape-outline {
+  fill: none;
+  stroke: var(--accent);
+}
+
+.shape-canvas .shape-point {
+  fill: var(--surface);
+  stroke: var(--accent);
+  cursor: move;
+}
+
+.shape-canvas .shape-point.selected {
+  fill: var(--accent);
+}
+
+.shape-canvas .shape-handle {
+  fill: var(--surface);
+  stroke: var(--accent);
+  cursor: pointer;
+}
+
+.shape-canvas .shape-handle-line {
+  stroke: var(--accent);
+  opacity: 0.7;
+}
+
+.shape-canvas .shape-axis {
+  stroke: var(--snap);
+}
+
+.shape-canvas .shape-underlay {
+  opacity: 0.25;
+  filter: grayscale(1);
+}

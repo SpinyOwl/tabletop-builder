@@ -28,16 +28,20 @@ import { CanvasToolBar } from "./toolbar/CanvasToolBar";
 import { usePlaceImage } from "./usePlaceImage";
 import { ToolbarOverflow } from "../ui/ToolbarOverflow";
 import { useRenderContext } from "./useRenderContext";
+import { ShapeMode } from "./shape/ShapeMode";
+import { useShapeEditor } from "./shape/shapeStore";
 
 export function EditorPage() {
   const { projectId = "", templateId = "" } = useParams();
   const { project, missing } = useOpenProject(projectId);
   const { t } = useI18n();
   const reset = useEditor((s) => s.reset);
+  const resetShape = useShapeEditor((s) => s.reset);
 
   useEffect(() => {
     reset();
-  }, [templateId, reset]);
+    resetShape();
+  }, [templateId, reset, resetShape]);
 
   if (missing) {
     return (
@@ -56,7 +60,24 @@ export function EditorPage() {
       </div>
     );
   }
-  return <Editor templateId={templateId} />;
+  return <EditorOrShape templateId={templateId} />;
+}
+
+/** The template's content editor, or its Shape mode. */
+function EditorOrShape({ templateId }: { templateId: string }) {
+  const project = useStore(useProjectStore(), (s) => s.project)!;
+  const shapeMode = useShapeEditor((s) => s.active);
+  const renderCtx = useRenderContext(project);
+  if (!shapeMode) return <Editor templateId={templateId} />;
+  const template = getTemplate(project, templateId)!;
+  return (
+    <ShapeMode
+      template={template}
+      renderCtx={renderCtx}
+      maps={project}
+      sideSwitch={<SideSwitch template={template} />}
+    />
+  );
 }
 
 /** What the mat's marks mean; shown with the guides. */
