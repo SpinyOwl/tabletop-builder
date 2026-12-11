@@ -14,12 +14,14 @@ export interface RowLook {
   /** Decks whose template is a token. */
   tokenSets: ReadonlySet<string>;
   componentTypes: ReadonlyMap<string, ComponentType>;
+  /** Off when components are grouped by type: the group row already names it. */
+  typeNotes: boolean;
 }
 
-/** Resources under a row: folders' contents and components' variants, not deck links. */
+/** Resources under a row: contents of folders and type groups, variants, not deck links. */
 function countResources(node: TreeNode): number {
   return node.children.reduce((n, c) => {
-    if (c.folder) return n + countResources(c);
+    if (c.folder || c.componentType) return n + countResources(c);
     return n + 1 + (c.ref?.kind === "component" ? countResources(c) : 0);
   }, 0);
 }
@@ -47,6 +49,17 @@ export function ResourceRow({ node, look }: { node: TreeNode; look: RowLook }) {
   const { t } = useI18n();
   if (node.folder) return <RowLabel icon={FOLDER_ICON} label={node.label} />;
   if (node.ref) return <RefRow node={node} resource={node.ref} look={look} />;
+  if (node.componentType) {
+    const count = countResources(node);
+    return (
+      <RowLabel
+        icon={COMPONENT_TYPE_ICONS[node.componentType]}
+        label={t(`kind.${node.componentType}`)}
+      >
+        <span className="tree-count">{count}</span>
+      </RowLabel>
+    );
+  }
   if (!node.category) return <span className="tree-label">{node.label}</span>;
   const count = countResources(node);
   return (
@@ -82,7 +95,8 @@ function RefRow({
       {role ? (
         <span className="tree-role">{t(`tree.role.${role}`)}</span>
       ) : (
-        typeName && (
+        typeName &&
+        look.typeNotes && (
           <span className="tree-type" aria-hidden="true">
             {typeName}
           </span>

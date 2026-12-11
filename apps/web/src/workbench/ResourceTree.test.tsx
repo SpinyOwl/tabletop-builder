@@ -224,3 +224,40 @@ describe("component types in the tree", () => {
     expect(link.querySelector(".tree-type")).toBeNull();
   });
 });
+
+describe("grouping components by type", () => {
+  it("toggles type rows from the project menu and remembers the choice", async () => {
+    const { tree, components } = await openTree((p) => {
+      p.components.push(createComponent("token", { name: "Coin" }));
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Действия с проектом" }));
+    fireEvent.click(
+      screen.getByRole("menuitemcheckbox", { name: "Группировать компоненты по типу" }),
+    );
+    const cards = within(tree).getByRole("treeitem", { name: /^Карта\s*1/ });
+    const tokens = within(tree).getByRole("treeitem", { name: /^Жетон\s*1/ });
+    expect(cards.getAttribute("aria-expanded")).toBe("true");
+    expect(tokens.getAttribute("aria-level")).toBe("2");
+    expect(within(tree).getByRole("treeitem", { name: "Coin" }).getAttribute("aria-level")).toBe(
+      "3",
+    );
+    expect(components().textContent).toContain("2");
+    expect(tree.querySelector(".tree-type")).toBeNull();
+    expect(localStorage.getItem("ttb:tree.groupByType") ?? "").toMatch(/open/);
+
+    fireEvent.click(screen.getByRole("button", { name: "Действия с проектом" }));
+    const item = screen.getByRole("menuitemcheckbox", { name: "Группировать компоненты по типу" });
+    expect(item.getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(item);
+    expect(within(tree).queryByRole("treeitem", { name: /^Жетон\s*1/ })).toBeNull();
+  });
+
+  it("offers grouping in the Components row's context menu", async () => {
+    const { components, menuFor, tree } = await openTree();
+    const menu = menuFor(components());
+    fireEvent.click(
+      within(menu).getByRole("menuitemcheckbox", { name: "Группировать компоненты по типу" }),
+    );
+    expect(within(tree).getByRole("treeitem", { name: /^Карта\s*1/ })).toBeTruthy();
+  });
+});
