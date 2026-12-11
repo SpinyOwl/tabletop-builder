@@ -108,3 +108,20 @@
 .code-input.nowrap {
   white-space: pre;
 }
+
+/* Source tabs: the file's path and a read-only mark in the bar. */
+.source-path {
+  font-size: 12px;
+  color: var(--fg-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.source-readonly {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  font: var(--text-sm);
+  white-space: nowrap;
+}

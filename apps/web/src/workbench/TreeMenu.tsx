@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { ResourceRef, TreeNode } from "@ttb/core";
+import type { ResourceRef } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
 import { useHotkeyLabel } from "../keymap/useHotkeyLabel";
 
@@ -8,6 +8,8 @@ type Command = (() => void) | undefined;
 /** What a row offers; missing commands are left out of the menu. */
 export interface MenuCommands {
   open?: Command;
+  /** Opens the row's file as text. */
+  source?: Command;
   newFolder?: Command;
   rename?: Command;
   duplicate?: Command;
@@ -23,13 +25,13 @@ export interface MenuCommands {
 }
 
 interface Props {
-  node: TreeNode;
+  node: { label: string };
   at: { x: number; y: number };
   commands: MenuCommands;
   onClose(): void;
 }
 
-/** Context menu of a resource row; "find usages" swaps the items for the list of users. */
+/** Context menu of a resource or file row; "find usages" swaps the items for the list of users. */
 export function TreeMenu({ node, at, commands, onClose }: Props) {
   const { t } = useI18n();
   const renameKey = useHotkeyLabel("tree.rename");
@@ -73,6 +75,7 @@ export function TreeMenu({ node, at, commands, onClose }: Props) {
       : usages.map((u) => item(commands.labelOf?.(u) ?? u.id, () => commands.show?.(u)))
     : [
         item(t("common.open"), commands.open),
+        item(t("source.open"), commands.source),
         item(t("tree.newFolder"), commands.newFolder),
         item(t("tree.rename"), commands.rename, renameKey),
         item(t("tree.duplicate"), commands.duplicate),
