@@ -72,6 +72,25 @@ describe("table page", () => {
     fireEvent.click(screen.getByRole("button", { name: "EN" })); // the shown language is app-wide
   });
 
+  it("asks before dropping translations and adds translatable columns", async () => {
+    const platform = createMemoryPlatform();
+    const asked: string[] = [];
+    platform.dialogs.confirm = async (text) => (asked.push(text), false);
+    const { saved } = await openTable((project) => {
+      project.locales = ["en", "ru"];
+      const table = project.tables[0]!;
+      table.columns[0]!.translatable = true;
+      table.rows[0]!.cells[table.columns[0]!.id] = { en: "Fire", ru: "Огонь" };
+    }, platform);
+    await screen.findByRole("grid");
+    fireEvent.click(screen.getByRole("button", { name: /^Name/ }));
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "Переводится на языки" }));
+    await waitFor(() => expect(asked[0]).toContain("Тексты на других языках удалятся: 1"));
+    expect((await saved()).columns[0]!.translatable).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Колонка" }));
+    await waitFor(async () => expect((await saved()).columns.at(-1)!.translatable).toBe(true));
+  });
+
   it("picks the row named in ?row=", async () => {
     const platform = createMemoryPlatform();
     const project = createProject("Spells", "deck");

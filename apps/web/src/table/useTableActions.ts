@@ -9,6 +9,7 @@ import {
   setCell,
   setColumnType,
   setTranslatable,
+  textsLostWhenPlain,
   type CellLanguage,
   type Column,
   type Project,
@@ -52,12 +53,21 @@ export function useTableActions(project: Project, table: Table, locale: string):
     setCell: (rowId, columnId, value) =>
       edit((tb) => setCell(tb, rowId, columnId, value, languageOf(tb)(columnId))),
     addRow: () => edit((tb) => void addRow(tb)),
-    addColumn: () => edit((tb) => void addColumn(tb, t("table.newColumn"))),
+    addColumn: () =>
+      edit((tb) => {
+        // In a multi-language project a new text column is translatable from the start.
+        addColumn(tb, t("table.newColumn")).translatable = project.locales.length > 1;
+      }),
     column: (column) => ({
       rename: (name) => edit((tb) => renameColumn(tb, column.id, name)),
       setType: (type) => edit((tb) => setColumnType(tb, column.id, type)),
-      setTranslatable: (on) =>
-        edit((tb) => setTranslatable(tb, column.id, on, project.defaultLocale)),
+      setTranslatable: (on) => {
+        const lost = on ? 0 : textsLostWhenPlain(table, column.id, project.defaultLocale);
+        const ask = t("table.confirmPlain", { name: column.name, count: lost });
+        void (lost === 0 ? Promise.resolve(true) : platform.dialogs.confirm(ask)).then(
+          (ok) => ok && edit((tb) => setTranslatable(tb, column.id, on, project.defaultLocale)),
+        );
+      },
       remove: () =>
         void platform.dialogs
           .confirm(t("table.confirmDeleteColumn", { name: column.name }))

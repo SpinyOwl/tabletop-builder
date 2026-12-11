@@ -272,3 +272,26 @@
   border-radius: var(--r-xs);
   box-shadow: var(--shadow-1);
 }
+
+/* Languages dialog: text columns that could get a text per language. */
+.lang-offer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-1);
+  margin: var(--sp-3) 0 0;
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+}
+
+.lang-offer legend {
+  padding: 0 var(--sp-1);
+  color: var(--fg-muted);
+}
+
+.lang-offer-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}

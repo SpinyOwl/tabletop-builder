@@ -64,3 +64,15 @@ export function setTranslatable(
     return isObject ? plainValue(cell, defaultLocale) : cell;
   });
 }
+
+/** Texts in other languages that turning the column's translation off would drop. */
+export function textsLostWhenPlain(table: Table, columnId: string, defaultLocale: string): number {
+  let lost = 0;
+  for (const row of [...table.rows, ...table.trash]) {
+    const cell = row.cells[columnId];
+    if (cell === null || typeof cell !== "object") continue;
+    const kept = plainValue(cell, defaultLocale);
+    lost += Object.values(cell).filter((v) => !isBlank(v) && v !== kept).length;
+  }
+  return lost;
+}
