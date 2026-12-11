@@ -4,6 +4,7 @@ import type { Project } from "@ttb/core";
 import { usePlatform } from "../platform/context";
 import { useProjectStore } from "../state/context";
 import { useOpenProject } from "../state/useOpenProject";
+import { ProjectProperties } from "../workbench/properties/ProjectProperties";
 import { useI18n } from "../i18n/useI18n";
 import { exportProjectFile } from "../state/files";
 import { ComponentsPanel, DecksPanel } from "./panels";
@@ -33,6 +34,7 @@ function ProjectOverview({ project }: { project: Project }) {
       <ProjectHeader project={project} />
       <DecksPanel project={project} />
       <ComponentsPanel project={project} />
+      <ProjectProperties project={project} />
     </div>
   );
 }
