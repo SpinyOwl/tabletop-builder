@@ -25,12 +25,12 @@ export interface ProjectFolder extends UnpackedProject {
 }
 
 export const MANIFEST_FILE = "project.json";
-const ASSET_LIST_FILE = "assets.json";
-const ASSET_DIR = "assets";
-const TABLE_DIR = "tables";
+export const ASSET_LIST_FILE = "assets.json";
+export const ASSET_DIR = "assets";
+export const TABLE_DIR = "tables";
 
 /** Resources stored one JSON file each, named after the resource. */
-const RESOURCE_DIRS = {
+export const RESOURCE_DIRS = {
   templates: "templates",
   decks: "decks",
   printProfiles: "print-profiles",
@@ -40,21 +40,22 @@ const RESOURCE_DIRS = {
 const LEGACY_TEMPLATE_DIR = "components";
 
 /** Resources stored as one plain text file each, named after the resource. */
-const TEXT_DIRS = {
+export const TEXT_DIRS = {
   markups: { dir: "markup", kind: "html", field: "html" },
   stylesheets: { dir: "styles", kind: "css", field: "css" },
 } as const satisfies Record<string, { dir: string; kind: TextFileKind; field: string }>;
 type TextResourceKey = keyof typeof TEXT_DIRS;
 
 /** Resources stored together in one JSON file. */
-const LIST_FILES = {
+export const LIST_FILES = {
   variables: "variables.json",
   icons: "icons.json",
   keywords: "keywords.json",
   fonts: "fonts.json",
 } as const;
 
-type AssetEntry = Asset & { file: string };
+/** An asset as assets.json lists it: the asset and its file name in assets/. */
+export type AssetEntry = Asset & { file: string };
 
 const encodeJson = (value: unknown) => strToU8(JSON.stringify(value, null, 2) + "\n");
 
@@ -136,7 +137,7 @@ export function writeProjectFolder(
   return files;
 }
 
-function readJson(files: ProjectFiles, path: string): unknown {
+export function readJson(files: ProjectFiles, path: string): unknown {
   const bytes = files.get(path);
   return bytes ? JSON.parse(strFromU8(bytes)) : undefined;
 }

@@ -6,3 +6,4 @@ export * from "./tableCsv";
 export * from "./folder";
 export * from "./changes";
 export * from "./rehash";
+export * from "./folderIndex";

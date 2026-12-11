@@ -521,3 +521,7 @@
   border-radius: 50%;
   background: var(--warn);
 }
+
+.files-hint {
+  margin: 0 var(--sp-3) var(--sp-2) 14px;
+}

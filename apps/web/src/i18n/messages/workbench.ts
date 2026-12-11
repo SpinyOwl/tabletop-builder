@@ -28,6 +28,9 @@ export const workbenchMessages = defineMessages(
     "tree.addDeck": "Колода",
     "tree.addCsvTable": "Таблица из CSV или XLSX…",
     "tree.addPrintProfile": "Профиль печати",
+    "files.title": "Файлы",
+    "files.hint":
+      "Так проект лежит в папке на диске: те же файлы и имена. Клик открывает ресурс файла.",
     "tree.section.templates": "Шаблоны",
     "tree.section.data": "Данные",
     "tree.section.build": "Сборка",
@@ -130,6 +133,9 @@ export const workbenchMessages = defineMessages(
     "tree.addDeck": "Deck",
     "tree.addCsvTable": "Table from CSV or XLSX…",
     "tree.addPrintProfile": "Print profile",
+    "files.title": "Files",
+    "files.hint":
+      "The project as its folder on disk: the same files and names. A click opens the file's resource.",
     "tree.section.templates": "Templates",
     "tree.section.data": "Data",
     "tree.section.build": "Build",

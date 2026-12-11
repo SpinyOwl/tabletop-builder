@@ -30,6 +30,21 @@ describe("workbench", () => {
     expect(within(sidebar).getByRole("button", { name: "Добавить" })).toBeTruthy();
   });
 
+  it("shows the project as its folder of files and opens a file's resource", async () => {
+    const { sidebar, router, project } = await openWorkbench();
+    const views = screen.getByRole("navigation", { name: "Виды" });
+    fireEvent.click(within(views).getByRole("button", { name: "Файлы" }));
+    const files = within(sidebar).getByRole("tree", { name: "Файлы" });
+    const row = (name: string) => within(files).getByRole("treeitem", { name });
+    expect(row("project.json")).toBeTruthy();
+    fireEvent.click(row("templates"));
+    fireEvent.click(row(`${project.templates[0]!.name}.json`));
+    expect(router.state.location.pathname).toMatch(/\/c\/c_/);
+    expect(row(`${project.templates[0]!.name}.json`).getAttribute("aria-selected")).toBe("true");
+    fireEvent.click(within(views).getByRole("button", { name: "Проект" }));
+    expect(within(sidebar).getByRole("tree", { name: "Проект" })).toBeTruthy();
+  });
+
   it("opens resources from the project tree and marks the open one", async () => {
     const { sidebar, router, project } = await openWorkbench();
     const tree = within(sidebar).getByRole("tree", { name: "Проект" });
