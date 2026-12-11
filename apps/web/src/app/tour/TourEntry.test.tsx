@@ -83,3 +83,28 @@ describe("tour entry points", () => {
     await waitFor(async () => expect(await platform.projects.list()).toHaveLength(0));
   });
 });
+
+describe("screen tours", () => {
+  it("start from the view bar's ? and Help on a screen that has one", async () => {
+    writeTourProgress("main", { state: "skipped" });
+    const platform = createMemoryPlatform();
+    const project = createProject("Колода", "deck");
+    await platform.projects.save(project);
+    renderApp(`/p/${project.id}/d/${project.decks[0]!.id}`, platform);
+    fireEvent.click(await screen.findByRole("button", { name: "Обзор этого экрана" }));
+    await waitFor(() => expect(useTour.getState().active?.tour.id).toBe("screen.deck"));
+    act(() => useTour.getState().stop());
+    fireEvent.click(within(helpMenu()).getByRole("menuitem", { name: "Обзор этого экрана" }));
+    await waitFor(() => expect(useTour.getState().active?.tour.id).toBe("screen.deck"));
+  });
+
+  it("offer nothing on the project overview", async () => {
+    writeTourProgress("main", { state: "skipped" });
+    const platform = createMemoryPlatform();
+    const project = createProject("Колода", "deck");
+    await platform.projects.save(project);
+    renderApp(`/p/${project.id}`, platform);
+    await screen.findByRole("complementary", { name: "Проект" });
+    expect(screen.queryByRole("button", { name: "Обзор этого экрана" })).toBeNull();
+  });
+});

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ScreenTourButton } from "../app/tour/ScreenTourButton";
 import { useI18n } from "../i18n/useI18n";
 
 interface Props {
@@ -61,6 +62,7 @@ export function ViewBar(props: Props) {
           <path d="M9 7v3.5M9 12.5v.5" strokeWidth="1.5" strokeLinecap="round" />
         </Icon>
       </button>
+      <ScreenTourButton />
     </nav>
   );
 }

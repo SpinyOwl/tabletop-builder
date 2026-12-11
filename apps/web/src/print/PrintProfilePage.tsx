@@ -45,7 +45,7 @@ function PrintProfileView({ project, profile }: { project: Project; profile: Pri
 
   return (
     <div className="deck-view">
-      <div className="etool" role="toolbar" aria-label={t("print.tools")}>
+      <div className="etool" role="toolbar" aria-label={t("print.tools")} data-tour="print-tools">
         <select
           aria-label={t("print.target")}
           value={targetValue(target)}

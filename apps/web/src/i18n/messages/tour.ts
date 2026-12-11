@@ -7,6 +7,45 @@ export const tourMessages = defineMessages(
     "tour.skipStep": "Пропустить шаг",
     "tour.close": "Прервать тур",
     "tour.count": "Шаг {n} из {total}",
+    "tour.screen": "Обзор этого экрана",
+    "tour.editor.tools.title": "Инструменты",
+    "tour.editor.tools.text":
+      "Выделение {select}, рука {hand} для прокрутки, фигуры, текст и картинки. «+» добавляет готовые элементы.",
+    "tour.editor.canvas.title": "Холст",
+    "tour.editor.canvas.text":
+      "Колесо прокручивает, Ctrl + колесо масштабирует, {fit} вписывает карту. Метки по углам — линии реза, штриховка — вылет.",
+    "tour.editor.outline.title": "Слои",
+    "tour.editor.outline.text":
+      "Стрелки ↑ ↓ меняют порядок наложения, глаз скрывает слой. «Части» — движущиеся детали для Play.",
+    "tour.editor.properties.title": "Свойства и данные",
+    "tour.editor.properties.text":
+      "Размер, цвет и шрифт выделенного слоя. В разделе «Данные» слой привязывается к колонке таблицы или условию.",
+    "tour.deck.tools.title": "Панель колоды",
+    "tour.deck.tools.text":
+      "Поиск по картам, порядок и группы по колонкам, язык, лицо или рубашка, раздача руки и размер карт.",
+    "tour.deck.cards.title": "Карты",
+    "tour.deck.cards.text":
+      "Клик выделяет карту, Enter открывает её крупно ({flip} переворачивает), {more} добавляет копию, {edit} правит шаблон. Правый клик — все действия.",
+    "tour.deck.properties.title": "Настройки колоды",
+    "tour.deck.properties.text":
+      "Шаблон, таблица, колонка копий и рубашка. «Какие строки в колоде» отбирает строки по условию.",
+    "tour.table.tools.title": "Панель таблицы",
+    "tour.table.tools.text": "Строки и колонки, языки переводимых колонок, импорт и экспорт CSV.",
+    "tour.table.grid.title": "Ячейки",
+    "tour.table.grid.text":
+      "Работает как в электронной таблице: стрелки, {edit} правит ячейку, {fill} заполняет вниз, вставка из Excel.",
+    "tour.print.tools.title": "Что печатать",
+    "tour.print.tools.text":
+      "Колода, компонент или весь проект, язык и формат: PDF для печати, PNG карт, листы для Tabletop Simulator.",
+    "tour.print.pages.title": "Листы",
+    "tour.print.pages.text":
+      "Предпросмотр точно как в PDF. Клик открывает лист крупно с масштабом.",
+    "tour.print.properties.title": "Профиль печати",
+    "tour.print.properties.text":
+      "Бумага, поля, зазор, вылет, метки реза и двусторонняя печать с калибровкой.",
+    "tour.play.view.title": "Режим Play",
+    "tour.play.view.text":
+      "Крутите диски и двигайте ползунки мышью или стрелками. Проект при этом не меняется, «Сбросить» вернёт всё назад.",
     "tour.start": "Обучающий тур",
     "tour.resume": "Продолжить тур (шаг {n})",
     "tour.welcome.title": "Добро пожаловать в Tabletop Builder",
@@ -68,6 +107,46 @@ export const tourMessages = defineMessages(
     "tour.skipStep": "Skip step",
     "tour.close": "Stop the tour",
     "tour.count": "Step {n} of {total}",
+    "tour.screen": "Tour of this screen",
+    "tour.editor.tools.title": "Tools",
+    "tour.editor.tools.text":
+      "Select {select}, hand {hand} to pan, shapes, text and images. “+” adds ready-made elements.",
+    "tour.editor.canvas.title": "Canvas",
+    "tour.editor.canvas.text":
+      "The wheel scrolls, Ctrl + wheel zooms, {fit} fits the card. Corner marks are cut lines, the hatching is the bleed.",
+    "tour.editor.outline.title": "Layers",
+    "tour.editor.outline.text":
+      "The ↑ ↓ arrows change the stacking order, the eye hides a layer. “Parts” are the moving pieces for Play.",
+    "tour.editor.properties.title": "Properties and data",
+    "tour.editor.properties.text":
+      "Size, colour and font of the selected layer. The “Data” section binds a layer to a table column or a condition.",
+    "tour.deck.tools.title": "Deck tool bar",
+    "tour.deck.tools.text":
+      "Search the cards, order and group by columns, language, face or back, deal a hand and card size.",
+    "tour.deck.cards.title": "Cards",
+    "tour.deck.cards.text":
+      "A click selects a card, Enter opens it large ({flip} turns it over), {more} adds a copy, {edit} edits the template. Right click for every action.",
+    "tour.deck.properties.title": "Deck settings",
+    "tour.deck.properties.text":
+      "Template, table, copies column and back. “Which rows are in the deck” picks rows by a condition.",
+    "tour.table.tools.title": "Table tool bar",
+    "tour.table.tools.text":
+      "Rows and columns, languages of translatable columns, CSV import and export.",
+    "tour.table.grid.title": "Cells",
+    "tour.table.grid.text":
+      "Works like a spreadsheet: arrows, {edit} edits a cell, {fill} fills down, paste from Excel.",
+    "tour.print.tools.title": "What to print",
+    "tour.print.tools.text":
+      "A deck, a component or the whole project, the language and the format: PDF for print, card PNGs, Tabletop Simulator sheets.",
+    "tour.print.pages.title": "Sheets",
+    "tour.print.pages.text":
+      "The preview matches the PDF exactly. A click opens a sheet large with zoom.",
+    "tour.print.properties.title": "Print profile",
+    "tour.print.properties.text":
+      "Paper, margins, gap, bleed, cut marks and double-sided printing with calibration.",
+    "tour.play.view.title": "Play mode",
+    "tour.play.view.text":
+      "Turn dials and move sliders with the mouse or arrows. The project doesn't change; “Reset” puts everything back.",
     "tour.start": "Guided tour",
     "tour.resume": "Resume tour (step {n})",
     "tour.welcome.title": "Welcome to Tabletop Builder",

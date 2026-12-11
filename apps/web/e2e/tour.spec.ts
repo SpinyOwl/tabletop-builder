@@ -44,3 +44,20 @@ test("a skipped welcome stays away and the tour resumes from Help", async ({ pag
   await expect(page.getByRole("heading", { name: "Редактор компонента" })).toBeVisible();
   await expect(page).toHaveURL(/\/c\/c_/);
 });
+
+test("the ? in the view bar tours the open screen", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Пропустить" }).click();
+  await page.getByRole("button", { name: /Открыть демо/ }).click();
+  await page
+    .getByRole("tree", { name: "Проект" })
+    .getByText("Заклинания", { exact: true })
+    .first()
+    .click();
+  await page.getByRole("button", { name: "Обзор этого экрана" }).click();
+  for (const title of ["Панель колоды", "Карты", "Настройки колоды"]) {
+    await expect(page.locator(".tour-popover h2")).toHaveText(title);
+    await page.keyboard.press("ArrowRight");
+  }
+  await expect(page.locator(".tour-popover")).toBeHidden();
+});

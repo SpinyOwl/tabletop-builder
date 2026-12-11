@@ -1,12 +1,13 @@
 import { useMemo } from "react";
-import { useNavigate } from "react-router";
-import { GraduationCap } from "lucide-react";
+import { useLocation, useNavigate } from "react-router";
+import { CircleHelp, GraduationCap } from "lucide-react";
 import { useI18n } from "../../i18n/useI18n";
 import { usePlatform } from "../../platform/context";
 import { useProjectStore } from "../../state/context";
 import { Dialog } from "../../ui/Dialog";
 import { useRegisterCommands, type AppCommand } from "../commands";
 import { MAIN_TOUR } from "./mainTour";
+import { screenTourFor } from "./screenTours";
 import { readTourProgress } from "./tourProgress";
 import { useTour } from "./tourStore";
 import { useStartMainTour } from "./useMainTour";
@@ -16,6 +17,7 @@ export function TourCommands() {
   const { t } = useI18n();
   const start = useStartMainTour();
   const active = useTour((s) => s.active);
+  const { pathname } = useLocation();
 
   const commands = useMemo((): AppCommand[] => {
     const progress = readTourProgress(MAIN_TOUR.id);
@@ -27,7 +29,19 @@ export function TourCommands() {
       icon: GraduationCap,
       run: () => start(),
     };
-    if (stoppedAt === undefined) return [restart];
+    const screen = screenTourFor(pathname);
+    const screenTour: AppCommand[] = screen
+      ? [
+          {
+            id: "help.screenTour",
+            menu: "help",
+            label: t("tour.screen"),
+            icon: CircleHelp,
+            run: () => useTour.getState().start(screen),
+          },
+        ]
+      : [];
+    if (stoppedAt === undefined) return [...screenTour, restart];
     const resume: AppCommand = {
       id: "help.tourResume",
       menu: "help",
@@ -35,8 +49,8 @@ export function TourCommands() {
       icon: GraduationCap,
       run: () => start(stoppedAt),
     };
-    return [resume, restart];
-  }, [t, start, active]);
+    return [...screenTour, resume, restart];
+  }, [t, start, active, pathname]);
   useRegisterCommands("tour", commands);
 
   return <KeepDemoDialog />;
