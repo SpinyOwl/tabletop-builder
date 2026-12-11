@@ -50,8 +50,8 @@ function ellipseShape(w: number, h: number): CustomShape {
 export function toCustomShape(spec: OutlineSpec): CustomShape {
   const { width: w, height: h, shape = { kind: "rect" } } = spec;
   switch (shape.kind) {
-    case "path":
-      return pathToCustomShape(shape.d) ?? toCustomShape({ width: w, height: h, radius: 0 });
+    case "custom":
+      return shape;
     case "rect": {
       const radius = Math.min(spec.radius, w / 2, h / 2);
       return polygonShape(
@@ -160,6 +160,19 @@ export function transformShape(
     return out;
   };
   return { ...shape, contours: shape.contours.map((c) => ({ points: c.points.map(move) })) };
+}
+
+/** Sets a template's trim size; a custom outline is stretched with it, so the box stays its bounds. */
+export function resizeTemplate(
+  template: { width: number; height: number; shape: OutlineSpec["shape"] },
+  width: number,
+  height: number,
+): void {
+  if (template.shape?.kind === "custom") {
+    template.shape = resizeShape(template.shape, template, { width, height });
+  }
+  template.width = width;
+  template.height = height;
 }
 
 /** The shape stretched from one trim size to another (Width/Height in Properties). */

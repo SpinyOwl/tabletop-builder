@@ -5,6 +5,7 @@ import type { DemoText } from "./demoText";
 import { localTable } from "./htmlSamples";
 import { type ContentLang, localizeTemplate, rewriteTexts } from "./presetText";
 import { addTokenSet } from "./tokenSet";
+import { pathToCustomShape } from "../shape/convert";
 
 /** A shield outline 22 × 25 mm, and the ring drawn 2 mm inside it. */
 const SHIELD = {
@@ -28,7 +29,7 @@ function shieldToken(name: string, lang: ContentLang): Template {
   const [dw, dh] = [SHIELD.width - token.width, SHIELD.height - token.height];
   token.width = SHIELD.width;
   token.height = SHIELD.height;
-  token.shape = { kind: "path", d: SHIELD.outline };
+  token.shape = pathToCustomShape(SHIELD.outline)!;
   for (const node of token.face.children) {
     if (node.type === "path") node.d = SHIELD.ring;
     if (node.type === "rect") Object.assign(node, { w: node.w + dw, h: node.h + dh });

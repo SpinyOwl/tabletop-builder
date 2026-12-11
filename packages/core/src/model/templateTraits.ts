@@ -30,7 +30,7 @@ function templateShape(template: Template): TemplateShape {
       return "round";
     case "hex":
       return "hex";
-    case "path":
+    case "custom":
       return "outline";
     case "rect":
       return template.width > template.height ? "landscape" : "portrait";

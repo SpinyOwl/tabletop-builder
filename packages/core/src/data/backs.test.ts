@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { pathToCustomShape } from "../shape/convert";
 import { createTemplate, createGroup, createNode, createProject } from "../model/factory";
 import type { Template } from "../model/template";
 import type { Project } from "../model/project";
@@ -91,9 +92,9 @@ describe("backMismatch", () => {
     const hex = (orientation: "pointy" | "flat") =>
       add(createTemplate("token", { shape: { kind: "hex", orientation } }));
     expect(backMismatch(project, hex("pointy"), hex("flat"))).toBe("shape");
-    const path = (d: string) => add(createTemplate("token", { shape: { kind: "path", d } }));
-    expect(backMismatch(project, path("M0 0H1"), path("M0 0H1"))).toBeUndefined();
-    expect(backMismatch(project, path("M0 0H1"), path("M0 0H2"))).toBe("shape");
+    const path = (d: string) => add(createTemplate("token", { shape: pathToCustomShape(d)! }));
+    expect(backMismatch(project, path("M0 0H1V1Z"), path("M0 0H1V1Z"))).toBeUndefined();
+    expect(backMismatch(project, path("M0 0H1V1Z"), path("M0 0H2V1Z"))).toBe("shape");
   });
 });
 

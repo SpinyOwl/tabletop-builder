@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { outlinePath } from "../outline";
 import { pathPolygons } from "../path/offset";
 import { customShapePath } from "./customPath";
-import { customShapeBounds, pathToCustomShape, resizeShape, toCustomShape } from "./convert";
+import { customShapeBounds, pathToCustomShape, resizeTemplate, toCustomShape } from "./convert";
 
 const SHIELD = "M11 0L22 3.75V11.25C22 18.1 17.2 23.1 11 25C4.8 23.1 0 18.1 0 11.25V3.75Z";
 
@@ -69,16 +69,20 @@ describe("pathToCustomShape", () => {
   });
 });
 
-describe("resizeShape", () => {
-  it("stretches a custom outline so it keeps filling the box", () => {
-    const shape = resizeShape(
-      pathToCustomShape(SHIELD)!,
-      { width: 22, height: 25 },
-      { width: 44, height: 25 },
-    );
-    const b = customShapeBounds(shape, { width: 44, height: 25 });
+describe("resizeTemplate", () => {
+  it("stretches a custom outline so the trim box stays its bounds", () => {
+    const template = { width: 22, height: 25, shape: pathToCustomShape(SHIELD)! };
+    resizeTemplate(template, 44, 25);
+    expect(template.width).toBe(44);
+    const b = customShapeBounds(template.shape, template);
     expect(b.x).toBeCloseTo(0);
     expect(b.width).toBeCloseTo(44);
     expect(b.height).toBeCloseTo(25, 1);
+  });
+
+  it("only sets the size of a preset shape", () => {
+    const template = { width: 10, height: 10, shape: { kind: "ellipse" as const } };
+    resizeTemplate(template, 20, 30);
+    expect(template).toEqual({ width: 20, height: 30, shape: { kind: "ellipse" } });
   });
 });

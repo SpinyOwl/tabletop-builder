@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { isRectShape, outlinePath } from "./outline";
+import { pathToCustomShape } from "./shape/convert";
 
 const box = { width: 20, height: 10, radius: 0 };
 
@@ -61,13 +62,13 @@ describe("outlinePath", () => {
     expect(d.startsWith(`M13 ${-Math.round(k * 1000) / 1000}L28 `)).toBe(true);
   });
 
-  it("returns a custom path as drawn without an offset", () => {
-    const shape = { kind: "path" as const, d: "M0 0L10 0L5 8Z" };
+  it("draws a custom shape from its points without an offset", () => {
+    const shape = pathToCustomShape("M0 0L10 0L5 8Z")!;
     expect(outlinePath({ ...box, shape })).toBe("M0 0L10 0L5 8Z");
   });
 
-  it("grows and shrinks a custom path along its outline", () => {
-    const shape = { kind: "path" as const, d: "M0 0H10V10H0Z" };
+  it("grows and shrinks a custom shape along its outline", () => {
+    const shape = pathToCustomShape("M0 0H10V10H0Z")!;
     expect(outlinePath({ ...box, shape }, 1)).toMatch(/-1 -1/);
     expect(outlinePath({ ...box, shape }, -1)).toMatch(/1 1/);
   });

@@ -1,3 +1,4 @@
+import { pathToCustomShape } from "../shape/convert";
 import { captionsToVariables } from "./captionsToVariables";
 import { CURRENT_SCHEMA_VERSION, ProjectSchema, type Project } from "./project";
 
@@ -25,7 +26,20 @@ export const MIGRATIONS: Record<number, Migration> = {
   7: dropComponentKind,
   /** v9: components are called templates, in the document and in folder categories. */
   8: componentsToTemplates,
+  /** v10: custom `path` outlines become editable `custom` contours. */
+  9: pathShapesToContours,
 };
+
+function pathShapesToContours(doc: Record<string, unknown>): Record<string, unknown> {
+  return {
+    ...doc,
+    templates: list(doc.templates).map((t) => {
+      if (!isObject(t) || !isObject(t.shape) || t.shape.kind !== "path") return t;
+      const d = typeof t.shape.d === "string" ? t.shape.d : "";
+      return { ...t, shape: pathToCustomShape(d) ?? { kind: "rect" } };
+    }),
+  };
+}
 
 function componentsToTemplates(doc: Record<string, unknown>): Record<string, unknown> {
   const { components, ...rest } = doc;

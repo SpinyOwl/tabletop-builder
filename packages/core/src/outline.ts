@@ -1,5 +1,6 @@
 import type { Shape } from "./model/template";
 import { offsetPath } from "./path/offset";
+import { customShapePath } from "./shape/customPath";
 
 /** What an outline needs: the trim size, corner radius and shape (rectangle if absent). */
 export interface OutlineSpec {
@@ -74,7 +75,7 @@ function hexPath(x: number, y: number, w: number, h: number, flat: boolean): str
  */
 export function outlinePath(spec: OutlineSpec, offset = 0): string {
   const { width: w, height: h, radius, shape = { kind: "rect" } } = spec;
-  if (shape.kind === "path") return offsetPath(shape.d, offset);
+  if (shape.kind === "custom") return offsetPath(customShapePath(shape, spec), offset);
   if (Math.min(w, h) + 2 * offset <= 0) return "";
   switch (shape.kind) {
     case "rect":

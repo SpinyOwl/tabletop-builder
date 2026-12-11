@@ -44,7 +44,7 @@ describe.each(["en", "ru"] as const)("demo project (%s)", (lang) => {
 
   it("holds every kind of template the editor makes", () => {
     const shapes = new Set(project.templates.map((c) => c.shape.kind));
-    expect([...shapes].sort()).toEqual(["ellipse", "hex", "path", "rect"]);
+    expect([...shapes].sort()).toEqual(["custom", "ellipse", "hex", "rect"]);
     const types = new Set(allNodes(project).map((n) => n.type));
     for (const t of ["html", "grid", "track", "repeat", "dieline"] as const)
       expect(types).toContain(t);

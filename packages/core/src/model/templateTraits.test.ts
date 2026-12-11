@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { pathToCustomShape } from "../shape/convert";
 import { createTemplate, createGroup, createNode } from "./factory";
 import type { Template } from "./template";
 import type { Node } from "./node";
@@ -20,7 +21,7 @@ describe("templateTraits", () => {
     expect(shape({ width: 88, height: 63 })).toBe("landscape");
     expect(shape({ shape: { kind: "ellipse" } })).toBe("round");
     expect(shape({ shape: { kind: "hex", orientation: "flat" } })).toBe("hex");
-    expect(shape({ shape: { kind: "path", d: "M0 0H1" } })).toBe("outline");
+    expect(shape({ shape: pathToCustomShape("M0 0H1V1Z")! })).toBe("outline");
   });
 
   it("finds features on either side, in badge order", () => {

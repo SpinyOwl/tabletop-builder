@@ -43,7 +43,7 @@ function farInSize(a: Template, b: Template): boolean {
 
 function sameShape(a: Shape, b: Shape): boolean {
   if (a.kind === "hex" && b.kind === "hex") return a.orientation === b.orientation;
-  if (a.kind === "path" && b.kind === "path") return a.d === b.d;
+  if (a.kind === "custom" && b.kind === "custom") return JSON.stringify(a) === JSON.stringify(b);
   return a.kind === b.kind;
 }
 
