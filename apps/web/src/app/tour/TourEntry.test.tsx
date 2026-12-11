@@ -98,13 +98,14 @@ describe("screen tours", () => {
     await waitFor(() => expect(useTour.getState().active?.tour.id).toBe("screen.deck"));
   });
 
-  it("offer nothing on the project overview", async () => {
+  it("tour the project overview too", async () => {
     writeTourProgress("main", { state: "skipped" });
     const platform = createMemoryPlatform();
     const project = createProject("Колода", "deck");
     await platform.projects.save(project);
     renderApp(`/p/${project.id}`, platform);
     await screen.findByRole("complementary", { name: "Проект" });
-    expect(screen.queryByRole("button", { name: "Обзор этого экрана" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Обзор этого экрана" }));
+    await waitFor(() => expect(useTour.getState().active?.tour.id).toBe("screen.overview"));
   });
 });

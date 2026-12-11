@@ -17,6 +17,7 @@ import { PrintSettings } from "./PrintSettings";
 import { SheetPreview } from "./SheetPreview";
 import { SheetViewer } from "./SheetViewer";
 import { usePrintPreview } from "./usePrintPreview";
+import { ToolbarOverflow } from "../ui/ToolbarOverflow";
 import { SHEET_SCALE, useSheetScale } from "./useSheetScale";
 
 /** The target picked in the tool bar, kept in the tab's URL (?of=deck:<id>). */
@@ -61,23 +62,26 @@ function PrintProfileView({ project, profile }: { project: Project; profile: Pri
             data-tour="print-tools"
           >
             <LocaleSwitch locales={project.locales} value={locale} onChange={setLocale} />
-            <span className="grow" />
-            <span className="muted tb-count">{printCount(t, language, pages, cards.length)}</span>
+            <ToolbarOverflow align="end">
+              <span className="muted tb-count">{printCount(t, language, pages, cards.length)}</span>
+              <span className="tb-size">
+                <span className="size-icon" title={t("print.sheetSize")} aria-hidden>
+                  <Icon of={ZoomIn} size={14} />
+                </span>
+                <input
+                  className="deck-size"
+                  type="range"
+                  min={SHEET_SCALE.min}
+                  max={SHEET_SCALE.max}
+                  step={SHEET_SCALE.step}
+                  value={scale}
+                  aria-label={t("print.sheetSize")}
+                  title={t("print.sheetSizeHint")}
+                  onChange={(e) => setScale(Number(e.target.value))}
+                />
+              </span>
+            </ToolbarOverflow>
             <ExportBar project={project} profile={profile} target={target} problems={problems} />
-            <span className="size-icon" title={t("print.sheetSize")} aria-hidden>
-              <Icon of={ZoomIn} size={14} />
-            </span>
-            <input
-              className="deck-size"
-              type="range"
-              min={SHEET_SCALE.min}
-              max={SHEET_SCALE.max}
-              step={SHEET_SCALE.step}
-              value={scale}
-              aria-label={t("print.sheetSize")}
-              title={t("print.sheetSizeHint")}
-              onChange={(e) => setScale(Number(e.target.value))}
-            />
           </div>
           <div
             className="deck-scroll sheet-scroll"
