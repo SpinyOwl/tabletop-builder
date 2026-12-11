@@ -58,3 +58,113 @@
   width: 100%;
   height: 100%;
 }
+
+/* The print tab: what to print down the left, the sheets beside it. */
+.print-layout {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  container: print / inline-size;
+}
+
+.print-body {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+}
+
+.print-targets {
+  flex: none;
+  width: clamp(160px, 18%, 240px);
+  overflow-y: auto;
+  padding: var(--sp-2) 0;
+  border-right: 1px solid var(--border);
+  background: var(--bg-panel);
+}
+
+.print-targets h3 {
+  margin: var(--sp-2) var(--sp-3) var(--sp-1);
+}
+
+.print-targets ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.print-targets button {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  width: 100%;
+  padding: 4px var(--sp-3);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: var(--text-md);
+  text-align: left;
+  cursor: pointer;
+}
+
+.print-targets button:hover {
+  background: var(--bg-hover);
+}
+
+.print-targets button[aria-current="true"] {
+  background: var(--bg-selected);
+  color: var(--accent);
+}
+
+.print-target-thumb {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  color: var(--fg-muted);
+}
+
+.print-target-thumb {
+  overflow: hidden;
+}
+
+.print-target-thumb svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.print-target-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A narrow tab keeps the list as a strip of names above the sheets. */
+@container print (max-width: 640px) {
+  .print-body {
+    flex-direction: column;
+  }
+
+  .print-targets {
+    width: auto;
+    display: flex;
+    overflow-x: auto;
+    padding: 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .print-targets section,
+  .print-targets ul {
+    display: flex;
+  }
+
+  .print-targets h3,
+  .print-target-thumb {
+    display: none;
+  }
+}

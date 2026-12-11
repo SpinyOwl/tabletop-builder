@@ -19,7 +19,8 @@ describe("export targets", () => {
   it("offers decks first and the project last", () => {
     const options = targetOptions(project, "All");
     expect(options[0]!.label).toBe(deck.name);
-    expect(options.at(-1)).toEqual({ value: "project", label: "All" });
+    expect(options[0]!.template?.id).toBe(deck.template);
+    expect(options.at(-1)).toEqual({ value: "project", label: "All", group: "project" });
     expect(defaultTarget(project)).toEqual({ kind: "deck", id: deck.id });
   });
 

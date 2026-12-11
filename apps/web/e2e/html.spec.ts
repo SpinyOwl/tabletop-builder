@@ -43,7 +43,10 @@ test("an HTML card is edited as code and prints to a vector PDF", async ({ page 
 
   const tree = page.getByRole("tree", { name: "Проект" });
   await tree.getByText("A4", { exact: true }).click();
-  await page.getByLabel("Что печатать").selectOption({ label: "HTML-карта" });
+  await page
+    .getByRole("navigation", { name: "Что печатать" })
+    .getByRole("button", { name: "HTML-карта" })
+    .click();
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Скачать", exact: true }).click();
   const pdf = await readFile(await (await download).path(), "latin1");

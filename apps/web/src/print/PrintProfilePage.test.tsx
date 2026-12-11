@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { createProject, type Project } from "@ttb/core";
 import { createMemoryPlatform } from "@ttb/platform";
 import { renderApp } from "../test/renderApp";
@@ -71,6 +71,18 @@ describe("print profile preview", () => {
     await openProfile();
     expect(await screen.findByText("1 стр., 6 деталей")).toBeTruthy();
     expect(screen.getByText("Стр. 1 · лицо")).toBeTruthy();
+  });
+
+  it("picks what to print from the list beside the sheets", async () => {
+    await openProfile();
+    const targets = await screen.findByRole("navigation", { name: "Что печатать" });
+    const project = within(targets).getByRole("button", { name: "Весь проект" });
+    expect(project.getAttribute("aria-current")).toBeNull();
+    fireEvent.click(within(targets).getByRole("button", { name: "Deck template" }));
+    expect(await screen.findByText("1 стр., 1 деталь")).toBeTruthy();
+    expect(
+      within(targets).getByRole("button", { name: "Deck template" }).getAttribute("aria-current"),
+    ).toBe("true");
   });
 
   it("adds a back page after each front with double-sided printing", async () => {

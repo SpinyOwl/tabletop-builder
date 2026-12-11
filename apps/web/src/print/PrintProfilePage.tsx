@@ -12,6 +12,7 @@ import { Slot } from "../workbench/slots";
 import { ExportBar } from "./ExportBar";
 import { defaultTarget, parseTarget, targetOptions, targetValue } from "./exportTargets";
 import { printCount } from "./pageText";
+import { PrintTargetList } from "./PrintTargetList";
 import { PrintSettings } from "./PrintSettings";
 import { SheetPreview } from "./SheetPreview";
 import { SheetViewer } from "./SheetViewer";
@@ -44,82 +45,86 @@ function PrintProfileView({ project, profile }: { project: Project; profile: Pri
   );
 
   return (
-    <div className="deck-view">
-      <div className="etool" role="toolbar" aria-label={t("print.tools")} data-tour="print-tools">
-        <select
-          aria-label={t("print.target")}
+    <div className="print-layout">
+      <div className="print-body">
+        <PrintTargetList
+          project={project}
+          options={targetOptions(project, t("print.wholeProject"))}
           value={targetValue(target)}
-          onChange={(e) => choose(e.target.value)}
-        >
-          {targetOptions(project, t("print.wholeProject")).map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
-        <LocaleSwitch locales={project.locales} value={locale} onChange={setLocale} />
-        <span className="grow" />
-        <span className="muted tb-count">{printCount(t, language, pages, cards.length)}</span>
-        <ExportBar project={project} profile={profile} target={target} problems={problems} />
-        <span className="size-icon" title={t("print.sheetSize")} aria-hidden>
-          <Icon of={ZoomIn} size={14} />
-        </span>
-        <input
-          className="deck-size"
-          type="range"
-          min={SHEET_SCALE.min}
-          max={SHEET_SCALE.max}
-          step={SHEET_SCALE.step}
-          value={scale}
-          aria-label={t("print.sheetSize")}
-          title={t("print.sheetSizeHint")}
-          onChange={(e) => setScale(Number(e.target.value))}
+          onChoose={choose}
         />
+        <div className="deck-view">
+          <div
+            className="etool"
+            role="toolbar"
+            aria-label={t("print.tools")}
+            data-tour="print-tools"
+          >
+            <LocaleSwitch locales={project.locales} value={locale} onChange={setLocale} />
+            <span className="grow" />
+            <span className="muted tb-count">{printCount(t, language, pages, cards.length)}</span>
+            <ExportBar project={project} profile={profile} target={target} problems={problems} />
+            <span className="size-icon" title={t("print.sheetSize")} aria-hidden>
+              <Icon of={ZoomIn} size={14} />
+            </span>
+            <input
+              className="deck-size"
+              type="range"
+              min={SHEET_SCALE.min}
+              max={SHEET_SCALE.max}
+              step={SHEET_SCALE.step}
+              value={scale}
+              aria-label={t("print.sheetSize")}
+              title={t("print.sheetSizeHint")}
+              onChange={(e) => setScale(Number(e.target.value))}
+            />
+          </div>
+          <div
+            className="deck-scroll sheet-scroll"
+            style={
+              {
+                "--paper-ratio": paper ? paper.width / paper.height : 1,
+                "--sheet-scale": scale / 100,
+              } as CSSProperties
+            }
+          >
+            {unfit > 0 && <p className="note-warn">{t("print.unfit", { n: unfit })}</p>}
+            {pages.length === 0 ? (
+              <p className="muted deck-empty">{t("print.empty")}</p>
+            ) : (
+              <ul className="sheet-grid">
+                {pages.map((page, i) => (
+                  <SheetPreview
+                    key={i}
+                    page={page}
+                    index={i}
+                    cards={cards}
+                    base={base}
+                    cropMarks={profile.cropMarks}
+                    cutLines={cutLines}
+                    onOpen={setViewing}
+                  />
+                ))}
+              </ul>
+            )}
+          </div>
+          {viewing !== null && pages[viewing] && (
+            <SheetViewer
+              pages={pages}
+              index={viewing}
+              cards={cards}
+              base={base}
+              cropMarks={profile.cropMarks}
+              cutLines={cutLines}
+              onIndex={setViewing}
+              onClose={() => setViewing(null)}
+            />
+          )}
+          <Slot name="properties">
+            <PrintSettings project={project} profile={profile} />
+          </Slot>
+        </div>
       </div>
-      <div
-        className="deck-scroll sheet-scroll"
-        style={
-          {
-            "--paper-ratio": paper ? paper.width / paper.height : 1,
-            "--sheet-scale": scale / 100,
-          } as CSSProperties
-        }
-      >
-        {unfit > 0 && <p className="note-warn">{t("print.unfit", { n: unfit })}</p>}
-        {pages.length === 0 ? (
-          <p className="muted deck-empty">{t("print.empty")}</p>
-        ) : (
-          <ul className="sheet-grid">
-            {pages.map((page, i) => (
-              <SheetPreview
-                key={i}
-                page={page}
-                index={i}
-                cards={cards}
-                base={base}
-                cropMarks={profile.cropMarks}
-                cutLines={cutLines}
-                onOpen={setViewing}
-              />
-            ))}
-          </ul>
-        )}
-      </div>
-      {viewing !== null && pages[viewing] && (
-        <SheetViewer
-          pages={pages}
-          index={viewing}
-          cards={cards}
-          base={base}
-          cropMarks={profile.cropMarks}
-          cutLines={cutLines}
-          onIndex={setViewing}
-          onClose={() => setViewing(null)}
-        />
-      )}
-      <Slot name="properties">
-        <PrintSettings project={project} profile={profile} />
-      </Slot>
     </div>
   );
 }

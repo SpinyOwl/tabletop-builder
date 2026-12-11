@@ -37,7 +37,7 @@ export const tourMessages = defineMessages(
       "Работает как в электронной таблице: стрелки, {edit} правит ячейку, {fill} заполняет вниз, вставка из Excel.",
     "tour.print.tools.title": "Что печатать",
     "tour.print.tools.text":
-      "Колода, шаблон или весь проект, язык и формат: PDF для печати, PNG карт, листы для Tabletop Simulator.",
+      "Слева выберите колоду, шаблон или весь проект; здесь — язык и формат: PDF для печати, PNG карт, листы для Tabletop Simulator.",
     "tour.print.pages.title": "Листы",
     "tour.print.pages.text":
       "Предпросмотр точно как в PDF. Клик открывает лист крупно с масштабом.",
@@ -137,7 +137,7 @@ export const tourMessages = defineMessages(
       "Works like a spreadsheet: arrows, {edit} edits a cell, {fill} fills down, paste from Excel.",
     "tour.print.tools.title": "What to print",
     "tour.print.tools.text":
-      "A deck, a template or the whole project, the language and the format: PDF for print, card PNGs, Tabletop Simulator sheets.",
+      "Pick a deck, a template or the whole project on the left; here, the language and the format: PDF for print, card PNGs, Tabletop Simulator sheets.",
     "tour.print.pages.title": "Sheets",
     "tour.print.pages.text":
       "The preview matches the PDF exactly. A click opens a sheet large with zoom.",
