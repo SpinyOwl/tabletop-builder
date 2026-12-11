@@ -24,6 +24,11 @@ export function missingDefaults(
   return DEFAULT_TERRAINS.filter((d) => !have.has(d.id)).map((d) => ({ ...d, name: name(d.id) }));
 }
 
+/** What the brush paints with: the picked value, else the first terrain. */
+export function effectiveBrush(brush: string, terrains: readonly Terrain[]): string | undefined {
+  return brush || terrains[0]?.id;
+}
+
 export function newTerrain(name: string): Terrain {
   return { id: newId("t"), name, fill: "#d8d4c8" };
 }
