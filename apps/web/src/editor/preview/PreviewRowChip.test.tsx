@@ -30,6 +30,25 @@ async function openTemplate(prepare?: (project: Project) => void) {
 }
 
 describe("preview row", () => {
+  it("sits in the data bar under the canvas, not with the tools on top", async () => {
+    const { canvas } = await openTemplate();
+    const data = screen.getByRole("toolbar", { name: "Данные" });
+    expect(within(data).getByLabelText("Колода для просмотра")).toBeTruthy();
+    const order = canvas.compareDocumentPosition(data);
+    expect(order & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("says so when no deck uses the template", async () => {
+    const platform = createMemoryPlatform();
+    const project = createProject("Spells", "deck");
+    const template = project.decks[0]!.template;
+    project.decks.length = 0;
+    await platform.projects.save(project);
+    renderApp(`/p/${project.id}/c/${template}`, platform);
+    const data = await screen.findByRole("toolbar", { name: "Данные" });
+    expect(data.textContent).toContain("Шаблон не входит ни в одну колоду");
+  });
+
   it("opens the bare template with its fields as written", async () => {
     const { canvas } = await openTemplate();
     expect(screen.queryByText("1 / 6")).toBeNull();
