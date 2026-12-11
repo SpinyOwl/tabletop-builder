@@ -20,13 +20,15 @@ import { useI18n } from "../i18n/useI18n";
 import { usePlatform } from "../platform/context";
 import { useProjectStore } from "../state/context";
 import type { ColumnActions } from "./ColumnMenu";
+import type { NewColumn } from "./NewColumnPopover";
 import { fillDown, pasteBlock, type CellAt } from "./paste";
 import { useTableUpdate } from "./useTableUpdate";
 
 export interface TableActions {
   setCell(rowId: string, columnId: string, value: Scalar): void;
   addRow(): void;
-  addColumn(): void;
+  /** Adds a column at `at`, at the end by default. */
+  addColumn(column: NewColumn, at?: number): void;
   column(column: Column): ColumnActions;
   deleteRows(rowIds: readonly string[]): void;
   restoreRows(rowIds: readonly string[]): void;
@@ -53,11 +55,8 @@ export function useTableActions(project: Project, table: Table, locale: string):
     setCell: (rowId, columnId, value) =>
       edit((tb) => setCell(tb, rowId, columnId, value, languageOf(tb)(columnId))),
     addRow: () => edit((tb) => void addRow(tb)),
-    addColumn: () =>
-      edit((tb) => {
-        // In a multi-language project a new text column is translatable from the start.
-        addColumn(tb, t("table.newColumn")).translatable = project.locales.length > 1;
-      }),
+    addColumn: ({ name, type, translatable }, at) =>
+      edit((tb) => void (addColumn(tb, name, type, at).translatable = translatable)),
     column: (column) => ({
       rename: (name) => edit((tb) => renameColumn(tb, column.id, name)),
       setType: (type) => edit((tb) => setColumnType(tb, column.id, type)),

@@ -88,7 +88,29 @@ describe("table page", () => {
     await waitFor(() => expect(asked[0]).toContain("Тексты на других языках удалятся: 1"));
     expect((await saved()).columns[0]!.translatable).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "Колонка" }));
+    const form = screen.getByRole("dialog", { name: "Новая колонка" });
+    expect(
+      within(form).getByRole<HTMLInputElement>("checkbox", { name: "Переводится на языки" })
+        .checked,
+    ).toBe(true);
+    fireEvent.click(within(form).getByRole("button", { name: "Добавить" }));
     await waitFor(async () => expect((await saved()).columns.at(-1)!.translatable).toBe(true));
+  });
+
+  it("inserts a named column of a chosen type next to another", async () => {
+    const { saved } = await openTable();
+    await screen.findByRole("grid");
+    fireEvent.click(screen.getByRole("button", { name: /Cost/ }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Вставить колонку слева" }));
+    const form = screen.getByRole("dialog", { name: "Новая колонка" });
+    fireEvent.change(within(form).getByRole("textbox", { name: "Имя колонки" }), {
+      target: { value: "Rarity" },
+    });
+    fireEvent.click(within(form).getByRole("radio", { name: "Число" }));
+    fireEvent.click(within(form).getByRole("button", { name: "Добавить" }));
+    await waitFor(async () => expect((await saved()).columns[1]!.name).toBe("Rarity"));
+    expect((await saved()).columns[1]!.type).toBe("number");
+    expect((await saved()).columns[2]!.name).toBe("Cost");
   });
 
   it("finds rows by their text and links the decks that use the table", async () => {
@@ -147,6 +169,11 @@ describe("table page editing", () => {
     const { saved } = await openTable(undefined, platform);
     fireEvent.click(await screen.findByRole("button", { name: "Строка" }));
     fireEvent.click(screen.getByRole("button", { name: "Колонка" }));
+    fireEvent.click(
+      within(screen.getByRole("dialog", { name: "Новая колонка" })).getByRole("button", {
+        name: "Добавить",
+      }),
+    );
     await waitFor(async () => expect((await saved()).rows).toHaveLength(4));
     expect((await saved()).columns.at(-1)!.name).toBe("Колонка");
     fireEvent.click(screen.getByRole("button", { name: /Cost/ }));

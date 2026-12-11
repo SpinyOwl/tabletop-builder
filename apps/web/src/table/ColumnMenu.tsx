@@ -19,6 +19,8 @@ interface Props {
   actions: ColumnActions;
   /** Only renaming: the column's type, languages and presence are fixed (translations table). */
   fixed?: boolean;
+  /** Asks for a new column next to this one. */
+  onInsert(side: "left" | "right"): void;
   onClose(): void;
 }
 
@@ -40,8 +42,8 @@ function RenameField({ column, onDone }: { column: Column; onDone(name?: string)
   );
 }
 
-/** Menu of a column header: rename, type, per-language values, delete (only rename when fixed). */
-export function ColumnMenu({ column, anchor, actions, fixed = false, onClose }: Props) {
+/** Menu of a column header: rename, insert, type, per-language values, delete (only rename when fixed). */
+export function ColumnMenu({ column, anchor, actions, fixed = false, onInsert, onClose }: Props) {
   const { t } = useI18n();
   const root = useRef<HTMLDivElement>(null);
   const [renaming, setRenaming] = useState(false);
@@ -93,6 +95,8 @@ export function ColumnMenu({ column, anchor, actions, fixed = false, onClose }: 
       )}
       {!fixed && (
         <>
+          {item(t("table.insertLeft"), () => onInsert("left"))}
+          {item(t("table.insertRight"), () => onInsert("right"))}
           <div className="menu-sep" role="separator" />
           {COLUMN_TYPES.map((type) =>
             item(t(`table.type.${type}`), () => actions.setType(type), column.type === type),

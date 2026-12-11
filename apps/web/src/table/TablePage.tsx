@@ -6,6 +6,7 @@ import { useOpenProject } from "../state/useOpenProject";
 import { Slot } from "../workbench/slots";
 import { ColumnMenu } from "./ColumnMenu";
 import { LanguageHint } from "./LanguageHint";
+import { NewColumnPopover } from "./NewColumnPopover";
 import { DataMenu } from "./DataMenu";
 import { TableGrid } from "./TableGrid";
 import { TableToolbar } from "./TableToolbar";
@@ -21,6 +22,7 @@ import { useRowSearch } from "./useRowSearch";
 
 function TableView({ project, table }: { project: Project; table: Table }) {
   const [menu, setMenu] = useState<{ column: Column; anchor: DOMRect } | null>(null);
+  const [adding, setAdding] = useState<{ anchor: DOMRect; at?: number } | null>(null);
   const [linking, setLinking] = useState(false);
   const { req, rows: languageRows, tools, same } = useLanguageView(project, table);
   const search = useRowSearch(languageRows, table.columns, req);
@@ -43,7 +45,7 @@ function TableView({ project, table }: { project: Project; table: Table }) {
         editable={!sheet.linked}
         selectedRows={rows.selected.length}
         onAddRow={actions.addRow}
-        onAddColumn={fixedColumns ? undefined : actions.addColumn}
+        onAddColumn={fixedColumns ? undefined : (anchor) => setAdding({ anchor })}
         onDeleteRows={deleteSelected}
         query={search.query}
         onQuery={search.setQuery}
@@ -94,7 +96,19 @@ function TableView({ project, table }: { project: Project; table: Table }) {
           anchor={menu.anchor}
           actions={actions.column(menu.column)}
           fixed={fixedColumns}
+          onInsert={(side) => {
+            const index = table.columns.findIndex((c) => c.id === menu.column.id);
+            setAdding({ anchor: menu.anchor, at: side === "left" ? index : index + 1 });
+          }}
           onClose={() => setMenu(null)}
+        />
+      )}
+      {adding && (
+        <NewColumnPopover
+          anchor={adding.anchor}
+          multilingual={project.locales.length > 1}
+          onAdd={(column) => actions.addColumn(column, adding.at)}
+          onClose={() => setAdding(null)}
         />
       )}
       {linking && (
