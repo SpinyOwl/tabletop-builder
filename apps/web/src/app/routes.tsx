@@ -8,6 +8,7 @@ import { PlayPage } from "../play/PlayPage";
 import { PrintProfilePage } from "../print/PrintProfilePage";
 import { ProjectPage } from "../project/ProjectPage";
 import { ResourcesPage } from "../resources/ResourcesPage";
+import { SourcePage } from "../code/SourcePage";
 import { TablePage } from "../table/TablePage";
 import { TranslationsPage } from "../translations/TranslationsPage";
 import { Workbench } from "../workbench/Workbench";
@@ -33,6 +34,7 @@ export const routes: RouteObject[] = [
           { path: "m/:itemId", element: <CodePage kind="markup" /> },
           { path: "s/:itemId", element: <CodePage kind="stylesheet" /> },
           { path: "resources/:section?", element: <ResourcesPage /> },
+          { path: "src/*", element: <SourcePage /> },
         ],
       },
       { path: "*", element: <NotFound /> },
