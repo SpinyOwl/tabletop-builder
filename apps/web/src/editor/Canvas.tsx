@@ -11,6 +11,7 @@ import { toReact } from "./toReact";
 import { normBox, sizeOf, type Box, type Pt } from "./canvas/geometry";
 import { useElementSize, useSpaceHeld, useWheelNavigation } from "./canvas/hooks";
 import { Guides, SelectionLayer } from "./canvas/Overlays";
+import { BrushPreview } from "./canvas/BrushPreview";
 import { CellTip } from "./canvas/CellTip";
 import { isMapTool } from "./canvas/paint";
 import { SelectedJointHandles } from "./canvas/JointHandles";
@@ -159,6 +160,7 @@ export function Canvas(props: Props) {
             <ExplodedParts component={component} renderCtx={renderCtx} px={px} />
             {showGuides && <Guides component={component} px={px} />}
             <SelectionLayer boxes={boxes} handles={handles} marquee={marquee} px={px} />
+            <BrushPreview root={root} at={hover} terrains={project.terrains} px={px} />
             <CellTip root={root} at={hover} px={px} />
             <TrackHandles root={root} selection={selection} px={px} />
             <SelectedJointHandles {...{ component, side, selection, px }} hidden={!!drag} />

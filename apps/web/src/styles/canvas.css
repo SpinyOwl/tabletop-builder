@@ -91,6 +91,12 @@
   font-family: var(--font);
 }
 
+/* Cells the next brush press would paint, in the brush colour. */
+.canvas .brush-preview {
+  fill-opacity: 0.7;
+  stroke: var(--snap);
+}
+
 .canvas .size-label rect {
   fill: var(--canvas-tag);
   stroke: none;

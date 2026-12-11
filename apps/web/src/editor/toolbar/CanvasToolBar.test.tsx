@@ -6,6 +6,7 @@ import { stubLayoutApis } from "../../test/layout";
 import { renderApp } from "../../test/renderApp";
 import { sideRoot } from "../commands";
 import { useEditor } from "../editorStore";
+import { footprint } from "./BrushControls";
 
 beforeAll(stubLayoutApis);
 
@@ -59,6 +60,17 @@ describe("canvas tool bar", () => {
     fireEvent.click(within(bar()).getByRole("button", { name: "Добавить стандартный набор" }));
     await waitFor(async () => expect((await saved()).terrains).toHaveLength(6));
     expect(useEditor.getState().brush).toBe("meadow");
+  });
+
+  it("switches the brush mode and sizes it by the hex cells it covers", async () => {
+    await openMap([{ id: "forest", name: "Лес", fill: "#86b06f" }]);
+    act(() => useEditor.getState().setTool("cellEraser"));
+    const sizes = within(within(bar()).getByRole("group", { name: "Размер кисти" }));
+    expect(sizes.getAllByRole("button").map((b) => b.textContent)).toEqual(["1", "7", "19"]);
+    fireEvent.click(sizes.getByRole("button", { name: "19" }));
+    fireEvent.click(within(bar()).getByRole("button", { name: "Заливка области (Shift)" }));
+    expect(useEditor.getState()).toMatchObject({ brushSize: 3, brushMode: "fill" });
+    expect([1, 2, 3].map((n) => footprint("square", n as 1 | 2 | 3))).toEqual([1, 9, 25]);
   });
 
   it("folds to its toggle and hints the other map tools", async () => {

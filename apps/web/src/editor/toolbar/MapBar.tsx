@@ -11,6 +11,7 @@ import { brushTarget } from "../grid/brushTarget";
 import { OFF, effectiveBrush, terrainCounts } from "../grid/terrains";
 import { TerrainSwatch } from "../grid/TerrainSwatch";
 import { useTerrainActions } from "../grid/useTerrainActions";
+import { BrushControls } from "./BrushControls";
 
 interface Props {
   component: Component;
@@ -67,7 +68,10 @@ function Palette({ counts }: { counts: Map<string, number> | undefined }) {
   );
 }
 
-/** Map tool bar: the target grid, then the palette for the brush or a hint for the other map tools. */
+/**
+ * Map tool bar: the target grid, then the palette for the brush or a hint for
+ * the other map tools; the brush and the eraser also get their mode and size.
+ */
 export function MapBar(props: Props) {
   const { t } = useI18n();
   const tool = useEditor((s) => s.tool);
@@ -81,6 +85,7 @@ export function MapBar(props: Props) {
       {tool === "brush" && <Palette counts={target && terrainCounts(target)} />}
       {tool === "cellEraser" && <span className="cb-text">{t("toolbar.cellEraserHint")}</span>}
       {tool === "cellLabel" && <span className="cb-text">{t("toolbar.cellLabelHint")}</span>}
+      {tool !== "cellLabel" && <BrushControls kind={target?.kind ?? "hex"} />}
     </>
   );
 }
