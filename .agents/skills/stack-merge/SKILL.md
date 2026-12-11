@@ -22,7 +22,7 @@ Commit on its branch, then rebase every branch above onto the new tip, bottom-up
 
 ## Finish
 
-1. Run the loop from CLAUDE.md on the top branch (`/code-review` on the top branch against `main`).
+1. Run the loop from AGENTS.md on the top branch (the code review on the top branch against `main`).
 2. Mark **all** PRs ready: `gh api -X POST repos/SpinyOwl/tabletop-builder/pulls/<n>/ccr/ready_for_review` for each.
 3. Wait for green CI on every PR. In a stack `github.base_ref` is `main`; the PR size check compares with `HEAD^1`, so each PR is measured on its own.
 
