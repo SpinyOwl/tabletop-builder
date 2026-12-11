@@ -14,7 +14,7 @@ export function parseTarget(project: Project, value: string | null): ExportTarge
   return { kind: "project" };
 }
 
-/** Decks, then card components, then the whole project, as select options. */
+/** Decks, then templates (not variants), then the whole project, as select options. */
 export function targetOptions(project: Project, wholeProject: string) {
   return [
     ...project.decks.map((d) => ({
@@ -22,7 +22,7 @@ export function targetOptions(project: Project, wholeProject: string) {
       label: d.name,
     })),
     ...project.components
-      .filter((c) => c.kind === "card" && !c.extends)
+      .filter((c) => !c.extends)
       .map((c) => ({ value: targetValue({ kind: "component", id: c.id }), label: c.name })),
     { value: "project", label: wholeProject },
   ];

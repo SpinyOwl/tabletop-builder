@@ -69,7 +69,7 @@ describe("print profile page", () => {
 describe("print profile preview", () => {
   it("lays out the first deck's cards on sheets", async () => {
     await openProfile();
-    expect(await screen.findByText("1 стр., 6 карт")).toBeTruthy();
+    expect(await screen.findByText("1 стр., 6 деталей")).toBeTruthy();
     expect(screen.getByText("Стр. 1 · лицо")).toBeTruthy();
   });
 
@@ -91,7 +91,7 @@ describe("cutting", () => {
   it("previews cards with moving parts as bases and parts, with cut lines when cutting is on", async () => {
     await openProfile("dial");
     // Three hero bases, then their three dials on a sheet of their own.
-    expect(await screen.findByText("2 стр., 6 карт")).toBeTruthy();
+    expect(await screen.findByText("2 стр., 6 деталей")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Открыть крупно: Стр. 1 · лицо" }));
     const viewer = await screen.findByRole("dialog");
     expect(viewer.querySelector("g#cut")).toBeNull();

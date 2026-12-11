@@ -2,7 +2,8 @@ import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { useStore } from "zustand";
 import { Plus, Trash2 } from "lucide-react";
-import type { Component, Project } from "@ttb/core";
+import { templateTraits, type Component, type Project } from "@ttb/core";
+import type { I18n } from "../i18n/context";
 import { useI18n } from "../i18n/useI18n";
 import { usePlatform } from "../platform/context";
 import { useProjectStore } from "../state/context";
@@ -70,6 +71,13 @@ function OverviewCard({ project, component, href, name, meta, action }: CardProp
       {action}
     </li>
   );
+}
+
+/** "63 × 88 мм · диск, ползунок": a template's size and what its content does. */
+function templateMeta(template: Component, t: I18n["t"]): string {
+  const size = formatSizeMm(template.width, template.height, t);
+  const features = templateTraits(template).features.map((f) => t(`trait.${f}`));
+  return features.length > 0 ? `${size} · ${features.join(", ")}` : size;
 }
 
 export function DecksPanel({ project }: { project: Project }) {
@@ -144,7 +152,7 @@ export function ComponentsPanel({ project }: { project: Project }) {
           component={c}
           href={`/p/${project.id}/c/${c.id}`}
           name={c.name}
-          meta={`${t(`kind.${c.kind}`)} · ${formatSizeMm(c.width, c.height, t)}`}
+          meta={templateMeta(c, t)}
           action={
             <button
               type="button"

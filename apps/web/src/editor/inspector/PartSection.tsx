@@ -14,14 +14,10 @@ interface Props {
   selection: string[];
 }
 
-/** Moving parts belong to cards and sheets; a board has none to make. */
-const PARTLESS_KINDS: ReadonlySet<Component["kind"]> = new Set(["board"]);
-
 /** The selected part's fields, or a button that makes the selection a part. */
 export function PartSection({ component, selection }: Props) {
   const part = component.parts.find((p) => isWholePart(p, selection));
   if (part) return <PartFields component={component} part={part} />;
-  if (PARTLESS_KINDS.has(component.kind)) return null;
   return <MakePart component={component} selection={selection} />;
 }
 

@@ -74,7 +74,7 @@ test("a dial project prints cut pages, an assembly sheet and cut files in a ZIP"
   await tree.getByText("Профили печати").click();
   await tree.getByText("A4", { exact: true }).click();
   // Three hero bases on one sheet, their dials on another.
-  await expect(page.getByText("2 стр., 6 карт")).toBeVisible();
+  await expect(page.getByText("2 стр., 6 деталей")).toBeVisible();
   await page.getByLabel("Файлы реза для плоттера (.svg, .dxf)").check();
   await page.getByLabel("Страница реза после каждого листа").check();
   await expect(page.locator(".sheet-paper g#cut").first()).toBeAttached();

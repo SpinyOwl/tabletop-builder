@@ -10,6 +10,7 @@ import { Section, SelectField } from "../editor/fields";
 import { useI18n } from "../i18n/useI18n";
 import { useItemUpdate } from "../state/useItemUpdate";
 import { ConditionBuilder } from "../ui/ConditionBuilder";
+import { templateOptions } from "./templateOptions";
 
 const NONE = "";
 
@@ -19,9 +20,6 @@ function columnOptions(table: Table | undefined, none: string) {
   const columns = table?.columns ?? [];
   return [{ value: NONE, label: none }, ...columns.map((c) => ({ value: c.id, label: c.name }))];
 }
-
-/** Component kinds that come in decks: cards and tokens. */
-const DECK_KINDS = new Set(["card", "character", "token"]);
 
 /** The deck's back comes from its template's "Back" section; shown here read-only. */
 function TemplateBack({ project, templateId }: { project: Project; templateId: string }) {
@@ -48,8 +46,6 @@ export function DeckSettings({ project, deck, collapsed = false }: Props) {
   const { t } = useI18n();
   const edit = useItemUpdate("decks", deck.id);
   const table = project.tables.find((x) => x.id === deck.table);
-  const cards = project.components.filter((c) => DECK_KINDS.has(c.kind));
-  const cardOptions = cards.map((c) => ({ value: c.id, label: c.name }));
   const setOptional = (key: OptionalKey) => (value: string) =>
     edit((d) => {
       if (value === NONE) Reflect.deleteProperty(d, key);
@@ -62,7 +58,7 @@ export function DeckSettings({ project, deck, collapsed = false }: Props) {
         <SelectField
           label={t("deck.template")}
           value={deck.template}
-          options={cardOptions}
+          options={templateOptions(project, deck.template)}
           onChange={(v) => edit((d) => void (d.template = v))}
         />
         <SelectField
