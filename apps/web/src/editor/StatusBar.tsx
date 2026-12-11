@@ -1,4 +1,4 @@
-import type { Component, Terrain } from "@ttb/core";
+import { withGridTables, type Component, type Project } from "@ttb/core";
 import { Grid3x3, Hexagon, Minus, Plus, Ruler } from "lucide-react";
 import { MenuButton } from "../app/MenuButton";
 import { BoardPrintHint } from "./BoardPrintHint";
@@ -19,8 +19,8 @@ const PX_PER_MM = 3.78;
 interface Props {
   component: Component;
   cursor: { x: number; y: number } | null;
-  /** The project's terrain palette, to name the map cell under the cursor. */
-  terrains: readonly Terrain[];
+  /** Terrains and map tables, to describe the map cell under the cursor. */
+  maps: Pick<Project, "terrains" | "tables">;
 }
 
 function ZoomControls({ component }: { component: Component }) {
@@ -77,13 +77,13 @@ function SnapStepMenu() {
 }
 
 /** The map cell under the pointer: coordinate, terrain and name. */
-function CellReadout({ component, cursor, terrains }: Props) {
+function CellReadout({ component, cursor, maps }: Props) {
   const { t } = useI18n();
   const side = useEditor((s) => s.side);
   const root = sideRoot(component, side);
-  const hit = root && cursor ? gridAt(root, cursor) : undefined;
+  const hit = root && cursor ? gridAt(withGridTables(root, maps), cursor) : undefined;
   if (!hit) return null;
-  return <span className="sb-text">{cellReadout(hit, terrains, t("terrain.off"))}</span>;
+  return <span className="sb-text">{cellReadout(hit, maps.terrains, t("terrain.off"))}</span>;
 }
 
 function SnapToCellsToggle() {
