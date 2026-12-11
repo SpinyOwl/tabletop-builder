@@ -32,7 +32,10 @@
   right: 0;
   top: calc(100% + 6px);
   z-index: var(--z-popover);
+  /* Sized by the longest entry, not by the narrow button it hangs from. */
+  width: max-content;
   min-width: 180px;
+  max-width: min(360px, 90vw);
   margin: 0;
   padding: var(--sp-1);
   list-style: none;
@@ -47,7 +50,7 @@
   align-items: center;
   gap: var(--sp-2);
   width: 100%;
-  height: var(--ctl-md);
+  min-height: var(--ctl-md);
   padding: 0 var(--sp-2);
   border: 0;
   border-radius: var(--r-xs);
