@@ -160,7 +160,7 @@ export function TablePage() {
     );
   }
   return (
-    <TableAssetsProvider project={project}>
+    <TableAssetsProvider project={project} table={table}>
       <TableView project={project} table={table} />
     </TableAssetsProvider>
   );

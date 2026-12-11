@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { addColumn, createProject, type Project } from "@ttb/core";
+import { addColumn, addVariant, createProject, type Project } from "@ttb/core";
 import { createMemoryPlatform } from "@ttb/platform";
 import { renderApp } from "../test/renderApp";
 
@@ -106,5 +106,26 @@ describe("list of values", () => {
     const select = within(cell(1, 2)).getByRole("combobox");
     fireEvent.change(select, { target: { value: options[0] } });
     await waitFor(async () => expect((await saved()).rows[1]!.cells[text.id]).toBe(options[0]));
+  });
+});
+
+describe("suggested names", () => {
+  it("offers the deck's variants in its variant column", async () => {
+    const platform = createMemoryPlatform();
+    const project = createProject("Spells", "deck");
+    const table = project.tables[0]!;
+    const deck = project.decks[0]!;
+    const column = addColumn(table, "Variant");
+    deck.templateColumn = column.id;
+    addVariant(project, deck.template, "Legend");
+    await platform.projects.save(project);
+    renderApp(`/p/${project.id}/t/${table.id}`, platform);
+    const grid = await screen.findByRole("grid");
+    const cell = within(within(grid).getAllByRole("row")[1]!).getAllByRole("gridcell")[4]!;
+    fireEvent.doubleClick(cell);
+    const input = within(cell).getByRole("combobox");
+    const list = document.getElementById(input.getAttribute("list")!)!;
+    const names = [...list.querySelectorAll("option")].map((o) => o.value);
+    expect(names).toEqual([project.components.find((c) => c.id === deck.template)!.name, "Legend"]);
   });
 });

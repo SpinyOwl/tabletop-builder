@@ -23,11 +23,13 @@ const pickerColor = (text: string) => (/^#[0-9a-f]{6}$/i.test(text) ? text : "#0
  */
 export function CellInput({ column, initial, onCommit, onCancel }: Props) {
   const { t } = useI18n();
-  const { images } = useTableAssets();
+  const { images, suggestions } = useTableAssets();
+  const names = suggestions(column.id);
   const [text, setText] = useState(initial);
   const field = useRef<HTMLInputElement & HTMLTextAreaElement & HTMLSelectElement>(null);
   const done = useRef(false);
-  const multiline = column.type === "text";
+  // A column of names (variants, terrains) gets a one-line field with suggestions.
+  const multiline = column.type === "text" && names.length === 0;
 
   useEffect(() => {
     const el = field.current;
@@ -101,7 +103,18 @@ export function CellInput({ column, initial, onCommit, onCancel }: Props) {
           onBlur={onBlur}
         />
       )}
-      <input {...common} onChange={(e) => setText(e.target.value)} />
+      <input
+        {...common}
+        list={names.length ? `tg-names-${column.id}` : undefined}
+        onChange={(e) => setText(e.target.value)}
+      />
+      {names.length > 0 && (
+        <datalist id={`tg-names-${column.id}`}>
+          {names.map((name) => (
+            <option key={name} value={name} />
+          ))}
+        </datalist>
+      )}
     </span>
   );
 }
