@@ -40,7 +40,7 @@ describe("problems panel", () => {
     fireEvent.click(screen.getByRole("button", { name: "Проблемы: 2" }));
     const panel = screen.getByRole("region", { name: "Проблемы" });
     expect(within(panel).getByText("«Deck»: таблица удалена")).toBeTruthy();
-    fireEvent.click(within(panel).getByRole("button", { name: "«Rare»: компонент удалён" }));
+    fireEvent.click(within(panel).getByRole("button", { name: "«Rare»: шаблон удалён" }));
     expect(router.state.location.pathname).toBe(`/p/${project.id}/c/${variantId}`);
   });
 

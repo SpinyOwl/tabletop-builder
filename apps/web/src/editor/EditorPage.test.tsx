@@ -78,6 +78,6 @@ describe("editor page", () => {
 
   it("reports an unknown template", async () => {
     await openEditor("c_missing");
-    expect(await screen.findByText("Компонент не найден.")).toBeTruthy();
+    expect(await screen.findByText("Шаблон не найден.")).toBeTruthy();
   });
 });

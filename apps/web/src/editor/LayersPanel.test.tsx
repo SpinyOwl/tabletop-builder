@@ -73,6 +73,6 @@ describe("layers panel", () => {
   it("says when the template has no back", async () => {
     await openEditor();
     act(() => useEditor.getState().setSide("back"));
-    expect(screen.getByText("У компонента нет рубашки.")).toBeTruthy();
+    expect(screen.getByText("У шаблона нет рубашки.")).toBeTruthy();
   });
 });

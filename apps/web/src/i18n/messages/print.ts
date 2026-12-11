@@ -97,7 +97,7 @@ export const printMessages = defineMessages(
     "print.tiling.fullPage": "Страница размером с поле",
     "print.tiling.overlapWidth": "Полоса клея",
     "print.tiling.marks": "Метки совмещения и подписи",
-    "print.tiling.assembly": "Схема сборки первой страницей",
+    "print.tiling.assembly": "Компоновка первой страницей",
     "print.tiling.rotate": "Поворачивать листы",
     "print.tiling.hint":
       "Поле больше листа печатается частями A1, A2…, которые склеиваются в одно. С поворотом берётся ориентация листа, при которой частей меньше.",
@@ -105,9 +105,9 @@ export const printMessages = defineMessages(
       "Для типографии: поле печатается одной страницей своего размера с вылетом, без частей.",
     "print.pageFront": "Стр. {n} · лицо",
     "print.pageBack": "Стр. {n} · оборот",
-    "print.pageAssembly": "Стр. {n} · схема сборки",
+    "print.pageAssembly": "Стр. {n} · компоновка",
     "print.pageTile": "Стр. {n} · лист {tile}",
-    "print.assemblyTitle": "Схема сборки",
+    "print.assemblyTitle": "Компоновка",
     "print.assemblyCut": "Обрежьте листы по меткам; заштрихованную полосу клея не отрезайте.",
     "print.assemblyGlue":
       "Клейте по порядку рядов: следующий лист ложится на полосу клея, стрелки совпадают с краем.",
@@ -219,7 +219,7 @@ export const printMessages = defineMessages(
     "print.tiling.fullPage": "Page = board size",
     "print.tiling.overlapWidth": "Glue strip",
     "print.tiling.marks": "Registration marks and labels",
-    "print.tiling.assembly": "Assembly page first",
+    "print.tiling.assembly": "Layout page first",
     "print.tiling.rotate": "Turn sheets",
     "print.tiling.hint":
       "A board larger than the sheet prints as tiles A1, A2… that you glue together. With turning, the sheet orientation that needs fewer tiles is used.",
@@ -227,9 +227,9 @@ export const printMessages = defineMessages(
       "For print shops: the board prints as one page of its own size with bleed, no tiles.",
     "print.pageFront": "Page {n} · front",
     "print.pageBack": "Page {n} · back",
-    "print.pageAssembly": "Page {n} · assembly",
+    "print.pageAssembly": "Page {n} · layout",
     "print.pageTile": "Page {n} · sheet {tile}",
-    "print.assemblyTitle": "Assembly",
+    "print.assemblyTitle": "Layout",
     "print.assemblyCut": "Cut the sheets at the marks; keep the hatched glue strip.",
     "print.assemblyGlue":
       "Glue row by row: the next sheet goes over the glue strip, its edge on the arrows.",

@@ -46,7 +46,7 @@ describe("code page", () => {
       p.markups.push({ id: "mk_free", name: "Free", html: "", folder: undefined });
       return "m/mk_free";
     });
-    expect(await screen.findByText("Эту разметку пока не рисует ни один компонент.")).toBeTruthy();
+    expect(await screen.findByText("Эту разметку пока не рисует ни один шаблон.")).toBeTruthy();
   });
 
   it("says when the markup is gone", async () => {

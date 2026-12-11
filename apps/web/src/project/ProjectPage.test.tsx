@@ -61,7 +61,7 @@ describe("project page", () => {
 
   it("adds a blank hex token and deletes it", async () => {
     const { router, project, platform } = await openSaved();
-    fireEvent.click(view().getByRole("button", { name: "Компонент" }));
+    fireEvent.click(view().getByRole("button", { name: "Шаблон" }));
     fireEvent.click(
       within(screen.getByRole("dialog")).getByRole("button", {
         name: "+ Жетон · гекс, острый верх",
@@ -80,7 +80,7 @@ describe("project page", () => {
 
   it("adds a template from a preset", async () => {
     const { platform, project } = await openSaved();
-    fireEvent.click(view().getByRole("button", { name: "Компонент" }));
+    fireEvent.click(view().getByRole("button", { name: "Шаблон" }));
     fireEvent.click(screen.getByRole("button", { name: /Заклинание/ }));
     await waitFor(async () => {
       const saved = await platform.projects.load(project.id);
@@ -90,7 +90,7 @@ describe("project page", () => {
 
   it("closes the new template dialog with Escape", async () => {
     await openSaved();
-    fireEvent.click(view().getByRole("button", { name: "Компонент" }));
+    fireEvent.click(view().getByRole("button", { name: "Шаблон" }));
     fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBeNull();
   });

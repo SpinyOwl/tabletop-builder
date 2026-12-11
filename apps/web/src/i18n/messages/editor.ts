@@ -2,7 +2,7 @@ import { defineMessages } from "../locale";
 
 export const editorMessages = defineMessages(
   {
-    "editor.templateNotFound": "Компонент не найден.",
+    "editor.templateNotFound": "Шаблон не найден.",
     "editor.fit": "Вписать",
     "editor.guides": "Направляющие",
     "editor.off": "выкл",
@@ -61,7 +61,7 @@ export const editorMessages = defineMessages(
     "editor.hide": "Скрыть",
     "editor.layers": "Слои",
     "editor.lock": "Закрепить",
-    "editor.noBack": "У компонента нет рубашки.",
+    "editor.noBack": "У шаблона нет рубашки.",
     "editor.noLayers": "Слоёв нет. Нарисуйте фигуру инструментом на панели сверху.",
     "editor.show": "Показать",
     "editor.unlock": "Открепить",
@@ -74,7 +74,7 @@ export const editorMessages = defineMessages(
     "node.rect": "Прямоугольник",
     "node.text": "Текст",
     "editor.bleed": "Вылет",
-    "editor.template": "Компонент",
+    "editor.template": "Шаблон",
     "editor.custom": "Свой размер",
     "editor.hintSelect":
       "Выделите слой на холсте или в списке слоёв, чтобы править его. Двойной клик выбирает вложенный слой, Ctrl+клик — слой под ним.",

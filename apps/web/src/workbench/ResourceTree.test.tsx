@@ -29,7 +29,7 @@ async function openTree(prepare?: (project: Project) => void) {
   const sidebar = await screen.findByRole("complementary", { name: "Проект" });
   const tree = within(sidebar).getByRole("tree");
   const saved = async () => (await platform.projects.load(project.id)) as Project;
-  const templates = () => within(tree).getByRole("treeitem", { name: /^Компоненты/ });
+  const templates = () => within(tree).getByRole("treeitem", { name: /^Шаблоны/ });
   /** The template's row in the Templates category (the deck also links to it). */
   const templateRow = (name: string) => within(tree).getAllByRole("treeitem", { name }).at(-1)!;
   const menuFor = (row: HTMLElement) => {

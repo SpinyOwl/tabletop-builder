@@ -41,7 +41,7 @@ test("a skipped welcome stays away and the tour resumes from Help", async ({ pag
   await page.reload();
   await page.getByRole("button", { name: "Меню" }).click();
   await page.getByRole("menuitem", { name: "Продолжить тур (шаг 3)" }).click();
-  await expect(page.getByRole("heading", { name: "Редактор компонента" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Редактор шаблона" })).toBeVisible();
   await expect(page).toHaveURL(/\/c\/c_/);
 });
 

@@ -14,7 +14,7 @@ describe("pageLabel", () => {
     const { sheets } = imposeSheets([{ width: 500, height: 500 }], profile);
     const pages = printPages(sheets, profile.duplex);
     expect(pages.map((p, i) => pageLabel(t, p, i)).slice(0, 3)).toEqual([
-      "Стр. 1 · схема сборки",
+      "Стр. 1 · компоновка",
       "Стр. 2 · лист A1",
       "Стр. 3 · лист A2",
     ]);
@@ -33,7 +33,7 @@ describe("pageLabel", () => {
 describe("assemblyText", () => {
   it("has a title and three steps", () => {
     const text = assemblyText(t);
-    expect(text.title).toBe("Схема сборки");
+    expect(text.title).toBe("Компоновка");
     expect(text.steps).toHaveLength(3);
   });
 });

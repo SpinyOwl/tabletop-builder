@@ -5,7 +5,7 @@ export const codeMessages = defineMessages(
     "code.preview": "Предпросмотр",
     "code.previewJump": "Щелчок по элементу показывает его тег в коде",
     "code.problems": "Проблемы разметки",
-    "code.unused": "Эту разметку пока не рисует ни один компонент.",
+    "code.unused": "Эту разметку пока не рисует ни один шаблон.",
     "code.issue.droppedTag": "Тег удалён:",
     "code.issue.droppedAttribute": "Атрибут удалён:",
     "code.issue.externalResource": "Внешние ссылки не загружаются:",

@@ -26,7 +26,7 @@ async function selectLayer(name: string) {
   const project = createProject("Spells", "deck");
   await platform.projects.save(project);
   renderApp(`/p/${project.id}/c/${project.templates[0]!.id}`, platform);
-  await screen.findByRole("heading", { name: "Компонент" });
+  await screen.findByRole("heading", { name: "Шаблон" });
   act(() => useEditor.getState().select([nodeNamed(project, name).id]));
   const saved = async () => nodeNamed((await platform.projects.load(project.id)) as Project, name);
   return { saved, data: () => within(screen.getByRole("group", { name: "Текст" })) };

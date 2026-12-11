@@ -18,7 +18,7 @@ async function openEditor() {
   const project = createProject("Spells", "deck");
   await platform.projects.save(project);
   renderApp(`/p/${project.id}/c/${project.templates[0]!.id}`, platform);
-  await screen.findByRole("heading", { name: "Компонент" });
+  await screen.findByRole("heading", { name: "Шаблон" });
   const saved = async () => ((await platform.projects.load(project.id)) as Project).templates[0]!;
   return { saved };
 }

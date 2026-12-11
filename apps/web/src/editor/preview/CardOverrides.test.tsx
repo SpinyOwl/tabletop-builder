@@ -22,7 +22,7 @@ async function editThirdCard() {
   const template = project.templates[0]!;
   const title = template.face.children.find((n) => n.name === "Name")!;
   renderApp(`/p/${project.id}/c/${template.id}`, platform);
-  await screen.findByRole("heading", { name: "Компонент" });
+  await screen.findByRole("heading", { name: "Шаблон" });
   fireEvent.change(screen.getByLabelText("Колода для просмотра"), {
     target: { value: project.decks[0]!.id },
   });

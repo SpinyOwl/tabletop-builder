@@ -30,7 +30,7 @@ describe("template variants", () => {
   it("keeps only the variant's own edits and resets them to the base", async () => {
     const { variant: shownVariant, title, load } = await setup((_, id) => `c/${id}`);
     const variant = shownVariant.id;
-    await screen.findByRole("heading", { name: "Компонент" });
+    await screen.findByRole("heading", { name: "Шаблон" });
     act(() => useEditor.getState().select([title.id]));
     expect(screen.getByText("Слой как в базе.")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("X"), {

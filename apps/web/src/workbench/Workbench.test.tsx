@@ -34,10 +34,10 @@ describe("workbench", () => {
     const { sidebar, router, project } = await openWorkbench();
     const tree = within(sidebar).getByRole("tree", { name: "Проект" });
     const row = (name: string | RegExp) => within(tree).getByRole("treeitem", { name });
-    expect(row(/^Компоненты/).getAttribute("aria-expanded")).toBe("true");
-    fireEvent.click(row(/^Компоненты/));
-    expect(row(/^Компоненты/).getAttribute("aria-expanded")).toBe("false");
-    fireEvent.click(row(/^Компоненты/));
+    expect(row(/^Шаблоны/).getAttribute("aria-expanded")).toBe("true");
+    fireEvent.click(row(/^Шаблоны/));
+    expect(row(/^Шаблоны/).getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(row(/^Шаблоны/));
     const items = within(tree).getAllByRole("treeitem", { name: "Deck template" });
     fireEvent.click(items.at(-1)!);
     expect(router.state.location.pathname).toMatch(/\/c\/c_/);
@@ -111,7 +111,7 @@ describe("workbench", () => {
     expect(within(structure).getByText("У этой вкладки нет структуры")).toBeTruthy();
     fireEvent.click(within(sidebar).getAllByRole("treeitem", { name: "Deck template" }).at(-1)!);
     expect(await within(structure).findByRole("tree", { name: "Слои" })).toBeTruthy();
-    expect(within(properties).getByRole("heading", { name: /Компонент|Карта/ })).toBeTruthy();
+    expect(within(properties).getByRole("heading", { name: /Шаблон|Карта/ })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Отменить" })).toHaveProperty("disabled", true);
   });
 
