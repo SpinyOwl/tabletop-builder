@@ -42,6 +42,9 @@ function visibleBottom(el: HTMLElement): number {
   return bottom;
 }
 
+/** Placement of a menu above its button instead of below. */
+const OPEN_UP = { top: "auto", bottom: "calc(100% + 6px)" } as const;
+
 /** Whether an open menu should flip above its button to stay in view. */
 function useOpensUp(open: boolean) {
   const menu = useRef<HTMLDivElement>(null);
@@ -80,7 +83,13 @@ export function MenuButton(props: Props) {
         {badge !== undefined && <span className="badge">{badge}</span>}
       </button>
       {open && (
-        <div ref={menu} className={up ? "menu up" : "menu"} role="menu" aria-label={label}>
+        <div
+          ref={menu}
+          className="menu"
+          role="menu"
+          aria-label={label}
+          style={up ? OPEN_UP : undefined}
+        >
           <MenuItems items={items} onPick={() => setOpen(false)} />
         </div>
       )}
