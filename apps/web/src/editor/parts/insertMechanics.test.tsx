@@ -5,7 +5,7 @@ import { createMemoryPlatform } from "@ttb/platform";
 import { stubLayoutApis } from "../../test/layout";
 import { renderApp } from "../../test/renderApp";
 import { useKeymap } from "../../keymap/keymapStore";
-import { insertFromToolbar } from "../../test/insertMenu";
+import { insertFromToolbar as insert } from "../../test/insertMenu";
 import { useEditor } from "../editorStore";
 
 beforeAll(stubLayoutApis);
@@ -22,8 +22,6 @@ async function openEditor() {
   renderApp(`/p/${project.id}/c/${project.templates[0]!.id}`, platform);
   return screen.findByRole("tree", { name: "Элементы" });
 }
-
-const insert = insertFromToolbar;
 
 describe("insert moving parts", () => {
   it("inserts a dial and a slider as rigged parts", async () => {

@@ -17,13 +17,6 @@
   border-radius: 10px;
 }
 
-/* Static elements above, interactions below. */
-.insert-sep {
-  margin: 0;
-  border: 0;
-  border-top: 1px solid var(--line);
-}
-
 /* The structure under the tree: its own height, set by the splitter above it. */
 .wb-outline-pane {
   position: relative;

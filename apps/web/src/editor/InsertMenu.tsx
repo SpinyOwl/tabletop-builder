@@ -3,10 +3,10 @@ import { Plus } from "lucide-react";
 import { useI18n } from "../i18n/useI18n";
 import { Icon } from "../ui/Icon";
 import { useDismiss } from "../ui/useDismiss";
+import { useEditor } from "./editorStore";
 import {
   INTERACTION_INSERTS,
   STATIC_INSERTS,
-  useFaceSide,
   useInsertable,
   type InsertNodes,
   type Insertable,
@@ -20,7 +20,7 @@ export function InsertMenu({ onInsert }: { onInsert: InsertNodes }) {
   const close = () => setOpen(false);
   useDismiss(root, open, close);
   const insert = useInsertable(onInsert);
-  const onFace = useFaceSide();
+  const onFace = useEditor((s) => s.side === "face");
   const label = t("editor.insert");
   const item = (x: Insertable) => (
     <button
@@ -37,7 +37,7 @@ export function InsertMenu({ onInsert }: { onInsert: InsertNodes }) {
     </button>
   );
   return (
-    <div ref={root} className="insert compact">
+    <div ref={root} className="insert">
       <button
         type="button"
         className="icon-btn"
@@ -54,7 +54,7 @@ export function InsertMenu({ onInsert }: { onInsert: InsertNodes }) {
           {STATIC_INSERTS.map(item)}
           {onFace && (
             <>
-              <hr className="insert-sep" />
+              <div className="menu-sep" role="separator" />
               {INTERACTION_INSERTS.map(item)}
             </>
           )}

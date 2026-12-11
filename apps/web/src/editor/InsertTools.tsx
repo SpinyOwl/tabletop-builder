@@ -1,13 +1,13 @@
 import type { MessageKey } from "../i18n/messages";
 import { useI18n } from "../i18n/useI18n";
-import { useHotkeyHint } from "../keymap/useHotkeyLabel";
+import { useHotkeyLabels } from "../keymap/useHotkeyLabel";
 import { useHotkeys, type HotkeyHandlers } from "../keymap/useHotkeys";
 import { Icon } from "../ui/Icon";
 import { ToolbarOverflow } from "../ui/ToolbarOverflow";
+import { useEditor } from "./editorStore";
 import {
   INTERACTION_INSERTS,
   STATIC_INSERTS,
-  useFaceSide,
   useInsertable,
   type InsertNodes,
   type Insertable,
@@ -17,40 +17,34 @@ interface GroupProps {
   label: MessageKey;
   items: Insertable[];
   /** Why the group can't insert now; unset when it can. */
-  blocked?: string | undefined;
+  blocked?: string;
   onPick(item: Insertable): void;
 }
 
-/** A ready-made element's button; the tooltip names it, its key and why it is off. */
-function InsertButton({
-  item,
-  blocked,
-  onPick,
-}: Omit<GroupProps, "label" | "items"> & { item: Insertable }) {
+/** Icon buttons, one per element; the tooltip names it, its key and why it is off. */
+function InsertGroup({ label, items, blocked, onPick }: GroupProps) {
   const { t } = useI18n();
-  const name = t(item.label);
-  const hint = useHotkeyHint(name, item.hotkey);
+  const keyOf = useHotkeyLabels();
   return (
-    <button
-      type="button"
-      title={blocked ? `${hint}: ${blocked}` : hint}
-      aria-label={name}
-      aria-disabled={blocked ? true : undefined}
-      onClick={() => !blocked && onPick(item)}
-    >
-      <Icon of={item.icon} />
-      <span className="tb-name">{name}</span>
-    </button>
-  );
-}
-
-function InsertGroup(props: GroupProps) {
-  const { t } = useI18n();
-  return (
-    <div className="seg insert-seg" role="group" aria-label={t(props.label)}>
-      {props.items.map((item) => (
-        <InsertButton key={item.label} item={item} blocked={props.blocked} onPick={props.onPick} />
-      ))}
+    <div className="seg insert-seg" role="group" aria-label={t(label)}>
+      {items.map((item) => {
+        const name = t(item.label);
+        const key = keyOf(item.hotkey);
+        const hint = key ? `${name} (${key})` : name;
+        return (
+          <button
+            key={item.label}
+            type="button"
+            title={blocked ? `${hint}: ${blocked}` : hint}
+            aria-label={name}
+            aria-disabled={blocked ? true : undefined}
+            onClick={() => !blocked && onPick(item)}
+          >
+            <Icon of={item.icon} />
+            <span className="tb-name">{name}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -72,7 +66,7 @@ function useInsertHotkeys(insert: (item: Insertable) => void, onFace: boolean) {
 export function InsertTools({ onInsert }: { onInsert: InsertNodes }) {
   const { t } = useI18n();
   const insert = useInsertable(onInsert);
-  const onFace = useFaceSide();
+  const onFace = useEditor((s) => s.side === "face");
   useInsertHotkeys(insert, onFace);
   return (
     <ToolbarOverflow>
@@ -80,7 +74,7 @@ export function InsertTools({ onInsert }: { onInsert: InsertNodes }) {
       <InsertGroup
         label="parts.title"
         items={INTERACTION_INSERTS}
-        blocked={onFace ? undefined : t("insert.faceOnly")}
+        {...(!onFace && { blocked: t("insert.faceOnly") })}
         onPick={insert}
       />
     </ToolbarOverflow>

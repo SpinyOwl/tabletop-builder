@@ -331,10 +331,18 @@
   box-shadow: var(--shadow-2);
 }
 
-/* In the menu, buttons show their labels again. */
+/*
+ * In the menu, buttons show their labels again; .tb-name marks a label that
+ * the bar never shows (an icon-only button), named only in «⋯».
+ */
 .tb-more .tb-label,
-.tb-more .tb-label-late {
+.tb-more .tb-label-late,
+.tb-more .tb-name {
   display: contents;
+}
+
+.tb-name {
+  display: none;
 }
 
 .tb-size {
@@ -347,19 +355,7 @@
   display: none;
 }
 
-/* Play and the side switch keep their place; ready-made elements give way first. */
-.etool-end {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-}
-
-/* Icon buttons name themselves only in «⋯», where they stack as a list. */
-.tb-name {
-  display: none;
-}
-
+/* Ready-made elements moved into «⋯» stack as a named list. */
 .tb-more .insert-seg {
   flex-direction: column;
   align-items: stretch;
@@ -370,10 +366,6 @@
   display: flex;
   justify-content: flex-start;
   gap: var(--sp-2);
-}
-
-.tb-more .tb-name {
-  display: inline;
 }
 
 .tb-more .deck-vsep {

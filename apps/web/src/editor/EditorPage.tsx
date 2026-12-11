@@ -107,7 +107,8 @@ function Editor({ templateId }: { templateId: string }) {
         <div className="etool">
           <ToolPalette onPlaceImage={() => void placeImage()} mapTools={hasGrid(template)} />
           <InsertTools onInsert={insert} />
-          <div className="etool-end">
+          {/* Play and the side switch keep their place; ready-made elements give way first. */}
+          <div className="tb-item">
             <PlayButton projectId={project.id} template={stored} rowId={preview.card?.row.id} />
             <SideSwitch template={template} />
           </div>

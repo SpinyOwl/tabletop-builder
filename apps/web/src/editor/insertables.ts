@@ -20,7 +20,6 @@ import {
 import type { MessageKey } from "../i18n/messages";
 import { useI18n } from "../i18n/useI18n";
 import type { HotkeyId } from "../keymap/catalog";
-import { useEditor } from "./editorStore";
 import { NODE_ICONS } from "./nodeIcons";
 
 const AT = { x: 5, y: 5, rotate: 0, scaleX: 1, scaleY: 1 };
@@ -140,7 +139,7 @@ function interaction(
   };
 }
 
-/** Interactions: moving parts that turn or slide, face side only. */
+/** Interactions: moving parts that turn or slide; face side only, since parts are rigged there. */
 export const INTERACTION_INSERTS: Insertable[] = [
   interaction("insert.dial", CircleDot, "editor.insert.dial", dialPreset),
   interaction("insert.slider", SlidersHorizontal, "editor.insert.slider", sliderPreset),
@@ -149,11 +148,6 @@ export const INTERACTION_INSERTS: Insertable[] = [
 
 /** Adds layers to the open template, rigging them when `rig` is given. */
 export type InsertNodes = (nodes: Node[], rig?: Rig) => void;
-
-/** Interactions need the face: moving parts are rigged there. */
-export function useFaceSide(): boolean {
-  return useEditor((s) => s.side === "face");
-}
 
 /** Inserts a ready-made element, its layer names in the project's language. */
 export function useInsertable(onInsert: InsertNodes): (item: Insertable) => void {
