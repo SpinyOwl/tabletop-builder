@@ -3,6 +3,7 @@ import { useI18n } from "../../i18n/useI18n";
 import { useProjectStore } from "../../state/context";
 import { getComponent } from "../commands";
 import { NumberField, Section, SelectField, TextField } from "../fields";
+import { BackSection } from "./BackSection";
 import { ShapeField } from "./ShapeField";
 import { Hint } from "../../ui/Hint";
 
@@ -81,6 +82,7 @@ export function ComponentInspector({ component }: { component: Component }) {
           />
         </div>
       </Section>
+      <BackSection component={component} />
       <Hint className="pad" text={t("editor.hintSelect")} />
     </div>
   );

@@ -1,0 +1,48 @@
+import { defineMessages } from "../locale";
+
+export const backMessages = defineMessages(
+  {
+    "back.title": "Оборот",
+    "back.choice": "Рубашка",
+    "back.none": "Нет",
+    "back.own": "Свой рисунок",
+    "back.groupBacks": "Рубашки",
+    "back.groupFaces": "Лица других колод",
+    "back.groupUnfit": "Не подходят",
+    "back.missing": "удалённый компонент",
+    "back.option": "{name} — {reason}",
+    "back.unfit": "Рубашка не подходит: {reason}",
+    "back.open": "Открыть рубашку",
+    "back.folding": "У складного макета обе стороны на одном листе, рубашка не нужна.",
+    "back.hint":
+      "Общая рубашка — компонент того же вида, размера и формы; она печатается на обороте.",
+    "back.reason.self": "это сам компонент или его вариант",
+    "back.reason.kind": "другой вид компонента",
+    "back.reason.size": "другой размер",
+    "back.reason.shape": "другая форма",
+    "back.reason.parts": "есть подвижные части",
+    "back.reason.missing": "компонента нет",
+  },
+  {
+    "back.title": "Back",
+    "back.choice": "Back",
+    "back.none": "None",
+    "back.own": "Own drawing",
+    "back.groupBacks": "Backs",
+    "back.groupFaces": "Faces of other decks",
+    "back.groupUnfit": "Don’t fit",
+    "back.missing": "deleted component",
+    "back.option": "{name} — {reason}",
+    "back.unfit": "The back doesn’t fit: {reason}",
+    "back.open": "Open back",
+    "back.folding": "A folding layout has both sides on one sheet, so it needs no back.",
+    "back.hint":
+      "A shared back is a component of the same kind, size and outline; it prints on the back.",
+    "back.reason.self": "it is this component or its variant",
+    "back.reason.kind": "another kind of component",
+    "back.reason.size": "another size",
+    "back.reason.shape": "another outline",
+    "back.reason.parts": "it has moving parts",
+    "back.reason.missing": "the component is gone",
+  },
+);
