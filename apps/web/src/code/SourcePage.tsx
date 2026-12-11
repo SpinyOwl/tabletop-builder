@@ -57,9 +57,15 @@ function SourceView({ project, file }: { project: Project; file: SourceFile }) {
       }
       end={
         editor !== undefined && (
-          <button type="button" className="btn small" onClick={() => show(editor)}>
+          <button
+            type="button"
+            className="btn small"
+            title={t("source.openEditor")}
+            aria-label={t("source.openEditor")}
+            onClick={() => show(editor)}
+          >
             <Icon of={FilePen} size={14} />
-            <span className="tb-label">{t("source.openEditor")}</span>
+            <span className="tb-label-late">{t("source.openEditor")}</span>
           </button>
         )
       }
