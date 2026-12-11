@@ -3,6 +3,7 @@ import { Link, Outlet, useLocation, useParams } from "react-router";
 import type { Project } from "@ttb/core";
 import { PanelRight, TriangleAlert } from "lucide-react";
 import { useI18n } from "../i18n/useI18n";
+import { useLocaleHotkeys } from "../language/useLocaleHotkeys";
 import { useOpenProject } from "../state/useOpenProject";
 import { Icon } from "../ui/Icon";
 import { CommandPalette } from "./CommandPalette";
@@ -50,6 +51,7 @@ function WorkbenchLayout({ project }: { project: Project }) {
   const hasProblems = useProblems(project).length > 0;
   const openExport = useExportCommand(project);
   const palette = usePalette(project);
+  useLocaleHotkeys(project);
   useWorkbenchCommands(project, {
     openExport,
     showPalette: palette.show,

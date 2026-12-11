@@ -14,6 +14,8 @@ export const MIGRATIONS: Record<number, Migration> = {
   2: (doc) => ({ markups: [], stylesheets: [], ...doc }),
   /** v4: map grids — `numbering` becomes `labels`; terrains. */
   3: (doc) => ({ terrains: [], ...gridLabelsV4(doc) }),
+  /** v5: "choice" columns with a list of values; older documents have none, nothing to change. */
+  4: (doc) => doc,
 };
 
 type Json = Record<string, unknown>;

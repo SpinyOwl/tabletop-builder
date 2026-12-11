@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { Table } from "../model/data";
-import { convertScalar, setColumnType, setTranslatable, textsLostWhenPlain } from "./columnKind";
+import {
+  convertScalar,
+  isOffChoice,
+  setChoiceOptions,
+  setColumnType,
+  setTranslatable,
+  textsLostWhenPlain,
+} from "./columnKind";
 
 function table(): Table {
   return {
@@ -43,6 +50,26 @@ describe("setColumnType", () => {
     t.rows[0]!.cells.c = { en: "1", ru: "2" };
     setColumnType(t, "c", "number");
     expect(t.rows[0]!.cells.c).toEqual({ en: 1, ru: 2 });
+  });
+});
+
+describe("choice columns", () => {
+  it("take the values the cells already hold as their list", () => {
+    const t = table();
+    t.rows[2]!.cells.c = "abc";
+    setColumnType(t, "c", "choice");
+    expect(t.columns[0]!.options).toEqual(["3,5", "abc"]);
+  });
+
+  it("keep a cleaned list and mark values that aren't on it", () => {
+    const t = table();
+    setChoiceOptions(t, "c", [" Forest ", "", "Hill", "Forest"]);
+    const column = { ...t.columns[0]!, type: "choice" as const };
+    expect(column.options).toEqual(["Forest", "Hill"]);
+    expect(isOffChoice(column, "Hill")).toBe(false);
+    expect(isOffChoice(column, "Lake")).toBe(true);
+    expect(isOffChoice(column, "")).toBe(false);
+    expect(isOffChoice(t.columns[0]!, "Lake")).toBe(false);
   });
 });
 

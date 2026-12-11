@@ -43,11 +43,12 @@ describe("table edits", () => {
     expect(first.cells).toEqual({ cost: 0 });
   });
 
-  it("adds columns with a free name", () => {
+  it("adds columns with a free name, at the end or at a given place", () => {
     const table = spells();
     expect(addColumn(table, "Type").name).toBe("Type");
     expect(addColumn(table, "Cost", "number").name).toBe("Cost 2");
-    expect(table.columns).toHaveLength(4);
+    expect(addColumn(table, "First", "text", 0)).toBe(table.columns[0]);
+    expect(table.columns).toHaveLength(5);
   });
 
   it("sets plain and per-language cells", () => {

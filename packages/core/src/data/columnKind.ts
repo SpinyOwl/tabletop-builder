@@ -1,4 +1,4 @@
-import type { ColumnType, Table } from "../model/data";
+import type { Column, ColumnType, Table } from "../model/data";
 import type { Localized, Scalar } from "../model/common";
 import { isBlank } from "../locale/localize";
 import { mapColumnCells } from "./tableEdits";
@@ -29,12 +29,41 @@ function convertCell(cell: Localized | undefined, type: ColumnType): Localized |
   return Object.fromEntries(Object.entries(cell).map(([l, v]) => [l, convertScalar(v, type)]));
 }
 
-/** Changes a column's type and converts its values. */
+const MAX_OPTIONS = 50;
+
+/** Distinct filled values of a column, in row order, as text (each language of a translatable cell). */
+export function columnValues(table: Table, columnId: string): string[] {
+  const values = table.rows.flatMap((row) => {
+    const cell = row.cells[columnId];
+    const scalars = cell !== null && typeof cell === "object" ? Object.values(cell) : [cell];
+    return scalars.filter((v) => !isBlank(v)).map((v) => String(v).trim());
+  });
+  return [...new Set(values)];
+}
+
+/**
+ * Changes a column's type and converts its values. A column that becomes a
+ * list of values takes the values its cells already hold as the list.
+ */
 export function setColumnType(table: Table, columnId: string, type: ColumnType): void {
   const column = table.columns.find((c) => c.id === columnId);
   if (!column || column.type === type) return;
   column.type = type;
   mapColumnCells(table, columnId, (cell) => convertCell(cell, type));
+  if (type === "choice" && !column.options?.length)
+    column.options = columnValues(table, columnId).slice(0, MAX_OPTIONS);
+}
+
+/** Sets the values a "choice" column offers: trimmed, without blanks or repeats. */
+export function setChoiceOptions(table: Table, columnId: string, options: readonly string[]): void {
+  const column = table.columns.find((c) => c.id === columnId);
+  if (column) column.options = [...new Set(options.map((o) => o.trim()).filter(Boolean))];
+}
+
+/** A filled cell of a "choice" column whose value isn't one of the column's values. */
+export function isOffChoice(column: Column, value: Scalar | undefined): boolean {
+  if (column.type !== "choice" || value === undefined || isBlank(value)) return false;
+  return !(column.options ?? []).includes(String(value));
 }
 
 /** The one value kept when a per-language cell becomes plain: default language, else the first filled one. */

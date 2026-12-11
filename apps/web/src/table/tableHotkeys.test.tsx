@@ -25,7 +25,7 @@ describe("table keys from the keymap", () => {
     renderApp(`/p/${project.id}/t/${project.tables[0]!.id}`, platform);
     const grid = await screen.findByRole("grid");
     act(() => useKeymap.getState().setKeys("table.edit", ["F4"]));
-    fireEvent.click(within(grid).getByText("Fireball"));
+    fireEvent.mouseDown(within(grid).getByText("Fireball"));
     fireEvent.keyDown(grid, { key: "F2", code: "F2" });
     expect(within(grid).queryByRole("textbox")).toBeNull();
     fireEvent.keyDown(grid, { key: "F4", code: "F4" });

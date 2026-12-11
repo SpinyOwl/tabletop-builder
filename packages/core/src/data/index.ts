@@ -19,3 +19,4 @@ export * from "./projectTexts";
 export * from "./fieldCatalog";
 export * from "./matchingBack";
 export * from "./languageColumns";
+export * from "./columnSuggestions";

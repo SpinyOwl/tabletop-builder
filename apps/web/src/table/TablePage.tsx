@@ -6,6 +6,7 @@ import { useOpenProject } from "../state/useOpenProject";
 import { Slot } from "../workbench/slots";
 import { ColumnMenu } from "./ColumnMenu";
 import { LanguageHint } from "./LanguageHint";
+import { NewColumnPopover } from "./NewColumnPopover";
 import { DataMenu } from "./DataMenu";
 import { TableGrid } from "./TableGrid";
 import { TableToolbar } from "./TableToolbar";
@@ -18,13 +19,17 @@ import { readOnly, useTableActions } from "./useTableActions";
 import { useSheetSource } from "./useSheetSource";
 import { UsedIn } from "./UsedIn";
 import { useRowSearch } from "./useRowSearch";
+import { useTableView, viewRows } from "./tableView";
+import { TableAssetsProvider } from "./TableAssetsProvider";
 
 function TableView({ project, table }: { project: Project; table: Table }) {
   const [menu, setMenu] = useState<{ column: Column; anchor: DOMRect } | null>(null);
+  const [adding, setAdding] = useState<{ anchor: DOMRect; at?: number } | null>(null);
   const [linking, setLinking] = useState(false);
   const { req, rows: languageRows, tools, same } = useLanguageView(project, table);
   const search = useRowSearch(languageRows, table.columns, req);
-  const shown = search.rows;
+  const tab = useTableView(table.id);
+  const shown = viewRows(search.rows, table.columns, req, tab.view);
   const sheet = useSheetSource(project, table);
   const editable = useTableActions(project, table, req.locale);
   const actions = sheet.linked ? readOnly(editable) : editable;
@@ -43,7 +48,7 @@ function TableView({ project, table }: { project: Project; table: Table }) {
         editable={!sheet.linked}
         selectedRows={rows.selected.length}
         onAddRow={actions.addRow}
-        onAddColumn={fixedColumns ? undefined : actions.addColumn}
+        onAddColumn={fixedColumns ? undefined : (anchor) => setAdding({ anchor })}
         onDeleteRows={deleteSelected}
         query={search.query}
         onQuery={search.setQuery}
@@ -85,16 +90,42 @@ function TableView({ project, table }: { project: Project; table: Table }) {
         actions={{ ...actions, deleteRows: deleteSelected }}
         selected={rows.selected}
         onPickRow={rows.pick}
-        onColumnMenu={(column, anchor) => !sheet.linked && setMenu({ column, anchor })}
+        view={tab.view}
+        onWidth={tab.setWidth}
+        onColumnMenu={(column, anchor) => setMenu({ column, anchor })}
         focusRow={params.get("row")}
       />
       {menu && (
         <ColumnMenu
           column={menu.column}
+          view={{
+            descending: tab.view.sort?.column === menu.column.id ? tab.view.sort.descending : null,
+            filter: tab.view.filters[menu.column.id] ?? "",
+            sort: (descending) =>
+              tab.sortBy(descending === null ? null : { column: menu.column.id, descending }),
+            setFilter: (text) => tab.filter(menu.column.id, text),
+            ...(table.columns[0]?.id === menu.column.id && {
+              frozen: tab.view.frozen,
+              setFrozen: tab.setFrozen,
+            }),
+          }}
           anchor={menu.anchor}
           actions={actions.column(menu.column)}
           fixed={fixedColumns}
+          viewOnly={Boolean(sheet.linked)}
+          onInsert={(side) => {
+            const index = table.columns.findIndex((c) => c.id === menu.column.id);
+            setAdding({ anchor: menu.anchor, at: side === "left" ? index : index + 1 });
+          }}
           onClose={() => setMenu(null)}
+        />
+      )}
+      {adding && (
+        <NewColumnPopover
+          anchor={adding.anchor}
+          multilingual={project.locales.length > 1}
+          onAdd={(column) => actions.addColumn(column, adding.at)}
+          onClose={() => setAdding(null)}
         />
       )}
       {linking && (
@@ -106,7 +137,7 @@ function TableView({ project, table }: { project: Project; table: Table }) {
         />
       )}
       <Slot name="status">
-        <TableStatus table={table} />
+        <TableStatus table={table} shown={shown.length} view={tab.view} onResetView={tab.reset} />
       </Slot>
     </div>
   );
@@ -128,5 +159,9 @@ export function TablePage() {
       </div>
     );
   }
-  return <TableView project={project} table={table} />;
+  return (
+    <TableAssetsProvider project={project} table={table}>
+      <TableView project={project} table={table} />
+    </TableAssetsProvider>
+  );
 }

@@ -48,6 +48,14 @@ describe("pasteBlock", () => {
   });
 });
 
+describe("pasteBlock in a sorted view", () => {
+  it("goes down the rows as shown, not as stored", () => {
+    const t = table();
+    pasteBlock(t, { rowId: "r2", col: 1 }, [["8"], ["9"]], localeOf, ["r2", "r1"]);
+    expect([t.rows[0]!.cells.cost, t.rows[1]!.cells.cost]).toEqual([9, 8]);
+  });
+});
+
 describe("fillDown", () => {
   it("copies one cell into the given rows", () => {
     const t = table();

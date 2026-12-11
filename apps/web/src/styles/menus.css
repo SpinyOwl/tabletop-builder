@@ -120,3 +120,49 @@
 .menu-item:disabled:hover {
   background: none;
 }
+
+/* Content-language picker for projects with many languages. */
+.locale-menu {
+  position: fixed;
+  right: auto;
+  min-width: 240px;
+}
+
+.locale-search {
+  width: 100%;
+  margin-bottom: var(--sp-1);
+}
+
+.locale-list {
+  max-height: min(320px, 60vh);
+  overflow-y: auto;
+}
+
+.locale-code {
+  min-width: 3.5em;
+  font: var(--w-medium) var(--text-sm);
+  font-family: var(--mono);
+}
+
+.locale-name {
+  flex: 1;
+}
+
+.locale-progress {
+  color: var(--fg-muted);
+  font: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.locale-progress.partial {
+  color: var(--warn);
+}
+
+.locale-tick {
+  display: grid;
+  width: 14px;
+}
+
+.locale-none {
+  padding: var(--sp-1) var(--sp-2);
+}

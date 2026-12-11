@@ -14,18 +14,18 @@
   overflow: auto;
 }
 
+/* Fixed layout: widths come from the <col>s, so scrolling new rows in never moves the columns. */
 .tg {
+  table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
   font: var(--text-md);
   font-variant-numeric: tabular-nums;
-  min-width: 100%;
 }
 
 .tg th,
 .tg td {
   height: 30px;
-  max-width: 360px;
   padding: 0 var(--sp-2);
   border-right: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
@@ -62,7 +62,6 @@
 .tg .tg-num {
   position: sticky;
   left: 0;
-  width: 40px;
   text-align: right;
   color: var(--fg-faint);
   background: var(--bg-panel);
@@ -152,6 +151,7 @@
 .tg-menu {
   position: fixed;
   right: auto;
+  overflow-y: auto;
 }
 
 .tg-check {
@@ -334,4 +334,232 @@
 
 .tg-used a:hover {
   text-decoration: underline;
+}
+
+.tg-new-column {
+  position: fixed;
+  z-index: var(--z-popover);
+  width: 260px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg-content);
+  box-shadow: var(--shadow-1);
+  font: var(--text-sm);
+}
+
+.tg-new-column > label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.tg-new-types {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.tg-new-types legend {
+  margin-bottom: var(--sp-1);
+  padding: 0;
+}
+
+.tg-new-types label {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: 2px var(--sp-1);
+  border-radius: var(--r-xs);
+  cursor: pointer;
+}
+
+.tg-new-types label.on {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.tg-new-types input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tg-new-types label:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+}
+
+.tg-new-column > .tg-new-check {
+  flex-direction: row;
+  align-items: center;
+}
+
+.tg-new-column > button {
+  align-self: flex-end;
+}
+
+.tg-view-mark {
+  display: inline-flex;
+  color: var(--accent);
+}
+
+.tg-filter {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: var(--sp-1);
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xs);
+  color: var(--fg-muted);
+}
+
+.tg-filter input {
+  flex: 1;
+  min-width: 0;
+  height: var(--ctl-md);
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--fg);
+}
+
+.tg-resize {
+  position: absolute;
+  top: 0;
+  right: -3px;
+  bottom: 0;
+  z-index: 1;
+  width: 6px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.tg-resize:hover,
+.tg-resize:active {
+  background: var(--accent);
+}
+
+/* Frozen first column: sticks after the row numbers (44 px, NUMBER_COLUMN_WIDTH). */
+.tg-frozen tbody td:nth-child(2) {
+  position: sticky;
+  left: 44px;
+  z-index: 1;
+  background: var(--bg-content);
+  box-shadow: 1px 0 0 var(--border-strong, var(--border));
+}
+
+.tg-frozen thead th:nth-child(2) {
+  left: 44px;
+  z-index: 2;
+}
+
+.tg-frozen tr.tg-sel td:nth-child(2) {
+  background: var(--bg-selected);
+}
+
+/* A picked block of cells; the cursor cell keeps its own outline. */
+.tg td.tg-in-range {
+  background: var(--accent-soft);
+}
+
+.tg tbody td {
+  user-select: none;
+}
+
+.tg tbody .tg-num[draggable="true"] {
+  cursor: grab;
+}
+
+.tg tr.tg-drop-before td,
+.tg tr.tg-drop-before th {
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+
+.tg tr.tg-drop-after td,
+.tg tr.tg-drop-after th {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+/* Cell kinds: tick box, colour swatch, picture thumbnail, multi-line editor. */
+.tg-cell-row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+.tg-tick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--border-strong, var(--fg-faint));
+  border-radius: 3px;
+  vertical-align: middle;
+}
+
+.tg-tick[data-on="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--bg-content);
+}
+
+.tg-swatch {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+}
+
+.tg-thumb {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  object-fit: cover;
+  border-radius: 3px;
+}
+
+.tg-picker {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.tg textarea.tg-input {
+  display: block;
+  height: auto;
+  min-height: 26px;
+  padding: 4px 0;
+  resize: none;
+  white-space: pre-wrap;
+}
+
+.tg select.tg-input {
+  background: var(--bg-content);
+}
+
+.tg-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  margin: var(--sp-1);
+  color: var(--fg-muted);
+  font: var(--text-sm);
+}
+
+.tg-options textarea {
+  resize: vertical;
 }

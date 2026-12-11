@@ -1,11 +1,5 @@
-import {
-  cellValue,
-  type Column,
-  type DeckCard,
-  type LocaleRequest,
-  type Row,
-  type Table,
-} from "@ttb/core";
+import type { Column, DeckCard, LocaleRequest, Row, Table } from "@ttb/core";
+import { cellText, compareByColumn } from "../table/cellOrder";
 
 /** How the deck tab lays the cards out; none of it changes the deck or its print order. */
 export interface Arrangement {
@@ -31,11 +25,6 @@ export interface TileGroup {
   tiles: DeckTile[];
 }
 
-function cellText(row: Row, column: Column, req: LocaleRequest): string {
-  const { value } = cellValue(row, column, req);
-  return value === null ? "" : String(value).trim();
-}
-
 function matcher(table: Table | undefined, query: string, req: LocaleRequest) {
   const needle = query.trim().toLocaleLowerCase(req.locale);
   if (!needle || !table) return () => true;
@@ -45,13 +34,8 @@ function matcher(table: Table | undefined, query: string, req: LocaleRequest) {
 
 function comparer(column: Column | undefined, req: LocaleRequest) {
   if (!column) return (a: DeckCard, b: DeckCard) => a.index - b.index;
-  const collator = new Intl.Collator(req.locale, { numeric: true, sensitivity: "base" });
-  const key = (card: DeckCard) => cellText(card.row, column, req);
-  const byValue =
-    column.type === "number"
-      ? (a: string, b: string) => (a === "" ? 1 : 0) - (b === "" ? 1 : 0) || Number(a) - Number(b)
-      : (a: string, b: string) => (a === "" ? 1 : 0) - (b === "" ? 1 : 0) || collator.compare(a, b);
-  return (a: DeckCard, b: DeckCard) => byValue(key(a), key(b)) || a.index - b.index;
+  const byColumn = compareByColumn(column, req);
+  return (a: DeckCard, b: DeckCard) => byColumn(a.row, b.row) || a.index - b.index;
 }
 
 /** Stacked: the first copy of each row stands for all of them. */

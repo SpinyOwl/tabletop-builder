@@ -88,7 +88,73 @@ describe("table page", () => {
     await waitFor(() => expect(asked[0]).toContain("Тексты на других языках удалятся: 1"));
     expect((await saved()).columns[0]!.translatable).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "Колонка" }));
+    const form = screen.getByRole("dialog", { name: "Новая колонка" });
+    expect(
+      within(form).getByRole<HTMLInputElement>("checkbox", { name: "Переводится на языки" })
+        .checked,
+    ).toBe(true);
+    fireEvent.click(within(form).getByRole("button", { name: "Добавить" }));
     await waitFor(async () => expect((await saved()).columns.at(-1)!.translatable).toBe(true));
+  });
+
+  it("inserts a named column of a chosen type next to another", async () => {
+    const { saved } = await openTable();
+    await screen.findByRole("grid");
+    fireEvent.click(screen.getByRole("button", { name: /Cost/ }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Вставить колонку слева" }));
+    const form = screen.getByRole("dialog", { name: "Новая колонка" });
+    fireEvent.change(within(form).getByRole("textbox", { name: "Имя колонки" }), {
+      target: { value: "Rarity" },
+    });
+    fireEvent.click(within(form).getByRole("radio", { name: "Число" }));
+    fireEvent.click(within(form).getByRole("button", { name: "Добавить" }));
+    await waitFor(async () => expect((await saved()).columns[1]!.name).toBe("Rarity"));
+    expect((await saved()).columns[1]!.type).toBe("number");
+    expect((await saved()).columns[2]!.name).toBe("Cost");
+  });
+});
+
+describe("table page view", () => {
+  it("sorts and filters the tab without touching the data, then resets", async () => {
+    const { saved } = await openTable();
+    const grid = await screen.findByRole("grid");
+    const names = () =>
+      within(grid)
+        .getAllByRole("row")
+        .slice(1)
+        .map((r) => r.textContent);
+    const before = names();
+    fireEvent.click(screen.getByRole("button", { name: /Cost/ }));
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "Сортировать по убыванию" }));
+    expect(names()).not.toEqual(before);
+    expect(screen.getByText("по «Cost» ↓")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Name/ }));
+    fireEvent.change(screen.getByRole("searchbox", { name: "Фильтр: содержит…" }), {
+      target: { value: "fire" },
+    });
+    expect(names()).toHaveLength(1);
+    expect(screen.getByText("строк: 1 из 3")).toBeTruthy();
+    expect((await saved()).rows).toHaveLength(3);
+    fireEvent.click(screen.getByRole("button", { name: "Сбросить вид" }));
+    expect(names()).toEqual(before);
+  });
+
+  it("drags a column wider, keeps the width and freezes the first column", async () => {
+    const { project } = await openTable();
+    const grid = await screen.findByRole("grid");
+    const handle = screen.getByRole("separator", { name: "Ширина колонки «Cost»" });
+    fireEvent.pointerDown(handle, { clientX: 100, pointerId: 1 });
+    fireEvent.pointerMove(handle, { clientX: 160, pointerId: 1 });
+    fireEvent.pointerUp(handle, { clientX: 160, pointerId: 1 });
+    const cols = () => [...grid.querySelectorAll("col")].map((c) => c.style.width);
+    expect(cols()[2]).toBe("156px");
+    const stored = localStorage.getItem(`ttb:table-view:${project.tables[0]!.id}`)!;
+    expect(JSON.parse(stored).widths).toEqual({ [project.tables[0]!.columns[1]!.id]: 156 });
+    fireEvent.click(screen.getByRole("button", { name: /Name/ }));
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "Закрепить первую колонку" }));
+    expect(grid.classList.contains("tg-frozen")).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: /Cost/ }));
+    expect(screen.queryByRole("menuitemcheckbox", { name: "Закрепить первую колонку" })).toBeNull();
   });
 
   it("finds rows by their text and links the decks that use the table", async () => {
@@ -125,7 +191,7 @@ describe("table page editing", () => {
   it("edits cells with the keyboard and undoes", async () => {
     const { saved } = await openTable();
     const grid = await screen.findByRole("grid");
-    fireEvent.click(within(grid).getByText("Fireball"));
+    fireEvent.mouseDown(within(grid).getByText("Fireball"));
     fireEvent.keyDown(grid, { key: "ArrowRight" });
     fireEvent.keyDown(grid, { key: "7" });
     const input = within(grid).getByRole("textbox");
@@ -147,6 +213,11 @@ describe("table page editing", () => {
     const { saved } = await openTable(undefined, platform);
     fireEvent.click(await screen.findByRole("button", { name: "Строка" }));
     fireEvent.click(screen.getByRole("button", { name: "Колонка" }));
+    fireEvent.click(
+      within(screen.getByRole("dialog", { name: "Новая колонка" })).getByRole("button", {
+        name: "Добавить",
+      }),
+    );
     await waitFor(async () => expect((await saved()).rows).toHaveLength(4));
     expect((await saved()).columns.at(-1)!.name).toBe("Колонка");
     fireEvent.click(screen.getByRole("button", { name: /Cost/ }));
@@ -186,7 +257,7 @@ describe("table page editing", () => {
   it("pastes a block and fills down", async () => {
     const { saved } = await openTable();
     const grid = await screen.findByRole("grid");
-    fireEvent.click(within(grid).getByText("Heal"));
+    fireEvent.mouseDown(within(grid).getByText("Heal"));
     fireEvent.paste(grid, { clipboardData: { getData: () => "Bolt\t9\nNova\t8" } });
     await waitFor(async () =>
       expect((await saved()).rows.map((r) => Object.values(r.cells)[0])).toEqual([

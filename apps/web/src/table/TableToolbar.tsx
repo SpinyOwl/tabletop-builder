@@ -9,7 +9,7 @@ interface Props {
   selectedRows: number;
   onAddRow(): void;
   /** Absent for a table whose columns are fixed (the translations table). */
-  onAddColumn?: (() => void) | undefined;
+  onAddColumn?: ((anchor: DOMRect) => void) | undefined;
   onDeleteRows(): void;
   query: string;
   onQuery(query: string): void;
@@ -33,7 +33,12 @@ export function TableToolbar(props: Props) {
             {t("table.addRow")}
           </button>
           {onAddColumn && (
-            <button type="button" className="btn small" onClick={onAddColumn}>
+            <button
+              type="button"
+              className="btn small"
+              aria-haspopup="dialog"
+              onClick={(e) => onAddColumn(e.currentTarget.getBoundingClientRect())}
+            >
               <Icon of={Plus} size={14} />
               {t("table.addColumn")}
             </button>
