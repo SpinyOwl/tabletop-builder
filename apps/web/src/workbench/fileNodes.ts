@@ -61,8 +61,10 @@ const ICONS: Readonly<Record<string, LucideIcon>> = {
   gif: FileImage,
 };
 
+/** A file's extension in lower case, without the dot. */
+export const extensionOf = (name: string) => name.slice(name.lastIndexOf(".") + 1).toLowerCase();
+
 /** Icon of a file by its extension. */
 export function fileIcon(name: string): LucideIcon {
-  const extension = name.slice(name.lastIndexOf(".") + 1).toLowerCase();
-  return ICONS[extension] ?? File;
+  return ICONS[extensionOf(name)] ?? File;
 }

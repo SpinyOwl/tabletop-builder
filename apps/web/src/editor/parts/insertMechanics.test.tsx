@@ -4,6 +4,8 @@ import { createProject } from "@ttb/core";
 import { createMemoryPlatform } from "@ttb/platform";
 import { stubLayoutApis } from "../../test/layout";
 import { renderApp } from "../../test/renderApp";
+import { useKeymap } from "../../keymap/keymapStore";
+import { insertFromToolbar as insert } from "../../test/insertMenu";
 import { useEditor } from "../editorStore";
 
 beforeAll(stubLayoutApis);
@@ -19,11 +21,6 @@ async function openEditor() {
   await platform.projects.save(project);
   renderApp(`/p/${project.id}/c/${project.templates[0]!.id}`, platform);
   return screen.findByRole("tree", { name: "Элементы" });
-}
-
-function insert(name: string) {
-  fireEvent.click(screen.getAllByRole("button", { name: /Вставить/ })[0]!);
-  fireEvent.click(screen.getByRole("menuitem", { name: name }));
 }
 
 describe("insert moving parts", () => {
@@ -47,10 +44,23 @@ describe("insert moving parts", () => {
     expect(screen.getByTestId("canvas").querySelector("mask")).not.toBeNull();
   });
 
-  it("offers no moving parts on the back", async () => {
+  it("keeps moving parts on the bar but off on the back, saying why", async () => {
+    const tree = await openEditor();
+    act(() => useEditor.getState().setSide("back"));
+    const dial = screen.getByRole("button", { name: "Диск" });
+    expect(dial.getAttribute("aria-disabled")).toBe("true");
+    expect(dial.title).toContain("только на лицевой стороне");
+    const before = within(tree).queryAllByRole("treeitem").length;
+    fireEvent.click(dial);
+    expect(within(tree).queryAllByRole("treeitem")).toHaveLength(before);
+  });
+
+  it("inserts by a shortcut once one is bound", async () => {
     await openEditor();
-    useEditor.getState().setSide("back");
-    fireEvent.click(screen.getAllByRole("button", { name: /Вставить/ })[0]!);
-    expect(screen.queryByRole("menuitem", { name: "Диск" })).toBeNull();
+    act(() => useKeymap.getState().setKeys("editor.insert.dial", ["Shift+D"]));
+    fireEvent.keyDown(window, { key: "D", shiftKey: true });
+    const parts = within(screen.getByRole("list", { name: "Взаимодействия" }));
+    expect(parts.getByText("Диск")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Диск" }).title).toBe("Диск (Shift+D)");
   });
 });
