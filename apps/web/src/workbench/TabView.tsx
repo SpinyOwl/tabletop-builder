@@ -9,6 +9,7 @@ export function TabView({
   tools,
   end,
   scroll = false,
+  tour,
   children,
 }: {
   label: string;
@@ -16,11 +17,13 @@ export function TabView({
   /** Pushed to the bar's right end. */
   end?: ReactNode;
   scroll?: boolean;
+  /** Where the screen tour points at the bar. */
+  tour?: string;
   children: ReactNode;
 }) {
   return (
     <div className="tab-view">
-      <div className="etool" role="toolbar" aria-label={label}>
+      <div className="etool" role="toolbar" aria-label={label} data-tour={tour}>
         {tools}
         <span className="grow" />
         {end}

@@ -35,6 +35,7 @@ function ProjectOverview({ project }: { project: Project }) {
   return (
     <TabView
       label={t("project.tools")}
+      tour="page-tools"
       scroll
       end={
         <button
