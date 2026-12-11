@@ -6,6 +6,7 @@ import { Slot } from "../../workbench/slots";
 import { ToolbarOverflow } from "../../ui/ToolbarOverflow";
 import { StatusBar } from "../StatusBar";
 import { editableShape } from "./editableShape";
+import { ShapeBooleans } from "./ShapeBooleans";
 import { ShapeCanvas } from "./ShapeCanvas";
 import { ShapeProperties } from "./ShapeProperties";
 import { ShapeStructure } from "./ShapeStructure";
@@ -35,6 +36,7 @@ export function ShapeMode({ template, renderCtx, sideSwitch, maps }: Props) {
       <section className="stage">
         <div className="etool">
           <ShapeToolBar />
+          <ShapeBooleans template={template} />
           <ToolbarOverflow align="end">
             <UnderlayToggle />
             {sideSwitch}

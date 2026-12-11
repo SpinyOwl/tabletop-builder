@@ -1,8 +1,10 @@
+import { useState } from "react";
 import {
   placePoint,
   resizeTemplate,
   setPointType,
   type CustomShape,
+  type Mirror,
   type PointRef,
   type Project,
   type ShapePointType,
@@ -14,9 +16,11 @@ import { Hint } from "../../ui/Hint";
 import { getTemplate } from "../commands";
 import { NumberField, Section, SelectField } from "../fields";
 import { draftShape } from "./editableShape";
+import { changeMirror } from "./shapeOps";
 import { useShapeEditor } from "./shapeStore";
 
 const TYPES: ShapePointType[] = ["corner", "smooth", "symmetric"];
+const MIRRORS: Mirror[] = ["none", "x", "y", "xy"];
 
 type Update = (recipe: (draft: Project) => void) => void;
 
@@ -58,6 +62,59 @@ function ShapeSection({ template, update }: { template: Template; update: Update
           onChange={(v) => set((c) => void (c.safe = Math.max(0, v)))}
         />
       </div>
+      <MirrorField template={template} />
+    </Section>
+  );
+}
+
+/** Mirror axes of the outline; turning one on keeps the left or top part. */
+function MirrorField({ template }: { template: Template }) {
+  const { t } = useI18n();
+  const store = useProjectStore();
+  const [refused, setRefused] = useState(false);
+  const mirror = template.shape.kind === "custom" ? template.shape.mirror : "none";
+  const pick = async (next: Mirror) => {
+    useShapeEditor.getState().select([]);
+    setRefused(!(await changeMirror(store.getState(), template, next)));
+  };
+  return (
+    <>
+      <SelectField
+        label={t("shape.mirror")}
+        value={mirror}
+        options={MIRRORS.map((v) => ({ value: v, label: t(`shape.mirror.${v}`) }))}
+        onChange={(v) => void pick(v)}
+      />
+      {refused && <p className="hint">{t("shape.mirrorRefused")}</p>}
+    </>
+  );
+}
+
+/** Corner radius of several picked corners at once. */
+function CornersSection(props: { template: Template; shape: CustomShape; refs: PointRef[] }) {
+  const { t } = useI18n();
+  const update = useProjectStore().getState().update;
+  const corners = props.refs
+    .map((r) => props.shape.contours[r.contour]?.points[r.index])
+    .filter((p) => p?.type === "corner");
+  if (corners.length === 0) return null;
+  const setRadius = (v: number) =>
+    update((d) => {
+      const shape = draftShape(d, props.template.id);
+      for (const r of props.refs) {
+        const p = shape.contours[r.contour]?.points[r.index];
+        if (p?.type === "corner") p.radius = Math.max(0, v);
+      }
+    });
+  return (
+    <Section title={t("shape.selected", { n: props.refs.length })}>
+      <NumberField
+        label={t("shape.radius")}
+        unit="mm"
+        value={corners[0]!.radius}
+        min={0}
+        onChange={setRadius}
+      />
     </Section>
   );
 }
@@ -123,7 +180,7 @@ export function ShapeProperties({ template, shape }: { template: Template; shape
         <PointSection template={template} shape={shape} at={selection[0]!} update={update} />
       )}
       {selection.length > 1 && (
-        <p className="hint pad">{t("shape.selected", { n: selection.length })}</p>
+        <CornersSection template={template} shape={shape} refs={selection} />
       )}
       {selection.length === 0 && <Hint className="pad" text={t("shape.pickHint")} />}
     </div>

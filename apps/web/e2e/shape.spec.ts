@@ -73,3 +73,34 @@ test("the Shape mode draws a rectangle, a pen contour and deletes points", async
   await page.keyboard.press("Control+z");
   await expect(contours.nth(2)).toContainText("3 точ.");
 });
+
+test("the Shape mode unites contours and mirrors the outline", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Открыть демо/ }).click();
+  await page.getByRole("treeitem", { name: /^Щит/ }).dblclick();
+  await page.getByRole("button", { name: "Форма", exact: true }).click();
+  const canvas = page.getByTestId("shape-canvas");
+  const contours = page.getByRole("tree", { name: "Элементы формы" }).getByRole("treeitem", {
+    name: /^Контур/,
+  });
+  const box = (await canvas.boundingBox())!;
+  const cx = box.x + box.width / 2;
+  const cy = box.y + box.height / 2;
+  await page.keyboard.press("r");
+  await page.mouse.move(cx - 60, cy - 200);
+  await page.mouse.down();
+  await page.mouse.move(cx + 60, cy, { steps: 4 });
+  await page.mouse.up();
+  await expect(contours).toHaveCount(2);
+
+  const unite = page.getByRole("button", { name: "Объединить" });
+  await expect(unite).toBeDisabled();
+  await page.keyboard.press("Control+a");
+  await unite.click();
+  await expect(contours).toHaveCount(1);
+
+  await page.getByLabel("Зеркало").selectOption({ label: "Слева направо" });
+  await expect(canvas.locator(".shape-axis line")).toHaveCount(1);
+  await page.keyboard.press("Control+z");
+  await expect(canvas.locator(".shape-axis line")).toHaveCount(0);
+});

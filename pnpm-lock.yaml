@@ -98,6 +98,9 @@ importers:
       monaco-editor:
         specifier: ^0.58.0
         version: 0.58.0
+      paper:
+        specifier: ^0.12.20
+        version: 0.12.20
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -2420,6 +2423,10 @@ packages:
 
   pako@2.2.0:
     resolution: {integrity: sha512-zJq6RP/5q+TO2OpFV3FHzlPnFjmkb7Nc99a5SNjJE+uu/PkpChs+NIZSSzbBoD+6kjiISXjfYdwj1ZRQ81dz/w==}
+
+  paper@0.12.20:
+    resolution: {integrity: sha512-il3NkXmeQKZvTSp0bVUHWecXbf+QmThhG1H2zV3ZQXVK/iD7paWbUJXaYqgM8nL1Dzr7fMYV26BMfYeJs2hdxQ==}
+    engines: {node: '>=8.0.0'}
 
   parse5-parser-stream@8.1.1:
     resolution: {integrity: sha512-hMcVbbUJcQmP8rURWUdYrT1flRiBiBVjq/RYGguJpDUgIXSqdYKlE0CxthmdMWoSlBAuL5bUBa73g0pttSy7Hw==}
@@ -5427,6 +5434,8 @@ snapshots:
   package-json-from-dist@1.0.1: {}
 
   pako@2.2.0: {}
+
+  paper@0.12.20: {}
 
   parse5-parser-stream@8.1.1:
     dependencies:
