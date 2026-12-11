@@ -1,4 +1,4 @@
-import { findNode, type Binding, type Template, type Node } from "@ttb/core";
+import { findNode, type Binding, type GroupNode, type Template, type Node } from "@ttb/core";
 import { useStore } from "zustand";
 import { useI18n } from "../i18n/useI18n";
 import { useProjectStore } from "../state/context";
@@ -6,7 +6,7 @@ import { getTemplate, setNodeBinding, sideRoot } from "./commands";
 import { useDataFields } from "./data/useDataFields";
 import type { EditTarget } from "./preview/editTarget";
 import { OverrideBar } from "./preview/OverrideBar";
-import { useEditor } from "./editorStore";
+import { useEditor, type Side } from "./editorStore";
 import { TemplateInspector } from "./inspector/TemplateInspector";
 import { NodeInspector } from "./inspector/NodeInspector";
 import { PartSection } from "./inspector/PartSection";
@@ -59,18 +59,22 @@ export function Inspector({ templateId, edits, cardOnly, shown }: Props) {
         set={set}
         sources={sources}
         bind={bind}
-        // Variant and card differences track moves between groups only, not
-        // into or out of a repeat, so the swap is offered on the template alone.
-        editSide={
-          edits.active
-            ? undefined
-            : (recipe) =>
-                edits.update((d) => {
-                  const draftRoot = sideRoot(getTemplate(d, templateId)!, side);
-                  if (draftRoot) recipe(draftRoot);
-                })
-        }
+        editSide={sideEditor(edits, templateId, side)}
       />
     </>
   );
+}
+
+/**
+ * Structural edits of the side's root, as one undo step. Variant and card
+ * differences track moves between groups only, not into or out of a repeat,
+ * so these are offered on the template alone.
+ */
+function sideEditor(edits: EditTarget, templateId: string, side: Side) {
+  if (edits.active) return undefined;
+  return (recipe: (root: GroupNode) => void) =>
+    edits.update((d) => {
+      const root = sideRoot(getTemplate(d, templateId)!, side);
+      if (root) recipe(root);
+    });
 }
