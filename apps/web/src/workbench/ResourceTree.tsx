@@ -1,13 +1,6 @@
 import { useMemo, useState, type KeyboardEvent } from "react";
 import { useLocation, useNavigate } from "react-router";
-import {
-  buildResourceTree,
-  componentType,
-  findUsages,
-  type Project,
-  type ResourceRef,
-  type TreeNode,
-} from "@ttb/core";
+import { findUsages, type Project, type ResourceRef, type TreeNode } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
 import { useKeymap } from "../keymap/keymapStore";
 import { pressedAction } from "../keymap/useHotkeys";
@@ -17,8 +10,9 @@ import { Tree } from "../ui/Tree";
 import { TreeHeader } from "./TreeHeader";
 import { TreeMenu, type MenuCommands } from "./TreeMenu";
 import { useResourceActions } from "./useResourceActions";
-import { useMenuAdds, useTokenSetIds } from "./useMenuAdds";
-import { ResourceRow, type RowLook } from "./ResourceRow";
+import { useMenuAdds } from "./useMenuAdds";
+import { ResourceRow } from "./ResourceRow";
+import { useTreeView } from "./useTreeView";
 import { categoriesByKey, useTreeDrag } from "./useTreeDrag";
 import { editorPath, resourceAt } from "./tabs";
 import { useTabs } from "./tabsStore";
@@ -61,14 +55,8 @@ export function ResourceTree({ project }: { project: Project }) {
   const { t } = useI18n();
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const nodes = useMemo(() => buildResourceTree(project), [project]);
-  const tokenSets = useTokenSetIds(project);
-  const componentTypes = useMemo(
-    () => new Map(project.components.map((c) => [c.id, componentType(c)])),
-    [project.components],
-  );
-  const look: RowLook = useMemo(() => ({ tokenSets, componentTypes }), [tokenSets, componentTypes]);
   const [expanded, setExpanded, collapseAll] = useStoredSet(`tree.${project.id}`, OPEN_BY_DEFAULT);
+  const { nodes, look, groupByType } = useTreeView(project, setExpanded);
   const [menu, setMenu] = useState<Menu | null>(null);
   const [renaming, setRenaming] = useState<string | undefined>();
   const actions = useResourceActions(project);
@@ -98,9 +86,14 @@ export function ResourceTree({ project }: { project: Project }) {
   };
 
   const commandsFor = (node: TreeNode): MenuCommands => {
+    if (node.componentType) return { groupByType };
     if (node.ref) return resourceCommands(node, node.ref);
     const folder = node.folder;
-    if (folder === undefined) return { newFolder: () => newFolder(node) };
+    if (folder === undefined)
+      return {
+        newFolder: () => newFolder(node),
+        groupByType: node.category === "components" ? groupByType : undefined,
+      };
     return {
       newFolder: () => newFolder(node),
       rename: () => setRenaming(node.key),
@@ -146,7 +139,7 @@ export function ResourceTree({ project }: { project: Project }) {
 
   return (
     <>
-      <TreeHeader project={project} onCollapseAll={collapseAll} />
+      <TreeHeader project={project} onCollapseAll={collapseAll} groupByType={groupByType} />
       <Tree
         label={t("workbench.explorer")}
         nodes={nodes}
