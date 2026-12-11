@@ -120,3 +120,26 @@ test("a figure on the face becomes the template's shape", async ({ page }) => {
   await page.keyboard.press("Control+z");
   await expect(page.getByRole("spinbutton", { name: "Ширина" })).toHaveValue("22");
 });
+
+test("the Shape mode warns about a contour that crosses itself", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Открыть демо/ }).click();
+  await page.getByRole("treeitem", { name: /^Щит/ }).dblclick();
+  await page.getByRole("button", { name: "Форма", exact: true }).click();
+  await expect(page.getByText("Контур в порядке: его можно вырезать.")).toBeVisible();
+  const box = (await page.getByTestId("shape-canvas").boundingBox())!;
+  const cx = box.x + box.width / 2;
+  const cy = box.y + box.height / 2;
+  await page.keyboard.press("p");
+  for (const [dx, dy] of [
+    [-60, -40],
+    [60, 40],
+    [60, -40],
+    [-60, 40],
+  ])
+    await page.mouse.click(cx + dx!, cy + dy!);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("list", { name: "Проверка" })).toContainText(
+    "контур 2 пересекает сам себя",
+  );
+});

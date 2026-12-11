@@ -18,6 +18,7 @@ import { NumberField, Section, SelectField } from "../fields";
 import { draftShape } from "./editableShape";
 import { changeMirror } from "./shapeOps";
 import { ShapeSourcesSection } from "./ShapeSourcesSection";
+import { ShapeChecks } from "./ShapeChecks";
 import { useShapeEditor } from "./shapeStore";
 
 const TYPES: ShapePointType[] = ["corner", "smooth", "symmetric"];
@@ -185,6 +186,7 @@ export function ShapeProperties({ template, shape }: { template: Template; shape
         <CornersSection template={template} shape={shape} refs={selection} />
       )}
       {selection.length === 0 && <Hint className="pad" text={t("shape.pickHint")} />}
+      <ShapeChecks template={template} />
     </div>
   );
 }

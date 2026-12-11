@@ -20,6 +20,16 @@ export const shapeMessages = defineMessages(
     "shape.op.exclude": "Исключить пересечение",
     "shape.opsHint": "выберите точки двух и более контуров",
     "shape.mirror": "Зеркало",
+    "shape.checks": "Проверка",
+    "shape.checksOk": "Контур в порядке: его можно вырезать.",
+    "problems.shapeNoArea": "«{template}»: контур {contour} не имеет площади",
+    "problems.shapeSelfCrossing": "«{template}»: контур {contour} пересекает сам себя",
+    "problems.shapeRadiusTooLarge":
+      "«{template}»: скругление точки {point} контура {contour} больше половины стороны",
+    "problems.shapeSafeAreaEmpty":
+      "«{template}»: форма уже безопасной зоны, текст негде разместить",
+    "problems.shapeAsymmetricBack":
+      "«{template}»: форма несимметрична слева направо, рубашка не совпадёт с лицом при двусторонней печати",
     "shape.sources": "Взять форму",
     "shape.copyFrom": "Из шаблона",
     "shape.importSvg": "Из файла SVG…",
@@ -70,6 +80,16 @@ export const shapeMessages = defineMessages(
     "shape.op.exclude": "Exclude overlap",
     "shape.opsHint": "pick points of two or more contours",
     "shape.mirror": "Mirror",
+    "shape.checks": "Check",
+    "shape.checksOk": "The outline is fine to cut.",
+    "problems.shapeNoArea": "“{template}”: contour {contour} has no area",
+    "problems.shapeSelfCrossing": "“{template}”: contour {contour} crosses itself",
+    "problems.shapeRadiusTooLarge":
+      "“{template}”: the rounding of point {point} of contour {contour} is over half its side",
+    "problems.shapeSafeAreaEmpty":
+      "“{template}”: the shape is narrower than the safe area, nothing fits inside",
+    "problems.shapeAsymmetricBack":
+      "“{template}”: the shape isn't left-right symmetric, so the back won't match the face in duplex printing",
     "shape.sources": "Take the shape",
     "shape.copyFrom": "From a template",
     "shape.importSvg": "From an SVG file…",

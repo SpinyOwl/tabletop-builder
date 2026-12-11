@@ -393,3 +393,9 @@
   stroke: var(--accent);
   stroke-dasharray: 2 1;
 }
+
+.shape-issues {
+  margin: 0;
+  padding-left: 1.2em;
+  color: var(--warn);
+}
