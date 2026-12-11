@@ -51,3 +51,38 @@ test("the markup tab fits its panes and the tree stays put between tabs", async 
   expect(await linesPastEditorEdge(page)).toBe(0);
   expect(await treeHeadTop(page)).toBe(canvasTop);
 });
+
+/** Where the frame's panels sit: they must not move when another tab opens. */
+async function frameBoxes(page: Page) {
+  const box = async (name: string, role: "region" | "complementary") =>
+    page.getByRole(role, { name, exact: true }).boundingBox();
+  return {
+    structure: await box("Структура", "region"),
+    properties: await box("Свойства", "complementary"),
+    toggle: await page.getByRole("button", { name: "Свойства", exact: true }).boundingBox(),
+    treeHead: await treeHeadTop(page),
+  };
+}
+
+test("the frame's panels stay in place on every kind of tab", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Открыть демо/ }).click();
+  const tree = page.getByRole("tree", { name: "Проект" });
+  const item = (name: string) => tree.getByRole("treeitem", { name, exact: true });
+  await item("Задание").first().click();
+  await expect(page).toHaveURL(/\/c\/c_/);
+  const frame = await frameBoxes(page);
+
+  const tabs: [string[], RegExp][] = [
+    [["Заклинания"], /\/d\/d_/],
+    [["Таблицы 6", "Заклинания"], /\/t\/t_/],
+    [["Разметка HTML 1", "Задание"], /\/m\/mk_/],
+    [["Стили CSS 1", "quest"], /\/s\/css_/],
+    [["Профили печати 1", "A4"], /\/p\/pp_/],
+  ];
+  for (const [path, url] of tabs) {
+    for (const name of path) await item(name).last().click();
+    await expect(page).toHaveURL(url);
+    expect(await frameBoxes(page), `frame on ${url}`).toEqual(frame);
+  }
+});
