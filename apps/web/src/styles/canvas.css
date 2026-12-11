@@ -177,3 +177,42 @@
   fill: var(--fg-muted);
   font-family: var(--font);
 }
+
+/* Options of the active tool, floating at the bottom of the canvas next to the pointer. */
+.canvas-bar {
+  position: absolute;
+  left: var(--sp-3);
+  right: var(--sp-3);
+  bottom: var(--sp-3);
+  width: fit-content;
+  max-width: calc(100% - 2 * var(--sp-3));
+  margin-inline: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: var(--sp-1) var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg-content);
+  box-shadow: var(--shadow-2);
+  z-index: 2;
+}
+
+.canvas-bar .cb-text {
+  padding: 0 var(--sp-1);
+  color: var(--fg-muted);
+  font: var(--text-sm);
+  white-space: nowrap;
+}
+
+.canvas-bar .cb-text.warn {
+  color: var(--fg);
+}
+
+.canvas-bar .cb-sep {
+  align-self: stretch;
+  width: 1px;
+  margin: 2px var(--sp-1);
+  background: var(--border);
+}

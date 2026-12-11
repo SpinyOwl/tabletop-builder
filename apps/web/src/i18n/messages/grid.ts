@@ -3,6 +3,14 @@ import { defineMessages } from "../locale";
 /** Map grids (terrains, brush tools, cells) and tracks. */
 export const gridMessages = defineMessages(
   {
+    "toolbar.label": "Панель инструмента",
+    "toolbar.collapse": "Свернуть панель",
+    "toolbar.expand": "Развернуть панель",
+    "toolbar.targetHint":
+      "Сетка, с которой работает инструмент: под курсором, выбранная или единственная",
+    "toolbar.noTarget": "Наведите на сетку",
+    "toolbar.cellEraserHint": "Щелчок убирает клетку с карты, Shift — всю область",
+    "toolbar.cellLabelHint": "Щёлкните клетку, чтобы подписать её",
     "terrain.title": "Местность",
     "terrain.hint":
       "Кисть красит клетки, Shift — заливка области, Alt — пипетка. Цвета и значки местности хранятся в проекте.",
@@ -54,6 +62,13 @@ export const gridMessages = defineMessages(
     "track.spaceLabel": "Подпись вместо числа",
   },
   {
+    "toolbar.label": "Tool bar",
+    "toolbar.collapse": "Collapse the bar",
+    "toolbar.expand": "Expand the bar",
+    "toolbar.targetHint": "The grid the tool works on: under the pointer, selected or the only one",
+    "toolbar.noTarget": "Point at a grid",
+    "toolbar.cellEraserHint": "A click removes the cell from the map, Shift the whole area",
+    "toolbar.cellLabelHint": "Click a cell to name it",
     "terrain.title": "Terrain",
     "terrain.hint":
       "The brush paints cells, Shift fills an area, Alt picks. Terrain colours and icons live in the project.",

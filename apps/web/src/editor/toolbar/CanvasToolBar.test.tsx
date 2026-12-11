@@ -1,0 +1,71 @@
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { createNode, createProject, type Project } from "@ttb/core";
+import { createMemoryPlatform } from "@ttb/platform";
+import { stubLayoutApis } from "../../test/layout";
+import { renderApp } from "../../test/renderApp";
+import { sideRoot } from "../commands";
+import { useEditor } from "../editorStore";
+
+beforeAll(stubLayoutApis);
+
+afterEach(() => {
+  cleanup();
+  useEditor.getState().reset();
+});
+
+async function openMap(terrains: Project["terrains"]) {
+  const platform = createMemoryPlatform();
+  const project = createProject("Map", "deck");
+  project.terrains = terrains;
+  const grid = createNode({
+    type: "grid",
+    kind: "hex",
+    name: "Карта",
+    cols: 3,
+    rows: 3,
+    cell: 10,
+    cells: { "0,0": { terrain: "forest" }, "1,0": { terrain: "forest" } },
+  });
+  sideRoot(project.components[0]!, "face")!.children.push(grid);
+  await platform.projects.save(project);
+  renderApp(`/p/${project.id}/c/${project.components[0]!.id}`, platform);
+  await screen.findByRole("tree", { name: "Слои" });
+  const saved = async () => (await platform.projects.load(project.id)) as Project;
+  return { saved };
+}
+
+const bar = () => screen.getByRole("toolbar", { name: "Панель инструмента" });
+
+describe("canvas tool bar", () => {
+  it("shows the palette while the brush is active, with nothing selected", async () => {
+    await openMap([
+      { id: "meadow", name: "Луг", fill: "#cfe0a8" },
+      { id: "forest", name: "Лес", fill: "#86b06f" },
+    ]);
+    expect(screen.queryByRole("toolbar", { name: "Панель инструмента" })).toBeNull();
+    act(() => useEditor.getState().setTool("brush"));
+    const palette = within(bar());
+    expect(palette.getByText("Карта")).toBeTruthy();
+    expect(palette.getByRole("button", { name: /Луг/ }).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(palette.getByRole("button", { name: /Лес/ }));
+    expect(useEditor.getState().brush).toBe("forest");
+    expect(palette.getByRole("button", { name: /Лес/ }).textContent).toContain("2");
+  });
+
+  it("offers the standard set on an empty palette and picks its first terrain", async () => {
+    const { saved } = await openMap([]);
+    act(() => useEditor.getState().setTool("brush"));
+    fireEvent.click(within(bar()).getByRole("button", { name: "Добавить стандартный набор" }));
+    await waitFor(async () => expect((await saved()).terrains).toHaveLength(6));
+    expect(useEditor.getState().brush).toBe("meadow");
+  });
+
+  it("folds to its toggle and hints the other map tools", async () => {
+    await openMap([]);
+    act(() => useEditor.getState().setTool("cellLabel"));
+    expect(within(bar()).getByText("Щёлкните клетку, чтобы подписать её")).toBeTruthy();
+    fireEvent.click(within(bar()).getByRole("button", { name: "Свернуть панель" }));
+    expect(within(bar()).queryByText("Щёлкните клетку, чтобы подписать её")).toBeNull();
+  });
+});
