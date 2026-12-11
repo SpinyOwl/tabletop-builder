@@ -23,7 +23,7 @@ function cropMarks(W: number, H: number, b: number, px: number): string {
   return marks.join("");
 }
 
-/** Hatched bleed, crop marks and the safe area; `px` is one screen pixel in mm. */
+/** Hatched bleed, crop marks and the safe area, both following the outline; `px` is one screen pixel in mm. */
 export function Guides({ template, px }: { template: Template; px: number }) {
   const { bleed: b, width: W, height: H, safe } = template;
   return (
@@ -35,14 +35,13 @@ export function Guides({ template, px }: { template: Template; px: number }) {
         fillRule="evenodd"
       />
       <path className="crop-marks" d={cropMarks(W, H, b, px)} />
-      <rect
-        className="safe"
-        x={safe}
-        y={safe}
-        width={Math.max(0, W - 2 * safe)}
-        height={Math.max(0, H - 2 * safe)}
-        strokeDasharray={`${3 * px} ${3 * px}`}
-      />
+      {safe > 0 && (
+        <path
+          className="safe"
+          d={outlinePath(template, -safe)}
+          strokeDasharray={`${3 * px} ${3 * px}`}
+        />
+      )}
     </g>
   );
 }

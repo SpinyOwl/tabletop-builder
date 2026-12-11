@@ -61,9 +61,25 @@ describe("outlinePath", () => {
     expect(d.startsWith(`M13 ${-Math.round(k * 1000) / 1000}L28 `)).toBe(true);
   });
 
-  it("returns a custom path as drawn", () => {
+  it("returns a custom path as drawn without an offset", () => {
     const shape = { kind: "path" as const, d: "M0 0L10 0L5 8Z" };
-    expect(outlinePath({ ...box, shape }, 3)).toBe("M0 0L10 0L5 8Z");
+    expect(outlinePath({ ...box, shape })).toBe("M0 0L10 0L5 8Z");
+  });
+
+  it("grows and shrinks a custom path along its outline", () => {
+    const shape = { kind: "path" as const, d: "M0 0H10V10H0Z" };
+    expect(outlinePath({ ...box, shape }, 1)).toMatch(/-1 -1/);
+    expect(outlinePath({ ...box, shape }, -1)).toMatch(/1 1/);
+  });
+
+  it("shrinks a rounded rectangle for the safe area with a smaller radius", () => {
+    expect(outlinePath({ ...box, radius: 3 }, -1)).toBe(
+      "M3 1H17A2 2 0 0 1 19 3V7A2 2 0 0 1 17 9H3A2 2 0 0 1 1 7V3A2 2 0 0 1 3 1Z",
+    );
+  });
+
+  it("is empty when the safe area swallows the shape", () => {
+    expect(outlinePath({ ...box, shape: { kind: "ellipse" } }, -5)).toBe("");
   });
 });
 
