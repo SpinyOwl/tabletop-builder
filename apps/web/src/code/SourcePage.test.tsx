@@ -31,7 +31,7 @@ describe("file as text", () => {
     const text = await sourceOf("project.json");
     expect(text.readOnly).toBe(true);
     expect(JSON.parse(text.value)).toMatchObject({ name: "Spells", id: project.id });
-    expect(screen.getByRole("tab", { name: /^project\.json/ })).toBeTruthy();
+    expect(await screen.findByRole("tab", { name: /^project\.json/ })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Открыть в редакторе" }));
     expect(router.state.location.pathname).toBe(`/p/${project.id}/`);
   });
@@ -43,7 +43,9 @@ describe("file as text", () => {
     expect(JSON.parse((await sourceOf(`templates/${template.name}.json`)).value).id).toBe(
       template.id,
     );
-    expect(screen.getByRole("tab", { name: new RegExp(`^${template.name}\\.json`) })).toBeTruthy();
+    expect(
+      await screen.findByRole("tab", { name: new RegExp(`^${template.name}\\.json`) }),
+    ).toBeTruthy();
     await router.navigate(`/p/${project.id}/src/c/gone.json`);
     expect(await screen.findByText("Файла больше нет в проекте.")).toBeTruthy();
   });
@@ -70,7 +72,7 @@ describe("file as text", () => {
     const text = await sourceOf("project.json");
     expect(text.readOnly).toBe(true);
     expect(JSON.parse(text.value)).toMatchObject({ name: "Spells", id: project.id });
-    expect(screen.getByRole("tab", { name: /^project\.json/ })).toBeTruthy();
+    expect(await screen.findByRole("tab", { name: /^project\.json/ })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Открыть в редакторе" }));
     expect(router.state.location.pathname).toBe(`/p/${project.id}/`);
   });
@@ -82,7 +84,9 @@ describe("file as text", () => {
     fireEvent.contextMenu(within(tree).getAllByRole("treeitem", { name: template.name }).at(-1)!);
     fireEvent.click(screen.getByRole("menuitem", { name: "Открыть как текст" }));
     expect(router.state.location.pathname).toBe(`/p/${project.id}/src/c/${template.id}.json`);
-    expect(screen.getByRole("tab", { name: new RegExp(`^${template.name}\\.json`) })).toBeTruthy();
+    expect(
+      await screen.findByRole("tab", { name: new RegExp(`^${template.name}\\.json`) }),
+    ).toBeTruthy();
   });
 
   it("switches the active tab between its editor and its file with Ctrl+U", async () => {
