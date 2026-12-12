@@ -7,7 +7,7 @@ The web app is a static site (`apps/web/dist`). GitHub Actions builds it and upl
 - Custom domain: `tabletop-builder.spinyowl.com`
 - Only `main` deploys automatically (CI `deploy` job, after all checks). Pull requests and branches don't.
 - Branch preview, on demand: **Actions → Preview deploy → Run workflow**, pick the branch (`.github/workflows/preview.yml`). Preview at `https://<branch>.tabletop-builder-24r.pages.dev`, link in the job summary.
-- Old previews: **Actions → Clean up preview deployments** (`.github/workflows/pages-cleanup.yml`) deletes every preview deployment and never touches production. `dry_run` (on by default) only lists them.
+- Old previews: **Actions → Clean up preview deployments** (`.github/workflows/pages-cleanup.yml`) deletes every preview deployment; with `keep_production` set to N it also deletes production deployments older than the newest N. The live deployment is never deleted. `dry_run` (on by default) only lists them.
 - SPA fallback: `apps/web/public/_redirects` (`/* /index.html 200`)
 - Cache headers: `apps/web/public/_headers` (hashed assets are immutable, `sw.js` is never cached so a new deploy is found at once)
 - Offline: `vite-plugin-pwa` (config in `apps/web/vite.config.ts`) builds `sw.js` and `manifest.webmanifest`. The service worker precaches the app, every lazy chunk and the export fonts (`.woff`); UI font subsets (`.woff2`) are cached on first use. After a deploy the app shows «Есть новая версия» and switches only when asked (`app/UpdatePrompt.tsx`). It is registered only in production builds on the web, not in Tauri.
