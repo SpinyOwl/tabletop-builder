@@ -86,8 +86,14 @@ export default function MonacoEditor({
 
   // Before the value effect: the new text's links must be in place when Monaco asks for them.
   useEffect(() => {
-    const model = instance.current?.getModel();
-    if (model) setModelLinks(model, links);
+    const ed = instance.current;
+    const model = ed?.getModel();
+    if (!ed || !model) return;
+    setModelLinks(model, links);
+    // Monaco asks for links again only on a text change; the project can change
+    // what an unchanged text links to, so turning links off and on asks now.
+    ed.updateOptions({ links: false });
+    ed.updateOptions({ links: true });
   }, [links]);
 
   useEffect(() => {

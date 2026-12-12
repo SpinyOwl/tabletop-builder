@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createProject } from "@ttb/core";
+import { createProject, duplicateResource } from "@ttb/core";
 import { sourceFileAt } from "./sourceFiles";
 import { sourceLinks } from "./sourceLinks";
 
@@ -27,5 +27,23 @@ describe("source links", () => {
     expect(links).toEqual([
       { start: 11, end: 11 + column.length, target: `src/t/${table.id}.json` },
     ]);
+  });
+
+  it("leaves out column ids that a duplicated table shares with its original", () => {
+    const project = createProject("Spells", "deck");
+    const table = project.tables[0]!;
+    duplicateResource(project, { kind: "table", id: table.id });
+    const own = `src/t/${table.id}.json`;
+    const text = sourceFileAt(project, own)!.text;
+    expect(sourceLinks(project, text, own)).toEqual([]);
+  });
+
+  it("links values only: an object key named like an id is a field name", () => {
+    const project = createProject("Spells", "deck");
+    const table = project.tables[0]!;
+    const text = `{ "${table.id}": "${table.id}" }`;
+    const links = sourceLinks(project, text, "src/file/x.json");
+    expect(links.map((l) => text.slice(l.start, l.end))).toEqual([table.id]);
+    expect(links[0]!.start).toBe(text.lastIndexOf(table.id));
   });
 });
