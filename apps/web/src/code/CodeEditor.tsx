@@ -3,6 +3,14 @@ import type { FieldEntry } from "@ttb/core";
 import type { CodeMarker, SourceRange } from "./codeMarkers";
 import type { CodeLanguage } from "./monaco/completions";
 
+/** Stretches of the text that Ctrl+Click follows (Monaco only), and where they lead. */
+export interface CodeLinks {
+  items: readonly (SourceRange & { target: string })[];
+  /** Shown on hover, before Monaco's own "(ctrl + click)". */
+  title: string;
+  open(target: string): void;
+}
+
 export interface CodeEditorProps {
   /** Completion works in HTML and CSS; JSON and plain text are only highlighted. */
   language: CodeLanguage | "json" | "plaintext";
@@ -17,6 +25,8 @@ export interface CodeEditorProps {
   reveal?: SourceRange | undefined;
   /** Problems to underline, with their messages on hover (Monaco only). */
   markers?: readonly CodeMarker[] | undefined;
+  /** Links in the text, followed with Ctrl+Click (JSON only). */
+  links?: CodeLinks | undefined;
   /** Long lines wrap at the pane's edge instead of scrolling sideways (default on). */
   wrap?: boolean | undefined;
 }

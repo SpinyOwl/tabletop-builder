@@ -36,3 +36,27 @@ test("a project file opens as read-only text and Ctrl+U switches back to its edi
   await page.keyboard.press("Control+U");
   await expect(page).toHaveURL(/\/src\/c\/c_[^/]+\.json$/);
 });
+
+test("Ctrl+Click on an id in a file's text opens that resource's file", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Открыть демо/ }).click();
+  await page
+    .getByRole("navigation", { name: "Виды" })
+    .getByRole("button", { name: "Файлы" })
+    .click();
+  const files = page.getByRole("tree", { name: "Файлы" });
+  await files.getByRole("treeitem", { name: "decks" }).click();
+  await files
+    .getByRole("treeitem", { name: /\.json$/ })
+    .first()
+    .click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Открыть как текст" }).click();
+  await expect(page).toHaveURL(/\/src\/d\/d_[^/]+\.json$/);
+
+  const link = page.getByTestId("monaco").locator(".detected-link").first();
+  await expect(link).toHaveText(/^c_/);
+  const id = (await link.textContent())!;
+  await link.click({ modifiers: ["ControlOrMeta"] });
+  await expect(page).toHaveURL(new RegExp(`/src/c/${id}\\.json$`));
+  await expect(page.getByTestId("monaco").locator(".view-lines")).toContainText(`"id": "${id}"`);
+});

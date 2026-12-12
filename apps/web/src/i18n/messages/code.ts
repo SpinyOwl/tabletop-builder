@@ -24,6 +24,7 @@ export const codeMessages = defineMessages(
     "source.files": "Файлы ресурса",
     "source.open": "Открыть как текст",
     "source.openEditor": "Открыть в редакторе",
+    "source.openLink": "Открыть файл ресурса",
     "source.toggle": "Текст файла / редактор",
     "source.readOnly": "Только чтение",
     "source.readOnlyHint": "Так файл записан в папку проекта. Меняйте его в редакторе.",
@@ -52,6 +53,7 @@ export const codeMessages = defineMessages(
     "source.files": "Files of the resource",
     "source.open": "Open as text",
     "source.openEditor": "Open in editor",
+    "source.openLink": "Open the resource's file",
     "source.toggle": "File text / editor",
     "source.readOnly": "Read only",
     "source.readOnlyHint":
