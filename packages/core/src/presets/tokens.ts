@@ -61,10 +61,12 @@ const SPECS: readonly TokenSpec[] = [
 function tokenSide(spec: TokenSpec, fill: string, name: string, extra: Node[] = []): GroupNode {
   const { width: w, height: h } = spec;
   const inset = Math.min(w, h) * 0.08;
+  // An outline layer: it follows the token when its shape or size changes.
   const ring = createNode({
     type: "path",
     name: "Ring",
     d: outlinePath({ ...spec, radius: 0 }, -inset),
+    outline: { offset: -inset },
     style: { stroke: "#fff", strokeWidth: 0.5 },
   });
   const label = text("Name", "{{Name}}", [inset * 2, h * 0.3, w - inset * 4, h * 0.4], {

@@ -107,6 +107,8 @@ export interface PathNode extends NodeBase {
   type: "path";
   d: string;
   style: Style;
+  /** Follows the template outline grown by `offset` mm (negative: inside); `d` is kept in sync. */
+  outline?: { offset: number } | undefined;
 }
 export interface TextNode extends NodeBase {
   type: "text";
@@ -251,7 +253,13 @@ export const NodeSchema: z.ZodType<Node> = z.lazy(() =>
     z.object({ ...base, type: z.literal("group"), children: z.array(NodeSchema).default([]) }),
     z.object({ ...base, type: z.literal("rect"), w: MmSchema, h: MmSchema, style }),
     z.object({ ...base, type: z.literal("ellipse"), w: MmSchema, h: MmSchema, style }),
-    z.object({ ...base, type: z.literal("path"), d: z.string(), style }),
+    z.object({
+      ...base,
+      type: z.literal("path"),
+      d: z.string(),
+      style,
+      outline: z.object({ offset: z.number() }).optional(),
+    }),
     z.object({
       ...base,
       type: z.literal("text"),

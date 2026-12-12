@@ -83,6 +83,7 @@ const RU_NAMES: Readonly<Record<string, string>> = {
   "Abilities text": "Текст способностей",
   XP: "Опыт",
   Value: "Значение",
+  "Shape outline": "Контур формы",
 };
 
 /** A preset's English name in `lang`; names without a translation stay as they are. */
