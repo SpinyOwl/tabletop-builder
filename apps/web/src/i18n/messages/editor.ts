@@ -58,6 +58,11 @@ export const editorMessages = defineMessages(
     "node.repeat": "Повтор",
     "node.textOnArc": "Текст по дуге",
     "node.outline": "Контур формы",
+    "dieline.fold": "Линия сгиба",
+    "dieline.cut": "Линия реза",
+    "editor.dielineSection": "Линия",
+    "editor.dielineKind": "Вид",
+    "editor.lineLength": "Длина",
     "editor.outlineOffset": "Отступ от края",
     "editor.outlineHint":
       "Минус — внутрь, плюс — наружу. Контур следует за формой и размером шаблона.",
@@ -202,6 +207,11 @@ export const editorMessages = defineMessages(
     "node.repeat": "Repeat",
     "node.textOnArc": "Text on arc",
     "node.outline": "Shape outline",
+    "dieline.fold": "Fold line",
+    "dieline.cut": "Cut line",
+    "editor.dielineSection": "Line",
+    "editor.dielineKind": "Kind",
+    "editor.lineLength": "Length",
     "editor.outlineOffset": "Offset from the edge",
     "editor.outlineHint":
       "Minus goes inside, plus outside. The outline follows the template's shape and size.",

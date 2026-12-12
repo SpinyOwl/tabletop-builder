@@ -1,6 +1,7 @@
 import { findParent, type GroupNode, type Node } from "@ttb/core";
 import { useI18n } from "../../i18n/useI18n";
 import { getPath, swapRepeatChild } from "../commands";
+import { layerLabel, nodeTypeLabel } from "../nodeLabel";
 import {
   CheckField,
   ColorField,
@@ -42,7 +43,7 @@ function TransformSection({ nodes, common, set }: SectionProps) {
   const multi = nodes.length > 1;
   const hasStyle = nodes.every((x) => "style" in x);
   return (
-    <Section title={multi ? t("editor.selected", { count: nodes.length }) : t(`node.${n.type}`)}>
+    <Section title={multi ? t("editor.selected", { count: nodes.length }) : nodeTypeLabel(n, t)}>
       {!multi && (
         <TextField
           label={t("common.name")}
@@ -145,14 +146,14 @@ function MaskSection({ node: n, siblings, set }: { node: Node; siblings: Node[];
     <Section
       title={t("editor.mask")}
       defaultOpen={!!shape}
-      summary={shape ? shape.name || t(`node.${shape.type}`) : t("common.none")}
+      summary={shape ? layerLabel(shape, t) : t("common.none")}
     >
       <SelectField
         label={t("editor.maskShape")}
         value={n.mask ?? ""}
         options={[
           { value: "", label: "—" },
-          ...siblings.map((s) => ({ value: s.id, label: s.name || t(`node.${s.type}`) })),
+          ...siblings.map((s) => ({ value: s.id, label: layerLabel(s, t) })),
         ]}
         onChange={(v) => set("mask", v || undefined)}
       />

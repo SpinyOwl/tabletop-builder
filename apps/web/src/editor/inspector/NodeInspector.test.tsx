@@ -154,4 +154,19 @@ describe("print guide layers", () => {
     fireEvent.blur(offset);
     await waitFor(async () => expect((await outline())?.d).not.toBe(before));
   });
+
+  it("inserts a fold line, then makes it a longer cut line", async () => {
+    const { savedFace } = await openEditor();
+    insertFromToolbar("Линия сгиба");
+    const [id] = useEditor.getState().selection;
+    expect(screen.getByRole("heading", { name: "Линия сгиба" })).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Вид"), { target: { value: "cut" } });
+    const length = screen.getByLabelText("Длина");
+    fireEvent.focus(length);
+    fireEvent.change(length, { target: { value: "60" } });
+    fireEvent.blur(length);
+    await waitFor(async () =>
+      expect(findNode(await savedFace(), id!)).toMatchObject({ kind: "cut", d: "M0 0H60" }),
+    );
+  });
 });
