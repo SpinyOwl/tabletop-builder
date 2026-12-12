@@ -8,6 +8,7 @@ import {
   groupNodes,
   moveNodes,
   setNodeProp,
+  swapRepeatChild,
   topLevelOnly,
 } from "./commands";
 
@@ -76,5 +77,24 @@ describe("editor commands", () => {
   it("computes ancestor offsets", () => {
     const { c, inner } = setup();
     expect(ancestorOffset(c.face, inner.id)).toEqual({ x: 10, y: 20 });
+  });
+
+  it("swaps a repeat's content with a sibling layer, both staying in place", () => {
+    const { c, a } = setup();
+    const pip = createNode({ type: "ellipse", name: "Pip", w: 2, h: 2, transform: T(1, 1) });
+    const repeat = createNode({
+      type: "repeat",
+      name: "Row",
+      transform: T(10, 5),
+      count: 3,
+      layout: "row",
+      spacing: 1,
+      child: pip,
+    });
+    c.face.children.push(repeat);
+    const next = produce(c, (d) => swapRepeatChild(d.face, repeat.id, a.id));
+    const row = next.face.children.at(-1) as typeof repeat;
+    expect(row.child).toMatchObject({ id: a.id, transform: { x: -9, y: -4 } });
+    expect(next.face.children[0]).toMatchObject({ id: pip.id, transform: { x: 11, y: 6 } });
   });
 });

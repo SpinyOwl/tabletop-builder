@@ -13,3 +13,4 @@ export * from "./migrations";
 export * from "./factory";
 export * from "./tree";
 export * from "./templateTraits";
+export * from "./assets";

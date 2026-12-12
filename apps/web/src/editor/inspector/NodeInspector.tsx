@@ -1,6 +1,7 @@
 import { findParent, type GroupNode, type Node } from "@ttb/core";
 import { useI18n } from "../../i18n/useI18n";
-import { getPath } from "../commands";
+import { getPath, swapRepeatChild } from "../commands";
+import { layerLabel, nodeTypeLabel } from "../nodeLabel";
 import {
   CheckField,
   ColorField,
@@ -13,6 +14,7 @@ import {
 } from "../fields";
 import { DataSection, type BindingSetter } from "../data/DataSection";
 import type { DataSources } from "../data/useDataFields";
+import { RepeatContentSection } from "./RepeatContentSection";
 import { TextPathSection } from "./TextLinkFields";
 import { EffectsSection, SizeFields, TypeSections } from "./TypeSections";
 import type { Setter } from "./types";
@@ -41,7 +43,7 @@ function TransformSection({ nodes, common, set }: SectionProps) {
   const multi = nodes.length > 1;
   const hasStyle = nodes.every((x) => "style" in x);
   return (
-    <Section title={multi ? t("editor.selected", { count: nodes.length }) : t(`node.${n.type}`)}>
+    <Section title={multi ? t("editor.selected", { count: nodes.length }) : nodeTypeLabel(n, t)}>
       {!multi && (
         <TextField
           label={t("common.name")}
@@ -144,14 +146,14 @@ function MaskSection({ node: n, siblings, set }: { node: Node; siblings: Node[];
     <Section
       title={t("editor.mask")}
       defaultOpen={!!shape}
-      summary={shape ? shape.name || t(`node.${shape.type}`) : t("common.none")}
+      summary={shape ? layerLabel(shape, t) : t("common.none")}
     >
       <SelectField
         label={t("editor.maskShape")}
         value={n.mask ?? ""}
         options={[
           { value: "", label: "—" },
-          ...siblings.map((s) => ({ value: s.id, label: s.name || t(`node.${s.type}`) })),
+          ...siblings.map((s) => ({ value: s.id, label: layerLabel(s, t) })),
         ]}
         onChange={(v) => set("mask", v || undefined)}
       />
@@ -199,9 +201,33 @@ interface Props {
   set: Setter;
   sources: DataSources;
   bind: BindingSetter;
+  /**
+   * Structural edit of the side's root, as one undo step; absent while edits
+   * go to a variant's or card's differences, which can't store such moves.
+   */
+  editSide?: ((recipe: (root: GroupNode) => void) => void) | undefined;
 }
 
-export function NodeInspector({ root, nodes, set, sources, bind }: Props) {
+/** Which layer a repeat copies, offered when the edit target can store the swap. */
+function RepeatContent({
+  node,
+  siblings,
+  editSide,
+}: Pick<Props, "editSide"> & {
+  node: Node;
+  siblings: Node[];
+}) {
+  if (node.type !== "repeat" || !editSide || siblings.length === 0) return null;
+  return (
+    <RepeatContentSection
+      node={node}
+      siblings={siblings}
+      onPick={(layerId) => editSide((r) => swapRepeatChild(r, node.id, layerId))}
+    />
+  );
+}
+
+export function NodeInspector({ root, nodes, set, sources, bind, editSide }: Props) {
   const n = nodes[0]!;
   const single = nodes.length === 1;
   const common = commonOf(nodes);
@@ -212,6 +238,7 @@ export function NodeInspector({ root, nodes, set, sources, bind }: Props) {
       <TransformSection nodes={nodes} common={common} set={set} />
       {nodes.every((x) => "style" in x) && <StyleSection nodes={nodes} common={common} set={set} />}
       {single && <TypeSections node={n} set={set} />}
+      {single && <RepeatContent node={n} siblings={siblings} editSide={editSide} />}
       {single && <DataSection node={n} sources={sources} bind={bind} />}
       {single && n.type === "text" && paths.length > 0 && (
         <TextPathSection node={n} paths={paths} set={set} />

@@ -1,6 +1,7 @@
 import type { Template } from "../model/template";
 import type { Node, NodePatch } from "../model/node";
 import { findNode } from "../model/tree";
+import { syncOutlineLayers } from "../shape/outlineLayers";
 import { applyStructure, diffStructure, isStructuralKey } from "./structure";
 
 /** Deep copy of plain JSON data (documents hold no functions, dates or cycles). */
@@ -44,6 +45,8 @@ export function withPatches(
     const node = findNode(out.face, id) ?? (out.back && findNode(out.back, id));
     if (node) patchNode(node, patch);
   }
+  // A patched or added outline layer keeps only its offset; its path follows from it.
+  syncOutlineLayers(out);
   return out;
 }
 

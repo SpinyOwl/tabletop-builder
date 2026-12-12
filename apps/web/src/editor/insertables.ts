@@ -1,5 +1,6 @@
 import {
   createNode,
+  createOutlineLayer,
   dialPreset,
   parseRichText,
   sliderPreset,
@@ -12,14 +13,17 @@ import {
 } from "@ttb/core";
 import {
   CircleDot,
+  FoldHorizontal,
   RectangleHorizontal,
   SlidersHorizontal,
   Spline,
+  SquareDashed,
   type LucideIcon,
 } from "lucide-react";
 import type { MessageKey } from "../i18n/messages";
 import { useI18n } from "../i18n/useI18n";
 import type { HotkeyId } from "../keymap/catalog";
+import { straightLine } from "./dielines";
 import { NODE_ICONS } from "./nodeIcons";
 
 const AT = { x: 5, y: 5, rotate: 0, scaleX: 1, scaleY: 1 };
@@ -75,8 +79,31 @@ function staticItem(look: InsertableLook, nodes: () => Node[]): Insertable {
   return { ...look, make: () => ({ nodes: nodes() }) };
 }
 
+const DIELINE_LENGTH = 40;
+
+/** A straight fold or cut line, turned by the layer's angle. */
+function dieline(kind: "fold" | "cut", name: string): Node[] {
+  return [
+    createNode({ type: "dieline", name, kind, d: straightLine(DIELINE_LENGTH), transform: AT }),
+  ];
+}
+
 /** Static ready-made elements, by name: they print as drawn. */
 export const INSERTS = {
+  // The editor fills its path from the template outline as soon as it is added.
+  outline: staticItem(
+    { label: "node.outline", icon: SquareDashed, hotkey: "editor.insert.outline" },
+    () => [createOutlineLayer("Shape outline")],
+  ),
+  // A fold on the face makes the template a folding layout (both sides on one sheet).
+  fold: staticItem(
+    { label: "dieline.fold", icon: FoldHorizontal, hotkey: "editor.insert.fold" },
+    () => dieline("fold", "Fold line"),
+  ),
+  cut: staticItem(
+    { label: "dieline.cut", icon: NODE_ICONS.dieline, hotkey: "editor.insert.cut" },
+    () => dieline("cut", "Cut line"),
+  ),
   textOnArc: staticItem(
     { label: "node.textOnArc", icon: Spline, hotkey: "editor.insert.textOnArc" },
     textOnArc,

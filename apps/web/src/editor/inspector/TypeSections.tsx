@@ -7,6 +7,8 @@ import { MapSections } from "./MapSections";
 import { SpaceSection } from "./SpaceSection";
 import { TrackSection } from "./TrackSection";
 import { HtmlSection } from "./HtmlSection";
+import { OutlineSection } from "./OutlineSection";
+import { DielineSection } from "./DielineSection";
 import { TextSection } from "./TextSection";
 import type { Setter } from "./types";
 
@@ -161,6 +163,10 @@ export function TypeSections({ node, set }: { node: Node; set: Setter }) {
       );
     case "html":
       return <HtmlSection node={node} set={set} />;
+    case "path":
+      return <OutlineSection node={node} set={set} />;
+    case "dieline":
+      return <DielineSection node={node} set={set} />;
     default:
       return null;
   }

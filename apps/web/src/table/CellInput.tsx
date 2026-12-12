@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FocusEvent, type KeyboardEvent } from "react";
 import type { Column } from "@ttb/core";
 import { useI18n } from "../i18n/useI18n";
+import { UPLOAD_OPTION, useUploads } from "../resources/useUploads";
 import { useTableAssets } from "./tableAssets";
 
 type Move = "Enter" | "Tab" | "blur";
@@ -24,10 +25,13 @@ const pickerColor = (text: string) => (/^#[0-9a-f]{6}$/i.test(text) ? text : "#0
 export function CellInput({ column, initial, onCommit, onCancel }: Props) {
   const { t } = useI18n();
   const { images, suggestions } = useTableAssets();
+  const { uploadImages } = useUploads();
   const names = suggestions(column.id);
   const [text, setText] = useState(initial);
   const field = useRef<HTMLInputElement & HTMLTextAreaElement & HTMLSelectElement>(null);
   const done = useRef(false);
+  // The file dialog takes focus from the picture list; that blur must not save.
+  const isUploading = useRef(false);
   // A column of names (variants, terrains) gets a one-line field with suggestions.
   const multiline = column.type === "text" && names.length === 0;
 
@@ -57,7 +61,7 @@ export function CellInput({ column, initial, onCommit, onCancel }: Props) {
   // Moving between the text field and the colour picker keeps the editor open.
   const onBlur = (e: FocusEvent) => {
     const to = e.relatedTarget as HTMLElement | null;
-    if (!to?.closest(".tg-editor")) finish("blur");
+    if (!isUploading.current && !to?.closest(".tg-editor")) finish("blur");
   };
   const common = { ref: field, className: "tg-input", value: text, onBlur, onKeyDown };
 
@@ -76,14 +80,24 @@ export function CellInput({ column, initial, onCommit, onCancel }: Props) {
     );
   }
   if (column.type === "image") {
+    const choose = async (value: string) => {
+      if (value !== UPLOAD_OPTION) return finish("Enter", false, value);
+      isUploading.current = true;
+      const [asset] = await uploadImages(undefined, false).finally(() => {
+        isUploading.current = false;
+      });
+      if (asset) finish("Enter", false, asset.id);
+      else field.current?.focus();
+    };
     return (
-      <select {...common} onChange={(e) => finish("Enter", false, e.target.value)}>
+      <select {...common} onChange={(e) => void choose(e.target.value)}>
         <option value="">{t("table.noPicture")}</option>
         {images.map((asset) => (
           <option key={asset.id} value={asset.id}>
             {asset.name}
           </option>
         ))}
+        <option value={UPLOAD_OPTION}>{t("table.uploadPicture")}</option>
       </select>
     );
   }

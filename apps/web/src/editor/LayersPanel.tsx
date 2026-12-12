@@ -18,6 +18,7 @@ import { useEditor } from "./editorStore";
 import { InsertMenu } from "./InsertMenu";
 import type { Rig } from "./insertables";
 import { NODE_ICONS } from "./nodeIcons";
+import { layerLabel } from "./nodeLabel";
 import { DeletedLayers } from "./preview/DeletedLayers";
 import { isAddedHere, type EditTarget } from "./preview/editTarget";
 import { Icon } from "../ui/Icon";
@@ -151,7 +152,7 @@ function LayerRow({
       <span className="layer-icon" aria-hidden>
         <Icon of={NODE_ICONS[node.type]} size={14} />
       </span>
-      <span className="layer-name">{node.name || t(`node.${node.type}`)}</span>
+      <span className="layer-name">{layerLabel(node, t)}</span>
       {added && (
         <span className="layer-added" title={t("override.addedHint")}>
           {t("override.added")}

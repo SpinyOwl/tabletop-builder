@@ -32,6 +32,14 @@ const nodes = (project: Project): Node[] => {
   return all;
 };
 
+/** Names of every layer on both sides of a template. */
+function layerNames(template: Project["templates"][number]): string[] {
+  const all: string[] = [];
+  for (const side of [template.face, ...(template.back ? [template.back] : [])])
+    walk(side, (n) => void (n.name && all.push(n.name)));
+  return all;
+}
+
 /** Every text a card can show: table cells in all languages and text layers. */
 function allText(project: Project): string {
   const cells = project.tables.flatMap((t) =>
@@ -115,5 +123,11 @@ describe.each(["en", "ru"] as const)("demo resources (%s)", (lang) => {
         n.bind.asset.template === `{{${column.name}}}`,
     );
     expect(portrait).toBeDefined();
+  });
+
+  it("names every layer in the project's language", () => {
+    const names = project.templates.flatMap(layerNames);
+    const english = names.filter((name) => /^[A-Za-z ]+$/.test(name) && name !== "HTML");
+    if (lang === "ru") expect(english).toEqual([]);
   });
 });

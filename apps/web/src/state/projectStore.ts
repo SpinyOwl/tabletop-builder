@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { applyPatches, enablePatches, produceWithPatches, type Patch } from "immer";
 import type { Project } from "@ttb/core";
 import type { Platform } from "@ttb/platform";
+import { withDerivedEdits } from "./derivedEdits";
 
 enablePatches();
 
@@ -103,10 +104,12 @@ export function createProjectStore(platform: Platform) {
       update(recipe) {
         const current = get().project;
         if (!current) return;
-        const [next, patches, inverse] = produceWithPatches(current, (d) => {
+        const [produced, ownPatches, ownInverse] = produceWithPatches(current, (d) => {
           recipe(d);
         });
-        if (!patches.length) return;
+        if (!ownPatches.length) return;
+        const edit = { project: produced, patches: ownPatches, inverse: ownInverse };
+        const { project: next, patches, inverse } = withDerivedEdits(current, edit);
         const stamped = { ...next, updatedAt: new Date().toISOString() };
         set({ project: stamped, status: "pending" });
         if (tx) {

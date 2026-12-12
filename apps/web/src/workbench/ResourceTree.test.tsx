@@ -252,3 +252,36 @@ describe("tree sections", () => {
     expect(print.getAttribute("aria-expanded")).toBe("true");
   });
 });
+
+describe("uploads in the tree", () => {
+  it("uploads pictures and fonts from the menu of «Images and fonts»", async () => {
+    const platform = createMemoryPlatform();
+    const project = createProject("Spells", "deck");
+    await platform.projects.save(project);
+    renderApp(`/p/${project.id}`, platform);
+    const tree = within(await screen.findByRole("complementary", { name: "Проект" })).getByRole(
+      "tree",
+    );
+    const assets = within(tree).getByRole("treeitem", { name: /^Картинки и шрифты/ });
+    platform.files.pick = async ({ accept }) =>
+      accept.includes(".ttf")
+        ? [{ name: "Lora-BoldItalic.woff2", type: "", data: new Uint8Array([1, 2]) }]
+        : [{ name: "logo.svg", type: "image/svg+xml", data: new Uint8Array([3]) }];
+    fireEvent.contextMenu(assets);
+    fireEvent.click(screen.getByRole("menuitem", { name: "Загрузить картинки…" }));
+    await within(tree).findByRole("treeitem", { name: "logo.svg" });
+    fireEvent.contextMenu(assets);
+    fireEvent.click(screen.getByRole("menuitem", { name: "Загрузить шрифты…" }));
+    await within(tree).findByRole("treeitem", { name: "Lora-BoldItalic.woff2" });
+    const saved = async () => (await platform.projects.load(project.id)) as Project;
+    await waitFor(async () =>
+      expect((await saved()).fonts).toMatchObject([
+        { family: "Lora", weight: 700, style: "italic", source: "upload" },
+      ]),
+    );
+    expect((await saved()).assets.map((a) => [a.name, a.kind, a.mime])).toEqual([
+      ["logo.svg", "image", "image/svg+xml"],
+      ["Lora-BoldItalic.woff2", "font", "font/woff2"],
+    ]);
+  });
+});

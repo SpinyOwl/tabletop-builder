@@ -67,14 +67,14 @@ describe("project page", () => {
     );
   });
 
-  it("adds a deck with its template and table", async () => {
-    await openSaved();
+  it("adds a deck with its template and table and opens it", async () => {
+    const { router } = await openSaved();
     expect(screen.getByText("Колод нет.")).toBeTruthy();
     fireEvent.click(view().getByRole("button", { name: "Колода" }));
-    const decks = view().getByRole("region", { name: "Сборка" });
-    const link = await within(decks).findByRole("link", { name: /Колода 1/ });
-    expect(link.getAttribute("href")).toMatch(/\/d\//);
-    expect(within(link).getByText(/строк: \d+ · шаблон/)).toBeTruthy();
+    const dialog = screen.getByRole("dialog", { name: "Новая колода" });
+    expect(within(dialog).getByLabelText<HTMLInputElement>("Название").value).toBe("Колода 1");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Создать" }));
+    await waitFor(() => expect(router.state.location.pathname).toMatch(/\/d\/d_/));
   });
 
   it("adds a blank hex token and deletes it", async () => {

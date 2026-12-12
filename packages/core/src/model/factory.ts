@@ -19,6 +19,8 @@ import { CURRENT_SCHEMA_VERSION, type Project } from "./project";
 import type { PrintProfile } from "./print";
 import { PrintProfileSchema } from "./print";
 import { parseRichText } from "./richtext";
+import { nextNumberedName } from "./tree";
+import { copiesColumn } from "../data/rowName";
 
 const ALPHABET = "0123456789abcdefghijklmnopqrstuvwxyz";
 
@@ -124,34 +126,30 @@ export function createProject(
   return localizeProject(project, lang);
 }
 
-/** A poker card template bound to a small table: name, cost, text. */
-export function addStarterDeck(project: Project, name = "Deck", lang: ContentLang = "en"): Deck {
+/** A small sample table: name, cost, text and copies, rows in `lang`. */
+export function starterTable(name: string, lang: ContentLang = "en"): Table {
   const text = STARTER_TEXT[lang];
-  const poker = CARD_SIZES[0]!;
-  const col = (n: string) => ({
+  const col = (n: string, type: "text" | "number" = "text") => ({
     id: newId("col"),
     name: n,
-    type: "text" as const,
+    type,
     translatable: false,
   });
-  const cName = col(text.columns.name);
-  const cCost = { ...col(text.columns.cost), type: "number" as const };
-  const cText = col(text.columns.text);
-  const cCount = { ...col(text.columns.count), type: "number" as const };
-  const row = (n: string, cost: number, text: string, count: number) => ({
+  const { name: cName, cost, text: cText, count } = text.columns;
+  const columns = [col(cName), col(cost, "number"), col(cText), col(count, "number")];
+  const rows = text.rows.map((values) => ({
     id: newId("r"),
-    cells: { [cName.id]: n, [cCost.id]: cost, [cText.id]: text, [cCount.id]: count },
-  });
-  const table: Table = {
-    id: newId("t"),
-    name,
-    columns: [cName, cCost, cText, cCount],
-    rows: text.rows.map((r) => row(...r)),
-    source: { kind: "local" },
-    trash: [],
-  };
+    cells: Object.fromEntries(columns.map((c, i) => [c.id, values[i]!])),
+  }));
+  return { id: newId("t"), name, columns, rows, source: { kind: "local" }, trash: [] };
+}
+
+/** A poker card template bound to the starter table's name and text columns. */
+export function starterTemplate(name: string, lang: ContentLang = "en"): Template {
+  const poker = CARD_SIZES[0]!;
+  const { name: nameColumn, text: textColumn } = STARTER_TEXT[lang].columns;
   const template = createTemplate("card", {
-    name: text.template(name),
+    name,
     width: poker.width,
     height: poker.height,
     face: createGroup(
@@ -178,8 +176,8 @@ export function addStarterDeck(project: Project, name = "Deck", lang: ContentLan
           name: "Name",
           transform: { x: 6, y: 7, rotate: 0, scaleX: 1, scaleY: 1 },
           box: { w: 40, h: 7, fit: "shrink" },
-          content: parseRichText(`{{${cName.name}}}`),
-          bind: { text: { kind: "template", template: `{{${cName.name}}}` } },
+          content: parseRichText(`{{${nameColumn}}}`),
+          bind: { text: { kind: "template", template: `{{${nameColumn}}}` } },
         }),
         createNode({
           type: "ellipse",
@@ -194,25 +192,80 @@ export function addStarterDeck(project: Project, name = "Deck", lang: ContentLan
           name: "Text",
           transform: { x: 6, y: 52, rotate: 0, scaleX: 1, scaleY: 1 },
           box: { w: 51, h: 28, fit: "shrink" },
-          content: parseRichText(`{{${cText.name}}}`),
-          bind: { text: { kind: "template", template: `{{${cText.name}}}` } },
+          content: parseRichText(`{{${textColumn}}}`),
+          bind: { text: { kind: "template", template: `{{${textColumn}}}` } },
         }),
       ],
       "Face",
     ),
   });
+  return localizeTemplate(template, lang);
+}
+
+/** Where a new deck's template and table come from: existing ones by id, or fresh starters when absent. */
+export interface DeckSources {
+  template?: string | undefined;
+  table?: string | undefined;
+}
+
+/**
+ * Adds a deck named `name` over an existing template and table, or over new
+ * starter ones (a poker card bound to a small table of names, costs and
+ * texts) for each one not given. Copies come from the table's "Count"
+ * column. Mutates the project.
+ */
+export function addDeckFrom(
+  project: Project,
+  name: string,
+  sources: DeckSources = {},
+  lang: ContentLang = "en",
+): Deck {
+  const template =
+    project.templates.find((x) => x.id === sources.template) ??
+    pushed(project.templates, starterTemplate(STARTER_TEXT[lang].template(name), lang));
+  const table =
+    project.tables.find((x) => x.id === sources.table) ??
+    pushed(project.tables, starterTable(name, lang));
   const deck: Deck = {
     id: newId("d"),
     name,
     template: template.id,
     table: table.id,
-    countColumn: cCount.id,
+    countColumn: copiesColumn(table)?.id,
     overrides: {},
   };
-  project.templates.push(localizeTemplate(template, lang));
-  project.tables.push(table);
   project.decks.push(deck);
   return deck;
+}
+
+/** The starter deck: new sample template and table. Mutates the project. */
+export function addStarterDeck(project: Project, name = "Deck", lang: ContentLang = "en"): Deck {
+  return addDeckFrom(project, name, {}, lang);
+}
+
+/** A table with one text column for names and no rows, under a free name. Mutates the project. */
+export function addEmptyTable(project: Project, name: string, lang: ContentLang = "en"): Table {
+  const taken = new Set(project.tables.map((t) => t.name));
+  return pushed(project.tables, {
+    id: newId("t"),
+    name: taken.has(name) ? nextNumberedName(name, taken) : name,
+    columns: [
+      {
+        id: newId("col"),
+        name: STARTER_TEXT[lang].columns.name,
+        type: "text",
+        translatable: false,
+      },
+    ],
+    rows: [],
+    source: { kind: "local" },
+    trash: [],
+  });
+}
+
+function pushed<T>(list: T[], item: T): T {
+  list.push(item);
+  return item;
 }
 
 export function touch(project: Project): Project {

@@ -32,3 +32,23 @@ test("the tree add menu fits its entries on one line each", async ({ page }) => 
   expect(await items.count()).toBeGreaterThan(5);
   expect(spills).toHaveLength(0);
 });
+
+test("a new deck draws an existing template from a new empty table", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Открыть демо/ }).click();
+  const add = async (name: string) => {
+    await page.getByRole("button", { name: "Добавить" }).first().click();
+    await page.getByRole("menu").getByRole("menuitem", { name }).click();
+  };
+  await add("Пустая таблица");
+  await expect(page).toHaveURL(/\/t\/t_/);
+  await expect(page.getByRole("columnheader", { name: /Название/ })).toBeVisible();
+  await add("Колода…");
+  const dialog = page.getByRole("dialog", { name: "Новая колода" });
+  await dialog.getByLabel("Название").fill("Пустая колода");
+  await dialog.getByLabel("Шаблон").selectOption({ label: "Шаблон «Заклинания»" });
+  await dialog.getByLabel("Таблица").selectOption({ label: "Таблица" });
+  await dialog.getByRole("button", { name: "Создать" }).click();
+  await expect(page).toHaveURL(/\/d\/d_/);
+  await expect(page.getByText(/В колоде нет карт: выберите шаблон/)).toBeVisible();
+});

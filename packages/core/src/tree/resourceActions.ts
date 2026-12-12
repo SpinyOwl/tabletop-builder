@@ -78,6 +78,8 @@ export function deleteResource(project: Project, ref: ResourceRef): void {
     const list = namedList(project, ref.kind);
     const index = list.findIndex((x) => x.id === ref.id);
     if (index >= 0) list.splice(index, 1);
+    // A font face without its file can't be drawn or exported.
+    if (ref.kind === "asset") project.fonts = project.fonts.filter((f) => f.asset !== ref.id);
   } else if (ref.kind === "variable") {
     project.variables = Object.fromEntries(
       Object.entries(project.variables).filter(([key]) => key !== ref.id),

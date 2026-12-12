@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createProject } from "../model/factory";
+import { outlinePath } from "../outline";
+import { createOutlineLayer, syncOutlineLayers } from "../shape/outlineLayers";
 import { cloneJson, diffPatches, withPatches } from "./patches";
 
 describe("diffPatches", () => {
@@ -16,5 +18,17 @@ describe("diffPatches", () => {
     });
     expect(withPatches(template, patches)).toEqual(edited);
     expect(diffPatches(template, cloneJson(template))).toEqual({});
+  });
+});
+
+describe("withPatches", () => {
+  it("re-derives an outline layer whose offset a variant or card changed", () => {
+    const template = createProject("Spells", "deck").templates[0]!;
+    const ring = createOutlineLayer("Ring", -2);
+    template.face.children.push(ring);
+    syncOutlineLayers(template);
+    const patched = withPatches(template, { [ring.id]: { "outline.offset": -4 } });
+    const derived = patched.face.children.at(-1)!;
+    expect(derived.type === "path" && derived.d).toBe(outlinePath(template, -4));
   });
 });

@@ -3,12 +3,12 @@ import {
   createDemoProject,
   DEMO_FILES,
   demoImages,
-  sha256Hex,
   type Asset,
   type ContentLang,
   type Project,
 } from "@ttb/core";
 import type { Platform } from "@ttb/platform";
+import { storeFile } from "../editor/images";
 import fontUrl from "./demo/Philosopher-Bold.ttf?url";
 
 interface DemoFile {
@@ -42,13 +42,6 @@ async function fontFile(): Promise<DemoFile | undefined> {
   }
 }
 
-/** Stores a file in the content-addressed asset store and describes it. */
-async function storeAsset(platform: Platform, file: DemoFile): Promise<Asset> {
-  const id = await sha256Hex(file.bytes);
-  if (!(await platform.assets.has(id))) await platform.assets.put(id, file.bytes);
-  return { id, name: file.name, mime: file.mime, size: file.bytes.length, kind: file.kind };
-}
-
 /** The demo project with its pictures, font and icons stored as assets. */
 export async function buildDemoProject(
   platform: Platform,
@@ -57,7 +50,9 @@ export async function buildDemoProject(
 ): Promise<Project> {
   const project = createDemoProject(name, lang);
   const files = await demoFiles();
-  const assets = await Promise.all(files.map((f) => storeAsset(platform, f)));
+  const assets = await Promise.all(
+    files.map((f) => storeFile(platform, { name: f.name, type: f.mime, data: f.bytes }, f.kind)),
+  );
   addDemoResources(project, lang, new Map(assets.map((a, i) => [files[i]!.name, a])));
   return project;
 }

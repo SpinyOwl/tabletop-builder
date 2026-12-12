@@ -6,6 +6,7 @@ import { I18nProvider } from "../../i18n/I18nProvider";
 import { PlatformContext } from "../../platform/context";
 import { ProjectStoreContext } from "../../state/context";
 import { createProjectStore } from "../../state/projectStore";
+import { UPLOAD_OPTION } from "../../resources/useUploads";
 import { FontField } from "./FontField";
 
 afterEach(cleanup);
@@ -63,5 +64,15 @@ describe("font field", () => {
     expect(screen.getByText(/Системный шрифт: при экспорте/)).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Шрифт"), { target: { value: "Cinzel" } });
     expect(chosen).toEqual(["Cinzel"]);
+  });
+
+  it("uploads a font from the list and picks its family", async () => {
+    const platform = createMemoryPlatform();
+    platform.files.pick = async () => [
+      { name: "Caveat-Bold.ttf", type: "font/ttf", data: new Uint8Array([0, 1]) },
+    ];
+    const chosen = renderField(platform, "Noto Sans");
+    fireEvent.change(screen.getByLabelText("Шрифт"), { target: { value: UPLOAD_OPTION } });
+    await waitFor(() => expect(chosen).toEqual(["Caveat"]));
   });
 });

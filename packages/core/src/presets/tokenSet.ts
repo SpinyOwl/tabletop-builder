@@ -1,20 +1,11 @@
-import type { Deck, Table } from "../model/data";
+import type { Deck } from "../model/data";
 import { newId } from "../model/factory";
 import type { Node } from "../model/node";
 import type { Project } from "../model/project";
 import { parseRichText } from "../model/richtext";
-import { nameColumn } from "../data/rowName";
+import { copiesColumn, nameColumn } from "../data/rowName";
 import { type ContentLang, localizeTemplate } from "./presetText";
 import { findTemplatePreset } from "./templates";
-
-/** Column names read as "how many copies", compared case-insensitively. */
-const COPIES_COLUMNS = new Set(["count", "copies", "qty", "копии", "кол-во", "количество"]);
-
-function copiesColumn(table: Table) {
-  return table.columns.find(
-    (c) => c.type === "number" && COPIES_COLUMNS.has(c.name.trim().toLowerCase()),
-  );
-}
 
 /** Points the preset's {{Name}} label at the table's name column. */
 function relabel(nodes: Node[], field: string): void {

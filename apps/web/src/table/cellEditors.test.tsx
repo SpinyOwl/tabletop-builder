@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { addColumn, addVariant, createProject, type Project } from "@ttb/core";
 import { createMemoryPlatform } from "@ttb/platform";
+import { UPLOAD_OPTION } from "../resources/useUploads";
 import { renderApp } from "../test/renderApp";
 
 afterEach(() => {
@@ -37,7 +38,7 @@ async function openKinds() {
   const saved = async () => ((await platform.projects.load(project.id)) as Project).tables[0]!;
   const cell = (row: number, col: number) =>
     within(within(grid).getAllByRole("row")[row + 1]!).getAllByRole("gridcell")[col]!;
-  return { grid, saved, cell, ids };
+  return { grid, saved, cell, ids, platform };
 }
 
 describe("cell kinds", () => {
@@ -79,9 +80,28 @@ describe("cell kinds", () => {
       within(select)
         .getAllByRole("option")
         .map((o) => o.textContent),
-    ).toEqual(["— без картинки —", "ranger.png"]);
+    ).toEqual(["— без картинки —", "ranger.png", "Загрузить картинку…"]);
     fireEvent.change(select, { target: { value: "a1" } });
     await waitFor(async () => expect((await saved()).rows[1]!.cells[ids[2]!]).toBe("a1"));
+  });
+});
+
+describe("picture upload from a cell", () => {
+  it("uploads a picture into the project and puts it in the cell", async () => {
+    const { cell, saved, ids, platform } = await openKinds();
+    const svg = new TextEncoder().encode("<svg xmlns='http://www.w3.org/2000/svg'/>");
+    platform.files.pick = async () => [{ name: "druid.svg", type: "image/svg+xml", data: svg }];
+    fireEvent.doubleClick(cell(1, 6));
+    const select = within(cell(1, 6)).getByRole("combobox");
+    fireEvent.change(select, { target: { value: UPLOAD_OPTION } });
+    fireEvent.blur(select);
+    await waitFor(async () =>
+      expect((await saved()).rows[1]!.cells[ids[2]!]).toMatch(/^[0-9a-f]{64}$/),
+    );
+    const project = (await platform.projects.load(
+      (await platform.projects.list())[0]!.id,
+    )) as Project;
+    expect(project.assets.map((a) => a.name)).toEqual(["ranger.png", "druid.svg"]);
   });
 });
 

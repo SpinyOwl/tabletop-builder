@@ -15,6 +15,7 @@ export * from "./shape/svgShapes";
 export * from "./shape/mirrorEdit";
 export * from "./shape/pointsEdit";
 export * from "./shape/primitives";
+export * from "./shape/outlineLayers";
 export * from "./model";
 export * from "./file";
 export * from "./locale";

@@ -109,4 +109,64 @@ describe("node inspector", () => {
       expect(node?.type === "html" && node.vars).toEqual({ "--accent": "" });
     });
   });
+
+  it("makes a layer next to a repeat its content", async () => {
+    const { savedFace } = await openEditor();
+    insertFromToolbar("Повтор");
+    const [repeatId] = useEditor.getState().selection;
+    const content = screen.getByLabelText<HTMLSelectElement>("Слой");
+    const frame = [...content.options].find((o) => o.text === "Frame")!;
+    fireEvent.change(content, { target: { value: frame.value } });
+    await waitFor(async () => {
+      const face = await savedFace();
+      const repeat = findNode(face, repeatId!);
+      expect(repeat?.type === "repeat" && repeat.child.name).toBe("Frame");
+      expect(face.children.some((n) => n.name === "Frame")).toBe(false);
+    });
+  });
+
+  it("sets the tracking of a text layer", async () => {
+    const { savedFace } = await openEditor();
+    fireEvent.click(layers().find((l) => l.textContent?.includes("Name"))!);
+    const [id] = useEditor.getState().selection;
+    const tracking = screen.getByLabelText("Трекинг");
+    fireEvent.focus(tracking);
+    fireEvent.change(tracking, { target: { value: "0.3" } });
+    fireEvent.blur(tracking);
+    await waitFor(async () => {
+      const node = findNode(await savedFace(), id!);
+      expect(node?.type === "text" && node.textStyle.letterSpacing).toBe(0.3);
+    });
+  });
+});
+
+describe("print guide layers", () => {
+  it("adds a shape outline that follows the template and moves by its offset", async () => {
+    const { savedFace } = await openEditor();
+    insertFromToolbar("Контур формы");
+    const [id] = useEditor.getState().selection;
+    const outline = async () => findNode(await savedFace(), id!) as { d: string } | undefined;
+    await waitFor(async () => expect((await outline())?.d).toMatch(/^M/));
+    const before = (await outline())!.d;
+    const offset = screen.getByLabelText("Отступ от края");
+    fireEvent.focus(offset);
+    fireEvent.change(offset, { target: { value: "-4" } });
+    fireEvent.blur(offset);
+    await waitFor(async () => expect((await outline())?.d).not.toBe(before));
+  });
+
+  it("inserts a fold line, then makes it a longer cut line", async () => {
+    const { savedFace } = await openEditor();
+    insertFromToolbar("Линия сгиба");
+    const [id] = useEditor.getState().selection;
+    expect(screen.getByRole("heading", { name: "Линия сгиба" })).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Вид"), { target: { value: "cut" } });
+    const length = screen.getByLabelText("Длина");
+    fireEvent.focus(length);
+    fireEvent.change(length, { target: { value: "60" } });
+    fireEvent.blur(length);
+    await waitFor(async () =>
+      expect(findNode(await savedFace(), id!)).toMatchObject({ kind: "cut", d: "M0 0H60" }),
+    );
+  });
 });
