@@ -27,6 +27,13 @@ describe("geometry", () => {
     expect(nodeSize(createNode({ type: "html", w: 30, h: 12 }))).toEqual({ w: 30, h: 12 });
   });
 
+  it("path size reads arcs and H/V commands as geometry, not as plain numbers", () => {
+    const rounded = "M3 0H60A3 3 0 0 1 63 3V85A3 3 0 0 1 60 88H3A3 3 0 0 1 0 85V3A3 3 0 0 1 3 0Z";
+    expect(nodeSize(createNode({ type: "path", d: rounded }))).toEqual({ w: 63, h: 88 });
+    const line = nodeSize(createNode({ type: "dieline", kind: "fold", d: "M0 0H40" }));
+    expect(line).toEqual({ w: 40, h: 0 });
+  });
+
   it("group size covers its children", () => {
     const g = createGroup([
       createNode({ type: "rect", w: 5, h: 5, transform: T(10, 0) }),

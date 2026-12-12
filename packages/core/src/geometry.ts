@@ -1,5 +1,6 @@
 import { gridSize } from "./grid/geometry";
 import type { Node } from "./model/node";
+import { parsePath } from "./path/parse";
 
 export interface Rect {
   x: number;
@@ -48,14 +49,19 @@ function repeatSize(node: Extract<Node, { type: "repeat" }>): { w: number; h: nu
   return { w: c.x + n * c.w + (n - 1) * node.spacing, h: c.y + c.h };
 }
 
-/** Rough bounds of path data: max of absolute coordinates (good enough for selection). */
+/** Far corner of path data from its origin; curves count by their control points (good enough for selection). */
 function pathSize(d: string): { w: number; h: number } {
-  const nums = d.match(/-?\d*\.?\d+(?:e-?\d+)?/gi)?.map(Number) ?? [];
   let w = 0;
   let h = 0;
-  for (let i = 0; i + 1 < nums.length; i += 2) {
-    w = Math.max(w, nums[i]!);
-    h = Math.max(h, nums[i + 1]!);
+  for (const { start, segments } of parsePath(d)) {
+    const points = [
+      start,
+      ...segments.flatMap((s) => (s.kind === "cubic" ? [s.c1, s.c2, s.to] : [s.to])),
+    ];
+    for (const p of points) {
+      w = Math.max(w, p.x);
+      h = Math.max(h, p.y);
+    }
   }
   return { w, h };
 }
