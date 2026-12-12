@@ -52,7 +52,7 @@ export const BAR_GROUPS: BarGroup[] = [
   {
     id: "shapes",
     label: "insert.group.shapes",
-    items: [...tools(RECT, ELLIPSE), ...inserts(INSERTS.gear)],
+    items: [...tools(RECT, ELLIPSE), ...inserts(INSERTS.outline, INSERTS.gear)],
   },
   {
     id: "text",

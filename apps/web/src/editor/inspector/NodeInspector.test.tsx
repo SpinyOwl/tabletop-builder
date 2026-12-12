@@ -139,3 +139,19 @@ describe("node inspector", () => {
     });
   });
 });
+
+describe("print guide layers", () => {
+  it("adds a shape outline that follows the template and moves by its offset", async () => {
+    const { savedFace } = await openEditor();
+    insertFromToolbar("Контур формы");
+    const [id] = useEditor.getState().selection;
+    const outline = async () => findNode(await savedFace(), id!) as { d: string } | undefined;
+    await waitFor(async () => expect((await outline())?.d).toMatch(/^M/));
+    const before = (await outline())!.d;
+    const offset = screen.getByLabelText("Отступ от края");
+    fireEvent.focus(offset);
+    fireEvent.change(offset, { target: { value: "-4" } });
+    fireEvent.blur(offset);
+    await waitFor(async () => expect((await outline())?.d).not.toBe(before));
+  });
+});

@@ -57,6 +57,10 @@ export const editorMessages = defineMessages(
     "node.track": "Дорожка",
     "node.repeat": "Повтор",
     "node.textOnArc": "Текст по дуге",
+    "node.outline": "Контур формы",
+    "editor.outlineOffset": "Отступ от края",
+    "editor.outlineHint":
+      "Минус — внутрь, плюс — наружу. Контур следует за формой и размером шаблона.",
     "editor.backward": "Назад (ниже)",
     "editor.bound": "Привязан к данным",
     "editor.forward": "Вперёд (выше)",
@@ -197,6 +201,10 @@ export const editorMessages = defineMessages(
     "node.track": "Track",
     "node.repeat": "Repeat",
     "node.textOnArc": "Text on arc",
+    "node.outline": "Shape outline",
+    "editor.outlineOffset": "Offset from the edge",
+    "editor.outlineHint":
+      "Minus goes inside, plus outside. The outline follows the template's shape and size.",
     "editor.backward": "Send backward",
     "editor.bound": "Bound to data",
     "editor.forward": "Bring forward",

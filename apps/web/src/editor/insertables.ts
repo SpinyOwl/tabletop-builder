@@ -1,5 +1,6 @@
 import {
   createNode,
+  createOutlineLayer,
   dialPreset,
   parseRichText,
   sliderPreset,
@@ -15,6 +16,7 @@ import {
   RectangleHorizontal,
   SlidersHorizontal,
   Spline,
+  SquareDashed,
   type LucideIcon,
 } from "lucide-react";
 import type { MessageKey } from "../i18n/messages";
@@ -77,6 +79,11 @@ function staticItem(look: InsertableLook, nodes: () => Node[]): Insertable {
 
 /** Static ready-made elements, by name: they print as drawn. */
 export const INSERTS = {
+  // The editor fills its path from the template outline as soon as it is added.
+  outline: staticItem(
+    { label: "node.outline", icon: SquareDashed, hotkey: "editor.insert.outline" },
+    () => [createOutlineLayer("Shape outline")],
+  ),
   textOnArc: staticItem(
     { label: "node.textOnArc", icon: Spline, hotkey: "editor.insert.textOnArc" },
     textOnArc,

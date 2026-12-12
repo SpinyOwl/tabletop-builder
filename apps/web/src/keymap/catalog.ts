@@ -93,6 +93,7 @@ export const HOTKEYS = [
   { id: "editor.tool.cellLabel", scope: "editor", label: "tool.cellLabel", keys: ["L"] },
   { id: "shape.tool.pen", scope: "editor", label: "shape.tool.pen", keys: ["P"] },
   { id: "shape.tool.polygon", scope: "editor", label: "shape.tool.polygon", keys: ["Y"] },
+  { id: "editor.insert.outline", scope: "editor", label: "node.outline", keys: [] },
   { id: "editor.insert.textOnArc", scope: "editor", label: "node.textOnArc", keys: [] },
   { id: "editor.insert.repeat", scope: "editor", label: "node.repeat", keys: [] },
   { id: "editor.insert.grid", scope: "editor", label: "node.grid", keys: [] },
