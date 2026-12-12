@@ -1,0 +1,66 @@
+name: Clean up preview deployments
+
+# Deletes every preview (non-production) deployment of the Cloudflare Pages
+# project. Production deployments, including the live one, are never touched.
+# Run by hand: Actions → Clean up preview deployments → Run workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: List what would be deleted without deleting
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  cleanup:
+    name: Delete preview deployments
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      PROJECT: tabletop-builder
+      DRY_RUN: ${{ inputs.dry_run }}
+    steps:
+      - name: Delete preview deployments
+        run: |
+          set -euo pipefail
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PROJECT/deployments"
+          call() { curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$@"; }
+
+          # Collect all ids first: deleting while paging would shift the pages.
+          : > previews.tsv
+          page=1
+          while :; do
+            body=$(call "$api?env=preview&per_page=25&page=$page")
+            # Filter again on the response, so a production deployment is never
+            # deleted even if the API ignored the env filter.
+            jq -r '.result[] | select(.environment == "preview")
+              | [.id, .deployment_trigger.metadata.branch // "?", .created_on] | @tsv' <<<"$body" >> previews.tsv
+            [ "$(jq '.result | length' <<<"$body")" -eq 0 ] && break
+            [ "$page" -ge "$(jq '.result_info.total_pages // 1' <<<"$body")" ] && break
+            page=$((page + 1))
+          done
+          total=$(wc -l < previews.tsv)
+          echo "Preview deployments found: $total" | tee -a "$GITHUB_STEP_SUMMARY"
+
+          if [ "$DRY_RUN" = "true" ]; then
+            cut -f2 previews.tsv | sort | uniq -c | sort -rn
+            echo "Dry run: nothing deleted." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          deleted=0 failed=0
+          while IFS=$'\t' read -r id branch created; do
+            # force=true also deletes the latest deployment of a branch (it has an alias).
+            if call -X DELETE "$api/$id?force=true" > /dev/null; then
+              deleted=$((deleted + 1))
+            else
+              failed=$((failed + 1))
+              echo "::warning::Could not delete $id ($branch, $created)"
+            fi
+          done < previews.tsv
+          echo "Deleted: $deleted, failed: $failed" | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$failed" -eq 0 ]
