@@ -5,10 +5,12 @@ import type { CodeMarker } from "../codeMarkers";
 import { monaco } from "./monaco";
 import { registerCompletions, setCatalog } from "./completions";
 import { registerJson } from "./jsonLanguage";
+import { registerLinks, setModelLinks } from "./links";
 import { applyTheme, currentTheme, watchTheme } from "./theme";
 
 registerCompletions(monaco);
 registerJson(monaco);
+registerLinks(monaco);
 // Monaco's cursor undo takes Ctrl+U, which switches a tab to its file text (source.toggle).
 monaco.editor.addKeybindingRule({
   keybinding: monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyU,
@@ -41,6 +43,7 @@ export default function MonacoEditor({
   onChange,
   reveal,
   markers = NO_MARKERS,
+  links,
   wrap = true,
 }: CodeEditorProps) {
   const host = useRef<HTMLDivElement>(null);
@@ -80,6 +83,12 @@ export default function MonacoEditor({
     // Created once per tab; later values arrive through the effect below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [language]);
+
+  // Before the value effect: the new text's links must be in place when Monaco asks for them.
+  useEffect(() => {
+    const model = instance.current?.getModel();
+    if (model) setModelLinks(model, links);
+  }, [links]);
 
   useEffect(() => {
     const ed = instance.current;

@@ -15,7 +15,8 @@ import {
   sourcePathOf,
   type SourceFile,
 } from "../workbench/sourceFiles";
-import { CodeEditor } from "./CodeEditor";
+import { sourceLinks } from "../workbench/sourceLinks";
+import { CodeEditor, type CodeLinks } from "./CodeEditor";
 
 /** The file's path, or a switch between the files of one resource (a table's .json and .csv). */
 function FileSwitch({ file, onShow }: { file: SourceFile; onShow(path: string): void }) {
@@ -39,10 +40,24 @@ function FileSwitch({ file, onShow }: { file: SourceFile; onShow(path: string): 
   );
 }
 
-function SourceView({ project, file }: { project: Project; file: SourceFile }) {
+interface SourceViewProps {
+  project: Project;
+  file: SourceFile;
+  /** The tab's own path, left out of the file's links. */
+  path: string;
+}
+
+function SourceView({ project, file, path }: SourceViewProps) {
   const { t } = useI18n();
   const show = useOpenTab(project.id);
   const editor = editorPathOfFile(file.entry);
+  const links = useMemo(
+    (): CodeLinks | undefined =>
+      sourceLanguage(file.entry.path) === "json"
+        ? { items: sourceLinks(project, file.text, path), title: t("source.openLink"), open: show }
+        : undefined,
+    [project, file, path, t, show],
+  );
   return (
     <TabView
       label={t("source.tools")}
@@ -76,6 +91,7 @@ function SourceView({ project, file }: { project: Project; file: SourceFile }) {
           language={sourceLanguage(file.entry.path)}
           label={t("code.source", { name: file.entry.path })}
           value={file.text}
+          links={links}
         />
       </div>
     </TabView>
@@ -93,5 +109,5 @@ export function SourcePage() {
   if (missing) return <div className="page">{t("project.notFound")}</div>;
   if (!project) return <div className="page muted">{t("common.loading")}</div>;
   if (!file) return <div className="page">{t("source.notFound")}</div>;
-  return <SourceView project={project} file={file} />;
+  return <SourceView project={project} file={file} path={path} />;
 }
