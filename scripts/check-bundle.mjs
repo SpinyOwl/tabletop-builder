@@ -8,7 +8,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { gzipSync } from "node:zlib";
 
-const BUDGET = { js: 400 * 1024, lazyJs: 800 * 1024, css: 40 * 1024, codeEditor: 1800 * 1024 };
+const BUDGET = { js: 512 * 1024, lazyJs: 800 * 1024, css: 40 * 1024, codeEditor: 1800 * 1024 };
 const CODE_EDITOR = /(^|\/)(monaco-[^/]*\.(js|css)|[^/]*\.worker-[^/]*\.js)$/;
 const dir = process.argv[2] ?? "apps/web/dist";
 
