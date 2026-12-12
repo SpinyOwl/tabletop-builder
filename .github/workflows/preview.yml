@@ -1,0 +1,36 @@
+name: Preview deploy
+
+# Branch previews are manual: Actions → Preview deploy → Run workflow, pick the
+# branch. Pushes and pull requests never deploy a preview (only main deploys,
+# from ci.yml), so previews don't pile up on Cloudflare Pages.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: preview-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy branch preview to Cloudflare Pages
+    # main deploys to production from ci.yml after all checks.
+    if: github.ref_name != 'main'
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      PROJECT: tabletop-builder
+      BRANCH: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Deploy
+        run: |
+          npx --yes wrangler@4 pages deploy apps/web/dist --project-name="$PROJECT" --branch="$BRANCH" --commit-dirty=true | tee deploy.log
+          url=$(grep -oE 'https://[^ ]+\.pages\.dev' deploy.log | tail -1)
+          echo "Preview $url (branch $BRANCH)" >> "$GITHUB_STEP_SUMMARY"
