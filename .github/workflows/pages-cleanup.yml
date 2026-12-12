@@ -1,7 +1,8 @@
 name: Clean up preview deployments
 
 # Deletes every preview (non-production) deployment of the Cloudflare Pages
-# project. Production deployments, including the live one, are never touched.
+# project and, when keep_production is set, production deployments older than
+# the newest N. The live production deployment is never deleted.
 # Run by hand: Actions → Clean up preview deployments → Run workflow.
 on:
   workflow_dispatch:
@@ -10,6 +11,10 @@ on:
         description: List what would be deleted without deleting
         type: boolean
         default: true
+      keep_production:
+        description: Newest production deployments to keep (empty keeps all; the live one is always kept)
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -23,6 +28,7 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       PROJECT: tabletop-builder
       DRY_RUN: ${{ inputs.dry_run }}
+      KEEP_PRODUCTION: ${{ inputs.keep_production }}
     steps:
       - name: Delete preview deployments
         run: |
@@ -31,20 +37,32 @@ jobs:
           call() { curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$@"; }
 
           # Collect all ids first: deleting while paging would shift the pages.
-          : > previews.tsv
-          page=1
-          while :; do
-            body=$(call "$api?env=preview&per_page=25&page=$page")
-            # Filter again on the response, so a production deployment is never
-            # deleted even if the API ignored the env filter.
-            jq -r '.result[] | select(.environment == "preview")
-              | [.id, .deployment_trigger.metadata.branch // "?", .created_on] | @tsv' <<<"$body" >> previews.tsv
-            [ "$(jq '.result | length' <<<"$body")" -eq 0 ] && break
-            [ "$page" -ge "$(jq '.result_info.total_pages // 1' <<<"$body")" ] && break
-            page=$((page + 1))
-          done
+          # Prints "id<TAB>branch<TAB>created_on" of every deployment in $1.
+          list() {
+            local env=$1 page=1 body
+            while :; do
+              body=$(call "$api?env=$env&per_page=25&page=$page")
+              # Filter again on the response, in case the API ignored the env filter.
+              jq -r --arg env "$env" '.result[] | select(.environment == $env)
+                | [.id, .deployment_trigger.metadata.branch // "?", .created_on] | @tsv' <<<"$body"
+              [ "$(jq '.result | length' <<<"$body")" -eq 0 ] && break
+              [ "$page" -ge "$(jq '.result_info.total_pages // 1' <<<"$body")" ] && break
+              page=$((page + 1))
+            done
+          }
+          list preview > previews.tsv
+
+          if [ -n "$KEEP_PRODUCTION" ]; then
+            [[ "$KEEP_PRODUCTION" =~ ^[0-9]+$ ]] || { echo "::error::keep_production must be a number"; exit 1; }
+            live=$(call "${api%/deployments}" | jq -r '.result.canonical_deployment.id // empty')
+            [ -n "$live" ] || { echo "::error::Could not read the live deployment, nothing deleted"; exit 1; }
+            list production | sort -t$'\t' -k3,3r | tail -n +$((KEEP_PRODUCTION + 1)) \
+              | awk -F'\t' -v live="$live" '$1 != live' > old-production.tsv
+            echo "Live deployment $live kept. Old production deployments: $(wc -l < old-production.tsv)" | tee -a "$GITHUB_STEP_SUMMARY"
+            cat old-production.tsv >> previews.tsv
+          fi
           total=$(wc -l < previews.tsv)
-          echo "Preview deployments found: $total" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Deployments to delete: $total" | tee -a "$GITHUB_STEP_SUMMARY"
 
           if [ "$DRY_RUN" = "true" ]; then
             cut -f2 previews.tsv | sort | uniq -c | sort -rn
