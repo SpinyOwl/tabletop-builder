@@ -9,11 +9,13 @@ const TEXT: Record<PlyIssue["kind"], MessageKey> = {
   emptyPly: "problems.plyEmpty",
   partAcrossPlies: "problems.plyPartAcross",
   backOnFilm: "problems.plyBackOnFilm",
+  holeOutside: "problems.holeOutside",
+  holeThroughCard: "problems.holeThroughCard",
 };
 
 /** The name of what an issue is about: an element, a layer or a part. */
 function subjectName(template: Template, issue: PlyIssue): string {
-  if (issue.kind === "strayElement") {
+  if ("node" in issue) {
     const node = findNode(template.face, issue.node);
     return node?.name ?? node?.type ?? issue.node;
   }

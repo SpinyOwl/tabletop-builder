@@ -42,6 +42,11 @@ export const plyMessages = defineMessages(
       "«{template}»: часть «{name}» лежит на разных слоях и не вырезается одной деталью",
     "problems.plyBackOnFilm":
       "«{template}»: рубашка печатается на прозрачной плёнке слоя «{name}» и будет видна с лица",
+    "problems.holeOutside": "«{template}»: вырез «{name}» выходит за край карты",
+    "problems.holeThroughCard":
+      "«{template}»: вырез «{name}» в нижнем слое прорезает карту насквозь: под ним ничего нет",
+    "hole.hint":
+      "Прорезает насквозь свой слой (или подвижную часть); линия реза идёт по контуру выреза.",
   },
   {
     "plies.title": "Layers",
@@ -84,5 +89,9 @@ export const plyMessages = defineMessages(
       "“{template}”: part “{name}” spans several layers and can't be cut as one piece",
     "problems.plyBackOnFilm":
       "“{template}”: the back is printed on the clear film of layer “{name}” and shows through the face",
+    "problems.holeOutside": "“{template}”: hole “{name}” reaches past the card's edge",
+    "problems.holeThroughCard":
+      "“{template}”: hole “{name}” is in the bottom layer and goes right through the card: nothing is under it",
+    "hole.hint": "Cuts right through its layer (or moving part); the cut line follows the hole.",
   },
 );

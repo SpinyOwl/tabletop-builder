@@ -104,6 +104,11 @@ export const INSERTS = {
     { label: "dieline.cut", icon: NODE_ICONS.dieline, hotkey: "editor.insert.cut" },
     () => dieline("cut", "Cut line"),
   ),
+  // Cuts through the layer (or moving part) it lands on; the cut line follows it.
+  hole: staticItem(
+    { label: "node.hole", icon: NODE_ICONS.hole, hotkey: "editor.insert.hole" },
+    () => [createNode({ type: "hole", name: "Hole", w: 10, h: 10, radius: 1, transform: AT })],
+  ),
   textOnArc: staticItem(
     { label: "node.textOnArc", icon: Spline, hotkey: "editor.insert.textOnArc" },
     textOnArc,

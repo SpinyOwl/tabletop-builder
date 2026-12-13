@@ -47,3 +47,11 @@ test("a second layer takes new elements, fades the others and can be deleted", a
   await expect(elements.getByRole("treeitem")).toHaveCount(6);
   expect(errors).toEqual([]);
 });
+
+test("a hole cuts its layer and shows as a dashed frame", async ({ page }) => {
+  await openSpells(page);
+  await page.getByRole("button", { name: "Вырез", exact: true }).click();
+  await expect(page.locator('[data-testid="canvas"] [data-hole="true"]')).toHaveCount(1);
+  await expect(page.locator('[data-testid="canvas"] g[mask^="url(#"]').first()).toBeAttached();
+  await expect(page.getByText("Прорезает насквозь свой слой")).toBeVisible();
+});

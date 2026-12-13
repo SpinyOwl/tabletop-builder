@@ -1,4 +1,5 @@
 import type { Template } from "../model/template";
+import { holeIssues, type HoleIssue } from "./holes";
 import { plyOf, plyStack } from "./stack";
 
 /** Something wrong with a template's physical layers. */
@@ -12,7 +13,8 @@ export type PlyIssue =
   /** A layer with nothing on it. */
   | { kind: "emptyPly"; ply: string }
   /** The bottom printed layer is film: the back would show through. */
-  | { kind: "backOnFilm"; ply: string };
+  | { kind: "backOnFilm"; ply: string }
+  | HoleIssue;
 
 /** The back printed on clear film shows through the face. */
 function backIssues(template: Template): PlyIssue[] {
@@ -21,8 +23,13 @@ function backIssues(template: Template): PlyIssue[] {
   return back?.material === "film" && hasBack ? [{ kind: "backOnFilm", ply: back.id }] : [];
 }
 
-/** The layer problems of a template; none for an unlayered one. */
+/** The layer and hole problems of a template. */
 export function plyIssues(template: Template): PlyIssue[] {
+  return [...layerIssues(template), ...holeIssues(template)];
+}
+
+/** Problems of the layers themselves; none for an unlayered template. */
+function layerIssues(template: Template): PlyIssue[] {
   if (!template.plies.length) return [];
   const stack = plyStack(template);
   const groups = new Set(stack.map((l) => l.group.id));

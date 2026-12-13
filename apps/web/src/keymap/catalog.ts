@@ -95,6 +95,7 @@ export const HOTKEYS = [
   { id: "shape.tool.polygon", scope: "editor", label: "shape.tool.polygon", keys: ["Y"] },
   { id: "editor.insert.fold", scope: "editor", label: "dieline.fold", keys: [] },
   { id: "editor.insert.cut", scope: "editor", label: "dieline.cut", keys: [] },
+  { id: "editor.insert.hole", scope: "editor", label: "node.hole", keys: [] },
   { id: "editor.insert.outline", scope: "editor", label: "node.outline", keys: [] },
   { id: "editor.insert.textOnArc", scope: "editor", label: "node.textOnArc", keys: [] },
   { id: "editor.insert.repeat", scope: "editor", label: "node.repeat", keys: [] },

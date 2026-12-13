@@ -24,4 +24,14 @@ describe("layer problems", () => {
     ]);
     expect(problems[0]!.target).toEqual({ kind: "template", id: card.id });
   });
+
+  it("names a hole past the card's edge, also on an unlayered card", () => {
+    const project = createProject("Deck", "deck");
+    const card = project.templates[0]!;
+    const at = { x: card.width - 2, y: 1, rotate: 0, scaleX: 1, scaleY: 1 };
+    card.face.children.push(createNode({ type: "hole", name: "Slot", w: 5, h: 5, transform: at }));
+    expect(plyProblems(project, t).map((p) => p.text)).toEqual([
+      `problems.holeOutside {"template":"${card.name}","name":"Slot"}`,
+    ]);
+  });
 });

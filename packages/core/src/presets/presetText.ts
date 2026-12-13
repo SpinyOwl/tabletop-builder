@@ -86,6 +86,7 @@ const RU_NAMES: Readonly<Record<string, string>> = {
   "Shape outline": "Контур формы",
   "Fold line": "Линия сгиба",
   "Cut line": "Линия реза",
+  Hole: "Вырез",
 };
 
 /** A preset's English name in `lang`; names without a translation stay as they are. */
