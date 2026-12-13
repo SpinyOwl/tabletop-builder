@@ -151,3 +151,26 @@ describe("physical layers", () => {
     expect(plyIssues(t).map((i) => i.kind)).toEqual(["backOnFilm"]);
   });
 });
+
+describe("moving elements between layers", () => {
+  it("keeps elements in place when the layers they leave or join are offset", () => {
+    const t = card();
+    const top = addPly(t, { name: "Top" });
+    const [base, upper] = plyStack(t);
+    upper!.group.transform.x = 4;
+    moveToPly(t, ["title"], top);
+    expect(upper!.group.children[0]!.transform).toMatchObject({ x: 1, y: 5 });
+    base!.group.transform.y = 2;
+    removePly(t, base!.ply.id);
+    expect(upper!.group.children.find((n) => n.id === "art")!.transform).toMatchObject({
+      x: 2,
+      y: 22,
+    });
+  });
+
+  it("names the base layer of an unlayered template as asked", () => {
+    const t = card();
+    moveToNewPly(t, ["title"], { name: "Рамка" }, "Основа");
+    expect(names(t)).toEqual(["Основа", "Рамка"]);
+  });
+});

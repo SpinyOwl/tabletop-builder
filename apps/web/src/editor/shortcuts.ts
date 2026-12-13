@@ -35,6 +35,8 @@ interface ShortcutContext {
   partName: string;
   /** Name of a new layer in the UI language. */
   plyName: string;
+  /** Name of the layer that takes the elements of an unlayered template. */
+  basePlyName: string;
 }
 
 /** Returns false to let the key press go on (e.g. arrows with nothing selected). */
@@ -154,6 +156,7 @@ const ACTIONS: Partial<Record<HotkeyId, Action>> = {
           side: ctx.editor.side,
           edit: ctx.edit,
           newName: ctx.plyName,
+          baseName: ctx.basePlyName,
         }),
     ]),
   ),
@@ -165,7 +168,7 @@ export function useEditorShortcuts(
   templateId: string,
   placeImage: () => void,
   edit: (recipe: Recipe) => void,
-  names: { part: string; ply: string },
+  names: { part: string; ply: string; basePly: string },
 ) {
   // useHotkeys calls the handlers of the latest render, so they see the latest arguments.
   const context = (): ShortcutContext => ({
@@ -177,6 +180,7 @@ export function useEditorShortcuts(
     store: store.getState(),
     partName: names.part,
     plyName: names.ply,
+    basePlyName: names.basePly,
   });
   const handlers = Object.fromEntries(
     Object.entries(ACTIONS).map(([id, action]) => [id, (e: KeyboardEvent) => action(context(), e)]),

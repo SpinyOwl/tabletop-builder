@@ -12,6 +12,8 @@ export interface PlyKeyContext {
   edit(recipe: (draft: Project) => void): void;
   /** Name of a new layer in the UI language. */
   newName: string;
+  /** Name of the layer that takes the elements of an unlayered template, in the UI language. */
+  baseName: string;
 }
 
 type PlyAction = (ctx: PlyKeyContext) => unknown;
@@ -37,7 +39,8 @@ const toNew: PlyAction = (ctx) => {
   if (ctx.side !== "face" || !ctx.selection.length) return false;
   let target = "";
   ctx.edit((d) => {
-    target = moveToNewPly(getTemplate(d, ctx.templateId)!, ctx.selection, { name: ctx.newName });
+    const template = getTemplate(d, ctx.templateId)!;
+    target = moveToNewPly(template, ctx.selection, { name: ctx.newName }, ctx.baseName);
   });
   usePlyEditor.getState().setActive(target);
 };

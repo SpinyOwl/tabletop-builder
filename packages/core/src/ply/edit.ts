@@ -66,9 +66,26 @@ export function removePly(template: Template, plyId: string, dropElements = fals
   const target = stack[i === 0 ? 1 : i - 1]!;
   removeNode(template.face, layer.group.id);
   template.plies = template.plies.filter((p) => p.id !== plyId);
-  if (dropElements) dropParts(template, layer.group.children);
-  else if (i === 0) target.group.children.unshift(...layer.group.children);
+  if (dropElements) {
+    dropParts(template, layer.group.children);
+    return;
+  }
+  shiftNodes(layer.group.children, layer.group.transform, target.group.transform);
+  if (i === 0) target.group.children.unshift(...layer.group.children);
   else target.group.children.push(...layer.group.children);
+}
+
+/** Keeps nodes where they sit on the card as they move from a group offset by `from` to one offset by `to`. */
+function shiftNodes(nodes: readonly Node[], from: Offset, to: Offset): void {
+  for (const node of nodes) {
+    node.transform.x += from.x - to.x;
+    node.transform.y += from.y - to.y;
+  }
+}
+
+interface Offset {
+  x: number;
+  y: number;
 }
 
 /** Forgets parts and joints of deleted elements. */
@@ -100,7 +117,7 @@ export function movePly(template: Template, plyId: string, delta: number): boole
 }
 
 /** Sum of the offsets of a node's ancestors below the face; rotation and scale are ignored. */
-function ancestorOffset(template: Template, id: string): { x: number; y: number } {
+function ancestorOffset(template: Template, id: string): Offset {
   let x = 0;
   let y = 0;
   let at = findParent(template.face, id);
@@ -115,7 +132,7 @@ function ancestorOffset(template: Template, id: string): { x: number; y: number 
 /**
  * Moves elements onto a layer, on top of what it holds, keeping their
  * order and where they sit on the card (offsets of groups they leave are
- * added to their own).
+ * added to their own, the target layer's offset taken off).
  */
 export function moveToPly(template: Template, nodeIds: readonly string[], plyId: string): void {
   const target = stackLayer(template, plyId);
@@ -125,8 +142,7 @@ export function moveToPly(template: Template, nodeIds: readonly string[], plyId:
     const offset = ancestorOffset(template, id);
     const node = removeNode(template.face, id);
     if (!node) return [];
-    node.transform.x += offset.x;
-    node.transform.y += offset.y;
+    shiftNodes([node], offset, target.group.transform);
     return [node];
   });
   target.group.children.push(...nodes);
@@ -134,14 +150,16 @@ export function moveToPly(template: Template, nodeIds: readonly string[], plyId:
 
 /**
  * Puts elements on a new layer right above (or below) the layer of the
- * first one; returns the new layer's id.
+ * first one; returns the new layer's id. An unlayered template is wrapped
+ * first, into a layer named `baseName`.
  */
 export function moveToNewPly(
   template: Template,
   nodeIds: readonly string[],
   place: Omit<PlyPlace, "next">,
+  baseName?: string,
 ): string {
-  ensureLayered(template);
+  ensureLayered(template, baseName);
   const first = nodeIds[0];
   const from = first ? plyOf(template, first) : undefined;
   const id = addPly(template, { ...place, next: from?.id, side: place.side ?? "above" });

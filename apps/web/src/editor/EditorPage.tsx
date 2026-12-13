@@ -116,6 +116,7 @@ function Editor({ templateId }: { templateId: string }) {
   useEditorShortcuts(store, templateId, () => void placeImage(), edits.update, {
     part: t("parts.newName"),
     ply: t("plies.newName"),
+    basePly: t("plies.base"),
   });
 
   const insert = (nodes: Node[], rig?: Rig) => {
