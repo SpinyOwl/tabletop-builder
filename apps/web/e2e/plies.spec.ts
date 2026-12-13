@@ -49,6 +49,7 @@ test("a second layer takes new elements, fades the others and can be deleted", a
 });
 
 test("a hole cuts its layer and shows as a dashed frame", async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1000 });
   await openSpells(page);
   await page.getByRole("button", { name: "Вырез", exact: true }).click();
   await expect(page.locator('[data-testid="canvas"] [data-hole="true"]')).toHaveCount(1);
