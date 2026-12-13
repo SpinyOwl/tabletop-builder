@@ -216,6 +216,24 @@
   color: var(--fg-muted);
 }
 
+/* Physical layers of the card, above its elements. */
+.plies-panel {
+  flex: none;
+  max-height: 35%;
+  overflow: auto;
+  border-bottom: 1px solid var(--border);
+}
+
+.ply-row {
+  cursor: pointer;
+}
+
+.ply-meta {
+  color: var(--fg-faint);
+  font: var(--text-xs);
+  white-space: nowrap;
+}
+
 /* Parts of a moving-parts card, under the layers. */
 .parts-panel {
   flex: none;
