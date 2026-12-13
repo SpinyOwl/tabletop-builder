@@ -37,7 +37,8 @@ function layerCard(card: ExportCard, layer: StackLayer, index: number): ExportCa
     template: ply.shape ? { ...template, shape: ply.shape } : template,
     name: `${card.name}-${ply.name}`,
     back: pieceBack(card, layer, backPly(template)?.id === ply.id),
-    plies: { kind: "only", ply: ply.id },
+    // A layer with its own outline keeps the bleed past it, like the card's own outline.
+    plies: { kind: "only", ply: ply.id, bleed: template.bleed },
     mechanics: hasSeparateParts(card) ? { kind: "base" } : card.mechanics,
     piece: {
       material: ply.material,

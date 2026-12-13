@@ -32,7 +32,7 @@ describe("printing layered cards", () => {
     const [backing, base, part] = cards;
     expect(backing!.back).toBeDefined();
     expect(base!.back).toBeUndefined();
-    expect(base!.plies).toMatchObject({ kind: "only" });
+    expect(base!.plies).toMatchObject({ kind: "only", bleed: base!.template.bleed });
     expect(base!.mechanics).toEqual({ kind: "base" });
     expect(part!.mechanics).toMatchObject({ kind: "part" });
   });
