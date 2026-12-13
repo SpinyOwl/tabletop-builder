@@ -17,6 +17,9 @@ export const tourMessages = defineMessages(
     "tour.editor.shape.title": "Форма",
     "tour.editor.shape.text":
       "Свой контур реза: точки, перо, фигуры, сложение контуров и зеркало. Вылет и безопасная зона идут по контуру.",
+    "tour.editor.plies.title": "Слои",
+    "tour.editor.plies.text":
+      "Листы материала, из которых собрана карта: верх, ползунок, подложка. Новые элементы ложатся на активный слой; каждый слой печатается отдельной деталью, кубик показывает стопку в 3D.",
     "tour.editor.outline.title": "Элементы",
     "tour.editor.outline.text":
       "Стрелки ↑ ↓ меняют порядок наложения, глаз скрывает элемент. «Взаимодействия» — движущиеся детали для Play.",
@@ -151,6 +154,9 @@ export const tourMessages = defineMessages(
     "tour.editor.shape.title": "Shape",
     "tour.editor.shape.text":
       "Your own cut line: points, pen, figures, combined contours and a mirror. Bleed and safe area follow it.",
+    "tour.editor.plies.title": "Layers",
+    "tour.editor.plies.text":
+      "The sheets of material the card is made of: top, slider, backing. New elements land on the active layer; each layer prints as its own piece, the cube shows the stack in 3D.",
     "tour.editor.outline.title": "Elements",
     "tour.editor.outline.text":
       "The ↑ ↓ arrows change the stacking order, the eye hides an element. “Interactions” are the moving pieces for Play.",

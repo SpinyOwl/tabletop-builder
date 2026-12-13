@@ -88,7 +88,7 @@ export function PliesPanel({ templateId, shown, edits, renderCtx }: Props) {
   const at = stack.findIndex((l) => l.ply.id === active);
 
   return (
-    <div className="plies-panel">
+    <div className="plies-panel" data-tour="plies">
       <div className="layers-head">
         <h2 className="label">
           <button
