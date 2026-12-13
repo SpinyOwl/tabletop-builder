@@ -6,6 +6,7 @@ import { useFontsLoaded } from "../editor/useRenderContext";
 import { useI18n } from "../i18n/useI18n";
 import { cardIssues, type CardIssue } from "./cardIssues";
 import { mechanicsProblems } from "./mechanicsProblems";
+import { plyProblems } from "./plyProblems";
 import { shapeProblems } from "./shapeProblems";
 
 type Translate = I18n["t"];
@@ -140,6 +141,7 @@ export function useProblems(project: Project): Problem[] {
       ...projectDiagnostics(project).map((d) => describeProblem(project, d, t)),
       ...mechanicsProblems(project, t),
       ...shapeProblems(project, t),
+      ...plyProblems(project, t),
     ],
     [project, t],
   );

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { IdSchema, MmSchema, PointSchema, FolderIdSchema } from "./common";
 import { NodeSchema, type GroupNode, type Node } from "./node";
 import { ShapeSchema } from "./shape";
+import { PlySchema, type Ply } from "./ply";
 
 /**
  * Where a new template starts: its default size, corner and name. Not
@@ -84,8 +85,11 @@ export const TemplateSchema = z.object({
   patches: z.record(IdSchema, z.record(z.string(), z.unknown())).default({}),
   parts: z.array(PartSchema).default([]),
   joints: z.array(JointSchema).default([]),
+  /** Physical layers, bottom first; empty = the whole face is one implicit layer. */
+  plies: z.array(PlySchema).default([]),
 });
-export type Template = Omit<z.infer<typeof TemplateSchema>, "face" | "back"> & {
+export type Template = Omit<z.infer<typeof TemplateSchema>, "face" | "back" | "plies"> & {
   face: GroupNode;
   back?: GroupNode | undefined;
+  plies: Ply[];
 };

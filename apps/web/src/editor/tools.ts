@@ -63,7 +63,14 @@ export const BAR_GROUPS: BarGroup[] = [
   {
     id: "layout",
     label: "insert.group.layout",
-    items: inserts(INSERTS.grid, INSERTS.track, INSERTS.repeat, INSERTS.fold, INSERTS.cut),
+    items: inserts(
+      INSERTS.grid,
+      INSERTS.track,
+      INSERTS.repeat,
+      INSERTS.fold,
+      INSERTS.cut,
+      INSERTS.hole,
+    ),
   },
   { id: "map", label: "insert.group.map", items: tools(...MAP_TOOLS) },
   { id: "parts", label: "parts.title", items: inserts(...INTERACTION_INSERTS) },

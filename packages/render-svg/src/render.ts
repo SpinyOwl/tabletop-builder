@@ -13,6 +13,8 @@ import { NODE_RENDERERS } from "./render-nodes";
 import { renderTextOnPath, textPathOf } from "./render-text-path";
 import { withBoundProps } from "./boundProps";
 import { cardMechanics, mechanicsView } from "./mechanics";
+import { clipToPly, plyView } from "./plies";
+import { cutHoles, holeView, isSkippedByHolePass } from "./holes";
 import { Defs, isIncluded, boundString, transformAttr, type RenderState } from "./state";
 
 export { isIncluded } from "./state";
@@ -20,6 +22,7 @@ export { isIncluded } from "./state";
 const MASK_PAD = 1000;
 
 function renderShape(node: Node, s: RenderState): SvgEl | null {
+  if (isSkippedByHolePass(node, s)) return null;
   if (node.type === "group") return renderChildren(node, s);
   const render = NODE_RENDERERS[node.type] as (n: Node, s: RenderState) => SvgEl | null;
   return render(node, s);
@@ -110,6 +113,16 @@ function withPose(own: string | undefined, pose: string | undefined): string | u
   return pose && own ? `${pose} ${own}` : (pose ?? own);
 }
 
+/** Hidden by the moving-parts mode or a switched-off layer. */
+function isHiddenByView(id: string, s: RenderState): boolean {
+  return Boolean(s.mech?.hidden.has(id)) || Boolean(s.plies?.hidden.has(id));
+}
+
+/** Opacity of a faded base layer (moving parts) or an inactive physical layer. */
+function fadeOf(id: string, s: RenderState): number | undefined {
+  return s.mech?.faded?.ids.has(id) ? s.mech.faded.opacity : s.plies?.opacity.get(id);
+}
+
 /** Renders one node with its transform, effects and data-node-id for hit testing. */
 export function renderNode(
   designed: Node,
@@ -118,12 +131,13 @@ export function renderNode(
   force = false,
 ): SvgEl | null {
   if (!force && !isIncluded(designed, s.ctx)) return null;
-  if (isHiddenByData(designed, s) || s.mech?.hidden.has(designed.id)) return null;
+  if (isHiddenByData(designed, s) || isHiddenByView(designed.id, s)) return null;
   const node = withBoundProps(designed, s.ctx);
-  const shape = renderShape(node, s);
-  if (!shape) return null;
-  const faded = s.mech?.faded?.ids.has(node.id) ? s.mech.faded.opacity : undefined;
-  return h(
+  const drawn = renderShape(node, s);
+  if (!drawn) return null;
+  const shape = cutHoles(node, drawn, s, (pass) => renderShape(node, pass));
+  const faded = fadeOf(node.id, s);
+  const el = h(
     "g",
     {
       transform: withPose(transformAttr(node), s.mech?.poses.get(node.id)),
@@ -133,6 +147,7 @@ export function renderNode(
     },
     shape,
   );
+  return s.plies ? clipToPly(el, node.id, s.plies, s.defs, s.ctx.idPrefix) : el;
 }
 
 export interface RenderedSide {
@@ -155,7 +170,9 @@ export function renderSide(
   const root = side === "face" ? template.face : template.back;
   const mode = side === "face" ? (ctx.mechanics ?? cardMechanics(template, ctx)) : undefined;
   const mech = mode ? mechanicsView(template, mode) : undefined;
-  const s: RenderState = { ctx, defs: new Defs(), paint: "normal", renderNode, mech };
+  const plies = side === "face" ? plyView(template, ctx.plies) : undefined;
+  const holes = side === "face" ? holeView(template) : undefined;
+  const s: RenderState = { ctx, defs: new Defs(), paint: "normal", renderNode, mech, plies, holes };
   const drawn = root ? (renderNode(root, s) ?? h("g")) : h("g");
   const content = mech?.marks ? h("g", {}, drawn, mech.marks) : drawn;
   const bw = ctx.variant === "bw" && ctx.target !== "editor";

@@ -2,6 +2,7 @@ import { nodePivot, type Node, type Style } from "@ttb/core";
 import { resolveTemplate, type RenderContext } from "./context";
 import { num, type Attr, type SvgEl } from "./el";
 import type { MechanicsView } from "./mechanics";
+import type { PlyView } from "./plies";
 
 /** Collects <defs> (masks, filters, paths) while rendering. */
 export class Defs {
@@ -20,6 +21,12 @@ export interface RenderState {
   paint: Paint;
   /** Hidden nodes and joint poses of the face's moving parts. */
   mech?: MechanicsView | undefined;
+  /** Hidden, faded and clipped physical layers of the face. */
+  plies?: PlyView | undefined;
+  /** Piece roots (layer groups, part nodes, an unlayered face) that have holes to cut. */
+  holes?: ReadonlySet<string> | undefined;
+  /** Set while drawing only a piece's holes: into its mask, or as editor guides. */
+  holePass?: { kind: "mask" | "guide"; piece: string } | undefined;
   /** Recursion entry point, passed in to keep node renderers free of import cycles. */
   renderNode(node: Node, s: RenderState, idSuffix?: string): SvgEl | null;
 }

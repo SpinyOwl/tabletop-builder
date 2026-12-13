@@ -11,6 +11,9 @@ import {
   sideRoot,
 } from "./commands";
 import { useEditor, type EditorState } from "./editorStore";
+import { insertionParent } from "./plies/plyFrames";
+import { usePlyEditor } from "./plies/plyStore";
+import { PLY_ACTIONS } from "./plies/plyShortcuts";
 import { isPaintTool } from "./canvas/paint";
 import { hasGrid } from "./grid/brush";
 import { MAP_ACTIONS, type MapKeyContext } from "./grid/mapKeys";
@@ -30,6 +33,10 @@ interface ShortcutContext {
   store: ReturnType<ProjectStoreHook["getState"]>;
   /** Name of a new part in the UI language. */
   partName: string;
+  /** Name of a new layer in the UI language. */
+  plyName: string;
+  /** Name of the layer that takes the elements of an unlayered template. */
+  basePlyName: string;
 }
 
 /** Returns false to let the key press go on (e.g. arrows with nothing selected). */
@@ -75,9 +82,13 @@ const makePart: Action = (ctx) => {
   select(ids);
 };
 
+/** Selects every unlocked element of the side; on a layered face, of the active layer. */
 const selectAll: Action = (ctx) => {
-  const root = sideRoot(current(ctx), ctx.editor.side);
-  ctx.editor.select(root?.children.filter((n) => !n.locked).map((n) => n.id) ?? []);
+  const template = current(ctx);
+  const { side } = ctx.editor;
+  const root = sideRoot(template, side);
+  const parent = root && insertionParent(template, side, root, usePlyEditor.getState().active);
+  ctx.editor.select(parent?.children.filter((n) => !n.locked).map((n) => n.id) ?? []);
 };
 
 const fit: Action = (ctx) => {
@@ -135,6 +146,20 @@ const ACTIONS: Partial<Record<HotkeyId, Action>> = {
     ]),
   ),
   ...Object.fromEntries(Object.entries(MAP_ACTIONS).map(([id, action]) => [id, onMap(action)])),
+  ...Object.fromEntries(
+    Object.entries(PLY_ACTIONS).map(([id, action]) => [
+      id,
+      (ctx: ShortcutContext) =>
+        action({
+          templateId: ctx.templateId,
+          selection: ctx.editor.selection,
+          side: ctx.editor.side,
+          edit: ctx.edit,
+          newName: ctx.plyName,
+          baseName: ctx.basePlyName,
+        }),
+    ]),
+  ),
 };
 
 /** Editor keyboard shortcuts, active while the editor is mounted. */
@@ -143,7 +168,7 @@ export function useEditorShortcuts(
   templateId: string,
   placeImage: () => void,
   edit: (recipe: Recipe) => void,
-  partName: string,
+  names: { part: string; ply: string; basePly: string },
 ) {
   // useHotkeys calls the handlers of the latest render, so they see the latest arguments.
   const context = (): ShortcutContext => ({
@@ -153,7 +178,9 @@ export function useEditorShortcuts(
     placeImage,
     edit,
     store: store.getState(),
-    partName,
+    partName: names.part,
+    plyName: names.ply,
+    basePlyName: names.basePly,
   });
   const handlers = Object.fromEntries(
     Object.entries(ACTIONS).map(([id, action]) => [id, (e: KeyboardEvent) => action(context(), e)]),

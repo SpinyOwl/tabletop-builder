@@ -7,7 +7,9 @@ import {
   type Joint,
   type Project,
 } from "@ttb/core";
-import { getTemplate, globalBounds, sideRoot } from "../commands";
+import { addNodes, getTemplate, globalBounds, sideRoot } from "../commands";
+import { frameIds, topElements, undrawnLayerGroups } from "../plies/plyFrames";
+import { usePlyEditor } from "../plies/plyStore";
 import type { EditorState, Tool } from "../editorStore";
 import {
   applySize,
@@ -105,9 +107,11 @@ export function hitChain(target: EventTarget | null): string[] {
   return chain;
 }
 
-/** Outermost (or with `deep`, innermost) unlocked node under the pointer. */
-function pickTarget(root: GroupNode, chain: string[], deep: boolean): string | undefined {
-  const inRoot = chain.filter((id) => id !== root.id);
+/** Outermost (or with `deep`, innermost) unlocked node under the pointer; frames are skipped. */
+function pickTarget(ctx: PointerContext, chain: string[], deep: boolean): string | undefined {
+  const { root } = ctx;
+  const frames = frameIds(ctx.template, ctx.editor.side, root);
+  const inRoot = chain.filter((id) => !frames.has(id));
   // Locked nodes (or nodes inside locked ones) are not selectable on the canvas.
   if (inRoot.some((x) => findNode(root, x)?.locked)) return undefined;
   return deep ? inRoot[0] : inRoot[inRoot.length - 1];
@@ -130,9 +134,17 @@ function boundsOf(root: GroupNode, ids: Iterable<string>): Box[] {
   return [...ids].map((id) => globalBounds(root, id)).filter((b): b is Box => !!b);
 }
 
+/** Layer groups switched off on the canvas (or all but the active one in solo mode). */
+const undrawn = (ctx: PointerContext) =>
+  undrawnLayerGroups(ctx.template, ctx.editor.side, usePlyEditor.getState());
+
+/** Elements drawn at the top of the side: on a layered face, those of the layers shown. */
+const shownElements = (ctx: PointerContext) =>
+  topElements(ctx.template, ctx.editor.side, ctx.root, undrawn(ctx));
+
 /** Snap targets of the sheet and of the visible layers that are not being dragged. */
 function targetsExcept(ctx: PointerContext, ids: string[]): AxisTargets {
-  const others = ctx.root.children.filter((n) => n.visible && !ids.includes(n.id));
+  const others = shownElements(ctx).filter((n) => n.visible && !ids.includes(n.id));
   return snapTargets(
     ctx.template,
     boundsOf(
@@ -170,7 +182,8 @@ function startMove(ctx: PointerContext, ids: string[], start: Pt, pick?: string)
 
 /** Ctrl/Cmd-click: selects the next layer down under the pointer, cycling to the top. */
 function selectBelow(ctx: PointerContext, p: Pt): void {
-  const id = nextBelow(ctx.root, ctx.editor.selection, p);
+  const frames = frameIds(ctx.template, ctx.editor.side, ctx.root);
+  const id = nextBelow(ctx.root, ctx.editor.selection, p, frames, undrawn(ctx));
   ctx.editor.select(id ? [id] : []);
   if (id) startMove(ctx, [id], p);
 }
@@ -179,7 +192,7 @@ function startSelect(ctx: PointerContext, e: PointerInput): void {
   const { editor, root } = ctx;
   if (e.ctrlKey || e.metaKey) return selectBelow(ctx, e.p);
   const deep = e.detail >= 2;
-  const target = pickTarget(root, hitChain(e.target), deep);
+  const target = pickTarget(ctx, hitChain(e.target), deep);
   // A press inside the selection drags it even when another layer is drawn on top;
   // a plain click there still picks the layer under the pointer.
   if (!e.shiftKey && !deep && onSelection(root, editor.selection, e.p)) {
@@ -350,7 +363,7 @@ function finishCreate(ctx: PointerContext, drag: Extract<Drag, { kind: "create" 
   ctx.update((d) => {
     const c = getTemplate(d, ctx.templateId)!;
     if (side === "back" && !c.back) return;
-    sideRoot(c, side)!.children.push(node);
+    addNodes(c, side, [node], undefined, usePlyEditor.getState().active);
   });
   ctx.editor.select([node.id]);
   ctx.editor.setTool("select");
@@ -360,7 +373,7 @@ function finishMarquee(ctx: PointerContext, drag: Extract<Drag, { kind: "marquee
   const m = normBox(drag.start, drag.current);
   if (m.w <= 0.5 && m.h <= 0.5) return;
   const { root, editor } = ctx;
-  const hits = root.children
+  const hits = shownElements(ctx)
     .filter((n) => n.visible && !n.locked && boxesIntersect(globalBounds(root, n.id)!, m))
     .map((n) => n.id);
   editor.select(drag.additive ? [...new Set([...editor.selection, ...hits])] : hits);

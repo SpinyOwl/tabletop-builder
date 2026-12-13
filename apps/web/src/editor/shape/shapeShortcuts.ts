@@ -1,9 +1,9 @@
-import { deletePoints, fitTemplateToShape, type Template } from "@ttb/core";
+import { deletePoints, type Template } from "@ttb/core";
 import { useProjectStore } from "../../state/context";
 import type { HotkeyHandlers } from "../../keymap/useHotkeys";
 import { useHotkeys } from "../../keymap/useHotkeys";
 import { getTemplate } from "../commands";
-import { draftShape, editableShape } from "./editableShape";
+import { draftShape, editableShape, fitShapeBox } from "./editableShape";
 import { SHAPE_TOOLS } from "./toolList";
 import { useShapeEditor } from "./shapeStore";
 
@@ -43,7 +43,7 @@ export function useShapeShortcuts(template: Template) {
         if (selection.length === 0) return false;
         store.getState().update((d) => {
           if (deletePoints(draftShape(d, template.id), selection))
-            fitTemplateToShape(getTemplate(d, template.id)!);
+            fitShapeBox(getTemplate(d, template.id)!);
         });
         forgetPoints();
       },

@@ -9,6 +9,7 @@ import { TrackSection } from "./TrackSection";
 import { HtmlSection } from "./HtmlSection";
 import { OutlineSection } from "./OutlineSection";
 import { DielineSection } from "./DielineSection";
+import { HoleSection } from "./HoleSection";
 import { TextSection } from "./TextSection";
 import type { Setter } from "./types";
 
@@ -167,6 +168,8 @@ export function TypeSections({ node, set }: { node: Node; set: Setter }) {
       return <OutlineSection node={node} set={set} />;
     case "dieline":
       return <DielineSection node={node} set={set} />;
+    case "hole":
+      return <HoleSection node={node} set={set} />;
     default:
       return null;
   }

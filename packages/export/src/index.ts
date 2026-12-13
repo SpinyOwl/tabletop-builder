@@ -8,6 +8,7 @@ export * from "./fileNames";
 export * from "./locales";
 export * from "./plan";
 export * from "./parts";
+export * from "./plies";
 export * from "./matrix";
 export * from "./cutlines";
 export * from "./flattenPath";

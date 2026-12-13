@@ -3,7 +3,7 @@ import { createProject, type Template } from "@ttb/core";
 import { createContext, toSvgString } from "@ttb/render-svg";
 import { partsAssemblyPages } from "./partsAssembly";
 import { partsAssemblyText } from "./partsAssemblyText";
-import { withParts } from "./parts";
+import { printPieces } from "./plies";
 import { planExport } from "./plan";
 
 const paper = { width: 210, height: 297 };
@@ -19,7 +19,7 @@ function heroCards(edit?: (hero: Template) => void, preset: "dial" | "deck" = "d
     { locales: [], fileNamePattern: "{{Name}}" },
     "2026-12-10",
   ).sets[0]!;
-  return withParts(set).cards;
+  return printPieces(set).cards;
 }
 
 const textOf = (pages: ReturnType<typeof partsAssemblyPages>) =>
@@ -41,9 +41,13 @@ describe("assembly sheet", () => {
     const text = textOf(pages);
     expect(text).toContain("Assembly");
     expect(text).toContain("1. Cut out the base and the parts");
-    expect(text).toContain("2. Cut out the windows.");
-    expect(text).toContain("3. Pierce the marked holes");
-    expect(text).toMatch(/4\. Line up «Health dial» with the hole/);
+    expect(text).toMatch(/2\. Stack the layers from the bottom/);
+    expect(text.replace(/\s+/g, " ")).toContain(
+      "1 «Backing» (paper, 0.3 mm), 2 «Health dial» (paper, 0.3 mm), 3 «Base»",
+    );
+    expect(text).toContain("3. Cut out the windows.");
+    expect(text).toContain("4. Pierce the marked holes");
+    expect(text).toMatch(/5\. Line up «Health dial» with the hole/);
     expect(text).toContain("You need:");
     // Three heroes, one dial each.
     expect(text).toContain("• 3 × brad (paper fastener), hole 3 mm");

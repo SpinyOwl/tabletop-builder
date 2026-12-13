@@ -8,10 +8,11 @@ import {
   type Template,
   type Deck,
   type DeckProblem,
+  type PlyMaterial,
   type PrintProfile,
   type Project,
 } from "@ttb/core";
-import type { MechanicsMode } from "@ttb/render-svg";
+import type { MechanicsMode, PlyMode } from "@ttb/render-svg";
 import { cardFileStem } from "./fileNames";
 import { exportLocales } from "./locales";
 
@@ -27,6 +28,19 @@ export interface ExportCard {
   name: string;
   /** How moving parts are drawn on the face; none = assembled at their start. */
   mechanics?: MechanicsMode | undefined;
+  /** How physical layers are drawn on the face; none = the whole stack. */
+  plies?: PlyMode | undefined;
+  /** One piece of a layered card: what it is cut from and its code on the sheet. */
+  piece?: PrintPiece | undefined;
+}
+
+/** A layer (or a part on it) printed as its own piece. */
+export interface PrintPiece {
+  material: PlyMaterial;
+  /** "card·layer", e.g. "12·2": printed in the bleed so pieces can be sorted. */
+  code: string;
+  /** An unprinted spacer: cut only, nothing drawn. */
+  blank?: boolean | undefined;
 }
 
 /** Everything one language exports. */

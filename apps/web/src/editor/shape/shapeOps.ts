@@ -1,7 +1,6 @@
 import {
   chainFromKeptLoop,
   customShapePath,
-  fitTemplateToShape,
   mirrorKeptRegion,
   pathToCustomShape,
   unmirrorShape,
@@ -13,7 +12,7 @@ import {
 } from "@ttb/core";
 import { getTemplate } from "../commands";
 import { combinePaths, type BooleanOp } from "./booleans";
-import { draftShape, editableShape } from "./editableShape";
+import { draftShape, editableShape, fitShapeBox } from "./editableShape";
 import type { ShapeDocument } from "./shapeDrag";
 
 const contourPath = (contour: Contour, box: Template) =>
@@ -34,7 +33,7 @@ function replaceContours(
     const shape = draftShape(d, templateId);
     shape.contours = next.contours;
     shape.mirror = next.mirror;
-    fitTemplateToShape(getTemplate(d, templateId)!);
+    fitShapeBox(getTemplate(d, templateId)!);
   });
 }
 

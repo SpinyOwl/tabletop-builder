@@ -1,6 +1,7 @@
 import type { Binding, HtmlNode, Keyword, Table, Terrain } from "@ttb/core";
 import type { SvgEl } from "./el";
 import type { MechanicsMode } from "./mechanics";
+import type { PlyMode } from "./plies";
 
 /** Width of a string in mm for a font at `size` mm. */
 export type TextMeasurer = (text: string, font: FontSpec) => number;
@@ -71,6 +72,8 @@ export interface RenderContext {
   htmlBlock?: ((node: HtmlNode, ctx: RenderContext) => SvgEl | undefined) | undefined;
   /** How moving parts show on the face; absent = assembled at rest. */
   mechanics?: MechanicsMode | undefined;
+  /** How physical layers show; absent = the whole stack. */
+  plies?: PlyMode | undefined;
 }
 
 export function createContext(partial: Partial<RenderContext> = {}): RenderContext {

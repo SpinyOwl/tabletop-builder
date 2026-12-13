@@ -14,6 +14,7 @@ import {
 } from "@ttb/core";
 import type { Platform } from "@ttb/platform";
 import { getTemplate } from "../commands";
+import { useShapeEditor } from "./shapeStore";
 
 type Update = (recipe: (draft: Project) => void) => void;
 
@@ -27,8 +28,17 @@ interface Size {
   height: number;
 }
 
-/** Puts a shape on a template in a draft: a custom one becomes the trim box, a preset keeps the size. */
+/**
+ * Puts a shape on a template in a draft: a custom one becomes the trim box,
+ * a preset keeps the size. While a layer's outline is edited it goes there.
+ */
 function putShape(template: Template, shape: Shape, size?: Size): void {
+  const plyId = useShapeEditor.getState().ply;
+  const ply = plyId ? template.plies.find((p) => p.id === plyId) : undefined;
+  if (ply) {
+    ply.shape = structuredClone(shape);
+    return;
+  }
   template.shape = structuredClone(shape);
   if (size) Object.assign(template, size);
   if (shape.kind === "custom") {

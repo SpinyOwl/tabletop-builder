@@ -30,16 +30,24 @@ function pageArts<T>(
   return page.sheet.placements.map((p, i) => {
     const card = cards[p.item]!;
     const ctx = cardContext({ ...base, idPrefix: `${prefix}c${i}_` }, card.scope);
-    if (page.side === "front")
-      return draw(card.template, "face", { ...ctx, mechanics: card.mechanics });
+    if (page.side === "front") {
+      if (card.piece?.blank) return undefined;
+      return draw(card.template, "face", { ...ctx, mechanics: card.mechanics, plies: card.plies });
+    }
     return card.back && draw(card.back.template, card.back.side, ctx);
   });
 }
 
-const sheetOptions = (options: PageOptions, prefix: string) => ({
+const sheetOptions = (
+  page: Page,
+  cards: readonly ExportCard[],
+  options: PageOptions,
+  prefix: string,
+) => ({
   cropMarks: options.cropMarks,
   idPrefix: prefix,
   assemblyText: options.assemblyText,
+  codes: page.side === "front" ? page.sheet.placements.map((p) => cards[p.item]?.piece?.code) : [],
 });
 
 const prefixOf = (base: RenderContext, options: PageOptions) =>
@@ -57,7 +65,7 @@ export function pageSvg(
 ): SvgEl {
   const prefix = prefixOf(base, options);
   const arts = pageArts(page, cards, base, prefix, renderTemplateSvg);
-  return sheetSvg(page.sheet, arts, sheetOptions(options, prefix));
+  return sheetSvg(page.sheet, arts, sheetOptions(page, cards, options, prefix));
 }
 
 /** {@link pageSvg} with every filter baked into images (see flatCardArt), for PDF. */
@@ -73,5 +81,5 @@ export async function flatPageSvg(
       flatCardArt(template, side, ctx, options.rasterize),
     ),
   );
-  return sheetSvg(page.sheet, arts, sheetOptions(options, prefix));
+  return sheetSvg(page.sheet, arts, sheetOptions(page, cards, options, prefix));
 }

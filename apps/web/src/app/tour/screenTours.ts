@@ -4,6 +4,7 @@ type ScreenStep =
   | "editor.tools"
   | "editor.canvas"
   | "editor.shape"
+  | "editor.plies"
   | "editor.outline"
   | "editor.properties"
   | "deck.tools"
@@ -46,6 +47,7 @@ const EDITOR: Tour = {
     }),
     step("editor.canvas", "view", "inside", { keys: { fit: "editor.fit" } }),
     step("editor.shape", "shape-mode", "bottom"),
+    step("editor.plies", "plies", "right", EXPLORER),
     step("editor.outline", "outline", "right", EXPLORER),
     step("editor.properties", "properties", "left", PROPERTIES),
   ],

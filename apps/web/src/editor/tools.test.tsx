@@ -62,8 +62,15 @@ describe("editor tools", () => {
         .map((b) => b.getAttribute("aria-label"));
     expect(names("Фигуры")).toEqual(["Прямоугольник", "Эллипс", "Контур формы", "Шестерня"]);
     expect(names("Надписи")).toEqual(["Текст", "Текст по дуге"]);
-    expect(names("Раскладка")).toEqual(["Сетка", "Дорожка", "Повтор", "Линия сгиба", "Линия реза"]);
-    expect(names("Взаимодействия")).toEqual(["Диск", "Ползунок", "Окно"]);
+    expect(names("Раскладка")).toEqual([
+      "Сетка",
+      "Дорожка",
+      "Повтор",
+      "Линия сгиба",
+      "Линия реза",
+      "Вырез",
+    ]);
+    expect(names("Взаимодействия")).toEqual(["Диск", "Ползунок"]);
     expect(within(bar.parentElement!).getByRole("group", { name: "Сторона" })).toBeTruthy();
   });
 

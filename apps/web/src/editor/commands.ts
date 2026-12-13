@@ -16,6 +16,7 @@ import {
   type Project,
 } from "@ttb/core";
 import type { Side } from "./editorStore";
+import { frameIds, insertionParent } from "./plies/plyFrames";
 
 /**
  * Document edits used by the editor. Each runs inside an immer recipe, so
@@ -30,12 +31,22 @@ export function getTemplate(p: Project, id: string): Template | undefined {
   return p.templates.find((c) => c.id === id);
 }
 
-/** Inserts nodes into the side root (or next to the first selected node's group). */
-export function addNodes(c: Template, side: Side, nodes: Node[], after?: string): void {
+/**
+ * Inserts nodes next to `after` in its group, else on top of the active
+ * layer (`ply`, a layered face) or of the side root.
+ */
+export function addNodes(
+  c: Template,
+  side: Side,
+  nodes: Node[],
+  after?: string,
+  ply: string | null = null,
+): void {
   const root = ensureSide(c, side);
   const at = after ? findParent(root, after) : undefined;
-  if (at) at.parent.children.splice(at.index + 1, 0, ...nodes);
-  else root.children.push(...nodes);
+  const frames = frameIds(c, side, root);
+  if (at && !frames.has(after!)) at.parent.children.splice(at.index + 1, 0, ...nodes);
+  else insertionParent(c, side, root, ply).children.push(...nodes);
 }
 
 export function ensureSide(c: Template, side: Side): GroupNode {

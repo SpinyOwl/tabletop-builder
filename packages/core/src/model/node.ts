@@ -3,6 +3,7 @@ import { BindingsSchema, type Bindings } from "./binding";
 import { ColorSchema, IdSchema, MmSchema, type Id } from "./common";
 import type { CellLabelFormat } from "../grid/labels";
 import { RichTextSchema, type RichText } from "./richtext";
+import { ShapeSchema, type Shape } from "./shape";
 
 export const TransformSchema = z.object({
   x: MmSchema.default(0),
@@ -218,6 +219,15 @@ export interface DielineNode extends NodeBase {
   d: string;
   kind: "cut" | "fold";
 }
+/** A hole cut through the piece it sits on (its layer, or its moving part): the cut line follows it. */
+export interface HoleNode extends NodeBase {
+  type: "hole";
+  w: number;
+  h: number;
+  /** Corner radius of a rectangular hole. */
+  radius: number;
+  shape: Shape;
+}
 
 export type Node =
   | GroupNode
@@ -231,7 +241,8 @@ export type Node =
   | TrackNode
   | RepeatNode
   | HtmlNode
-  | DielineNode;
+  | DielineNode
+  | HoleNode;
 export type NodeType = Node["type"];
 
 const base = {
@@ -341,6 +352,14 @@ export const NodeSchema: z.ZodType<Node> = z.lazy(() =>
       type: z.literal("dieline"),
       d: z.string(),
       kind: z.enum(["cut", "fold"]),
+    }),
+    z.object({
+      ...base,
+      type: z.literal("hole"),
+      w: MmSchema.positive(),
+      h: MmSchema.positive(),
+      radius: MmSchema.nonnegative().default(0),
+      shape: ShapeSchema.default({ kind: "rect" }),
     }),
   ]),
 ) as unknown as z.ZodType<Node>;

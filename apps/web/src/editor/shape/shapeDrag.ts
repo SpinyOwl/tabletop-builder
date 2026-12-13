@@ -1,5 +1,4 @@
 import {
-  fitTemplateToShape,
   moveHandle,
   movePoints,
   pullHandles,
@@ -10,7 +9,7 @@ import {
   type Project,
 } from "@ttb/core";
 import { getTemplate } from "../commands";
-import { draftShape } from "./editableShape";
+import { draftShape, fitShapeBox } from "./editableShape";
 
 interface Pt {
   x: number;
@@ -86,7 +85,7 @@ export function dragShape(
 export function finishShapeDrag(doc: ShapeDocument, templateId: string): Pt {
   let shift = { x: 0, y: 0 };
   doc.update((d) => {
-    shift = fitTemplateToShape(getTemplate(d, templateId)!);
+    shift = fitShapeBox(getTemplate(d, templateId)!);
   });
   doc.commit();
   return shift;

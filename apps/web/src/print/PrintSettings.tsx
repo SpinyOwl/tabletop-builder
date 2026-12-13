@@ -4,6 +4,7 @@ import { useI18n } from "../i18n/useI18n";
 import { useItemUpdate, type ItemRecipe } from "../state/useItemUpdate";
 import { DuplexCalibration } from "./DuplexCalibration";
 import { PrintCutSettings } from "./PrintCutSettings";
+import { PrintMaterialSettings } from "./PrintMaterialSettings";
 import { PAPER_SIZES, paperName, type PaperName } from "./paper";
 import { TilingPart } from "./TilingPart";
 import { TokensPart } from "./TokensPart";
@@ -174,6 +175,7 @@ export function PrintSettings({ project, profile }: { project: Project; profile:
     <div className="inspector">
       <PaperPart profile={profile} edit={edit} />
       <LayoutPart profile={profile} edit={edit} />
+      <PrintMaterialSettings project={project} profile={profile} edit={edit} />
       <DuplexPart profile={profile} edit={edit} />
       <TokensPart profile={profile} edit={edit} />
       <PrintCutSettings profile={profile} edit={edit} />

@@ -25,6 +25,12 @@ export const printMessages = defineMessages(
     "print.cut": "Резка",
     "print.cutFiles": "Файлы реза для плоттера (.svg, .dxf)",
     "print.cutPage": "Страница реза после каждого листа",
+    "print.materials": "Материалы",
+    "print.materialPrint": "Печатать детали: {material}",
+    "print.materialSamePaper": "как в профиле",
+    "print.materialsHint":
+      "Слои печатаются отдельным PDF на каждый материал, у каждого может быть своя бумага и поля.",
+    "print.materialShown": "Материал",
     "print.cutHint":
       "Контур, окна, отверстия осей и элементы «линия реза». На превью линии видны, пока включён любой пункт.",
     "print.flip": "Переворот листа",
@@ -150,6 +156,12 @@ export const printMessages = defineMessages(
     "print.cut": "Cutting",
     "print.cutFiles": "Cut files for a plotter (.svg, .dxf)",
     "print.cutPage": "Cut page after each sheet",
+    "print.materials": "Materials",
+    "print.materialPrint": "Print pieces: {material}",
+    "print.materialSamePaper": "as in the profile",
+    "print.materialsHint":
+      "Layers print into one PDF per material, each with its own paper and margins if set.",
+    "print.materialShown": "Material",
     "print.cutHint":
       "Outline, windows, pivot holes and dieline elements. The preview shows the lines while either option is on.",
     "print.flip": "Sheet flip",

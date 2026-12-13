@@ -28,7 +28,7 @@ export function partTemplate(template: Template, part: Part, box: Rect): Templat
 }
 
 /** The separate parts of a card, each as its own item without a back. */
-function partCards(card: ExportCard): ExportCard[] {
+export function partCards(card: ExportCard): ExportCard[] {
   const { template } = card;
   return template.parts.flatMap((part) => {
     const box = part.separate ? partBounds(template.face, part) : undefined;
@@ -44,7 +44,7 @@ function partCards(card: ExportCard): ExportCard[] {
   });
 }
 
-const hasSeparateParts = (card: ExportCard) => card.template.parts.some((p) => p.separate);
+export const hasSeparateParts = (card: ExportCard) => card.template.parts.some((p) => p.separate);
 
 /**
  * What a print run lays out: each card with moving parts as its base (parts
@@ -52,9 +52,13 @@ const hasSeparateParts = (card: ExportCard) => card.template.parts.some((p) => p
  * parts of one size share sheets.
  */
 export function withParts(set: ExportSet): ExportSet {
-  if (!set.cards.some(hasSeparateParts)) return set;
+  if (!set.cards.some(needsParts)) return set;
   const bases = set.cards.map((card): ExportCard =>
-    hasSeparateParts(card) ? { ...card, mechanics: { kind: "base" } } : card,
+    needsParts(card) ? { ...card, mechanics: { kind: "base" } } : card,
   );
-  return { ...set, cards: [...bases, ...set.cards.flatMap(partCards)] };
+  const parts = set.cards.flatMap((card) => (needsParts(card) ? partCards(card) : []));
+  return { ...set, cards: [...bases, ...parts] };
 }
+
+/** A whole card (not a layer piece, which brings its own parts) with parts to cut apart. */
+const needsParts = (card: ExportCard) => !card.piece && hasSeparateParts(card);

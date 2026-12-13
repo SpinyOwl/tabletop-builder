@@ -42,6 +42,8 @@ const RU_NAMES: Readonly<Record<string, string>> = {
   Number: "Число",
   Cover: "Крышка",
   Window: "Окно",
+  Backing: "Подложка",
+  Base: "Основа",
   Slider: "Ползунок",
   Strip: "Полоса",
   Values: "Значения",
@@ -86,6 +88,7 @@ const RU_NAMES: Readonly<Record<string, string>> = {
   "Shape outline": "Контур формы",
   "Fold line": "Линия сгиба",
   "Cut line": "Линия реза",
+  Hole: "Вырез",
 };
 
 /** A preset's English name in `lang`; names without a translation stay as they are. */
@@ -106,6 +109,7 @@ export function localizeTemplate(template: Template, lang: ContentLang): Templat
   template.name = localName(template.name, lang);
   localizeNodes(template.back ? [template.face, template.back] : [template.face], lang);
   for (const part of template.parts) part.name = localName(part.name, lang);
+  for (const ply of template.plies) ply.name = localName(ply.name, lang);
   return template;
 }
 

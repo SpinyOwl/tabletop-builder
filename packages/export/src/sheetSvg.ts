@@ -10,6 +10,28 @@ export interface SheetOptions {
   idPrefix?: string;
   /** Title and steps of an assembly page. */
   assemblyText?: AssemblyText | undefined;
+  /** Piece codes by placement ("12·2"), printed in the bleed under each piece. */
+  codes?: readonly (string | undefined)[] | undefined;
+}
+
+const CODE_SIZE = 1.6;
+
+/** A piece's code at its bottom-left corner, in the bleed just outside the trim. */
+function pieceCodes(sheet: Sheet, codes: readonly (string | undefined)[]): SvgEl[] {
+  const room = sheet.bleed;
+  if (room < CODE_SIZE || sheet.tile || sheet.assembly) return [];
+  return sheet.placements.flatMap((p, i) => {
+    const code = codes[i];
+    if (!code) return [];
+    const attrs = {
+      x: num(p.x + 1),
+      y: num(p.y + sheet.trim.height + CODE_SIZE),
+      "font-family": "Noto Sans, sans-serif",
+      "font-size": CODE_SIZE,
+      fill: "#6b6b76",
+    };
+    return [h("text", attrs, code)];
+  });
 }
 
 /**
@@ -64,6 +86,7 @@ export function sheetSvg(
     },
     h("rect", { x: 0, y: 0, width, height, fill: "#fff" }),
     ...cards,
+    ...pieceCodes(sheet, options.codes ?? []),
     ...overlays(sheet, options, prefix),
   );
 }

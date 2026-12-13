@@ -56,7 +56,7 @@ describe("cut lines of a print item", () => {
       d: "M0 1.5A1.5 1.5 0 1 0 3 1.5A1.5 1.5 0 1 0 0 1.5Z",
       matrix: translate(30, 57.5),
     });
-    expect(window).toMatchObject({ kind: "cut", d: "M0 0L9 0L9 9L0 9Z" });
+    expect(window).toMatchObject({ kind: "cut", d: expect.stringMatching(/^M1 0H8A1 1/) });
   });
 
   it("cuts a separate part along its own shape, with the same hole", () => {
@@ -107,6 +107,20 @@ describe("cut lines of a print item", () => {
       { kind: "score", d: "M0 0H10", matrix: translate(12, 23) },
       { kind: "cut", d: "M0 0V5", matrix: translate(10, 20) },
     ]);
+  });
+
+  it("cuts holes along their shape", () => {
+    const hole = createNode({
+      type: "hole",
+      w: 6,
+      h: 4,
+      shape: { kind: "ellipse" },
+      transform: { x: 5, y: 7, rotate: 0, scaleX: 1, scaleY: 1 },
+    });
+    const card = plainCard({});
+    card.template.face = { ...card.template.face, children: [hole] };
+    const [, cut] = cardCuts(card);
+    expect(cut).toEqual({ kind: "cut", d: expect.stringMatching(/^M/), matrix: translate(5, 7) });
   });
 
   it("falls back to the part's box when its outline node is gone", () => {

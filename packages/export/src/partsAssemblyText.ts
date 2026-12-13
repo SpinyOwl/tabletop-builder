@@ -1,4 +1,4 @@
-import type { Fastener } from "@ttb/core";
+import type { Fastener, PlyMaterial } from "@ttb/core";
 
 /** Words of the assembly sheet in one language. */
 export interface PartsAssemblyText {
@@ -8,6 +8,10 @@ export interface PartsAssemblyText {
   holes: string;
   turn: (part: string, fastener: Fastener["kind"]) => string;
   slide: (part: string) => string;
+  /** One layer in the stacking step: its number, name, material and thickness. */
+  layer: (n: number, name: string, material: string, thickness: number) => string;
+  layers: (list: string) => string;
+  materials: Record<PlyMaterial, string>;
   check: string;
   need: string;
   fasteners: Record<Exclude<Fastener["kind"], "none">, (count: number, hole: number) => string>;
@@ -23,6 +27,10 @@ const EN: PartsAssemblyText = {
       ? `Glue «${part}» at its centre mark to the base so it turns.`
       : `Line up «${part}» with the hole in the base and push a ${fastener === "brad" ? "brad" : "grommet"} through both.`,
   slide: (part) => `Put «${part}» in place on the base so it slides along its track.`,
+  layer: (n, name, material, thickness) => `${n} «${name}» (${material}, ${thickness} mm)`,
+  layers: (list) =>
+    `Stack the layers from the bottom (the piece codes end with the number): ${list}. Glue each layer to the one below, but not where a part moves.`,
+  materials: { paper: "paper", board: "board", foam: "foam board", film: "film" },
   check: "Check that every part turns or slides freely.",
   need: "You need:",
   fasteners: {
@@ -41,6 +49,11 @@ const RU: PartsAssemblyText = {
       ? `Приклейте «${part}» к основе в центральной метке так, чтобы деталь вращалась.`
       : `Совместите «${part}» с отверстием в основе и вставьте ${fastener === "brad" ? "гвоздик" : "люверс"} в оба.`,
   slide: (part) => `Установите «${part}» на основу так, чтобы деталь скользила по своей дорожке.`,
+  layer: (n, name, material, thickness) =>
+    `${n} «${name}» (${material}, ${String(thickness).replace(".", ",")} мм)`,
+  layers: (list) =>
+    `Сложите слои снизу вверх (номер — последняя цифра кода детали): ${list}. Приклейте каждый слой к нижнему, кроме мест, где ходит часть.`,
+  materials: { paper: "бумага", board: "картон", foam: "пенокартон", film: "плёнка" },
   check: "Проверьте, что все части свободно вращаются или скользят.",
   need: "Понадобится:",
   fasteners: {
