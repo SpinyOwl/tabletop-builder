@@ -1,6 +1,5 @@
 import { useState } from "react";
 import {
-  fitTemplateToShape,
   placePoint,
   resizeTemplate,
   setPointType,
@@ -16,7 +15,7 @@ import { useProjectStore } from "../../state/context";
 import { Hint } from "../../ui/Hint";
 import { getTemplate } from "../commands";
 import { NumberField, Section, SelectField } from "../fields";
-import { draftShape } from "./editableShape";
+import { draftShape, fitShapeBox } from "./editableShape";
 import { changeMirror } from "./shapeOps";
 import { ShapeSourcesSection } from "./ShapeSourcesSection";
 import { ShapeChecks } from "./ShapeChecks";
@@ -31,7 +30,7 @@ type Update = (recipe: (draft: Project) => void) => void;
 function editPoints(update: Update, templateId: string, fn: (shape: CustomShape) => void): void {
   update((d) => {
     fn(draftShape(d, templateId));
-    fitTemplateToShape(getTemplate(d, templateId)!);
+    fitShapeBox(getTemplate(d, templateId)!);
   });
 }
 
@@ -183,8 +182,11 @@ export function ShapeProperties({ template, shape }: { template: Template; shape
   const { t } = useI18n();
   const update = useProjectStore().getState().update;
   const selection = useShapeEditor((s) => s.selection);
+  const plyId = useShapeEditor((s) => s.ply);
+  const ply = template.plies.find((p) => p.id === plyId);
   return (
     <div className="inspector">
+      {ply && <Hint className="pad" text={t("plies.editingOutline", { name: ply.name })} />}
       <ShapeSection template={template} update={update} />
       <ShapeSourcesSection template={template} />
       {selection.length === 1 && (

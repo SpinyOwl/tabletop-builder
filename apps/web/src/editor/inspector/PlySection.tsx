@@ -10,6 +10,7 @@ import {
 import { useI18n } from "../../i18n/useI18n";
 import { NumberField, Section, SelectField, TextField } from "../fields";
 import { ShapeField } from "./ShapeField";
+import { useShapeEditor } from "../shape/shapeStore";
 
 interface Props {
   template: Template;
@@ -71,6 +72,15 @@ export function PlySection({ template, ply, edit }: Props) {
         }
       />
       {ply.shape && <ShapeField shape={ply.shape} onChange={(shape) => set({ shape })} />}
+      {ply.shape && (
+        <button
+          type="button"
+          className="btn"
+          onClick={() => useShapeEditor.getState().setActive(true, ply.id)}
+        >
+          {t("plies.editOutline")}
+        </button>
+      )}
     </Section>
   );
 }
