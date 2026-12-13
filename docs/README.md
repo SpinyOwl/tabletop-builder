@@ -10,6 +10,7 @@ Docs that live with the code: they change in the same pull request as the code t
 | [development.md](development.md)         | Setup, everyday tasks, how to change the schema or add a feature.     |
 | [html-templates.md](html-templates.md)   | Writing card templates in HTML/CSS: bindings, limits, security.       |
 | [template-shapes.md](template-shapes.md) | Template outlines: custom shapes, offsets, the Shape mode, checks.    |
+| [physical-layers.md](physical-layers.md) | Layers (sheets of material): model, holes, editor, print by material. |
 | [deployment.md](deployment.md)           | Cloudflare Pages deploy and its one-time setup.                       |
 | [adr/](adr/README.md)                    | Architecture decision records: why things are the way they are.       |
 | [../CONTRIBUTING.md](../CONTRIBUTING.md) | Code rules, pull request size limit, checks, git conventions.         |
