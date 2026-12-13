@@ -6,11 +6,11 @@ function contains(b: Box, p: Pt): boolean {
   return p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h;
 }
 
-/** Visible, unlocked layers whose bounds contain the point, topmost first. */
-export function nodesAt(root: GroupNode, p: Pt): string[] {
+/** Visible, unlocked elements whose bounds contain the point, topmost first; frames are skipped. */
+export function nodesAt(root: GroupNode, p: Pt, frames?: ReadonlySet<string>): string[] {
   const hits: string[] = [];
   walk(root, (n) => {
-    if (n === root) return;
+    if (n === root || frames?.has(n.id)) return;
     if (!n.visible || n.locked) return false;
     const b = globalBounds(root, n.id);
     if (b && contains(b, p)) hits.push(n.id);
@@ -25,8 +25,13 @@ export function onSelection(root: GroupNode, selection: string[], p: Pt): boolea
 }
 
 /** The layer under the point just below the current pick, wrapping to the top. */
-export function nextBelow(root: GroupNode, selection: string[], p: Pt): string | undefined {
-  const stack = nodesAt(root, p);
+export function nextBelow(
+  root: GroupNode,
+  selection: string[],
+  p: Pt,
+  frames?: ReadonlySet<string>,
+): string | undefined {
+  const stack = nodesAt(root, p, frames);
   const current = stack.findIndex((id) => selection.includes(id));
   return stack[(current + 1) % stack.length];
 }

@@ -4,6 +4,7 @@ import { usePlatform } from "../platform/context";
 import { addNodes, getTemplate } from "./commands";
 import { useEditor } from "./editorStore";
 import { pickImages } from "./images";
+import { usePlyEditor } from "./plies/plyStore";
 
 const MAX_IMAGE_MM = 40;
 const IMAGE_SHARE = 0.8;
@@ -35,7 +36,13 @@ export function usePlaceImage(template: Template, edit: (recipe: Recipe) => void
     });
     edit((d) => {
       addAsset(d, asset);
-      addNodes(getTemplate(d, template.id)!, side, [node]);
+      addNodes(
+        getTemplate(d, template.id)!,
+        side,
+        [node],
+        undefined,
+        usePlyEditor.getState().active,
+      );
     });
     select([node.id]);
   };

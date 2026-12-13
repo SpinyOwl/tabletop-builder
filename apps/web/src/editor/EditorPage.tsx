@@ -28,6 +28,9 @@ import { CanvasToolBar } from "./toolbar/CanvasToolBar";
 import { usePlaceImage } from "./usePlaceImage";
 import { useRenderContext } from "./useRenderContext";
 import { useShapeEditor } from "./shape/shapeStore";
+import { PliesPanel } from "./plies/PliesPanel";
+import { usePlyEditor } from "./plies/plyStore";
+import { usePlyRenderContext } from "./plies/usePlyRenderContext";
 
 export function EditorPage() {
   const { projectId = "", templateId = "" } = useParams();
@@ -35,11 +38,13 @@ export function EditorPage() {
   const { t } = useI18n();
   const reset = useEditor((s) => s.reset);
   const resetShape = useShapeEditor((s) => s.reset);
+  const resetPlies = usePlyEditor((s) => s.reset);
 
   useEffect(() => {
     reset();
     resetShape();
-  }, [templateId, reset, resetShape]);
+    resetPlies();
+  }, [templateId, reset, resetShape, resetPlies]);
 
   if (missing) {
     return (
@@ -105,6 +110,7 @@ function Editor({ templateId }: { templateId: string }) {
       ? template
       : undefined;
   const placeImage = usePlaceImage(template, edits.update);
+  const canvasCtx = usePlyRenderContext(shown ?? template, preview.renderCtx);
   const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null);
   const { t } = useI18n();
   useEditorShortcuts(store, templateId, () => void placeImage(), edits.update, t("parts.newName"));
@@ -114,7 +120,7 @@ function Editor({ templateId }: { templateId: string }) {
     const target = selection[selection.length - 1];
     edits.update((d) => {
       const c = getTemplate(d, templateId)!;
-      addNodes(c, side, nodes, target);
+      addNodes(c, side, nodes, target, usePlyEditor.getState().active);
       if (rig && side === "face") rig(c, { target });
     });
     // A rigged preset leads with its moving part (or window): select that.
@@ -124,6 +130,7 @@ function Editor({ templateId }: { templateId: string }) {
   return (
     <div className="editor">
       <Slot name="outline">
+        <PliesPanel templateId={templateId} shown={shown} edits={edits} />
         <LayersPanel templateId={templateId} onInsert={insert} shown={shown} edits={edits} />
         {!shown && <PartsPanel templateId={templateId} />}
       </Slot>
@@ -142,7 +149,7 @@ function Editor({ templateId }: { templateId: string }) {
         <div className="stage-body">
           <Canvas
             templateId={templateId}
-            renderCtx={preview.renderCtx}
+            renderCtx={canvasCtx}
             shown={shown}
             update={edits.update}
             onPlaceImage={(p) => void placeImage(p)}

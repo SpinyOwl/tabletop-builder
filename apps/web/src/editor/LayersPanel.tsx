@@ -14,7 +14,9 @@ import { useI18n } from "../i18n/useI18n";
 import { useProjectStore } from "../state/context";
 import { bindingLabel } from "./bindingLabel";
 import { getTemplate, reorder, sideRoot } from "./commands";
-import { useEditor } from "./editorStore";
+import { useEditor, type Side } from "./editorStore";
+import { insertionParent } from "./plies/plyFrames";
+import { usePlyEditor } from "./plies/plyStore";
 import { InsertMenu } from "./InsertMenu";
 import type { Rig } from "./insertables";
 import { NODE_ICONS } from "./nodeIcons";
@@ -44,6 +46,19 @@ function layerRows(root: Node): Row[] {
   return rows;
 }
 
+/** The group whose elements the list shows: the side's root, or the active layer on a layered face. */
+function useListedRoot(template: Template, side: Side) {
+  const chosenPly = usePlyEditor((s) => s.active);
+  const sideTop = sideRoot(template, side);
+  const root = sideTop && insertionParent(template, side, sideTop, chosenPly);
+  return { root, plyName: root === sideTop ? undefined : root?.name };
+}
+
+/** The active layer's name after the panel title. */
+function PlyTag({ name }: { name: string | undefined }) {
+  return name ? <span className="layers-count">· {name}</span> : null;
+}
+
 interface Props {
   templateId: string;
   onInsert(nodes: Node[], rig?: Rig): void;
@@ -59,7 +74,7 @@ export function LayersPanel({ templateId, onInsert, shown, edits }: Props) {
   const project = useStore(store, (s) => s.project)!;
   const { selection, side } = useEditor();
   const { t } = useI18n();
-  const root = sideRoot(shown ?? getTemplate(project, templateId)!, side);
+  const { root, plyName } = useListedRoot(shown ?? getTemplate(project, templateId)!, side);
   const apply = edits?.update ?? store.getState().update;
 
   const update = (id: string, fn: (n: Node) => void) =>
@@ -87,6 +102,7 @@ export function LayersPanel({ templateId, onInsert, shown, edits }: Props) {
           >
             <Icon of={open ? ChevronDown : ChevronRight} size={14} />
             {t("editor.layers")}
+            <PlyTag name={plyName} />
           </button>
         </h2>
         <button

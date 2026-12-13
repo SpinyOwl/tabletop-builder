@@ -1,0 +1,49 @@
+import { expect, test, type Page } from "@playwright/test";
+
+async function openSpells(page: Page) {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Открыть демо/ }).click();
+  await page
+    .getByRole("region", { name: "Рабочая область" })
+    .getByRole("link", { name: /^Шаблон «Заклинания»/ })
+    .click();
+  await expect(page.getByTestId("canvas")).toBeVisible();
+}
+
+async function drawRect(page: Page) {
+  await page.getByRole("button", { name: "Прямоугольник" }).click();
+  const box = (await page.getByTestId("canvas").boundingBox())!;
+  const cx = box.x + box.width / 2;
+  const cy = box.y + box.height / 2;
+  await page.mouse.move(cx - 30, cy - 20);
+  await page.mouse.down();
+  await page.mouse.move(cx + 30, cy + 20, { steps: 4 });
+  await page.mouse.up();
+}
+
+test("a second layer takes new elements, fades the others and can be deleted", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await openSpells(page);
+  const plies = page.getByRole("list", { name: "Слои" });
+  const elements = page.getByRole("tree", { name: "Элементы" });
+  await expect(plies.getByRole("listitem")).toHaveCount(1);
+  await expect(elements.getByRole("treeitem")).toHaveCount(5);
+
+  await page.getByRole("button", { name: "Добавить слой над активным" }).click();
+  await expect(plies.getByRole("listitem")).toHaveCount(2);
+  await expect(elements.getByRole("treeitem")).toHaveCount(0);
+
+  await drawRect(page);
+  await expect(elements.getByRole("treeitem")).toHaveCount(1);
+  await expect(page.locator('[data-testid="canvas"] g[opacity="0.35"]')).toHaveCount(1);
+
+  await plies.getByText("Основа").click();
+  await expect(elements.getByRole("treeitem")).toHaveCount(5);
+
+  await plies.getByText("Слой").click();
+  await page.getByRole("button", { name: /Удалить слой/ }).click();
+  await expect(plies.getByRole("listitem")).toHaveCount(1);
+  await expect(elements.getByRole("treeitem")).toHaveCount(6);
+  expect(errors).toEqual([]);
+});

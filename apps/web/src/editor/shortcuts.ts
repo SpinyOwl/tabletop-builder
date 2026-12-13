@@ -11,6 +11,8 @@ import {
   sideRoot,
 } from "./commands";
 import { useEditor, type EditorState } from "./editorStore";
+import { insertionParent } from "./plies/plyFrames";
+import { usePlyEditor } from "./plies/plyStore";
 import { isPaintTool } from "./canvas/paint";
 import { hasGrid } from "./grid/brush";
 import { MAP_ACTIONS, type MapKeyContext } from "./grid/mapKeys";
@@ -75,9 +77,13 @@ const makePart: Action = (ctx) => {
   select(ids);
 };
 
+/** Selects every unlocked element of the side; on a layered face, of the active layer. */
 const selectAll: Action = (ctx) => {
-  const root = sideRoot(current(ctx), ctx.editor.side);
-  ctx.editor.select(root?.children.filter((n) => !n.locked).map((n) => n.id) ?? []);
+  const template = current(ctx);
+  const { side } = ctx.editor;
+  const root = sideRoot(template, side);
+  const parent = root && insertionParent(template, side, root, usePlyEditor.getState().active);
+  ctx.editor.select(parent?.children.filter((n) => !n.locked).map((n) => n.id) ?? []);
 };
 
 const fit: Action = (ctx) => {
