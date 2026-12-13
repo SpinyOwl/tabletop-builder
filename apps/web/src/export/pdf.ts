@@ -7,7 +7,7 @@ import {
   orientedPaper,
   printPages,
   sheetCuts,
-  withParts,
+  printPieces,
   type AssemblyText,
   type ExportCard,
   type ExportSet,
@@ -71,7 +71,7 @@ export async function printPdf(
   draw: { rasterize: Rasterizer; assemblyText?: AssemblyText | undefined },
   path: string,
 ): Promise<{ bytes: Uint8Array; unfit: number; cutFiles: WrittenFile[] }> {
-  const { cards } = withParts(set);
+  const { cards } = printPieces(set);
   const items = cards.map((c) => c.template);
   const { sheets, unfit } = imposeSheets(items, profile);
   const pages: PdfPage[] = [];

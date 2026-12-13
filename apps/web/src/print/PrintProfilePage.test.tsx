@@ -100,15 +100,16 @@ describe("cutting", () => {
     await waitFor(async () => expect((await saved()).cut).toEqual({ files: true, pdfPage: true }));
   });
 
-  it("previews cards with moving parts as bases and parts, with cut lines when cutting is on", async () => {
+  it("previews layered cards as layer pieces and parts, with cut lines when cutting is on", async () => {
     await openProfile("dial");
-    // Three hero bases, then their three dials on a sheet of their own.
-    expect(await screen.findByText("2 стр., 6 деталей")).toBeTruthy();
+    // Each hero as its backing and its base layer, then the three dials on a sheet of their own.
+    expect(await screen.findByText("2 стр., 9 деталей")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Открыть крупно: Стр. 1 · лицо" }));
     const viewer = await screen.findByRole("dialog");
     expect(viewer.querySelector("g#cut")).toBeNull();
     fireEvent.click(screen.getByLabelText("Страница реза после каждого листа"));
-    await waitFor(() => expect(viewer.querySelectorAll("g#cut path").length).toBe(9));
+    // Six outlines, six pivot holes and the three windows of the base layers.
+    await waitFor(() => expect(viewer.querySelectorAll("g#cut path").length).toBe(15));
   });
 });
 

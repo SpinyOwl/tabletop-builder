@@ -4,6 +4,7 @@ import {
   holeOutline,
   nodeSize,
   outlinePath,
+  stackLayer,
   type Template,
   type Node,
   type Part,
@@ -28,21 +29,24 @@ interface Placed {
   node: Node;
   matrix: Matrix;
   part?: string | undefined;
+  /** The top-level face group it is in (its layer group on a layered card). */
+  top: string;
 }
 
 function placedNodes(template: Template): Placed[] {
   const partOf = new Map(template.parts.flatMap((p) => p.nodes.map((id) => [id, p.id] as const)));
   const out: Placed[] = [];
-  const visit = (node: Node, parent: Matrix, inherited: string | undefined) => {
+  const visit = (node: Node, parent: Matrix, inherited: string | undefined, top?: string) => {
     for (const child of childrenOf(node)) {
       if (!child.visible) continue;
       const placed = {
         node: child,
         matrix: multiply(parent, nodeMatrix(child)),
         part: partOf.get(child.id) ?? inherited,
+        top: top ?? child.id,
       };
       out.push(placed);
-      visit(child, placed.matrix, placed.part);
+      visit(child, placed.matrix, placed.part, placed.top);
     }
   };
   visit(template.face, nodeMatrix(template.face), undefined);
@@ -134,13 +138,20 @@ function innerCuts(card: ExportCard, placed: readonly Placed[]): CutLine[] {
   });
 }
 
+/** A layer piece cuts only what is on its layer; any other item cuts everything. */
+function onItsLayer(card: ExportCard, placed: Placed[]): Placed[] {
+  const ply = card.plies?.kind === "only" ? card.plies.ply : undefined;
+  const group = ply && stackLayer(card.template, ply)?.group.id;
+  return group ? placed.filter((p) => p.top === group) : placed;
+}
+
 /**
  * Every line to cut one print item along, in its trim coordinates: the outer
  * outline (a part's own shape for a separate part), pivot holes, windows,
  * holes and dieline layers. Ancestors' moves, turns and scales are all in the matrix.
  */
 export function cardCuts(card: ExportCard): CutLine[] {
-  const placed = placedNodes(card.template);
+  const placed = onItsLayer(card, placedNodes(card.template));
   return [trimOutline(card, placed), ...holeCuts(card), ...innerCuts(card, placed)];
 }
 
