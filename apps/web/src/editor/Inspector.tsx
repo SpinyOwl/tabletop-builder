@@ -12,6 +12,10 @@ import { NodeInspector } from "./inspector/NodeInspector";
 import { PartSection } from "./inspector/PartSection";
 import { FigureShapeButton } from "./inspector/FigureShapeButton";
 import { nodeSetter } from "./inspector/types";
+import { NodePlyField } from "./inspector/NodePlyField";
+import { PlySection } from "./inspector/PlySection";
+import { activePlyOf } from "./plies/plyFrames";
+import { usePlyEditor } from "./plies/plyStore";
 
 interface Props {
   templateId: string;
@@ -37,7 +41,17 @@ export function Inspector({ templateId, edits, cardOnly, shown }: Props) {
       setNodeBinding(getTemplate(d, templateId)!, side, selection, prop, binding),
     );
 
-  if (!root || nodes.length === 0) return <TemplateInspector template={template} />;
+  const editStored = (fn: (c: Template) => void) =>
+    store.getState().update((d) => fn(getTemplate(d, templateId)!));
+  const layered = side === "face" && !cardOnly && !shown;
+
+  if (!root || nodes.length === 0)
+    return (
+      <>
+        {layered && <ActivePlySection template={template} edit={editStored} />}
+        <TemplateInspector template={template} />
+      </>
+    );
   return (
     <>
       <OverrideBar
@@ -47,12 +61,9 @@ export function Inspector({ templateId, edits, cardOnly, shown }: Props) {
         resetLabel={t(cardOnly ? "override.reset" : "variant.reset")}
         inherited={t(cardOnly ? "override.none" : "variant.none")}
       />
-      {side === "face" && !cardOnly && !shown && (
-        <PartSection template={template} selection={selection} />
-      )}
-      {side === "face" && !cardOnly && !shown && nodes.length === 1 && (
-        <FigureShapeButton template={template} node={nodes[0]!} />
-      )}
+      {layered && <NodePlyField template={template} selection={selection} edit={editStored} />}
+      {layered && <PartSection template={template} selection={selection} />}
+      {layered && nodes.length === 1 && <FigureShapeButton template={template} node={nodes[0]!} />}
       <NodeInspector
         root={root}
         nodes={nodes}
@@ -77,4 +88,23 @@ function sideEditor(edits: EditTarget, templateId: string, side: Side) {
       const root = sideRoot(getTemplate(d, templateId)!, side);
       if (root) recipe(root);
     });
+}
+
+/** Properties of the active layer while nothing is selected on a layered face. */
+function ActivePlySection({
+  template,
+  edit,
+}: {
+  template: Template;
+  edit(fn: (c: Template) => void): void;
+}) {
+  const chosen = usePlyEditor((s) => s.active);
+  const id = activePlyOf(template, chosen);
+  const ply = template.plies.find((p) => p.id === id);
+  if (!ply || template.plies.length < 2) return null;
+  return (
+    <div className="inspector">
+      <PlySection template={template} ply={ply} edit={edit} />
+    </div>
+  );
 }

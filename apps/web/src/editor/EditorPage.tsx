@@ -113,7 +113,10 @@ function Editor({ templateId }: { templateId: string }) {
   const canvasCtx = usePlyRenderContext(shown ?? template, preview.renderCtx);
   const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null);
   const { t } = useI18n();
-  useEditorShortcuts(store, templateId, () => void placeImage(), edits.update, t("parts.newName"));
+  useEditorShortcuts(store, templateId, () => void placeImage(), edits.update, {
+    part: t("parts.newName"),
+    ply: t("plies.newName"),
+  });
 
   const insert = (nodes: Node[], rig?: Rig) => {
     const { side, selection, select } = useEditor.getState();

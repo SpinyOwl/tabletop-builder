@@ -44,7 +44,7 @@ describe("layers panel", () => {
     expect(within(tree).queryAllByRole("treeitem")).toHaveLength(0);
     expect(screen.getByRole("button", { name: /Элементы.*Слой/ })).toBeTruthy();
 
-    fireEvent.click(screen.getByText("Основа"));
+    fireEvent.click(screen.getByText("Основа", { selector: ".layer-name" }));
     expect(within(tree).getAllByRole("treeitem")).toHaveLength(count);
   });
 
@@ -52,18 +52,18 @@ describe("layers panel", () => {
     const { tree, count } = await openEditor();
     fireEvent.click(screen.getByRole("button", { name: "Добавить слой над активным" }));
     const top = usePlyEditor.getState().active;
-    fireEvent.click(screen.getByText("Основа"));
+    fireEvent.click(screen.getByText("Основа", { selector: ".layer-name" }));
     fireEvent.click(within(tree).getAllByRole("treeitem")[0]!);
     expect(usePlyEditor.getState().active).not.toBe(top);
 
     fireEvent.click(screen.getByRole("button", { name: "Поднять слой" }));
     expect(plyNames()).toEqual(["Основа", "Слой"]);
 
-    const row = screen.getByText("Слой").closest("li")!;
+    const row = screen.getByText("Слой", { selector: ".layer-name" }).closest("li")!;
     fireEvent.click(within(row).getByRole("button", { name: "Скрыть" }));
     expect(usePlyEditor.getState().hidden).toEqual([top]);
 
-    fireEvent.click(screen.getByText("Слой"));
+    fireEvent.click(screen.getByText("Слой", { selector: ".layer-name" }));
     fireEvent.click(screen.getByRole("button", { name: /Удалить слой/ }));
     expect(plyNames()).toEqual(["Основа"]);
     expect(within(tree).getAllByRole("treeitem")).toHaveLength(count);
