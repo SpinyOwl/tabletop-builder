@@ -1,4 +1,4 @@
-import type { Shape } from "./model/template";
+import type { Shape } from "./model/shape";
 import { offsetPath } from "./path/offset";
 import { customShapePath } from "./shape/customPath";
 

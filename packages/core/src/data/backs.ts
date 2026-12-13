@@ -1,4 +1,5 @@
-import type { Template, Shape } from "../model/template";
+import type { Template } from "../model/template";
+import type { Shape } from "../model/shape";
 import type { Project } from "../model/project";
 import { walk } from "../model/tree";
 import { findTemplate, resolveTemplate } from "./variants";
