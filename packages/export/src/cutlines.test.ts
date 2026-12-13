@@ -109,6 +109,20 @@ describe("cut lines of a print item", () => {
     ]);
   });
 
+  it("cuts holes along their shape", () => {
+    const hole = createNode({
+      type: "hole",
+      w: 6,
+      h: 4,
+      shape: { kind: "ellipse" },
+      transform: { x: 5, y: 7, rotate: 0, scaleX: 1, scaleY: 1 },
+    });
+    const card = plainCard({});
+    card.template.face = { ...card.template.face, children: [hole] };
+    const [, cut] = cardCuts(card);
+    expect(cut).toEqual({ kind: "cut", d: expect.stringMatching(/^M/), matrix: translate(5, 7) });
+  });
+
   it("falls back to the part's box when its outline node is gone", () => {
     const { part } = heroCards((hero) => {
       hero.parts[0]!.outline = "missing";

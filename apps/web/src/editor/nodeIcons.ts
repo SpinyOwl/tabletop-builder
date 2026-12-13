@@ -1,6 +1,7 @@
 import type { Node } from "@ttb/core";
 import {
   Circle,
+  CircleDashed,
   CodeXml,
   Cog,
   Group,
@@ -29,4 +30,5 @@ export const NODE_ICONS: Record<Node["type"], LucideIcon> = {
   repeat: Repeat2,
   html: CodeXml,
   dieline: Scissors,
+  hole: CircleDashed,
 };

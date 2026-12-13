@@ -1,6 +1,7 @@
 import {
   childrenOf,
   fastenerHole,
+  holeOutline,
   nodeSize,
   outlinePath,
   type Template,
@@ -66,6 +67,8 @@ function shapeOutline(node: Node): string | undefined {
     case "path":
     case "dieline":
       return node.d;
+    case "hole":
+      return holeOutline(node);
     default:
       return undefined;
   }
@@ -113,7 +116,7 @@ function holeCuts(card: ExportCard): CutLine[] {
   });
 }
 
-/** Windows (subtract masks) and dieline layers of what this item draws. */
+/** Windows (subtract masks), holes and dieline layers of what this item draws. */
 function innerCuts(card: ExportCard, placed: readonly Placed[]): CutLine[] {
   const draws = drawsPart(card.template, card.mechanics);
   const byId = new Map(placed.map((p) => [p.node.id, p]));
@@ -122,6 +125,7 @@ function innerCuts(card: ExportCard, placed: readonly Placed[]): CutLine[] {
     if (!draws(part)) return [];
     if (node.type === "dieline")
       return [{ kind: node.kind === "cut" ? "cut" : "score", d: node.d, matrix }];
+    if (node.type === "hole") return [{ kind: "cut", d: holeOutline(node), matrix }];
     const mask = node.mask && node.maskMode === "subtract" ? byId.get(node.mask) : undefined;
     const d = mask && !windows.has(mask.node.id) && shapeOutline(mask.node);
     if (!mask || !d) return [];
@@ -132,8 +136,8 @@ function innerCuts(card: ExportCard, placed: readonly Placed[]): CutLine[] {
 
 /**
  * Every line to cut one print item along, in its trim coordinates: the outer
- * outline (a part's own shape for a separate part), pivot holes, windows and
- * dieline layers. Ancestors' moves, turns and scales are all in the matrix.
+ * outline (a part's own shape for a separate part), pivot holes, windows,
+ * holes and dieline layers. Ancestors' moves, turns and scales are all in the matrix.
  */
 export function cardCuts(card: ExportCard): CutLine[] {
   const placed = placedNodes(card.template);

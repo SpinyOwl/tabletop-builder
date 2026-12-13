@@ -3,6 +3,7 @@ import { h, type SvgEl } from "./el";
 import { renderRepeat } from "./render-repeat";
 import { renderText } from "./render-text";
 import { renderGrid } from "./render-grid";
+import { renderHole } from "./holes";
 import { renderTrack } from "./render-track";
 import { gearPath } from "./shapes";
 import { paintAttrs, paintColor, type RenderState } from "./state";
@@ -76,4 +77,5 @@ export const NODE_RENDERERS: { [T in Exclude<Node["type"], "group">]: Renderer<T
   track: renderTrack,
   repeat: renderRepeat,
   dieline: renderDieline,
+  hole: renderHole,
 };

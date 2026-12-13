@@ -23,6 +23,10 @@ export interface RenderState {
   mech?: MechanicsView | undefined;
   /** Hidden, faded and clipped physical layers of the face. */
   plies?: PlyView | undefined;
+  /** Piece roots (layer groups, part nodes, an unlayered face) that have holes to cut. */
+  holes?: ReadonlySet<string> | undefined;
+  /** Set while drawing only a piece's holes: into its mask, or as editor guides. */
+  holePass?: { kind: "mask" | "guide"; piece: string } | undefined;
   /** Recursion entry point, passed in to keep node renderers free of import cycles. */
   renderNode(node: Node, s: RenderState, idSuffix?: string): SvgEl | null;
 }

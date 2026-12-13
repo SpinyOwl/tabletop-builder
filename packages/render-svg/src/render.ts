@@ -14,6 +14,7 @@ import { renderTextOnPath, textPathOf } from "./render-text-path";
 import { withBoundProps } from "./boundProps";
 import { cardMechanics, mechanicsView } from "./mechanics";
 import { clipToPly, plyView } from "./plies";
+import { cutHoles, holeView, isSkippedByHolePass } from "./holes";
 import { Defs, isIncluded, boundString, transformAttr, type RenderState } from "./state";
 
 export { isIncluded } from "./state";
@@ -21,6 +22,7 @@ export { isIncluded } from "./state";
 const MASK_PAD = 1000;
 
 function renderShape(node: Node, s: RenderState): SvgEl | null {
+  if (isSkippedByHolePass(node, s)) return null;
   if (node.type === "group") return renderChildren(node, s);
   const render = NODE_RENDERERS[node.type] as (n: Node, s: RenderState) => SvgEl | null;
   return render(node, s);
@@ -131,8 +133,9 @@ export function renderNode(
   if (!force && !isIncluded(designed, s.ctx)) return null;
   if (isHiddenByData(designed, s) || isHiddenByView(designed.id, s)) return null;
   const node = withBoundProps(designed, s.ctx);
-  const shape = renderShape(node, s);
-  if (!shape) return null;
+  const drawn = renderShape(node, s);
+  if (!drawn) return null;
+  const shape = cutHoles(node, drawn, s, (pass) => renderShape(node, pass));
   const faded = fadeOf(node.id, s);
   const el = h(
     "g",
@@ -168,7 +171,8 @@ export function renderSide(
   const mode = side === "face" ? (ctx.mechanics ?? cardMechanics(template, ctx)) : undefined;
   const mech = mode ? mechanicsView(template, mode) : undefined;
   const plies = side === "face" ? plyView(template, ctx.plies) : undefined;
-  const s: RenderState = { ctx, defs: new Defs(), paint: "normal", renderNode, mech, plies };
+  const holes = side === "face" ? holeView(template) : undefined;
+  const s: RenderState = { ctx, defs: new Defs(), paint: "normal", renderNode, mech, plies, holes };
   const drawn = root ? (renderNode(root, s) ?? h("g")) : h("g");
   const content = mech?.marks ? h("g", {}, drawn, mech.marks) : drawn;
   const bw = ctx.variant === "bw" && ctx.target !== "editor";
