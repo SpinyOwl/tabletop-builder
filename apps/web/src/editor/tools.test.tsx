@@ -70,7 +70,7 @@ describe("editor tools", () => {
       "Линия реза",
       "Вырез",
     ]);
-    expect(names("Взаимодействия")).toEqual(["Диск", "Ползунок", "Окно"]);
+    expect(names("Взаимодействия")).toEqual(["Диск", "Ползунок"]);
     expect(within(bar.parentElement!).getByRole("group", { name: "Сторона" })).toBeTruthy();
   });
 

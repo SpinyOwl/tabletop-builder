@@ -105,7 +105,6 @@ export const HOTKEYS = [
   { id: "editor.insert.html", scope: "editor", label: "node.html", keys: [] },
   { id: "editor.insert.dial", scope: "editor", label: "insert.dial", keys: [] },
   { id: "editor.insert.slider", scope: "editor", label: "insert.slider", keys: [] },
-  { id: "editor.insert.window", scope: "editor", label: "insert.window", keys: [] },
   { id: "editor.duplicate", scope: "editor", label: "keys.duplicate", keys: ["CmdOrCtrl+D"] },
   { id: "editor.group", scope: "editor", label: "keys.group", keys: ["CmdOrCtrl+G"] },
   { id: "editor.makePart", scope: "editor", label: "parts.make", keys: ["CmdOrCtrl+Shift+P"] },

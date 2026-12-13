@@ -176,8 +176,3 @@ export function sliderPreset(o: Pt): MechanicsPreset {
     },
   };
 }
-
-/** A window: a hole through whatever layer it is inserted on. */
-export function windowPreset(o: Pt): MechanicsPreset {
-  return { nodes: [windowHole("Window", o, 10, 10)], rig: () => undefined };
-}

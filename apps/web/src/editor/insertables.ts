@@ -4,7 +4,6 @@ import {
   dialPreset,
   parseRichText,
   sliderPreset,
-  windowPreset,
   type MechanicsPreset,
   type Node,
   type RigOptions,
@@ -14,7 +13,6 @@ import {
 import {
   CircleDot,
   FoldHorizontal,
-  RectangleHorizontal,
   SlidersHorizontal,
   Spline,
   SquareDashed,
@@ -29,7 +27,7 @@ import { NODE_ICONS } from "./nodeIcons";
 const AT = { x: 5, y: 5, rotate: 0, scaleX: 1, scaleY: 1 };
 const ARC_WIDTH = 50;
 
-/** Rigs inserted layers on the template; the caller supplies where they went. */
+/** Rigs inserted elements on the template; the caller names the layers it may add. */
 export type Rig = (template: Template, options: Omit<RigOptions, "name">) => void;
 
 /** A ready-made element: static layers, or an interaction (layers plus a rig). */
@@ -185,10 +183,6 @@ export const INTERACTION_INSERTS: Insertable[] = [
   interaction(
     { label: "insert.slider", icon: SlidersHorizontal, hotkey: "editor.insert.slider" },
     sliderPreset,
-  ),
-  interaction(
-    { label: "insert.window", icon: RectangleHorizontal, hotkey: "editor.insert.window" },
-    windowPreset,
   ),
 ];
 
