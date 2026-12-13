@@ -1,5 +1,6 @@
 import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import {
+  Box,
   ChevronLeft,
   ChevronRight,
   Ellipsis,
@@ -10,7 +11,8 @@ import {
   X,
 } from "lucide-react";
 import type { DeckCard, LocaleRequest, Table } from "@ttb/core";
-import type { RenderContext } from "@ttb/render-svg";
+import { cardContext, type RenderContext } from "@ttb/render-svg";
+import { Ply3DDialog } from "../plies3d/Ply3DDialog";
 import { useI18n } from "../i18n/useI18n";
 import { usePan } from "../print/usePan";
 import { useZoom } from "../print/useZoom";
@@ -95,11 +97,14 @@ interface BarProps {
   onBleed(): void;
   zoom: Zoom;
   actions: readonly MenuEntry[];
+  /** Opens the card's layers in 3D; absent for an unlayered card. */
+  on3d?: (() => void) | undefined;
   onClose(): void;
 }
 
 /** Viewer title bar: card name and place, side, bleed, zoom, close. */
-function ViewerBar({ title, flipped, onSide, bleed, onBleed, zoom, actions, onClose }: BarProps) {
+function ViewerBar(props: BarProps) {
+  const { title, flipped, onSide, bleed, onBleed, zoom, actions, on3d, onClose } = props;
   const { t } = useI18n();
   return (
     <div className="viewer-bar">
@@ -122,6 +127,11 @@ function ViewerBar({ title, flipped, onSide, bleed, onBleed, zoom, actions, onCl
       >
         <Icon of={Scissors} />
       </button>
+      {on3d && (
+        <button type="button" className="icon-btn" aria-label={t("plies.open3d")} onClick={on3d}>
+          <Icon of={Box} />
+        </button>
+      )}
       <ZoomButtons zoom={zoom} />
       <MenuButton icon={Ellipsis} label={t("deck.cardActions")} items={[...actions]} iconOnly />
       <button
@@ -188,6 +198,7 @@ export function CardViewer(props: Props) {
   const pan = usePan();
   const turn = useCardFlip();
   const [bleed, setBleed] = useState(false);
+  const [viewing3d, setViewing3d] = useState(false);
   const big = useMemo(
     () => ({ ...base, idPrefix: `${base.idPrefix}x${Number(bleed)}` }),
     [base, bleed],
@@ -231,8 +242,16 @@ export function CardViewer(props: Props) {
         onBleed={() => setBleed(!bleed)}
         zoom={zoom}
         actions={actions}
+        on3d={card.template.plies.length ? () => setViewing3d(true) : undefined}
         onClose={onClose}
       />
+      {viewing3d && (
+        <Ply3DDialog
+          template={card.template}
+          ctx={cardContext(big, { ...scope, row: card.row, index: card.index, copy: card.copy })}
+          onClose={() => setViewing3d(false)}
+        />
+      )}
       <div className="cv-body">
         <NavButton next={false} disabled={at === 0} onClick={() => go(-1)} />
         <div

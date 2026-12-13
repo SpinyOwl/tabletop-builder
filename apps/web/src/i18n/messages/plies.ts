@@ -28,6 +28,14 @@ export const plyMessages = defineMessages(
     "plies.newName": "Слой",
     "plies.base": "Основа",
     "plies.backing": "Подложка",
+    "plies.view3d": "Слои в 3D",
+    "plies.open3d": "Посмотреть слои в 3D",
+    "plies.view3dTitle": "{name} в 3D",
+    "plies.apart": "Разнос",
+    "plies.resetTilt": "Сбросить наклон",
+    "plies.close": "Закрыть",
+    "plies.view3dHint":
+      "Тяните мышью или стрелками, чтобы повернуть. Толщина слоёв увеличена для наглядности.",
     "plies.implicitHint":
       "Карта из одного слоя. «＋» добавит второй, всё нынешнее станет слоем «Основа».",
     "plies.back": "рубашка",
@@ -76,6 +84,14 @@ export const plyMessages = defineMessages(
     "plies.newName": "Layer",
     "plies.base": "Base",
     "plies.backing": "Backing",
+    "plies.view3d": "Layers in 3D",
+    "plies.open3d": "See the layers in 3D",
+    "plies.view3dTitle": "{name} in 3D",
+    "plies.apart": "Apart",
+    "plies.resetTilt": "Reset tilt",
+    "plies.close": "Close",
+    "plies.view3dHint":
+      "Drag or use the arrow keys to turn it. Layer thickness is exaggerated so the sheets show.",
     "plies.implicitHint":
       "A one-layer card. “＋” adds a second one; everything now becomes layer “Base”.",
     "plies.back": "back",

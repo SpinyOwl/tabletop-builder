@@ -134,7 +134,12 @@ function Editor({ templateId }: { templateId: string }) {
   return (
     <div className="editor">
       <Slot name="outline">
-        <PliesPanel templateId={templateId} shown={shown} edits={edits} />
+        <PliesPanel
+          templateId={templateId}
+          shown={shown}
+          edits={edits}
+          renderCtx={preview.renderCtx}
+        />
         <LayersPanel templateId={templateId} onInsert={insert} shown={shown} edits={edits} />
         {!shown && <PartsPanel templateId={templateId} />}
       </Slot>

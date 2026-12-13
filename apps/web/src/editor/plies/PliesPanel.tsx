@@ -1,8 +1,9 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useStore } from "zustand";
 import {
   ArrowDown,
   ArrowUp,
+  Box,
   ChevronDown,
   ChevronRight,
   Eye,
@@ -22,7 +23,9 @@ import {
   type Ply,
   type Template,
 } from "@ttb/core";
+import type { RenderContext } from "@ttb/render-svg";
 import { useI18n } from "../../i18n/useI18n";
+import { Ply3DDialog } from "../../plies3d/Ply3DDialog";
 import { useProjectStore } from "../../state/context";
 import { Icon } from "../../ui/Icon";
 import { useStoredFlag } from "../../workbench/useStoredFlag";
@@ -37,6 +40,8 @@ interface Props {
   /** What to list instead of the stored template (a variant over its base, one card). */
   shown?: Template | undefined;
   edits?: EditTarget | undefined;
+  /** Drawing context for the 3D view (the previewed card's data). */
+  renderCtx: RenderContext;
 }
 
 /** Keeps the active layer on the layer of what was just selected (e.g. on the canvas). */
@@ -52,7 +57,7 @@ function useFollowSelection(template: Template) {
 }
 
 /** Physical layers of the template, top of the list = top of the stack. */
-export function PliesPanel({ templateId, shown, edits }: Props) {
+export function PliesPanel({ templateId, shown, edits, renderCtx }: Props) {
   const store = useProjectStore();
   const project = useStore(store, (s) => s.project)!;
   const template = shown ?? getTemplate(project, templateId)!;
@@ -62,6 +67,7 @@ export function PliesPanel({ templateId, shown, edits }: Props) {
   const active = activePlyOf(template, chosen);
   const stack = plyStack(template);
   const apply = edits?.update ?? store.getState().update;
+  const [viewing3d, setViewing3d] = useState(false);
   useFollowSelection(template);
 
   const edit = (fn: (c: Template) => void) => apply((d) => fn(getTemplate(d, templateId)!));
@@ -130,6 +136,14 @@ export function PliesPanel({ templateId, shown, edits }: Props) {
         <button
           type="button"
           className="icon-btn"
+          title={t("plies.open3d")}
+          onClick={() => setViewing3d(true)}
+        >
+          <Icon of={Box} size={14} />
+        </button>
+        <button
+          type="button"
+          className="icon-btn"
           title={t("plies.remove")}
           disabled={stack.length < 2}
           onClick={remove}
@@ -138,6 +152,9 @@ export function PliesPanel({ templateId, shown, edits }: Props) {
         </button>
       </div>
       {open && <PlyRows template={template} active={active} />}
+      {viewing3d && (
+        <Ply3DDialog template={template} ctx={renderCtx} onClose={() => setViewing3d(false)} />
+      )}
     </div>
   );
 }

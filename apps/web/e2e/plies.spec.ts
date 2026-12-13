@@ -56,3 +56,18 @@ test("a hole cuts its layer and shows as a dashed frame", async ({ page }) => {
   await expect(page.locator('[data-testid="canvas"] g[mask^="url(#"]').first()).toBeAttached();
   await expect(page.getByText("Прорезает насквозь свой слой")).toBeVisible();
 });
+
+test("the layers open in 3D and pull apart", async ({ page }) => {
+  await openSpells(page);
+  await page.getByRole("button", { name: "Добавить слой над активным" }).click();
+  await page.getByRole("button", { name: "Посмотреть слои в 3D" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.locator(".ply3d-sheet")).toHaveCount(2);
+  await dialog.getByLabel("Разнос").fill("80");
+  await expect(dialog.locator(".ply3d-sheet").nth(1)).toHaveAttribute(
+    "style",
+    /translateZ\(83\.6px\)/,
+  );
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+});
