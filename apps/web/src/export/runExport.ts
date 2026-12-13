@@ -25,7 +25,7 @@ import { exportContext } from "./exportContext";
 import { loadFontLibrary, type FontSources } from "./fontLibrary";
 import { drawHtmlBlocks, htmlFontQueries } from "./htmlBlocks";
 import type { HtmlBlockIssue } from "@ttb/render-html";
-import { printPdf } from "./pdf";
+import { printPdfs } from "./pdf";
 import { canvasRasterizer, writeFiles } from "./rasterize";
 
 export type ExportFormat = "pdf" | "cards" | "tts" | "atlas";
@@ -70,11 +70,7 @@ async function setFiles(
   if (job.format === "pdf") {
     const path = `${dir}${stem}`;
     const draw = { rasterize: canvasRasterizer(profile.dpi), assemblyText: job.assemblyText };
-    const pdf = await printPdf(set, base, profile, draw, path);
-    return {
-      files: [{ path: `${path}.pdf`, bytes: pdf.bytes }, ...pdf.cutFiles],
-      unfit: pdf.unfit,
-    };
+    return printPdfs(set, base, profile, draw, path);
   }
   const files =
     job.format === "cards"

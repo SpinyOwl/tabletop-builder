@@ -1,6 +1,6 @@
 import { useMemo, useState, type CSSProperties } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
-import type { PrintProfile, Project } from "@ttb/core";
+import type { PlyMaterial, PrintProfile, Project } from "@ttb/core";
 import { useRenderContext } from "../editor/useRenderContext";
 import { useI18n } from "../i18n/useI18n";
 import { useOpenProject } from "../state/useOpenProject";
@@ -29,11 +29,41 @@ function useTarget(project: Project) {
   return { target, choose };
 }
 
+/** Which material's PDF the preview shows, when layered cards print on several. */
+function MaterialSwitch(props: {
+  materials: PlyMaterial[];
+  value: PlyMaterial;
+  onChange(material: PlyMaterial): void;
+}) {
+  const { t } = useI18n();
+  return (
+    <div className="seg" role="group" aria-label={t("print.materialShown")}>
+      {props.materials.map((m) => (
+        <button
+          key={m}
+          type="button"
+          aria-pressed={m === props.value}
+          onClick={() => props.onChange(m)}
+        >
+          {t(`plies.material.${m}`)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function PrintProfileView({ project, profile }: { project: Project; profile: PrintProfile }) {
   const { t, locale: language } = useI18n();
   const { target, choose } = useTarget(project);
   const [locale, setLocale] = useState(project.defaultLocale);
-  const { pages, cards, unfit } = usePrintPreview(project, profile, target, locale);
+  const [asked, setAsked] = useState<PlyMaterial>();
+  const { pages, cards, unfit, materials, material } = usePrintPreview(
+    project,
+    profile,
+    target,
+    locale,
+    asked,
+  );
   const problems = useProblems(project).length + unfit;
   const [viewing, setViewing] = useState<number | null>(null);
   const [scale, setScale] = useSheetScale();
@@ -49,6 +79,9 @@ function PrintProfileView({ project, profile }: { project: Project; profile: Pri
     <div className="deck-view print-layout">
       <div className="etool" role="toolbar" aria-label={t("print.tools")} data-tour="print-tools">
         <LocaleSwitch locales={project.locales} value={locale} onChange={setLocale} />
+        {materials.length > 1 && (
+          <MaterialSwitch materials={materials} value={material} onChange={setAsked} />
+        )}
         <ToolbarOverflow align="end">
           <span className="muted tb-count">{printCount(t, language, pages, cards.length)}</span>
           <span className="tb-size">

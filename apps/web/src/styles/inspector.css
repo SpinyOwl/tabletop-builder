@@ -420,3 +420,10 @@
 .usage-link:hover {
   text-decoration: underline;
 }
+
+/* One block per material in the print profile's «Материалы». */
+.material-group + .material-group {
+  border-top: 1px solid var(--border);
+  margin-top: 8px;
+  padding-top: 8px;
+}

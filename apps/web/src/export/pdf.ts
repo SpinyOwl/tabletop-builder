@@ -7,7 +7,9 @@ import {
   orientedPaper,
   printPages,
   sheetCuts,
+  materialSet,
   printPieces,
+  setMaterials,
   type AssemblyText,
   type ExportCard,
   type ExportSet,
@@ -16,7 +18,7 @@ import {
   type Sheet,
   type WrittenFile,
 } from "@ttb/export";
-import type { PrintProfile, Size } from "@ttb/core";
+import { materialProfile, printsMaterial, type PrintProfile, type Size } from "@ttb/core";
 import { toSvgString, type RenderContext, type SvgEl } from "@ttb/render-svg";
 
 export interface PdfPage {
@@ -58,20 +60,25 @@ function cutPage(sheet: Sheet, cards: readonly ExportCard[], profile: PrintProfi
   return lines.length ? [{ svg: cutSheetSvg(lines, sheet.paper), paper: sheet.paper }] : [];
 }
 
+interface Draw {
+  rasterize: Rasterizer;
+  assemblyText?: AssemblyText | undefined;
+}
+
 /**
- * One language's cards (moving parts printed apart) laid out on sheets, backs
- * after fronts with duplex, cut pages if asked and the extra pages (assembly
- * sheet), as a PDF; plus the cut files of each sheet (`<path>.cut.svg`/`.cut.dxf`)
- * when the profile wants them.
+ * Print pieces of one language (see printPieces) laid out on sheets, backs
+ * after fronts with duplex, cut pages if asked and, given `extras`, the extra
+ * pages (assembly sheet) about those cards, as a PDF; plus the cut files of
+ * each sheet (`<path>.cut.svg`/`.cut.dxf`) when the profile wants them.
  */
 export async function printPdf(
-  set: ExportSet,
+  pieces: ExportSet,
   base: RenderContext,
   profile: PrintProfile,
-  draw: { rasterize: Rasterizer; assemblyText?: AssemblyText | undefined },
+  draw: Draw & { extras?: readonly ExportCard[] | undefined },
   path: string,
 ): Promise<{ bytes: Uint8Array; unfit: number; cutFiles: WrittenFile[] }> {
-  const { cards } = printPieces(set);
+  const { cards } = pieces;
   const items = cards.map((c) => c.template);
   const { sheets, unfit } = imposeSheets(items, profile);
   const pages: PdfPage[] = [];
@@ -81,11 +88,45 @@ export async function printPdf(
     if (page.side === "front") pages.push(...cutPage(page.sheet, cards, profile));
   }
   const paper = orientedPaper(profile);
-  const input = { cards, locale: set.locale, paper, ctx: base };
-  for (const source of EXTRA_PAGES) pages.push(...source(input).map((svg) => ({ svg, paper })));
+  const input = { cards: draw.extras ?? [], locale: pieces.locale, paper, ctx: base };
+  if (draw.extras)
+    for (const source of EXTRA_PAGES) pages.push(...source(input).map((svg) => ({ svg, paper })));
   return {
     bytes: await pdfBytes(pages),
     unfit: unfit.length,
     cutFiles: profile.cut.files ? cutFiles(sheets, cards, path) : [],
   };
+}
+
+/**
+ * One language's print as PDFs: one per material its pieces are cut from
+ * (`<path>-board.pdf`…, each on that material's paper), or a single
+ * `<path>.pdf` when everything is paper. Materials the profile leaves out
+ * are skipped; the assembly sheet goes into the first PDF.
+ */
+export async function printPdfs(
+  set: ExportSet,
+  base: RenderContext,
+  profile: PrintProfile,
+  draw: Draw,
+  path: string,
+): Promise<{ files: WrittenFile[]; unfit: number }> {
+  const pieces = printPieces(set);
+  const all = setMaterials(pieces);
+  const files: WrittenFile[] = [];
+  let unfit = 0;
+  for (const [i, material] of all.filter((m) => printsMaterial(profile, m)).entries()) {
+    const own = all.length > 1 ? `${path}-${material}` : path;
+    const extras = i === 0 ? pieces.cards : undefined;
+    const pdf = await printPdf(
+      materialSet(pieces, material),
+      base,
+      materialProfile(profile, material),
+      { ...draw, extras },
+      own,
+    );
+    files.push({ path: `${own}.pdf`, bytes: pdf.bytes }, ...pdf.cutFiles);
+    unfit += pdf.unfit;
+  }
+  return { files, unfit };
 }
