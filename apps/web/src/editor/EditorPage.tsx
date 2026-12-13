@@ -124,9 +124,10 @@ function Editor({ templateId }: { templateId: string }) {
     edits.update((d) => {
       const c = getTemplate(d, templateId)!;
       addNodes(c, side, nodes, target, usePlyEditor.getState().active);
-      if (rig && side === "face") rig(c, { target });
+      if (rig && side === "face")
+        rig(c, { plies: { base: t("plies.base"), backing: t("plies.backing") } });
     });
-    // A rigged preset leads with its moving part (or window): select that.
+    // A rigged preset leads with its moving part: select that.
     select(rig ? [nodes[0]!.id] : nodes.map((n) => n.id));
   };
 

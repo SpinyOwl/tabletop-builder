@@ -27,6 +27,7 @@ export const plyMessages = defineMessages(
     "plies.remove": "Удалить слой (его элементы перейдут на соседний)",
     "plies.newName": "Слой",
     "plies.base": "Основа",
+    "plies.backing": "Подложка",
     "plies.implicitHint":
       "Карта из одного слоя. «＋» добавит второй, всё нынешнее станет слоем «Основа».",
     "plies.back": "рубашка",
@@ -74,6 +75,7 @@ export const plyMessages = defineMessages(
     "plies.remove": "Delete layer (its elements move to a neighbour)",
     "plies.newName": "Layer",
     "plies.base": "Base",
+    "plies.backing": "Backing",
     "plies.implicitHint":
       "A one-layer card. “＋” adds a second one; everything now becomes layer “Base”.",
     "plies.back": "back",

@@ -1,7 +1,8 @@
 import type { Template } from "../model/template";
 import type { Keyword, Variable } from "../model/data";
 import { createNode, newId } from "../model/factory";
-import { TextStyleSchema } from "../model/node";
+import { TextStyleSchema, type Node } from "../model/node";
+import { walk } from "../model/tree";
 import { parseRichText } from "../model/richtext";
 import type { Asset, Project } from "../model/project";
 import { DEMO_FILES } from "./demoArt";
@@ -124,7 +125,7 @@ function addPortraits(project: Project, lang: ContentLang, assets: DemoAssets): 
   table.columns.push(column);
   const pictures = [DEMO_FILES.ranger, DEMO_FILES.druid];
   table.rows.forEach((row, i) => (row.cells[column.id] = assetId(assets, pictures[i % 2]!)));
-  sheet.face.children = sheet.face.children.map((n) => {
+  const portraitOf = (n: Node): Node => {
     if (n.type === "text" && n.name === localName("Name", lang)) n.textStyle.font = DEMO_FONT;
     if (n.type !== "rect" || n.name !== localName("Art", lang)) return n;
     return createNode({
@@ -136,6 +137,10 @@ function addPortraits(project: Project, lang: ContentLang, assets: DemoAssets): 
       fit: "cover",
       bind: { asset: { kind: "template", template: `{{${column.name}}}` } },
     });
+  };
+  // The sheet is layered (its XP slider has layers), so look through every group.
+  walk(sheet.face, (g) => {
+    if (g.type === "group") g.children = g.children.map(portraitOf);
   });
 }
 

@@ -56,7 +56,7 @@ describe("cut lines of a print item", () => {
       d: "M0 1.5A1.5 1.5 0 1 0 3 1.5A1.5 1.5 0 1 0 0 1.5Z",
       matrix: translate(30, 57.5),
     });
-    expect(window).toMatchObject({ kind: "cut", d: "M0 0L9 0L9 9L0 9Z" });
+    expect(window).toMatchObject({ kind: "cut", d: expect.stringMatching(/^M1 0H8A1 1/) });
   });
 
   it("cuts a separate part along its own shape, with the same hole", () => {

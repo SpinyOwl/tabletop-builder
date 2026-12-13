@@ -1,20 +1,32 @@
-import { findNode } from "../model/tree";
 import { createGroup, createNode } from "../model/factory";
 import { parseRichText } from "../model/richtext";
 import type { Template } from "../model/template";
 import { TextStyleSchema, type Node } from "../model/node";
 import { makePart, setJointType, updateJoint } from "../mechanics/edit";
+import { addPly, BASE_PLY_NAME, ensureLayered, moveToNewPly } from "../ply/edit";
+import { bottomPly, stackLayer } from "../ply/stack";
+import { createOutlineLayer, syncOutlineLayers } from "../shape/outlineLayers";
 
 interface Pt {
   x: number;
   y: number;
 }
 
-/** How a preset is rigged: the new part's name, and the layer it was inserted above. */
+/** Names of the layers a rig adds besides the moving one, in the project's language. */
+export interface PresetPlyNames {
+  /** The layer every existing element goes onto when the template had none. */
+  base: string;
+  /** The sheet glued under a moving layer that ended up at the bottom. */
+  backing: string;
+}
+
+/** How a preset is rigged: the new part's name (also its layer's), and the names of other layers. */
 export interface RigOptions {
   name: string;
-  target?: string | undefined;
+  plies?: PresetPlyNames | undefined;
 }
+
+const DEFAULT_PLY_NAMES: PresetPlyNames = { base: BASE_PLY_NAME, backing: "Backing" };
 
 /** Ready-made layers plus how to rig them once they are on the face. */
 export interface MechanicsPreset {
@@ -44,17 +56,30 @@ function valueText(name: string, size: number, field: "$i" | "$item") {
   });
 }
 
-/** A see-through hole: a rect the cover is cut by ("subtract" mask). */
-function windowRect(name: string, pos: Pt, w: number, h: number) {
-  return createNode({
-    type: "rect",
-    name,
-    w,
-    h,
-    radius: 1,
-    style: { fill: "#000" },
-    transform: at(pos),
-  });
+/** The window: a hole through the layer the cover sits on. */
+function windowHole(name: string, pos: Pt, w: number, h: number) {
+  return createNode({ type: "hole", name, w, h, radius: 1, transform: at(pos) });
+}
+
+/** A plain sheet of the template's outline (with bleed) that carries the back. */
+function backingSheet(template: Template, name: string) {
+  const sheet = createOutlineLayer(name, template.bleed);
+  sheet.style = { fill: "#ffffff" };
+  return sheet;
+}
+
+/**
+ * Moves a part onto its own layer right under the one it was inserted on.
+ * When that leaves it at the bottom, a backing layer goes under it, so the
+ * card's back is printed on a sheet that doesn't move.
+ */
+function layerPart(template: Template, nodeId: string, name: string, names: PresetPlyNames) {
+  ensureLayered(template, names.base);
+  const ply = moveToNewPly(template, [nodeId], { name, side: "below" });
+  if (bottomPly(template)?.id !== ply) return;
+  const backing = addPly(template, { name: names.backing, next: ply, side: "below" });
+  stackLayer(template, backing)?.group.children.push(backingSheet(template, names.backing));
+  syncOutlineLayers(template);
 }
 
 const DIAL = { cover: 50, disc: 44, ring: 15, digit: 6, window: 9, steps: 12 };
@@ -85,34 +110,25 @@ export function dialPreset(o: Pt): MechanicsPreset {
     transform: at({ x: c.x - ringOrigin, y: c.y - ringOrigin }),
   });
   const dial = createGroup([disc, numbers], "Dial");
-  const hole = windowRect(
+  const hole = windowHole(
     "Window",
     { x: c.x - d.window / 2, y: c.y - d.ring - d.window / 2 },
     d.window,
     d.window,
   );
-  const cover = coverRect("Cover", o, d.cover, d.cover, hole.id);
+  const cover = coverRect("Cover", o, d.cover, d.cover);
   return {
     nodes: [dial, hole, cover],
-    rig: (template, { name }) => {
+    rig: (template, { name, plies = DEFAULT_PLY_NAMES }) => {
       const part = makePart(template, [dial.id], name);
       updateJoint(template, part, { pivot: c, steps: d.steps });
+      layerPart(template, dial.id, name, plies);
     },
   };
 }
 
-function coverRect(name: string, o: Pt, w: number, h: number, hole: string) {
-  return createNode({
-    type: "rect",
-    name,
-    w,
-    h,
-    radius: 2,
-    style: COVER_STYLE,
-    mask: hole,
-    maskMode: "subtract",
-    transform: at(o),
-  });
+function coverRect(name: string, o: Pt, w: number, h: number) {
+  return createNode({ type: "rect", name, w, h, radius: 2, style: COVER_STYLE, transform: at(o) });
 }
 
 const SLIDER = { w: 50, h: 16, cell: 6, steps: 5, slot: 2 };
@@ -141,35 +157,27 @@ export function sliderPreset(o: Pt): MechanicsPreset {
     transform: at({ x: o.x + 2 * s.slot, y: cy - s.cell / 2 }),
   });
   const slider = createGroup([strip, cells], "Slider");
-  const hole = windowRect(
+  const hole = windowHole(
     "Window",
     { x: o.x + 2 * s.slot - 0.5, y: cy - s.cell / 2 - 0.5 },
     s.cell + 1,
     s.cell + 1,
   );
-  const cover = coverRect("Cover", o, s.w, s.h, hole.id);
+  const cover = coverRect("Cover", o, s.w, s.h);
   return {
     nodes: [slider, hole, cover],
-    rig: (template, { name }) => {
+    rig: (template, { name, plies = DEFAULT_PLY_NAMES }) => {
       const part = makePart(template, [slider.id], name);
       const travel = s.steps * s.cell;
       // Moving left brings the next cell under the window.
       setJointType(template, part, "slide");
       updateJoint(template, part, { to: { x: -travel, y: 0 }, steps: s.steps });
+      layerPart(template, slider.id, name, plies);
     },
   };
 }
 
-/** A window cut into the layer it is inserted above, if that layer is on the same level. */
+/** A window: a hole through whatever layer it is inserted on. */
 export function windowPreset(o: Pt): MechanicsPreset {
-  const hole = windowRect("Window", o, 10, 10);
-  return {
-    nodes: [hole],
-    rig: (template, { target }) => {
-      const node = target ? findNode(template.face, target) : undefined;
-      if (!node || !template.face.children.some((n) => n.id === target)) return;
-      node.mask = hole.id;
-      node.maskMode = "subtract";
-    },
-  };
+  return { nodes: [windowHole("Window", o, 10, 10)], rig: () => undefined };
 }

@@ -1,5 +1,6 @@
 import {
   fastenerHole,
+  holesByPiece,
   outlinePath,
   partBounds,
   windowNodes,
@@ -99,6 +100,11 @@ function partName(template: Template, joint: Joint): string {
   return template.parts.find((p) => p.id === joint.part)?.name ?? "";
 }
 
+/** Whether the card has windows to cut: holes, or "subtract" masks. */
+function hasWindows(template: Template): boolean {
+  return holesByPiece(template).size > 0 || windowNodes(template.face).length > 0;
+}
+
 /** Numbered steps for one card in the sheet's language. */
 function steps(block: Block, t: PartsAssemblyText): string[] {
   const { template } = block.card;
@@ -111,7 +117,7 @@ function steps(block: Block, t: PartsAssemblyText): string[] {
   );
   const list = [
     t.cutOut,
-    ...(windowNodes(template.face).length ? [t.windows] : []),
+    ...(hasWindows(template) ? [t.windows] : []),
     ...(holes ? [t.holes] : []),
     ...moves,
     t.check,

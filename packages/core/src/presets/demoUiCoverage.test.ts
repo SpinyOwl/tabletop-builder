@@ -22,6 +22,7 @@ const BUILDABLE = new Set<Node["type"]>([
   "repeat",
   "html",
   "dieline",
+  "hole",
 ]);
 
 /** Free paths come only as text-on-arc guides; other paths must follow the outline. */

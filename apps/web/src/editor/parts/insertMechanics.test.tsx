@@ -35,12 +35,14 @@ describe("insert moving parts", () => {
     expect(parts.getByText("сдвиг")).toBeTruthy();
   });
 
-  it("cuts a window into the selected layer", async () => {
-    const tree = await openEditor();
-    fireEvent.click(within(tree).getAllByRole("treeitem").at(-1)!);
-    insert("Окно");
+  it("puts a slider on its own layer with a backing, and cuts its window", async () => {
+    await openEditor();
+    insert("Ползунок");
     act(() => useEditor.getState().setView(4, { x: 0, y: 0 }));
-    expect(within(tree).getByText("Окно")).toBeTruthy();
+    const plies = within(screen.getByRole("list", { name: "Слои" }));
+    expect(
+      plies.getAllByRole("listitem").map((li) => li.querySelector(".layer-name")?.textContent),
+    ).toEqual(["Основа", "Ползунок", "Подложка"]);
     expect(screen.getByTestId("canvas").querySelector("mask")).not.toBeNull();
   });
 
