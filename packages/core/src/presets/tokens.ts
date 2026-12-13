@@ -1,4 +1,5 @@
-import type { Template, Shape } from "../model/template";
+import type { Template } from "../model/template";
+import type { Shape } from "../model/shape";
 import { createTemplate, createGroup, createNode } from "../model/factory";
 import type { GroupNode, Node } from "../model/node";
 import { outlinePath } from "../outline";

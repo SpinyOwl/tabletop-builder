@@ -1,26 +1,14 @@
 import { z } from "zod";
 import { IdSchema, MmSchema, PointSchema, FolderIdSchema } from "./common";
 import { NodeSchema, type GroupNode, type Node } from "./node";
-import { CustomShapeSchema } from "./shape";
+import { ShapeSchema } from "./shape";
+import { PlySchema, type Ply } from "./ply";
 
 /**
  * Where a new template starts: its default size, corner and name. Not
  * stored — once made, a template is what its shape, size and content say.
  */
 export type TemplateKind = "card" | "character" | "board" | "token" | "sheet" | "box";
-
-/** Outline the template is cut along; the trim box is width × height. */
-export const ShapeSchema = z.discriminatedUnion("kind", [
-  /** Rectangle with the template's corner radius. */
-  z.object({ kind: z.literal("rect") }),
-  /** Circle or ellipse inscribed in the trim box. */
-  z.object({ kind: z.literal("ellipse") }),
-  /** Hexagon inscribed in the trim box; pointy = vertices at top and bottom. */
-  z.object({ kind: z.literal("hex"), orientation: z.enum(["pointy", "flat"]).default("pointy") }),
-  /** Custom outline of editable contours in trim coordinates (origin at the trim corner). */
-  CustomShapeSchema,
-]);
-export type Shape = z.infer<typeof ShapeSchema>;
 
 /**
  * A part is a node group printed on its own (dials, sliders). Its nodes sit
@@ -97,8 +85,11 @@ export const TemplateSchema = z.object({
   patches: z.record(IdSchema, z.record(z.string(), z.unknown())).default({}),
   parts: z.array(PartSchema).default([]),
   joints: z.array(JointSchema).default([]),
+  /** Physical layers, bottom first; empty = the whole face is one implicit layer. */
+  plies: z.array(PlySchema).default([]),
 });
-export type Template = Omit<z.infer<typeof TemplateSchema>, "face" | "back"> & {
+export type Template = Omit<z.infer<typeof TemplateSchema>, "face" | "back" | "plies"> & {
   face: GroupNode;
   back?: GroupNode | undefined;
+  plies: Ply[];
 };

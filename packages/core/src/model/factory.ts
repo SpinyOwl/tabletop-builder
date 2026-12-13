@@ -74,6 +74,7 @@ export function createTemplate(kind: TemplateKind, init: Partial<Template> = {})
     patches: {},
     parts: [],
     joints: [],
+    plies: [],
     ...init,
   };
 }
