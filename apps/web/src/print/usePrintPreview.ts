@@ -1,5 +1,11 @@
 import { useMemo } from "react";
-import { materialProfile, type PlyMaterial, type PrintProfile, type Project } from "@ttb/core";
+import {
+  materialProfile,
+  printsMaterial,
+  type PlyMaterial,
+  type PrintProfile,
+  type Project,
+} from "@ttb/core";
 import {
   imposeSheets,
   materialSet,
@@ -41,10 +47,11 @@ export function usePrintPreview(
     const plan = planExport(project, target, { ...profile, locales: [locale] }, today());
     const set = plan.sets[0];
     const pieces = set ? printPieces(set) : { locale, cards: [] };
-    const materials = setMaterials(pieces);
+    // Only the materials the PDF prints, so the preview never shows pages it leaves out.
+    const materials = setMaterials(pieces).filter((m) => printsMaterial(profile, m));
     const material = asked && materials.includes(asked) ? asked : (materials[0] ?? "paper");
     const own = materialProfile(profile, material);
-    const cards = materialSet(pieces, material).cards;
+    const cards = materials.length ? materialSet(pieces, material).cards : [];
     const { sheets, unfit } = imposeSheets(
       cards.map((c) => c.template),
       own,

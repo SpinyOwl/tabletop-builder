@@ -140,6 +140,15 @@ describe("layers on several materials", () => {
       }),
     );
   });
+
+  it("leaves a material the profile does not print out of the preview", async () => {
+    await openProfile("dial", (project) => {
+      boardBacking(project);
+      project.printProfiles[0]!.materials.board = { print: false };
+    });
+    expect(await screen.findByText("2 стр., 6 деталей")).toBeTruthy();
+    expect(screen.queryByRole("group", { name: "Материал" })).toBeNull();
+  });
 });
 
 describe("duplex calibration", () => {
