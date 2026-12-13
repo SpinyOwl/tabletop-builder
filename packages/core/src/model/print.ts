@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { IdSchema, LocaleSchema, MmSchema, SizeSchema, FolderIdSchema } from "./common";
+import { PlyMaterialSchema, type PlyMaterial } from "./ply";
 
 /** How a template larger than the printable area is split over several sheets. */
 export const TilingSchema = z.object({
@@ -19,6 +20,16 @@ export const TilingSchema = z.object({
 export type Tiling = z.infer<typeof TilingSchema>;
 
 export const DEFAULT_TILING: Tiling = TilingSchema.parse({});
+
+/** How the pieces cut from one material print; unset fields follow the profile. */
+export const MaterialPrintSchema = z.object({
+  /** Off: this material's pieces are left out of the export. */
+  print: z.boolean().default(true),
+  paper: SizeSchema.optional(),
+  orientation: z.enum(["portrait", "landscape"]).optional(),
+  margin: MmSchema.nonnegative().optional(),
+});
+export type MaterialPrint = z.infer<typeof MaterialPrintSchema>;
 
 export const PrintProfileSchema = z.object({
   /** User folder in the project tree; absent = category root. */
@@ -55,5 +66,23 @@ export const PrintProfileSchema = z.object({
   cut: z
     .object({ files: z.boolean().default(false), pdfPage: z.boolean().default(false) })
     .default({ files: false, pdfPage: false }),
+  /** Per material of layered cards (each prints into its own PDF): its own paper and margins. */
+  materials: z.partialRecord(PlyMaterialSchema, MaterialPrintSchema).default({}),
 });
 export type PrintProfile = z.infer<typeof PrintProfileSchema>;
+
+/** Whether the profile prints the pieces cut from `material`. */
+export function printsMaterial(profile: PrintProfile, material: PlyMaterial): boolean {
+  return profile.materials[material]?.print ?? true;
+}
+
+/** The profile as it lays out one material's pieces: its own paper and margins where set. */
+export function materialProfile(profile: PrintProfile, material: PlyMaterial): PrintProfile {
+  const own = profile.materials[material];
+  return {
+    ...profile,
+    paper: own?.paper ?? profile.paper,
+    orientation: own?.orientation ?? profile.orientation,
+    margin: own?.margin ?? profile.margin,
+  };
+}

@@ -3,7 +3,9 @@ import {
   holesByPiece,
   outlinePath,
   partBounds,
+  plyStack,
   windowNodes,
+  type CardScope,
   type Template,
   type Joint,
   type Rect,
@@ -83,7 +85,8 @@ function blocksOf(cards: readonly ExportCard[]): Block[] {
   const seen = new Set<string>();
   return cards.flatMap((card): Block[] => {
     const { template } = card;
-    if (card.mechanics?.kind !== "base" || seen.has(template.id)) return [];
+    const isPrinted = card.mechanics?.kind === "base" || card.piece !== undefined;
+    if (!isPrinted || card.mechanics?.kind === "part" || seen.has(template.id)) return [];
     seen.add(template.id);
     const parts = template.parts.flatMap((part): PartItem[] => {
       const box = part.separate ? partBounds(template.face, part) : undefined;
@@ -92,8 +95,18 @@ function blocksOf(cards: readonly ExportCard[]): Block[] {
       const mode = { kind: "part" as const, part: part.id };
       return [{ template: partTemplate(template, part, box), mode, box, joint }];
     });
-    return parts.length ? [{ card, parts }] : [];
+    return parts.length || template.plies.length ? [{ card, parts }] : [];
   });
+}
+
+/** The stacking step of a layered card: its layers bottom first, with material and thickness. */
+function layerStep(template: Template, t: PartsAssemblyText): string[] {
+  const stack = plyStack(template);
+  if (!stack.length) return [];
+  const list = stack.map(({ ply }, i) =>
+    t.layer(i + 1, ply.name, t.materials[ply.material], ply.thickness),
+  );
+  return [t.layers(list.join(", "))];
 }
 
 function partName(template: Template, joint: Joint): string {
@@ -117,6 +130,7 @@ function steps(block: Block, t: PartsAssemblyText): string[] {
   );
   const list = [
     t.cutOut,
+    ...layerStep(template, t),
     ...(hasWindows(template) ? [t.windows] : []),
     ...(holes ? [t.holes] : []),
     ...moves,
@@ -207,8 +221,11 @@ function drawBlock(
 /** Fasteners for every printed card, by kind and hole size. */
 function fastenerLines(cards: readonly ExportCard[], t: PartsAssemblyText): string[] {
   const counts = new Map<string, { kind: "brad" | "grommet"; hole: number; n: number }>();
+  // The layer pieces of one card share its scope: count its fasteners once.
+  const counted = new Set<CardScope>();
   for (const card of cards) {
-    if (card.mechanics?.kind !== "base") continue;
+    if (card.mechanics?.kind !== "base" || counted.has(card.scope)) continue;
+    counted.add(card.scope);
     const separate = new Set(card.template.parts.filter((p) => p.separate).map((p) => p.id));
     for (const j of card.template.joints) {
       if (j.type !== "rotate" || j.fastener.kind === "none" || !separate.has(j.part)) continue;
