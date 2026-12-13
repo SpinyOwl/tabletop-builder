@@ -20,10 +20,39 @@ export function frameIds(template: Template, side: Side, root: GroupNode): Set<s
   return ids;
 }
 
-/** Top-level elements of a side: the children of every layer on a layered face. */
-export function topElements(template: Template, side: Side, root: GroupNode): Node[] {
+/** Top-level elements of a side: the children of every layer on a layered face, but `skip`. */
+export function topElements(
+  template: Template,
+  side: Side,
+  root: GroupNode,
+  skip?: ReadonlySet<string>,
+): Node[] {
   const stack = side === "face" ? plyStack(template) : [];
-  return stack.length ? stack.flatMap((l) => l.group.children) : root.children;
+  if (!stack.length) return root.children;
+  return stack.filter((l) => !skip?.has(l.group.id)).flatMap((l) => l.group.children);
+}
+
+/** How the canvas shows the layers (see usePlyRenderContext). */
+export interface PlyCanvasView {
+  active: string | null;
+  hidden: readonly string[];
+  solo: boolean;
+}
+
+/**
+ * Layer groups the canvas does not draw: the switched-off ones, or every
+ * layer but the active one in solo mode. A face with one layer draws it all.
+ */
+export function undrawnLayerGroups(
+  template: Template,
+  side: Side,
+  view: PlyCanvasView,
+): Set<string> {
+  const stack = side === "face" ? plyStack(template) : [];
+  if (stack.length < 2) return new Set();
+  const active = activePlyOf(template, view.active);
+  const isUndrawn = (id: string) => (view.solo ? id !== active : view.hidden.includes(id));
+  return new Set(stack.filter((l) => isUndrawn(l.ply.id)).map((l) => l.group.id));
 }
 
 /** Where new elements go when nothing selected says otherwise: the active layer, or the root. */

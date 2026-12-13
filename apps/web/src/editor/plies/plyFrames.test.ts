@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { addPly, createGroup, createNode, createTemplate, plyStack } from "@ttb/core";
-import { activePlyOf, frameIds, insertionParent, topElements } from "./plyFrames";
+import {
+  activePlyOf,
+  frameIds,
+  insertionParent,
+  topElements,
+  undrawnLayerGroups,
+} from "./plyFrames";
 
 function layered() {
   const a = createNode({ type: "rect", id: "a", w: 1, h: 1 });
@@ -24,6 +30,17 @@ describe("layer frames", () => {
     expect(activePlyOf(t, "gone")).toBe(top);
     expect(insertionParent(t, "face", t.face, base)).toBe(plyStack(t)[0]!.group);
     expect(insertionParent(t, "back", t.face, base)).toBe(t.face);
+  });
+
+  it("knows which layers the canvas leaves out, so they can't be picked", () => {
+    const { t, top, base } = layered();
+    const [baseGroup = "", topGroup = ""] = plyStack(t).map((l) => l.group.id);
+    const view = { active: null, hidden: [base], solo: false };
+    expect(undrawnLayerGroups(t, "face", view)).toEqual(new Set([baseGroup]));
+    expect(topElements(t, "face", t.face, new Set([baseGroup]))).toEqual([]);
+    const solo = { active: base, hidden: [], solo: true };
+    expect(undrawnLayerGroups(t, "face", solo)).toEqual(new Set([topGroup]));
+    expect(undrawnLayerGroups(t, "back", { ...view, hidden: [top] })).toEqual(new Set());
   });
 
   it("leaves an unlayered template as it is", () => {

@@ -8,7 +8,7 @@ import {
   type Project,
 } from "@ttb/core";
 import { addNodes, getTemplate, globalBounds, sideRoot } from "../commands";
-import { frameIds, topElements } from "../plies/plyFrames";
+import { frameIds, topElements, undrawnLayerGroups } from "../plies/plyFrames";
 import { usePlyEditor } from "../plies/plyStore";
 import type { EditorState, Tool } from "../editorStore";
 import {
@@ -134,11 +134,17 @@ function boundsOf(root: GroupNode, ids: Iterable<string>): Box[] {
   return [...ids].map((id) => globalBounds(root, id)).filter((b): b is Box => !!b);
 }
 
+/** Layer groups switched off on the canvas (or all but the active one in solo mode). */
+const undrawn = (ctx: PointerContext) =>
+  undrawnLayerGroups(ctx.template, ctx.editor.side, usePlyEditor.getState());
+
+/** Elements drawn at the top of the side: on a layered face, those of the layers shown. */
+const shownElements = (ctx: PointerContext) =>
+  topElements(ctx.template, ctx.editor.side, ctx.root, undrawn(ctx));
+
 /** Snap targets of the sheet and of the visible layers that are not being dragged. */
 function targetsExcept(ctx: PointerContext, ids: string[]): AxisTargets {
-  const others = topElements(ctx.template, ctx.editor.side, ctx.root).filter(
-    (n) => n.visible && !ids.includes(n.id),
-  );
+  const others = shownElements(ctx).filter((n) => n.visible && !ids.includes(n.id));
   return snapTargets(
     ctx.template,
     boundsOf(
@@ -177,7 +183,7 @@ function startMove(ctx: PointerContext, ids: string[], start: Pt, pick?: string)
 /** Ctrl/Cmd-click: selects the next layer down under the pointer, cycling to the top. */
 function selectBelow(ctx: PointerContext, p: Pt): void {
   const frames = frameIds(ctx.template, ctx.editor.side, ctx.root);
-  const id = nextBelow(ctx.root, ctx.editor.selection, p, frames);
+  const id = nextBelow(ctx.root, ctx.editor.selection, p, frames, undrawn(ctx));
   ctx.editor.select(id ? [id] : []);
   if (id) startMove(ctx, [id], p);
 }
@@ -367,7 +373,7 @@ function finishMarquee(ctx: PointerContext, drag: Extract<Drag, { kind: "marquee
   const m = normBox(drag.start, drag.current);
   if (m.w <= 0.5 && m.h <= 0.5) return;
   const { root, editor } = ctx;
-  const hits = topElements(ctx.template, editor.side, root)
+  const hits = shownElements(ctx)
     .filter((n) => n.visible && !n.locked && boxesIntersect(globalBounds(root, n.id)!, m))
     .map((n) => n.id);
   editor.select(drag.additive ? [...new Set([...editor.selection, ...hits])] : hits);
